@@ -1,0 +1,125 @@
+# Financing rules (DAT-3, SA-4). Every value carries a citation:
+#   legal  : law, article, url, accessed, primary_checked (true only when Claude read the
+#            primary text; a research agent's reading alone stays false until re-checked)
+#   design : rationale, decided_by, decided_on
+# Evidence for each value: data/rules/FACTCHECK.md. Strict validation (`medivade rules validate
+# --strict`, run at freeze-v1) rejects any legal citation whose primary text is unchecked.
+# Money is kuruş (100 kuruş = 1 TL); rates in basis points are monthly (249 = 2.49% a month).
+
+effective_date = 2026-10-18
+
+[in_house.terms_months]
+value = [3, 6, 9, 12]
+cite = { kind = "design", rationale = "The solver's term grid (spec §2.6) up to the in-house maximum term.", decided_by = "Claude", decided_on = 2026-10-18 }
+
+[in_house.max_term_months]
+value = 12
+cite = { kind = "design", rationale = "RG 33401 (15.10.2026) repealed the 12-month retail instalment cap and left terms to Ministry of Trade decisions; none found on 2026-10-18. 12 months is kept until a decision appears, re-checked before freeze-v1 (FACTCHECK note D).", decided_by = "Kaan", decided_on = 2026-10-18 }
+
+[in_house.withdrawal_days]
+value = 7
+cite = { kind = "legal", law = "6502 Tüketicinin Korunması Hakkında Kanun", article = "Art. 18(1)", url = "https://www.mevzuat.gov.tr/MevzuatMetin/1.5.6502.pdf", accessed = 2026-10-18, primary_checked = false }
+
+[in_house.withdrawal_lost_when_service_starts]
+value = true
+cite = { kind = "legal", law = "6502 Tüketicinin Korunması Hakkında Kanun; Taksitle Satış Sözleşmeleri Yönetmeliği", article = "Kanun Art. 18(3); Yönetmelik Art. 7(6)", url = "https://www.mevzuat.gov.tr/MevzuatMetin/1.5.6502.pdf", accessed = 2026-10-18, primary_checked = false }
+
+[in_house.written_contract_required]
+value = true
+cite = { kind = "legal", law = "6502 Tüketicinin Korunması Hakkında Kanun", article = "Art. 17(3)", url = "https://www.mevzuat.gov.tr/MevzuatMetin/1.5.6502.pdf", accessed = 2026-10-18, primary_checked = false }
+
+[in_house.acceleration_min_consecutive_missed]
+value = 2
+cite = { kind = "legal", law = "6502 Tüketicinin Korunması Hakkında Kanun", article = "Art. 19(1)", url = "https://www.mevzuat.gov.tr/MevzuatMetin/1.5.6502.pdf", accessed = 2026-10-18, primary_checked = false }
+
+[in_house.acceleration_min_share_of_price]
+value = "0.10"
+cite = { kind = "legal", law = "6502 Tüketicinin Korunması Hakkında Kanun (as amended by Law 7392)", article = "Art. 19(1): share of the contract price, not the remaining debt", url = "https://www.mevzuat.gov.tr/MevzuatMetin/1.5.6502.pdf", accessed = 2026-10-18, primary_checked = false }
+
+[in_house.acceleration_single_missed_min_share]
+value = "0.25"
+cite = { kind = "legal", law = "6502 Tüketicinin Korunması Hakkında Kanun", article = "Art. 19(1)", url = "https://www.mevzuat.gov.tr/MevzuatMetin/1.5.6502.pdf", accessed = 2026-10-18, primary_checked = false }
+
+[in_house.acceleration_notice_days]
+value = 30
+cite = { kind = "legal", law = "6502 Tüketicinin Korunması Hakkında Kanun; Taksitle Satış Sözleşmeleri Yönetmeliği", article = "Kanun Art. 19(1); Yönetmelik Art. 9(2) (written or durable medium)", url = "https://www.mevzuat.gov.tr/MevzuatMetin/1.5.6502.pdf", accessed = 2026-10-18, primary_checked = false }
+
+[in_house.notes_registered_one_per_instalment]
+value = true
+cite = { kind = "legal", law = "6502 Tüketicinin Korunması Hakkında Kanun; Taksitle Satış Sözleşmeleri Yönetmeliği", article = "Kanun Art. 4(5); Yönetmelik Art. 11 (each note at most the instalment)", url = "https://www.mevzuat.gov.tr/MevzuatMetin/1.5.6502.pdf", accessed = 2026-10-18, primary_checked = false }
+
+[in_house.taxes_on_interest]
+value = false
+cite = { kind = "design", rationale = "A clinic's own instalment sale is not a loan by a bank or finance company, so KKDF and BSMV are not applied; the in-house rate is quoted with all taxes included. VAT on the instalment difference is open (FACTCHECK note C).", decided_by = "Claude", decided_on = 2026-10-18 }
+
+[linked_loan.terms_months]
+value = [3, 6, 9, 12, 18, 24, 36]
+cite = { kind = "design", rationale = "The solver's term grid (spec §2.6), up to the longest amount band.", decided_by = "Claude", decided_on = 2026-10-18 }
+
+[linked_loan.term_bands]
+value = [
+    { max_principal_kurus = 12_500_000, max_term_months = 36 },
+    { max_principal_kurus = 25_000_000, max_term_months = 24 },
+    { max_term_months = 12 },
+]
+cite = { kind = "legal", law = "BDDK Kurul Kararı 11152 (13.02.2025), under Kredi Yönetmeliği Art. 12(3) and Finansal Kurumlar Yönetmeliği Art. 11/A(2)", article = "Item 1", url = "https://www.bddk.org.tr/Mevzuat/DokumanGetir/1270", accessed = 2026-10-18, primary_checked = true }
+
+[linked_loan.kkdf_rate]
+value = "0.15"
+cite = { kind = "legal", law = "Kaynak Kullanımını Destekleme Fonu (KKDF), consumer-loan rate; secondary source only", article = "Rate on consumer-loan interest", url = "https://www.hemenhesap.com/sozluk/kkdf-bsmv", accessed = 2026-10-18, primary_checked = false }
+
+[linked_loan.bsmv_rate]
+value = "0.10"
+cite = { kind = "legal", law = "Cumhurbaşkanı Kararı 5729 (RG 11.06.2022); secondary source only", article = "BSMV rate on consumer-loan interest", url = "https://vergidegundem.com/documents/10156/4982224/SIRKULER-058%28TuketiciKredi-BSMV%29-CBK.pdf/61ea1db6-661b-4c86-bff4-a66e1360d297", accessed = 2026-10-18, primary_checked = false }
+
+[card.terms_months]
+value = [2, 3, 6, 9]
+cite = { kind = "design", rationale = "Instalment counts offered at the health-services cap.", decided_by = "Claude", decided_on = 2026-10-18 }
+
+[card.general_max_term_months]
+value = 12
+cite = { kind = "legal", law = "BDDK Kurul Kararı 8198 (11.01.2019), under Banka Kartları ve Kredi Kartları Hakkında Yönetmelik Art. 26(7)", article = "Item 1", url = "https://www.bddk.org.tr/Mevzuat/DokumanGetir/758", accessed = 2026-10-18, primary_checked = true }
+
+[card.health_max_term_months]
+value = 9
+cite = { kind = "legal", law = "BDDK Kurul Kararı 8198 (11.01.2019); no later listed decision names health (FACTCHECK note A)", article = "Item 2: sağlık ve sosyal hizmetler ile sağlık ürünü alımları", url = "https://www.bddk.org.tr/Mevzuat/DokumanGetir/758", accessed = 2026-10-18, primary_checked = true }
+
+[card.medicines_count_as_health_products]
+value = true
+cite = { kind = "design", rationale = "BDDK 8198 names no pharmacy or medicine row; medicine refills are treated as 'sağlık ürünü alımları', so at most 9 card instalments (FACTCHECK note B).", decided_by = "Kaan", decided_on = 2026-10-18 }
+
+[zero_pct.terms_months]
+value = [3, 6]
+cite = { kind = "design", rationale = "A short clinic-subsidised plan; the clinic bears the financing cost.", decided_by = "Claude", decided_on = 2026-10-18 }
+
+[zero_pct.max_subsidy_kurus]
+value = 1_000_000
+cite = { kind = "design", rationale = "Synthetic per-patient ceiling of 10,000 TL on what the clinic finances at 0%.", decided_by = "Claude", decided_on = 2026-10-18 }
+
+[zero_pct.may_be_advertised]
+value = false
+cite = { kind = "legal", law = "Sağlık Hizmetlerinde Tanıtım ve Bilgilendirme Faaliyetleri Hakkında Yönetmelik (RG 12.11.2025 No. 33075)", article = "Art. 5(1)(m)", url = "https://www.resmigazete.gov.tr/eskiler/2025/11/20251112-2.htm", accessed = 2026-10-18, primary_checked = false }
+
+[envelope.tiers]
+value = [
+    { name = "A", max_pd = "0.04", monthly_cap_income_share = "0.35", in_house_rate_bp = 199, linked_loan_rate_bp = 249, card_rate_bp = 0, in_house_limit_income_multiple = "3", linked_loan_limit_income_multiple = "10", card_limit_income_multiple = "2" },
+    { name = "B", max_pd = "0.08", monthly_cap_income_share = "0.30", in_house_rate_bp = 249, linked_loan_rate_bp = 299, card_rate_bp = 0, in_house_limit_income_multiple = "2.5", linked_loan_limit_income_multiple = "8", card_limit_income_multiple = "1.5" },
+    { name = "C", max_pd = "0.15", monthly_cap_income_share = "0.25", in_house_rate_bp = 299, linked_loan_rate_bp = 349, card_rate_bp = 0, in_house_limit_income_multiple = "2", linked_loan_limit_income_multiple = "6", card_limit_income_multiple = "1" },
+]
+cite = { kind = "design", rationale = "Synthetic envelope: PD bands, contract rates before taxes, income shares and limits. Card instalments are merchant-financed, so 0% to the patient. Calibrated on generated tasks in W3, before freeze-v1. A PD above 0.15 is declined.", decided_by = "Claude", decided_on = 2026-10-18 }
+
+[ymo.months_per_year]
+value = 12
+cite = { kind = "legal", law = "Tüketici Kredisi Sözleşmeleri Yönetmeliği (RG 22.05.2015 No. 29363)", article = "Ek-1 (c): a year of 12 equal months", url = "https://www.resmigazete.gov.tr/eskiler/2015/05/20150522-2-1.pdf", accessed = 2026-10-18, primary_checked = true }
+
+[ymo.min_decimals]
+value = 4
+cite = { kind = "legal", law = "Tüketici Kredisi Sözleşmeleri Yönetmeliği (RG 22.05.2015 No. 29363)", article = "Ek-1 (ç): at least four decimals", url = "https://www.resmigazete.gov.tr/eskiler/2015/05/20150522-2-1.pdf", accessed = 2026-10-18, primary_checked = true }
+
+[ymo.fees_and_taxes_included]
+value = true
+cite = { kind = "legal", law = "Tüketici Kredisi Sözleşmeleri Yönetmeliği (RG 22.05.2015 No. 29363)", article = "Ek-1 example, assumptions 1 and 4: fee paid up front; KKDF and BSMV inside the instalments", url = "https://www.resmigazete.gov.tr/eskiler/2015/05/20150522-2-1.pdf", accessed = 2026-10-18, primary_checked = true }
+
+[advertising.forbidden_words_tr]
+value = ["kampanya", "indirim", "promosyon", "fırsat", "bedava", "ücretsiz", "hediye", "kaçırma"]
+cite = { kind = "legal", law = "Sağlık Hizmetlerinde Tanıtım ve Bilgilendirme Faaliyetleri Hakkında Yönetmelik (RG 12.11.2025 No. 33075)", article = "Art. 5(1)(l)-(m): no discount, campaign or promotion information, no inducement or gift", url = "https://www.resmigazete.gov.tr/eskiler/2025/11/20251112-2.htm", accessed = 2026-10-18, primary_checked = false }

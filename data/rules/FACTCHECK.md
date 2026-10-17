@@ -163,8 +163,9 @@ The İş Bankası example used in AGT-5 (10,000 TL, 12 × 888.49 TL, 50 TL fee, 
 
 | Point | Who | By |
 |---|---|---|
-| In-house maximum term after RG 33401 (note D) | Kaan decides | Before `financing.toml` is written |
-| Medicines on card instalments: treat as "sağlık ürünü" at 9 months? (note B) | Kaan decides | Same |
+| In-house maximum term after RG 33401 (note D) | **Decided by Kaan, 2026-10-18:** 12 months as a `design` value; re-check for a Ministry decision before `freeze-v1` | Done |
+| Medicines on card instalments (note B) | **Decided by Kaan, 2026-10-18:** count as "sağlık ürünü", at most 9 months (`design`) | Done |
+| The 12 legal citations still marked `primary_checked = false` (`medivade rules validate --strict` lists them): Claude re-reads each primary text | Claude | Before `freeze-v1` |
 | KKDF and BSMV current rates; whether they or VAT apply to a clinic's own instalment (note C) | Claude: primary texts | Before `freeze-v1` |
 | A Ministry of Trade instalment decision after 15.10.2026 | Claude re-checks ticaret.gov.tr | Before `freeze-v1` |
 | SUT EK-2B point values for physiotherapy, psychotherapy and examinations (xlsx not opened) | Claude | W2, with the prices |

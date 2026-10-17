@@ -34,6 +34,25 @@ def _proxy(args: argparse.Namespace) -> int:
     return 0
 
 
+def _rules_validate(args: argparse.Namespace) -> int:
+    from medivade.rules import citations, load_rules, problems
+
+    rules = load_rules(Path(args.path))
+    found = problems(rules, strict=args.strict)
+    for problem in found:
+        print(problem)
+    if found:
+        return 1
+    cited = citations(rules)
+    legal = [c for c in cited.values() if c.kind == "legal"]
+    checked = sum(c.primary_checked for c in legal)
+    print(
+        f"ok: {len(cited)} cited parameters, {len(legal)} legal "
+        f"({checked} read in the primary text), {len(cited) - len(legal)} design"
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="medivade", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -51,6 +70,14 @@ def build_parser() -> argparse.ArgumentParser:
     proxy.add_argument("--trace", required=True, help="JSONL trace file to append to")
     proxy.add_argument("--port", type=int, default=8787)
     proxy.set_defaults(handler=_proxy)
+    rules = commands.add_parser("rules", help="financing rules (DAT-3)")
+    rules_commands = rules.add_subparsers(dest="rules_command", required=True)
+    validate = rules_commands.add_parser("validate", help="check citations and caps")
+    validate.add_argument("--path", default="data/rules/financing.toml")
+    validate.add_argument(
+        "--strict", action="store_true", help="also demand primary-text checks (freeze-v1)"
+    )
+    validate.set_defaults(handler=_rules_validate)
     return parser
 
 

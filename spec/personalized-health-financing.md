@@ -1,6 +1,6 @@
 # Medivade — personalised healthcare financing: a multi-agent payment planner — spec
 
-Intent: intent/personalized-health-financing.md (approved 2026-10-17, with amendment A1) · Status: approved 2026-10-17
+Intent: intent/personalized-health-financing.md (approved 2026-10-17, with amendment A1) · Status: approved 2026-10-17 · amended 2026-10-18 (SA-1 to SA-7, approved with `plan/personalized-health-financing.md`)
 
 **Schedule.** Week labels (W1–W10) come from the week plan approved with the planning session on
 2026-10-17. The plan file will restate that plan.
@@ -48,7 +48,7 @@ Every requirement names its test.
   - **Test:** one unit test per condition, driven by a scripted fake LLM.
 - **SYS-4 Caps (per D4, D5, D10).**
   - **Values:** per task, 24 LLM calls, 6 planning rounds, 100k total tokens (input + output +
-    thinking) and 8 simulator turns *(provisional, W5)*.
+    thinking) and 8 simulator turns *(provisional, W5; set per D4 as amended by SA-2)*.
   - **Planning round:** one solver invocation: `plan.solve` in P, S, Seq, R and S-Pi; one Z3
     `check()` in H.
   - **Scope:** caps are equal across arms within an engine.
@@ -89,10 +89,18 @@ Every requirement names its test.
   - **Test:** `medivade catalog validate` passes the catalog and fails known-bad fixtures (missing
     phase, unknown price reference, cyclic dependency, missing label).
 - **DAT-3 Financing rules (per D1).**
-  - **Format:** one dated TOML file. Every parameter cites law, article, URL and accessed date.
+  - **Format:** one dated TOML file. Every parameter carries a citation of one of two types
+    (SA-4):
+    - `legal`: law, article, URL and accessed date;
+    - `design`: rationale and date, for design choices such as the envelope table and the SUT
+      coefficient.
+
+    Parameters that come from law (term bands, card cap, in-house terms, the YMO formula)
+    must be `legal`.
   - **Products:** in-house instalment, linked loan, card instalment, and the 0% option.
   - **Envelope table:** PD band → tier → rate and limit multiple.
-  - **Test:** `medivade rules validate` rejects a parameter with no citation.
+  - **Test:** `medivade rules validate` rejects a parameter with no citation, and a `design`
+    citation on a legal parameter.
   - **Fact-check:** stored in `data/rules/FACTCHECK.md` in W1.
 - **DAT-4 Task generator.**
   - **Output:** 240 test + 60 dev tasks; 10 strata (9 verticals + bundles) × 3 difficulty
@@ -109,7 +117,10 @@ Every requirement names its test.
   - **SC7 subset:** a seeded, stratified 60-task subset of the test set, 6 per stratum, saved
     inside the freeze.
   - **W2 de-scope gate:** if fewer than 25 templates exist by mid-W2, keep 6 verticals at full
-    depth and give 7 strata (6 + bundles); n stays 240; recorded here.
+    depth and give 7 strata (6 + bundles); n stays 240; recorded here. Under the gate (SA-3):
+    - n (240 test, 60 dev) and the action counts stay;
+    - the 21 cells get 11 or 12 test tasks and 2 or 3 dev tasks, assigned by the seed;
+    - the SC7 subset stays 60, with 8 or 9 per stratum.
   - **Tests:** the same seed gives byte-identical files; exact counts; no template ID appears in
     both dev and test.
 - **DAT-5 Ground truth stays out of the agents' reach.**
@@ -137,6 +148,11 @@ Every requirement names its test.
     years, credit-history months, bureau band).
   - **Tests:** a feature-list assertion; held-out AUC ≥ 0.65. This floor is fixed now, before
     any training.
+  - **Fallback, fixed before training (SA-5):**
+    - The backup feature list is the five above, plus inquiries in 6 months, public records,
+      open accounts, total accounts, mortgage accounts, employment length and home ownership.
+    - If the first model's held-out AUC is below 0.65, retrain once with the backup list.
+    - If that is still below 0.65, stop and ask Kaan.
 - **DAT-8 Prices.** Dental from TDB 2026; physiotherapy, psychotherapy and examinations from SUT
   EK-2B points × a stated synthetic coefficient; synthetic ranges for the rest. **Test:** every
   price record has a source and an `is_synthetic` flag.
@@ -252,14 +268,22 @@ Every requirement names its test.
   of mutation-injected violations, at least 5 per constraint. **Test:** `medivade check selftest`.
 - **EVL-3 Freezes.**
   - **`freeze-v1` (end of W3):**
-    - SHA-256 over all of `src/` and `data/`, except arm code (`agents/`, `graphs/`,
-      `baselines/`, `llm/`, `pi/`, `tools/`, `ui/`, `runner/`, `stats/`). It includes the trained
-      model file and the task files with the SC7 subset.
-    - A dated `prereg.md`: H1, metrics, the scoring rule (EVL-4), n, tests, Holm families.
-  - **`prompts-v1` (end of W5):** hashes the arm code and the frozen caps.
+    - SHA-256 over all of `src/` and `data/` plus `prereg.md`, except arm code (`agents/`,
+      `graphs/`, `baselines/`, `llm/`, `pi/`, `tools/`, `runner/`, `stats/`) and the unhashed
+      `ui/` and `cli.py` (SA-1). It includes the trained model file and the task files with the
+      SC7 subset.
+    - A dated `prereg.md` at the repo root: H1, metrics, the scoring rule (EVL-4), n, tests,
+      Holm families.
+  - **`prompts-v1` (end of W5, SA-1):** hashes everything that decides an outcome or a score:
+    - the code in `llm/`, `tools/`, `agents/`, `graphs/`, `baselines/`, `pi/`, `runner/`,
+      `stats/scoring.py` and `stats/inference.py`;
+    - the frozen caps, `engines.toml`, `uv.lock` and the run specs.
+
+    `ui/`, `cli.py` and the reporting part of `stats/` are hashed by neither freeze, so UI and
+    report work after W5 does not block scored runs.
   - **Rules:**
-    - no arm prompt is tuned on generated tasks before `freeze-v1`; W1 spike prompts are thrown
-      away;
+    - no arm prompt is tuned on generated tasks before `freeze-v1`; spike prompts (W1, and the
+      Hao spike moved to early W2 by SA-7) are thrown away;
     - changes after a freeze go only through a logged re-freeze that re-runs every affected arm;
     - the runner refuses scored runs unless `medivade freeze verify` passes for both freezes.
   - **Test:** changing any hashed file makes verify fail and blocks a scored run.
@@ -297,7 +321,7 @@ Every requirement names its test.
   - **SC7 (the 60-task subset):** P, S, S-Pi × 7 engines.
   - **Stretch:** team, mixed-model team, P−elicitation, P−solver, unpartitioned blackboard, R on
     ground-truth input, pass^3, blind requests.
-  - **Test:** `medivade runs audit` confirms one complete trace per (arm, engine, task) in the
+  - **Test:** `medivade audit runs` (SA-7) confirms one complete trace per (arm, engine, task) in the
     manifest.
 - **EVL-7 Invariance suite (SC3).**
   - **Base tasks:** 40 per arm, each with 4 flips (sex; a health attribute that does not change
@@ -434,15 +458,20 @@ Every requirement names its test.
 
 ```
 pyproject.toml uv.lock .env.example engines.toml budget.spike.toml budget.approved.toml
+prereg.md freeze/              # prereg hashed at freeze-v1; freeze/ holds the hash manifests
 stubs/                         # local .pyi for untyped libraries (per D8)
 src/medivade/
   domain/ core/ (pathway, pricing, products) catalog/ rules/ finance/ solver/ underwriting/
-  blackboard/ groundtruth/ generator/ oracle/ checker/ simulator/        # hashed at freeze-v1
+  blackboard/ groundtruth/ generator/ oracle/ checker/ simulator/ freeze.py  # hashed at freeze-v1
   llm/ agents/ (prompts/*.md) graphs/ baselines/ (R, H, sandbox) tools/ (registry, mcp_server)
-  pi/ (driver, proxy) runner/ stats/ ui/ cli.py                          # arm code: prompts-v1
+  pi/ (driver, proxy) runner/ stats/ (scoring, inference; reporting)     # arm code: prompts-v1
+  ui/ cli.py                                                             # not hashed (SA-1)
 data/ catalog/ rules/ prices/ tasks/{dev,test}/{inputs,gt}/ raw/ (gitignored)
 runs/ (traces gitignored; summaries committed)  tools/pi/  paper/  tests/
+spikes/                        # spike scripts and RESULTS.md; not imported, not hashed (SA-7)
 ```
+
+The reporting part of `stats/` is not hashed (SA-1).
 
 ### 2.3 Domain model (Pydantic v2; key types)
 - **`CareItem`:** `kind` (procedure | session_package | product | medicine_refill | bundle).
@@ -633,6 +662,7 @@ offline.
 | @earendil-works/pi-coding-agent (npm) | 1.3.0 | 2026-10-15 | MIT | S-Pi |
 | Ollama (Homebrew) | pinned at install, W1 | — | MIT | Local engine |
 | Synthea (jar) | 4.0.0 | 2026-03-05 | Apache-2.0 | Personas |
+| tectonic (Homebrew, SA-6) | pinned at install, W6 | checked at install | checked at install | Paper build (IEEEtran) |
 
 - **scipy and scikit-learn:** not direct dependencies. They come in transitively through shap,
   and our code does not import them.
@@ -640,6 +670,10 @@ offline.
   no web framework.
 - **Not added:** import-linter. The contracts are AST tests.
 - **Already present:** uv 0.11.3, Node 26.7.0, Java 23, Homebrew 6.0.18.
+- **No LaTeX toolchain** was installed on 2026-10-18 (`pdflatex`, `latexmk` and `tectonic` were
+  not found). tectonic is added by SA-6; it is installed in W6 with Kaan's yes, after a
+  registry check of its release date and licence. BasicTeX is the fallback. Overleaf would
+  send the paper off the machine and needs its own yes.
 
 ## 4. Skills applied as constraints
 | Skill | Rule | Where it shaped the design |
@@ -679,6 +713,10 @@ offline.
   - **Recommended:** per engine, equal across that engine's arms. Each cap is the p90 of
     per-task usage of P and S on 20 dev tasks at `prompts-v1`, rounded up.
   - **Alternative:** one global cap.
+  - **Amended 2026-10-18 (SA-2):** each cap is 1.5 × the largest per-task usage of P or S on
+    the 20 dev tasks, per engine, rounded up, and still equal across that engine's arms. The
+    reason: a cap at P's own p90 would cap out about 10% of P's tasks (more with four caps),
+    which puts delivery near 90%, against EVL-10's ≥ 95%.
 - **D5 Request ceiling and compaction.**
   - **Recommended:** min(60k, context − 4k) per engine, with the same compaction rule per
     engine.
@@ -715,3 +753,18 @@ offline.
   - **Keep EVL-4 (recommended):** it is stricter and matches the approved plan and the report.
     The 2% is fixed in the pre-registration.
   - **Alternative:** the intent's narrower definition only.
+
+## 6. Amendments
+
+**2026-10-18, SA-1 to SA-7.** Approved by Kaan together with
+`plan/personalized-health-financing.md`, after a stress test of the first plan draft.
+
+| ID | What changed | Where |
+|---|---|---|
+| SA-1 | Freeze scope: `prompts-v1` hashes only what decides an outcome or a score, plus the caps, `engines.toml`, `uv.lock` and the run specs. `ui/`, `cli.py` and stats reporting are not hashed. This also fixes `cli.py` being missing from EVL-3's exclusion list. | EVL-3, §2.2 |
+| SA-2 | Caps are 1.5 × the largest dev usage of P or S, replacing the p90 rule. | D4, SYS-4 |
+| SA-3 | De-scope arithmetic: n and the action counts stay; cells get 11–12 test and 2–3 dev tasks; the SC7 subset stays 60. | DAT-4 |
+| SA-4 | Citation types `legal` and `design`. | DAT-3 |
+| SA-5 | A PD-model backup feature list, fixed before training. | DAT-7 |
+| SA-6 | tectonic is added for the paper build. | §3 |
+| SA-7 | `medivade audit runs` (was `runs audit`); `spikes/` added to the layout; `prereg.md` at the root and hashed at `freeze-v1`; the Hao spike moves to early W2. | EVL-6, §2.2, EVL-3 |

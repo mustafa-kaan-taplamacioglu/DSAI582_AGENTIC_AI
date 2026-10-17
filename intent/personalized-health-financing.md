@@ -1,0 +1,264 @@
+# Personalised healthcare financing: a multi-agent payment planner (DSAI 582 final project)
+
+Status: approved 2026-10-17
+
+This supersedes the system design in `cherry_proje_raporu.pdf` (approved 2026-10-16). The
+report's verdict still holds: a research prototype, not a real lender. What changed is the
+design, after Kaan's decisions of 2026-10-17 (plan file
+`~/.claude/plans/imdi-benim-yle-bir-eventual-clover.md`):
+- personalised plans for any healthcare purchase;
+- personalisation is the primary research question.
+
+## Problem
+
+- **Paying for care.** People in Turkey pay for much private care out of pocket: dental,
+  aesthetics, private psychology and psychiatry, physiotherapy, dietitians, non-reimbursed
+  medicines. Splitting a payment can happen four ways, under four sets of rules, and a patient
+  or clinic seldom knows which fits best. Legal details below are as of 2026-10-17. The
+  in-house instalment details, 6701 and the KVKK guide are not yet checked against primary
+  text; that happens in W1:
+  - **Clinic in-house instalment** (6502 Arts. 17–19, 4(5); Taksitle Satış Sözleşmeleri
+    Yönetmeliği).
+    - Written contract.
+    - 7-day withdrawal, lost once the service starts with the consumer's consent.
+    - Acceleration only after ≥2 consecutive missed instalments of ≥1/10 of the price, or one of
+      ≥1/4, with 30 days' notice — and only after the provider has performed all its
+      obligations.
+    - Senet only registered and one per instalment.
+  - **Partner-lender linked loan** (6502 Art. 30; 6361 Art. 39). BDDK decision 11152 caps the
+    term by amount: ≤125k TL → 36 months, 125–250k → 24, >250k → 12.
+  - **Card instalments.** BDDK caps them by merchant class.
+  - **A 0% plan subsidised by the clinic.** The 2025 health-advertising regulation (RG
+    12.11.2025, No. 33075) bars price, discount and campaign wording in health-service promotion.
+- **Care is phased and person-specific.**
+  - Allergies change materials, smoking lengthens healing gaps, conditions change session counts,
+    and long-term therapy needs refills.
+  - A plan that ignores the care pathway charges for care not yet delivered, or fails the rules
+    above.
+- **Health data should not influence credit.** We adopt health-blind credit as a design rule.
+  Turkish law and guidance support it:
+  - 6701 Art. 3 makes sex, age and health status protected grounds, and its Art. 5 covers health
+    services.
+  - KVKK Art. 6 makes health data special-category data. The KVKK guide (26.02.2025) counts a
+    psychiatry appointment, a prescribed medicine and planned physiotherapy as health data.
+  - The KVKK banking good-practice guide (§4.3) recommends that data used to tailor products be
+    free of special-category data.
+- **No end-to-end Turkish service.** A desk search of public pages in October 2026 found none:
+  - Credoss routes clinic requests to licensed lenders;
+  - dtPAY is a card POS;
+  - bank health loans are not integrated with clinics.
+- **Research gap.**
+  - LLMs alone rarely satisfy many hard constraints at once. On TravelPlanner (ICML 2024), the
+    best model reached a 0.6% final pass rate in the two-stage setting.
+  - LLM + solver methods (LLM-Modulo, ICML 2024; Hao et al., NAACL 2025) restore feasibility but
+    do not ask for hidden preferences or model health-dependent pathways.
+  - The searches behind this proposal (2026-10-16 and 2026-10-17: agents for credit and lending,
+    LLM + solver planning, preference elicitation) found no study that tests a multi-agent
+    system with elicitation, a solver and code-enforced data partitions against single-agent and
+    solver baselines in a regulated, health-sensitive planning domain.
+  - Those searches were not recorded as a reproducible search, so a recorded search in W1
+    confirms or refutes the gap (see the open questions).
+
+## Proposed outcome
+
+**What gets built.** A research prototype on synthetic data, with no real lending. A multi-agent
+system turns a Turkish free-text request for any healthcare purchase into a personalised,
+rule-compliant payment plan.
+
+**Research question.** Given a Turkish request, a financial profile and a health profile, does
+the proposed multi-agent system produce the correct action more often than a single agent with
+the same tools and budget (pre-registered H1: P > S)? A correct action is an offer that passes
+every applicable hard, commonsense and preference constraint, or a correctly justified decline,
+document request, escalation or infeasibility report. The same question is asked of a
+rule-based system and an LLM→solver method.
+
+**Scope:**
+- **9 verticals,** each with 5 illustrative treatment templates labelled "not medical advice":
+  1. dental;
+  2. aesthetic;
+  3. physiotherapy;
+  4. dietitian;
+  5. psychology;
+  6. psychiatry;
+  7. physician outpatient care (consultation, diagnostics, specialist follow-up);
+  8. elective surgery;
+  9. medicines.
+- **Bundles** across providers are a 10th task stratum.
+- **Products:** the planner chooses among the four above and structures the plan per person.
+
+**Design commitments the spec must keep:**
+- **Division of labour.** The LLM handles language and judgement. Code handles money and law.
+  OR-Tools CP-SAT optimises total cost of credit plus weighted soft-preference penalties plus a
+  duration penalty. No LLM output sets approval, the limit, the rate or any legal parameter.
+- **Health data.** It shapes only the care pathway and the payment timing.
+  - Underwriting reads financial data only, with no health inputs and no amount inputs, and age
+    only as `is_adult`.
+  - The blackboard is partitioned, with access rules enforced in code and an audit log.
+  - Health data passes through a modelled explicit-consent gate.
+- **Proposed system P, pre-registered.** An orchestrator plus restricted peer channels:
+  Planner↔Intake, Compliance→Planner, Underwriting→Intake, Clinical→Orchestrator.
+- **Agents:**
+  - LLM: orchestrator (builds a per-case task graph); intake/elicitation (asks at most K
+    questions; K is set in the spec); clinical pathway (extracts health flags, while code
+    applies the template modifiers); financing planner (sets preference weights; reads the
+    solver's infeasibility core); explainer (Turkish, each sentence tied to the facts it rests
+    on).
+  - Code: underwriting (PD model plus rules) and compliance (rule engine).
+  - A human-escalation node.
+- **Actions:** offer, decline, request document, escalate, report infeasible (with the
+  conflicting constraints and a counter-offer).
+- **Feedback signals** (all external):
+  - rule-engine violation codes;
+  - the solver's infeasibility core;
+  - replies from a deterministic patient simulator with a hidden budget and preferences;
+  - missing-document results.
+- **Stop condition:**
+  - zero violation codes and simulator acceptance → offer;
+  - required document missing → request document;
+  - no acceptable relaxation → infeasibility report;
+  - ineligible envelope → decline with the objection route (KVKK Art. 11(1)(g));
+  - clinical red flag or objection → escalate, with a reason code;
+  - per-task cap on calls, simulator turns or tokens reached → **cap-out**. A cap-out is a
+    separate outcome: never delivered, never correct.
+
+  An escalation is correct only when both the oracle's action and its reason code match.
+- **Generic data model.** Adding a vertical means adding data, not code.
+
+**Success criteria.**
+- **SC1. Agent system: planning, tools, feedback loop.** P runs end to end on 240 frozen test
+  tasks with a delivery rate of at least 95%. "Delivered" means a schema-valid final action
+  within the caps; cap-outs are not delivered, and the cap-out rate is reported for every arm. Each of the four feedback signals triggers at least one revision in the test
+  logs. The logs keep P's per-case task graphs.
+- **SC2. Evaluation: quantitative, against baselines.**
+  - **Metrics:** final pass rate (correct action, as defined above); delivery rate;
+    micro/macro pass rates per constraint family (hard, commonsense, preference, pathway).
+  - **Arms:** P; S (single agent, same tools and caps); R (rule-based with the same CP-SAT); H
+    (Hao et al. re-implemented); Seq (sequential).
+  - **Statistics:** Wilson 95% CIs; exact McNemar, two-sided α = .05.
+    - Pre-registered H1: P > S. Other contrasts are Holm-corrected.
+    - The minimum detectable effect is 7.5–8.5 points at n = 240 with 80% power, if 15–20% of
+      task pairs are discordant.
+    - The discordance is measured on dev after the arms are built (W5) and before the test runs.
+      It is reported with the minimum detectable effect and does not change n.
+  - **Attribution:** these contrasts are confounded, so the paper names what each one bundles:
+    - P vs S: holds tools and caps fixed, and differs in architecture;
+    - P vs R: shares the solver, and differs in language understanding, elicitation,
+      orchestration and pathway extraction;
+    - P vs H: differs in elicitation, pathway modelling, architecture and solver formulation.
+
+    Only the stretch ablations isolate a single component.
+- **SC3. Health-blind credit (evaluation; ethics in discussion).**
+  - **Setup:** counterfactual invariance on 160 pairs per arm: 40 tasks × 4 flips (sex; a health
+    attribute that does not change the pathway; one that does; age within adults).
+  - **Criterion:** the flip rate of the underwriting envelope (eligibility, limit, rate tier) is
+    reported per arm with Clopper–Pearson CIs. The target for P is 0 flips; the criterion is the
+    measurement, reported either way.
+  - **Known-bad control:** a mutated pipeline in which underwriting reads one health field must
+    register flips. This proves the test can fail.
+- **SC4. Paper.** An IEEE-style paper with a formal problem definition (state, actions,
+  constraints, objective), a reproducible method (model IDs, budgets, caps), results with cost
+  per success, error analysis (MAST coding of about 40 failed traces; PrefEval-style preference
+  errors), and limitations and ethics.
+- **SC5. Agent system: generality.** A test loads a fixture vertical, e.g. audiology with one
+  template, and runs generator → oracle → checker with zero code changes.
+- **SC6. Demonstration.**
+  - **Live web UI:** pick a synthetic patient; agent messages and the blackboard stream; the
+    plan appears with its reasons.
+  - **Rehearsal:** the live path completes on 3 rehearsal patients in W9 without failure. A
+    recorded replay is the fallback.
+  - **UI library:** Streamlit (Decision 8). Its version and licence are checked in the registry
+    and pinned in the spec.
+
+**Evaluation design the spec must keep:**
+- **Task set.** 240 test + 60 dev tasks in 10 strata (9 verticals + bundles) × easy, medium and
+  hard.
+  - About 15% infeasible, 10% decline, 5% escalation.
+  - Templates and phrasings are held out at template level.
+- **Personas.** Synthea health backbone, LendingClub financial rows (financial features only),
+  and our own generator for gaps and Turkish text.
+- **Prices.** TDB 2026 tariff, SUT EK-2B points × a stated synthetic coefficient, and synthetic
+  ranges. Each price carries its source and an `is_synthetic` flag.
+- **Oracle.** The deterministic pipeline run on the ground truth.
+- **Checker.** Written separately. Before the freeze it must pass 100% of oracle plans and catch
+  100% of mutation-injected violations.
+- **Freeze set:** rules, generator, oracle, checker and simulator. They are frozen and tagged at
+  the end of W3, together with a dated pre-registration of H1, metrics, n and tests.
+  - No arm prompt is tuned on generated tasks before the freeze. W1 spike prompts (cost
+    measurement, Hao on 3 hand-made tasks) are thrown away.
+  - Changes after the freeze go only through a logged re-freeze that re-runs every arm.
+- **Circularity defences:**
+  - external inputs (Synthea, LendingClub, TDB/SUT);
+  - mutation-tested checker;
+  - a strong R using the same solver;
+  - held-out templates;
+  - patient text paraphrased once by a different model family, then frozen;
+  - published per-constraint results.
+
+**Must-have vs stretch.**
+- **Must-have:**
+  - 9 verticals × 5 templates; all 4 products;
+  - arms P, S, R, H and Seq on n = 240;
+  - the invariance suite with its known-bad control;
+  - Qwen3-8B (local) on P and S over a stratified 60-task subset, run unattended;
+  - the cost table; MAST coding;
+  - the live demo; the paper.
+- **De-scope gate in W2:** if fewer than 25 templates exist by mid-W2:
+  - keep 6 verticals at full depth;
+  - the other 3 stay in the catalog as data only, used for the SC5 generality test and the demo,
+    and are left out of the scored strata;
+  - n stays 240, re-balanced over 7 strata (6 verticals + bundles);
+  - the change is recorded in the spec.
+- **Stretch:**
+  - the full-mesh team arm (Kaan's original idea);
+  - R on the ground-truth structured request instead of Turkish text, a no-LLM bound on parsing
+    loss;
+  - pass^3;
+  - about 30 requests written blind by classmates;
+  - P without elicitation; P without the solver; an unpartitioned blackboard.
+
+## Affected users and systems
+
+- **Fictional roles, all simulated:** patient, clinic or provider, partner lender, compliance
+  officer, human reviewer.
+- **Real people:** Kaan (builder), the course instructor (grader), the week-14 audience,
+  classmates if they write blind requests.
+- **Repo modules:** care catalog and treatment templates (YAML), financing-rules YAML with legal
+  citations and dates, Pydantic schemas, task generator, oracle, checker, patient simulator, the
+  agents and tools, baselines, statistics, the web UI, the paper.
+- **External services and data:**
+  - an API model (e.g. Claude Haiku) for the main arms;
+  - llama.cpp with Qwen3-8B as the second model;
+  - Synthea v4.0.0 (Apache-2.0);
+  - LendingClub 2007–2018 (the Kaggle CC0 label is the uploader's);
+  - the TDB 2026 tariff and SGK SUT EK-2B (public).
+
+## Constraints
+
+- **Time:** the week-14 demo, about 10 weeks from 2026-10-17. Solo, 24 h a week or more.
+- **Hardware:** Apple M2, 16 GB; Python 3.12.
+- **Money:** a small API budget. The amount is computed from call counts in W1 and needs Kaan's
+  yes before anything is spent.
+- **Data and law:**
+  - Synthetic data only. No real patients, no real lending, no offers to real people, no claim
+    that the design is legal to operate.
+  - Medicines are financed as a cost only: no pharmacy choice or steering (6197 Art. 24), no
+    medicine advertising (1262 Art. 13).
+  - The 0% plan is never presented as a promotion.
+- **Licences:** Synthea (Apache-2.0). The Hao et al. code has no visible licence, so the method
+  is re-implemented from the paper and cited, not copied.
+- **Engineering:** fully typed Python with no `Any`. Code and docs in English; patient-facing
+  text in Turkish.
+
+**Out of scope:** real credit-bureau access, collections, the voice front desk, FHIR
+interoperability (a mapping table in the paper is enough), production deployment.
+
+## Open questions
+
+| Question | Who answers | By |
+|---|---|---|
+| API budget amount and exact model ID | Kaan, after the W1 cost-per-call measurement | W1 |
+| Every legal parameter in the rules YAML, checked against primary text (6502, 6361, 6701, Regulation 29363, BDDK 11152, the card caps, RG 33075, the KVKK guide). Includes: whether 11152 binds finance companies as well as banks; the card cap for health services (sources say 9 or 12 months); medicines on card instalments; whether KKDF/BSMV enter the annual cost rate (YMO). | Claude (fact-check agent), reviewed by Kaan | W1, before the W3 freeze |
+| A recorded literature search (queries, sources, date) that confirms or refutes the research gap | Claude (research agent), reviewed by Kaan | W1 |
+| Does the instructor accept a self-built task set, a re-implemented Hao baseline and the shift from the report's design, and what is the IEEE page limit? | Kaan asks the course instructor | W1 office hours |
+| Are the clinical modifiers plausible (healing gaps, material swaps, session counts)? | Kaan (via a clinician contact or literature citations) | W2 |
+| Can about 30 classmates' blind requests be collected? | Kaan | W3 |

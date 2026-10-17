@@ -1,0 +1,81 @@
+"""LLMClient call path: transient errors are retried 3 times with logging, then `error_infra`;
+a rejected request is a loud harness error; the response keeps what the trace needs."""
+
+import pytest
+from support.llm import BudgetFactory, FakeTransport, engine, tool_round_trip
+
+from medivade.llm.client import LLMClient, make_transport
+from medivade.llm.errors import InfraUnavailable, MissingCredential, RequestRejected, TransportError
+from medivade.llm.transport import AnthropicTransport, OpenAITransport
+from medivade.llm.types import JsonObject
+
+REPLY: JsonObject = {
+    "model": "vendor/model",
+    "provider": "Vendor",
+    "choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": "ok"}}],
+    "usage": {"prompt_tokens": 10, "completion_tokens": 2},
+}
+
+
+def _busy() -> TransportError:
+    return TransportError("HTTP 429: busy", retryable=True, status=429)
+
+
+def test_transient_errors_are_retried_with_backoff(
+    budget: BudgetFactory, caplog: pytest.LogCaptureFixture
+) -> None:
+    delays: list[float] = []
+    client = LLMClient(
+        engine(), FakeTransport([_busy(), _busy(), REPLY]), budget(), sleep=delays.append
+    )
+    response = client.complete(tool_round_trip())
+    assert response.attempts == 3
+    assert delays == [1.0, 2.0]
+    assert caplog.text.count("transient error") == 2
+
+
+def test_exhausted_retries_end_in_infra_unavailable(budget: BudgetFactory) -> None:
+    transport = FakeTransport([_busy(), _busy(), _busy(), _busy()])
+    client = LLMClient(engine(), transport, budget(), sleep=lambda _: None)
+    with pytest.raises(InfraUnavailable):
+        client.complete(tool_round_trip())
+    assert len(transport.sent) == 4
+
+
+def test_a_rejected_request_is_not_retried(budget: BudgetFactory) -> None:
+    transport = FakeTransport(
+        [TransportError("HTTP 400: bad tool schema", retryable=False, status=400)]
+    )
+    client = LLMClient(engine(), transport, budget(), sleep=lambda _: None)
+    with pytest.raises(RequestRejected):
+        client.complete(tool_round_trip())
+    assert len(transport.sent) == 1
+
+
+def test_response_keeps_payload_raw_body_and_served_provider(
+    budget: BudgetFactory,
+) -> None:
+    transport = FakeTransport([REPLY])
+    response = LLMClient(engine(), transport, budget()).complete(tool_round_trip())
+    assert transport.sent[0][0] == "/chat/completions"
+    assert response.request == transport.sent[0][1]
+    assert response.raw_response == REPLY
+    assert response.served_by == "Vendor"
+    assert response.estimated_input_tokens > 0
+
+
+def test_make_transport_reads_the_key_from_the_environment_only() -> None:
+    with pytest.raises(MissingCredential, match="OPENROUTER_API_KEY"):
+        make_transport(engine(), environ={})
+    fake_key = "sk-or-v1-" + "0" * 64
+    assert isinstance(
+        make_transport(engine(), environ={"OPENROUTER_API_KEY": fake_key}), OpenAITransport
+    )
+    haiku = engine(
+        adapter="anthropic",
+        provider="anthropic",
+        base_url=None,
+        api_key_env="ANTHROPIC_API_KEY",
+        openrouter_provider_order=(),
+    )
+    assert isinstance(make_transport(haiku, environ={"ANTHROPIC_API_KEY": "k"}), AnthropicTransport)

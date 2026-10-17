@@ -1,0 +1,74 @@
+"""GRD-3: spend ceilings live outside the model; at a ceiling the run stops loudly, before the
+paid call is sent."""
+
+from decimal import Decimal
+
+import pytest
+from support.llm import BudgetFactory, FakeTransport, engine, tool_round_trip
+
+from medivade.llm.client import LLMClient
+from medivade.llm.errors import BudgetExceeded
+from medivade.llm.types import JsonObject
+
+REPLY: JsonObject = {
+    "model": "vendor/model",
+    "choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": "ok"}}],
+    "usage": {"prompt_tokens": 1000, "completion_tokens": 100},
+}
+
+
+def test_a_call_that_could_pass_the_ceiling_is_never_sent(
+    budget: BudgetFactory,
+) -> None:
+    expensive = engine(price_in_per_mtok="1000", price_out_per_mtok="1000")
+    transport = FakeTransport([REPLY])
+    client = LLMClient(expensive, transport, budget(total="0.10", openrouter="0.10"))
+    with pytest.raises(BudgetExceeded):
+        client.complete(tool_round_trip())
+    assert transport.sent == []
+
+
+def test_actual_cost_is_recorded_and_counts_against_the_next_call(
+    budget: BudgetFactory,
+) -> None:
+    guard = budget(total="1.00", openrouter="1.00")
+    client = LLMClient(engine(), FakeTransport([REPLY]), guard)
+    response = client.complete(tool_round_trip())
+    # 1000 input tokens at $1/MTok + 100 output tokens at $2/MTok.
+    assert response.cost_usd == Decimal("0.0012")
+    assert guard.spent_usd("openrouter") == Decimal("0.0012")
+    with pytest.raises(BudgetExceeded):
+        guard.check("openrouter", Decimal("0.9990"))
+
+
+def test_the_provider_ceiling_binds_below_the_total(budget: BudgetFactory) -> None:
+    guard = budget(total="5.00", openrouter="0.10")
+    with pytest.raises(BudgetExceeded, match="openrouter would reach"):
+        guard.check("openrouter", Decimal("0.11"))
+    guard.check("openrouter", Decimal("0.10"))
+
+
+def test_a_provider_without_a_ceiling_is_refused(budget: BudgetFactory) -> None:
+    guard = budget(total="5.00", anthropic="5.00")
+    with pytest.raises(BudgetExceeded, match="no ceiling for openrouter"):
+        guard.check("openrouter", Decimal(0))
+
+
+def test_the_total_ceiling_binds_across_providers(budget: BudgetFactory) -> None:
+    guard = budget(total="1.00", openrouter="1.00", anthropic="1.00")
+    guard.record("haiku", "anthropic", Decimal("0.80"))
+    with pytest.raises(BudgetExceeded, match="total"):
+        guard.check("openrouter", Decimal("0.30"))
+
+
+def test_a_higher_reported_cost_wins_over_the_price_table(
+    budget: BudgetFactory,
+) -> None:
+    reply: JsonObject = {
+        **REPLY,
+        "usage": {"prompt_tokens": 1000, "completion_tokens": 100, "cost": 0.5},
+    }
+    guard = budget(total="1.00", openrouter="1.00")
+    response = LLMClient(engine(), FakeTransport([reply]), guard).complete(tool_round_trip())
+    assert response.cost_usd == Decimal("0.5")
+    assert guard.spent_usd() == Decimal("0.5")

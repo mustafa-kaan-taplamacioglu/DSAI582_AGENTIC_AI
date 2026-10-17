@@ -1,0 +1,48 @@
+"""AGT-5: annual cost rate (YMO) by the internal-rate-of-return formula of Regulation 29363,
+Ek-1, with equal months."""
+
+from decimal import Decimal
+
+import pytest
+
+from medivade.finance import annual_cost_rate
+
+
+def test_is_bankasi_example_gives_13_75_percent() -> None:
+    # 10,000 TL loan, 12 x 888.49 TL, 50 TL fee deducted up front.
+    rate = annual_cost_rate(
+        net_disbursed=1_000_000 - 5_000, payments=[(m, 88_849) for m in range(1, 13)]
+    )
+    assert abs(rate - Decimal("0.1375")) < Decimal("0.00005")
+
+
+def test_fee_raises_the_rate_above_the_contract_rate() -> None:
+    no_fee = annual_cost_rate(net_disbursed=1_000_000, payments=[(m, 88_849) for m in range(1, 13)])
+    with_fee = annual_cost_rate(net_disbursed=995_000, payments=[(m, 88_849) for m in range(1, 13)])
+    # 1% a month compounds to 12.68% a year.
+    assert abs(no_fee - Decimal("0.126825")) < Decimal("0.00001")
+    assert with_fee > no_fee
+
+
+def test_payments_equal_to_the_amount_lent_give_zero() -> None:
+    rate = annual_cost_rate(net_disbursed=120_000, payments=[(m, 10_000) for m in range(1, 13)])
+    assert abs(rate) < Decimal("1e-12")
+
+
+@pytest.mark.parametrize(
+    ("net_disbursed", "payments"),
+    [
+        (0, [(1, 100)]),
+        (-100, [(1, 100)]),
+        (100, []),
+        (100, [(0, 100)]),
+        (100, [(2, 50), (1, 50)]),
+        (100, [(1, 50), (1, 50)]),
+        (100, [(1, -50)]),
+    ],
+)
+def test_malformed_cash_flows_are_rejected(
+    net_disbursed: int, payments: list[tuple[int, int]]
+) -> None:
+    with pytest.raises(ValueError):
+        annual_cost_rate(net_disbursed=net_disbursed, payments=payments)

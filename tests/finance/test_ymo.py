@@ -16,6 +16,17 @@ def test_is_bankasi_example_gives_13_75_percent() -> None:
     assert abs(rate - Decimal("0.1375")) < Decimal("0.00005")
 
 
+def test_regulation_ek1_example_matches_the_official_rate() -> None:
+    # RG 22.05.2015 No. 29363, Ek-1: "Efektif Faiz Oranı (X) = Yıllık % 16,48698695". The
+    # example rounds each discounted payment to the kuruş before summing (its Note 1), so its X
+    # solves the rounded equation: at that X the unrounded present value is 10,000.00997 TL.
+    # We solve the unrounded equation and get 16.4872077%; both are 16.487% to three decimals.
+    payments = [(m, 89_975) for m in range(1, 12)] + [(12, 89_981)]
+    rate = annual_cost_rate(net_disbursed=1_000_000 - 5_000, payments=payments)
+    assert abs(rate - Decimal("0.1648698695")) < Decimal("0.000005")
+    assert abs(rate - Decimal("0.164872077")) < Decimal("0.000000001")
+
+
 def test_fee_raises_the_rate_above_the_contract_rate() -> None:
     no_fee = annual_cost_rate(net_disbursed=1_000_000, payments=[(m, 88_849) for m in range(1, 13)])
     with_fee = annual_cost_rate(net_disbursed=995_000, payments=[(m, 88_849) for m in range(1, 13)])

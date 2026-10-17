@@ -7,16 +7,14 @@ each provider's wire format.
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, TypeAdapter, model_validator
+from pydantic import Field, JsonValue, TypeAdapter, model_validator
+
+from medivade.domain.base import Frozen
 
 type JsonObject = dict[str, JsonValue]
 JSON_OBJECT: TypeAdapter[JsonObject] = TypeAdapter(JsonObject)
 
 type StopReason = Literal["end", "tool_use", "max_tokens", "refusal", "other"]
-
-
-class Frozen(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
 
 class ToolSpec(Frozen):

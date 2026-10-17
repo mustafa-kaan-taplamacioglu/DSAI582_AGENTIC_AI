@@ -13,8 +13,8 @@ from pathlib import Path
 
 from pydantic import Field
 
+from medivade.domain.base import Frozen
 from medivade.llm.errors import BudgetExceeded
-from medivade.llm.types import Frozen
 
 
 class BudgetConfig(Frozen):

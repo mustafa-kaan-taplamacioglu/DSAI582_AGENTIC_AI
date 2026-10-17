@@ -11,7 +11,8 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
-from medivade.llm.types import Frozen, Usage
+from medivade.domain.base import Frozen
+from medivade.llm.types import Usage
 
 MAX_REQUEST_TOKENS = 60_000
 """Per-request input ceiling for every engine (D5). Below Haiku's long-prompt price tier."""

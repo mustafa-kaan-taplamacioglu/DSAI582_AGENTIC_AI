@@ -17,8 +17,11 @@ _Where this project stands. CLAUDE.md holds how it works._
     Pi proxy with token/Host/JSON checks (step 5, code); Turkish smoke scorer (step 8, scorer).
   - Pi 1.3.0 is installed in `tools/pi/` (approved 2026-10-18, `--ignore-scripts`);
     `spikes/pi_spike.py` passed a keyless dry run (Pi -> proxy -> MCP tool declared).
-  - waiting: the engine, Pi and Turkish smoke runs need `.env` keys; rules (step 6) and the
-    literature search (step 9) wait for the background agents;
+  - fact-check (step 6) in `data/rules/FACTCHECK.md` and literature search (step 9) in
+    `paper/litsearch.md`, both committed; the finance code reproduces Regulation 29363 Ek-1
+    to the kuruş, with KKDF and BSMV.
+  - waiting: the engine, Pi and Turkish smoke runs need `.env` keys; `financing.toml` waits
+    for Kaan's two rule decisions (see Open questions);
     Synthea (step 10) needs its install and disk; budget stage 1 (step 11) follows the spike.
 - **Course timing:** the course is in week 3–4, and the week-14 demo is about 10 weeks away. Kaan
   works solo, at 24 h a week or more.
@@ -39,6 +42,10 @@ _Where this project stands. CLAUDE.md holds how it works._
   background research agents from day 1.
 
 ## Open questions
+- **Rules decisions for Kaan (FACTCHECK.md, notes B and D):**
+  - the in-house maximum term, now that RG 33401 (15.10.2026) repealed the 12-month retail cap
+    and no Ministry decision exists yet;
+  - whether medicines on card instalments count as "sağlık ürünü" (9 months under BDDK 8198).
 - **Proposed SA-8 (MOD-4), needs Kaan's yes:** the Pi invocation found in the W1 dry run differs
   from the spec. It adds `--exclude-tools list_mcp_resources,list_mcp_resource_templates,
   read_mcp_resource`, `--offline`, `--no-approve`, `--thinking off`, `--no-prompt-templates` and
@@ -95,6 +102,20 @@ fails at least one test.
 - A background security review found the proxy unauthenticated (CSRF / DNS rebinding could
   spend API credit). It was fixed in `c3ada57`: a bearer token, a local Host header and JSON
   are now required.
+
+**Fact-check findings**
+- **BDDK 11152** binds finance companies too, read from the primary text.
+- **The health card cap is 9 months**, from BDDK 8198. The "12 months" figure came from a
+  secondary source and does not hold.
+- **RG 33401** removed the retail 12-month cap and gave the Ministry of Trade the power to set
+  instalment terms.
+- **KKDF 15% / BSMV 10%** come from secondary sources only.
+- **bddk.org.tr** omits its intermediate certificate. Completing the chain from the AIA URL,
+  verified against the system roots, reaches it without turning TLS verification off.
+- **The Ek-1 official rate** (16.48698695%) rounds the discounted terms. The unrounded root is
+  16.4872077%.
+- **The Kim et al. "17.2×" figure** came from search snippets and is not in the paper's
+  abstract.
 
 **Pi findings**
 - Install telemetry is on by default (`enableInstallTelemetry`), so every Pi run sets

@@ -4,45 +4,40 @@ _Where this project stands. CLAUDE.md holds how it works._
 ## Now
 - **The final project is Medivade**: a multi-agent planner that makes personalised healthcare
   payment plans in Turkey. It is a research prototype on synthetic data, with no real lending.
-- **Approved and committed 2026-10-17:**
-  - `intent/personalized-health-financing.md` (with amendment A1);
-  - `spec/personalized-health-financing.md`.
+- **The work-loop artifacts are all approved and committed:**
+  - `intent/personalized-health-financing.md` (with A1), 2026-10-17;
+  - `spec/personalized-health-financing.md`, 2026-10-17, amended 2026-10-18 by SA-1 to SA-7
+    (`42b5939`);
+  - `plan/personalized-health-financing.md`, 2026-10-18 (`398c82e`). It is the week-by-week
+    source of truth: W1 starts 2026-10-19, W10 ends 2026-12-27, and W7 is the buffer.
 - **No code yet.**
-- **Course timing:** the course is in week 3–4. The week-14 demo is about 10 weeks away. Kaan
+- **Course timing:** the course is in week 3–4, and the week-14 demo is about 10 weeks away. Kaan
   works solo, at 24 h a week or more.
-- **Blocker for W1:** the M2 MacBook Air had only 3.2 GB of free disk on 2026-10-17. W1 needs at
-  least 20–25 GB (spec D6).
+- **Disk:** 13 GB free on 2026-10-18 (`df -h /`), up from 3.2 GB; W1 needs 20–25 GB. Cloud-only W1
+  steps run first; Ollama, LendingClub and Synthea wait for the space.
 
 ## Next
-- [ ] **Plan stage.** Enter plan mode and write `plan/personalized-health-financing.md` from the
-  spec, using the sdlc-artifacts template: Files that change · Order of work (W1–W10) · Risks ·
-  Proof per requirement.
-  - Order of work: S before P (D3). `freeze-v1` at the end of W3; `prompts-v1` and the caps at
-    the end of W5.
-  - Kaan asked for this ("plan moduna geç") just before compacting.
-- [ ] **Kaan frees at least 20–25 GB of disk** before the W1 installs. Claude may list the
-  largest folders, read-only.
-- [ ] **W1, after the plan is approved:**
-  - Fact-check every rules parameter against primary text into `data/rules/FACTCHECK.md`. Open
-    points: whether BDDK 11152 binds finance companies, the card cap for health services (9 or
-    12), medicines on card instalments, KKDF/BSMV in the YMO.
-  - A recorded literature search for the research gap.
-  - **Spikes:**
-    - CP-SAT gate: under 1 s;
-    - Hao on 3 hand-made tasks;
-    - cost per call for each engine;
-    - Pi through the LLM proxy on all 7 engines;
-    - whether thinking turns off for MiMo, Qwen3.8-Flash and DeepSeek;
-    - the Turkish smoke test on 3–5 hand-written items.
-  - **Installs, each with Kaan's yes:** the uv project, Ollama with `qwen3.5:4b`, Pi 1.3.0.
-  - `budget.spike.toml` with a $5 ceiling.
+- [ ] **Kaan's actions before W1** (from the plan's "Before W1" list):
+  - free disk to 20–25 GB;
+  - say yes to each install: `uv sync`, Ollama with `qwen3.5:4b`, Pi 1.3.0, the Synthea jar;
+  - put the three API keys in `.env`, with credit for the $5 spike;
+  - download LendingClub into `data/raw/` (Kaggle login);
+  - ask the instructor the W1 questions, including the demo date;
+  - pick a repo backup.
+- [ ] **W1 steps 1–11 of the plan.** Steps 6 (rules fact-check) and 9 (literature search) run as
+  background research agents from day 1.
 
 ## Open questions
 - **For the instructor (Kaan asks in W1):** is a self-built task set acceptable; is a
   re-implemented Hao baseline acceptable; is the design shift from the feasibility report
-  acceptable; what is the IEEE page limit?
-- **Budget per account** (Anthropic, OpenAI, OpenRouter; RunPod only if the M2 is too slow):
-  Kaan approves after the W1 measurement. The total estimate is about $35–50.
+  acceptable; what is the IEEE page limit; what is the demo date?
+- **Budget per account** (Anthropic, OpenAI, OpenRouter; RunPod only if the M2 is too slow),
+  approved in two stages: dev runs and the paraphrase after W1; the scored runs at `prompts-v1`.
+  The total estimate is about $35–50.
+- **Repo backup:** there is no remote and no backup. An external disk keeps the code local; a
+  private remote sends it off the machine and needs Kaan's yes.
+- **A second Claude session in its own worktree** for prompt-free code in W2–W4: Kaan decides at
+  the end of W1.
 - **Clinical modifiers:** are they plausible? Kaan, by W2.
 - **About 30 blind requests from classmates:** Kaan, by W3.
 - **Factual mentions of Cherry Technologies:** they are kept as US-market references in the old
@@ -59,6 +54,35 @@ _Where this project stands. CLAUDE.md holds how it works._
 ---
 
 ## Log
+
+### 2026-10-18 — Build plan approved; spec amended (SA-1 to SA-7)
+**Did** Wrote `plan/personalized-health-financing.md` in plan mode. Kaan approved it, and the
+spec amendments it needed were applied first (`42b5939`, then `398c82e`).
+
+**Why** A fresh-context Plan agent stress-tested my first draft. I checked each finding against
+the spec text, and these held:
+- the D4 p90 cap contradicts EVL-10's ≥ 95% delivery (SA-2);
+- EVL-3 would freeze `cli.py` at W3, and `ui/` and `stats/` at W5, which would block the W7–W8
+  work (SA-1);
+- the DAT-4 de-scope arithmetic did not add up (SA-3);
+- the envelope table cannot cite a law (SA-4);
+- the DAT-7 AUC floor had no fallback (SA-5);
+- no LaTeX toolchain is installed (SA-6);
+- the spec never defines the difficulty levels or "injected issue". These go into
+  `data/tasks/DESIGN.md` in W2, and Kaan approves it.
+
+The agent's other schedule points were also adopted:
+- underwriting moves to W2, because of ORC-1's W2 oracle gate;
+- the Hao spike and the sandbox move to early W2;
+- the Synthea spike stays in W1;
+- the replay UI moves to W6;
+- the paper starts in W6.
+
+**Riskiest step** W5 → `prompts-v1`: six arms, seven engines and the cap sweep in one week. The
+early warning is P and S on 5 dev tasks on all 7 engines by the end of W4.
+
+**Stopped at** The plan is committed. W1 is waiting on Kaan's "Before W1" actions, starting with
+Kaan's yes for `uv sync`.
 
 ### 2026-10-17 — Medivade intent, A1 and spec approved; project renamed
 **Did**

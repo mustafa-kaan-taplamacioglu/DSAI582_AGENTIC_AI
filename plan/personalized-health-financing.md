@@ -412,7 +412,7 @@ Each step ends in the check named in it.
     run first.
 12. **Data loss.** One laptop, no remote, no backup.
     - Kaan picks a backup: an external disk, or a private remote. A remote sends the code off
-      the machine, so it needs his yes.
+      the machine, so it needs Kaan's yes.
 13. **Budget overrun.** The ceilings are in code (GRD-3), and the budget is approved in two
     stages.
 14. **Untyped libraries.** Caught on W1 day 1, by `mypy --strict` over the imports.

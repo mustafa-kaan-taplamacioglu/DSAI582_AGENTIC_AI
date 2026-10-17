@@ -1,0 +1,402 @@
+[
+  {
+    "title": "Clinical calculator agent with a parameter verifier",
+    "star": true,
+    "tags": [
+      "Wk 4–5 · Tool use",
+      "Healthcare",
+      "Local ≤8B OK",
+      "Setup: light",
+      "Risk: low"
+    ],
+    "problem": "Input: a patient note and a question asking for a clinical score (e.g. CHA₂DS₂-VASc); output: its value. Closest work: MedCalc-Bench (Khandekar et al., NeurIPS 2024 D&B) reports zero/one-shot LLM baselines. RQ: does a tool-calling agent with a verifier beat these and LLM-written code on the same model, and which errors remain?",
+    "planning": "Plan-then-act in three steps: (1) choose the calculator among the benchmark's 55; (2) read its required parameters; (3) extract each parameter with a quoted evidence span from the note, then compute.",
+    "tools": "select_calculator(question) over the catalogue; get_signature(calc); compute(calc, params) wrapping the benchmark's reference Python code; convert_units(value, from, to).",
+    "feedback": "A verifier flags missing parameters, implausible units, out-of-range values (e.g. age, creatinine) and evidence spans not found in the note; each flag triggers a targeted re-extraction of that parameter. Stop when the verifier passes or after 3 rounds, then answer.",
+    "evaluation": "MedCalc-Bench Verified test split (1,100 notes; the maintainers' latest release), stratified 500-note subset, fixed seed. Metric: the benchmark's accuracy rule (exact for rule-based scores, tolerance range for equations), overall and per calculator type; 95% bootstrap CI; McNemar test against the best baseline.",
+    "baselines": "Zero-shot direct answer and one-shot CoT (the paper's settings); LLM writes and runs its own code without calculator tools. Ablations: agent without the verifier; agent without the compute tool (LLM does the arithmetic).",
+    "paper": "Formulate as structured extraction + deterministic computation. Report: main table (all arms), accuracy per calculator type, accuracy vs verifier rounds, error taxonomy (wrong calculator, missing parameter, unit, extraction, arithmetic), cost ≈ 10k LLM calls. Limitation: research prototype, not for clinical use.",
+    "plan": "P1 load the Verified release, wrap the calculators, reproduce zero-shot on 100 notes (riskiest: matching the scoring rule) · P2 baselines · P3–4 agent + verifier · P5–6 full runs and ablations · P7 error analysis · P8–9 paper and demo.",
+    "risks": "Version drift (v1.0 is marked unreliable; v1.0–v1.2 are kept only for reproducibility) → pin the Verified release and its date. Calculator mis-selection → the agent chooses among the top-3 catalogue matches and the choice is logged. Slow local inference → measure throughput in P1."
+  },
+  {
+    "title": "Clinical-trial matching agent with criterion-level checks",
+    "star": false,
+    "tags": [
+      "Wk 4–5 · Retrieval",
+      "Healthcare / decision support",
+      "API needed",
+      "Setup: medium",
+      "Risk: medium"
+    ],
+    "problem": "Input: a patient summary; output: clinical trials ranked by eligibility. Closest work: TrialGPT (Jin et al., Nature Communications 2024) checks every criterion of every candidate with an LLM — accurate but costly. RQ: can an agent that orders criteria (exclusions first), stops early on a confident exclusion and reformulates its searches keep TrialGPT-level ranking quality with fewer LLM calls?",
+    "planning": "Extract patient facts → plan search queries (conditions, interventions, demographics) → retrieve candidates → per trial, plan the criterion order (hard exclusions first) → aggregate criterion verdicts into a score → rank.",
+    "tools": "search_trials(query, k): BM25 over the TREC trial corpus (ClinicalTrials.gov API v2 for the live demo); get_criteria(nct_id); check_criterion(patient, criterion) → eligible / excluded / unknown with quoted patient evidence; rank(scores).",
+    "feedback": "If few candidates look eligible, the agent reformulates its query. A verdict without a supporting patient sentence is re-checked once. Stop a trial at the first confident exclusion; stop a patient after the top-20 candidates or a fixed call budget.",
+    "evaluation": "TREC Clinical Trials 2021 (75 topics) for development, TREC 2022 (50 topics) as the held-out test, official relevance judgements. Metrics: NDCG@10, P@10, MRR, LLM calls per patient; bootstrap CI over topics; paired permutation test.",
+    "baselines": "BM25 alone; TrialGPT (official code, same LLM); LLM reranker without criterion split. Ablations: no early stopping (15 test topics); no query reformulation.",
+    "paper": "Formulate as eligibility-aware ranking under a call budget. Report: ranking metrics, NDCG@10-vs-calls Pareto plot, per-criterion agreement with TrialGPT, errors (negation, missing info read as exclusion, temporal criteria), cost ≈ 30–35k API calls (TrialGPT: 3 per trial). Synthetic patients; not for clinical use.",
+    "plan": "P1 download the corpus, build the BM25 index, reproduce BM25 scores (riskiest: corpus size and judgement format) · P2 TrialGPT on 10 topics · P3–5 agent · P6–7 final runs · P8 analysis · P9 paper.",
+    "risks": "Per-criterion calls are costly → early stopping and the top-20 cap. TrialGPT code assumes an OpenAI-style API → run every arm on the same model. Corpus too large for 16 GB → index judged trials only, stated in the paper."
+  },
+  {
+    "title": "Text-to-SQL agent with schema tools and an execution-repair loop",
+    "star": false,
+    "tags": [
+      "Wk 4–5 · Tool use / code",
+      "Data / decision support",
+      "Local ≤8B OK",
+      "Setup: light",
+      "Risk: low–med"
+    ],
+    "problem": "Input: a natural-language question, a SQLite database and BIRD's evidence hint; output: SQL whose result equals the gold result. Closest work: BIRD (Li et al., NeurIPS 2023 D&B); DIN-SQL (Pourreza & Rafiei, NeurIPS 2023) decomposes the question but gets no execution feedback. RQ: for ≤8B models, how much accuracy do schema-exploration tools and execution repair add, and how does it grow with the number of repair rounds?",
+    "planning": "Decompose the question into entities, filters, joins and aggregation → choose candidate tables with the schema tools → draft SQL → state the expected result shape (row count, type) before executing.",
+    "tools": "list_tables(); describe_table(t); sample_rows(t, k); distinct_values(column, pattern); execute_sql(query) on a read-only SQLite connection with a timeout.",
+    "feedback": "SQL errors, empty results, or a result that contradicts the expected shape (e.g. many rows for a 'how many' question) are returned with the message and the agent repairs the query. Stop when the checks pass or after 3 repair rounds.",
+    "evaluation": "BIRD Mini-Dev, 500 questions, SQLite (state the release used). Metric: execution accuracy with the official script, by difficulty level; bootstrap CI; McNemar test against the best baseline.",
+    "baselines": "Zero-shot single pass; few-shot CoT; DIN-SQL-style decomposition (published). Ablations: no schema tools; no repair loop; accuracy at 0/1/2/3 repair rounds.",
+    "paper": "Formulate as search over SQL programs with execution feedback. Report: accuracy by difficulty, accuracy-vs-rounds curve, error taxonomy (schema linking, join, value mismatch, aggregation, ignored evidence), cost ≈ 12k LLM calls.",
+    "plan": "P1 download the databases, run the official scorer on a zero-shot baseline (riskiest: environment) · P2 baselines · P3–4 tools and agent · P5–6 full runs and ablations · P7 error analysis · P8–9 paper.",
+    "risks": "Crowded field → the contribution is the small-model repair-budget analysis, not a new state of the art. Weak schema linking at 8B → sample_rows and distinct_values expose real values. Destructive SQL → read-only connection."
+  },
+  {
+    "title": "Financial numerical-reasoning agent with executable programs",
+    "star": false,
+    "tags": [
+      "Wk 4–5 · Tool use / code",
+      "Finance / decision support",
+      "Local ≤8B OK",
+      "Setup: light",
+      "Risk: low"
+    ],
+    "problem": "Input: an earnings-report excerpt (text + table) and a question; output: a number. Closest work: FinQA (Chen et al., EMNLP 2021) with the FinQANet retriever–generator (61.24% execution accuracy reported); Program of Thoughts (Chen et al., TMLR 2023) writes code in one pass. RQ: does an agent that retrieves the needed cells, writes Python, runs it and checks scale and sign beat single-pass PoT with the same model?",
+    "planning": "List the quantities the question needs → locate each in the table or text → write the formula as a calculation plan → generate code from the plan.",
+    "tools": "find_rows(keyword) over the table; search_text(query) over the report sentences; python_exec(code) in a sandboxed subprocess with a timeout; a scale helper for thousands/millions and percent vs percentage points.",
+    "feedback": "Execution errors, missing values or implausible outputs (wrong sign for 'decrease', a percentage above 1,000%) go back to the agent, which revises the plan or the code; where possible a second formula is computed as a cross-check. Stop when consistent or after 3 rounds.",
+    "evaluation": "FinQA test set (1,147 questions, labels public). Metric: official execution accuracy, by number of reasoning steps and by table-only vs table+text; bootstrap CI; McNemar test.",
+    "baselines": "FinQANet (published number); CoT direct answer; single-pass PoT. Ablations: no retrieval tools (whole excerpt in context); no verification loop.",
+    "paper": "Formulate as program synthesis grounded in retrieved evidence. Report: main table, accuracy by step count, error taxonomy (wrong cell, scale, percent vs points, sign, formula), cost ≈ 18k LLM calls.",
+    "plan": "P1 data, official evaluator and CoT baseline (riskiest: matching the evaluator's answer format) · P2 PoT baseline · P3–4 tools and agent · P5–6 full runs and ablations · P7 error analysis · P8–9 paper.",
+    "risks": "FinQANet's number comes from a fine-tuned model → every LLM arm also runs on the same model for a fair comparison. Answer-format mismatch → normalise only with the official script. Untrusted code → subprocess without network, with a time limit."
+  },
+  {
+    "title": "Agentic literature search with query reformulation and citation links",
+    "star": false,
+    "tags": [
+      "Wk 4–5 · Retrieval",
+      "Science / research support",
+      "Local ≤8B OK",
+      "Setup: light",
+      "Risk: low–med"
+    ],
+    "problem": "Input: a literature-search question (e.g. 'which paper proposed X for Y'); output: a ranked list of papers from a fixed corpus. Closest work: LitSearch (Ajith et al., EMNLP 2024) reports BM25, dense-retrieval and LLM-reranking baselines. RQ: does an agent that reformulates queries and follows citation links improve Recall@5 over dense retrieval + LLM reranking at an equal LLM-call budget?",
+    "planning": "Analyse the question → extract concepts, method names and constraints → plan several queries (keyword, paraphrase, method name) → after the first results, plan which hits to expand through their citations.",
+    "tools": "bm25_search(q, k); dense_search(q, k) with a local embedding model; get_paper(id) for title and abstract; citations(id) / references(id) from the Semantic Scholar API, cached locally.",
+    "feedback": "The agent judges the top candidates against the question; low confidence triggers a new query or a citation expansion. Stop when the top-5 list is unchanged for 2 rounds or the call budget is used.",
+    "evaluation": "LitSearch: 597 queries over 64,183 papers. Metrics: Recall@5, Recall@20, nDCG@10, split by the query types defined in the paper; bootstrap CI; paired test against the best baseline.",
+    "baselines": "BM25; dense retrieval; dense + LLM reranking (all from the paper, re-run with the same models). Ablations: no reformulation; no citation tool.",
+    "paper": "Formulate as budgeted sequential search. Report: recall table, recall-vs-budget curve, error taxonomy (vocabulary mismatch, over-broad query, citation drift), cost ≈ 15k LLM calls.",
+    "plan": "P1 build BM25 and dense indexes, reproduce the paper's BM25/dense numbers (riskiest step) · P2 reranking baseline · P3–4 agent and citation tool · P5–6 runs and ablations · P7 analysis · P8–9 paper.",
+    "risks": "Semantic Scholar rate limits → look up only the hits the agent expands (≈10 per query), cached, with an API key. Dense index memory on 16 GB → small embedding model, float16 vectors. The LLM may already know famous papers → report results by publication year."
+  },
+  {
+    "title": "Scientific claim-verification agent with an evidence-sufficiency loop",
+    "star": false,
+    "tags": [
+      "Wk 4–5 · Retrieval & grounding",
+      "Biomedical science",
+      "Local ≤8B OK",
+      "Setup: light",
+      "Risk: low"
+    ],
+    "problem": "Input: a scientific claim; output: SUPPORTS / REFUTES / not enough information, with the abstract sentences that justify it. Closest work: SciFact (Wadden et al., EMNLP 2020) with its VeriSci baseline; MultiVerS (Wadden et al., Findings NAACL 2022). RQ: does decomposing the claim and re-querying until each part has evidence improve label and rationale F1 over single-pass RAG with the same model?",
+    "planning": "Decompose the claim into atomic parts (population, intervention, outcome, direction of effect) → plan one query per part → aggregate the per-part verdicts into a label.",
+    "tools": "bm25_search(q, k) and dense_search(q, k) over the 5,183-abstract corpus; read_abstract(id) returning numbered sentences; cite(id, sentence_ids) to record rationales.",
+    "feedback": "Each part is marked supported, refuted or unknown with sentence ids. Unknown parts trigger a new query; conflicting evidence triggers a re-read. Stop when every part is resolved or after 3 rounds; otherwise abstain (not enough information).",
+    "evaluation": "SciFact dev set (300 claims; test labels are not released). Metrics: the official abstract-level and sentence-level label + rationale F1; bootstrap CI; paired test against the best baseline.",
+    "baselines": "VeriSci (official release); MultiVerS (published model); single-pass RAG with the same LLM. Ablations: no decomposition; no re-query loop.",
+    "paper": "Formulate as evidence retrieval + entailment. Report: F1 table, precision–recall of abstention, error taxonomy (retrieval miss, direction reversal, population mismatch, over-abstention), cost ≈ 8k LLM calls.",
+    "plan": "P1 data, official scorer, single-pass RAG baseline (riskiest: running the released VeriSci/MultiVerS models on a Mac) · P2 published baselines · P3–4 agent · P5–6 runs and ablations · P7 analysis · P8–9 paper.",
+    "risks": "Only 300 dev claims → wide CIs; report paired tests. Released baselines may expect a GPU → CPU/MPS inference is slow but feasible for 300 claims; otherwise cite the published dev numbers. Licence differs by copy (GitHub: CC BY 4.0 claims, ODC-By abstracts; HF card: CC BY-NC) → use the GitHub release."
+  },
+  {
+    "title": "Which memory helps a small agent most? Experience memory on ALFWorld",
+    "star": false,
+    "tags": [
+      "Wk 6–7 · Reasoning & memory",
+      "Embodied text environment",
+      "Local ≤8B OK",
+      "Setup: medium",
+      "Risk: medium"
+    ],
+    "problem": "Input: a household goal in a text world (e.g. 'put a clean mug in the coffee machine'); output: an action sequence that reaches it. Closest work: ReAct (Yao et al., ICLR 2023), Reflexion (Shinn et al., NeurIPS 2023), ExpeL (Zhao et al., AAAI 2024). RQ: for a ≤8B model, which memory — verbal reflections, extracted insights or retrieved successful trajectories — gives the largest success gain per token?",
+    "planning": "At episode start the agent writes a sub-goal plan (find → take → transform → place), then acts ReAct-style and re-plans when a sub-goal fails.",
+    "tools": "Environment actions as tool calls (go to, open, take, put, clean, heat, cool, use); memory_search(task) over a trajectory and insight store; memory_write(note) after each episode.",
+    "feedback": "Every action returns an environment observation, and each episode ends in success or failure. After a failure the agent writes a reflection and retries (at most 2 retries). Stop on success or at 50 steps per trial.",
+    "evaluation": "ALFWorld's 134 unseen evaluation games (6 task types). Metrics: success rate overall and per type, steps to success, tokens; bootstrap CI over games; 3 sampling runs (temperature 0.7) on a 40-game subset to measure run-to-run variance.",
+    "baselines": "ReAct without memory; Reflexion; ExpeL-style insight extraction (all published). Ablations: trajectory retrieval without insights; memory capped at k items.",
+    "paper": "Formulate as a POMDP with external memory. Report: success table, success vs memory size, per-type breakdown, error taxonomy (navigation loops, wrong object, skipped transformation), cost ≈ 50–65k LLM calls with long contexts (the heaviest local run of the 20).",
+    "plan": "P1 install ALFWorld and run ReAct on 10 games (riskiest: Apple Silicon setup) · P2 Reflexion and ExpeL baselines · P3–4 memory designs · P5–7 full runs (overnight) · P8 analysis · P9 paper.",
+    "risks": "The README asks Apple Silicon users for an osx-64 (Rosetta) environment → fall back to a Linux Docker container. Slow long-context inference → cap the history window, measure throughput in P1, fall back to a stratified 60-game subset. Crowded area → the per-token comparison at 8B is the contribution."
+  },
+  {
+    "title": "Long-term conversational memory agent with time-aware retrieval",
+    "star": false,
+    "tags": [
+      "Wk 6–7 · Memory & context",
+      "Personal assistant",
+      "Local ≤8B OK + API for full-context arm",
+      "Setup: light",
+      "Risk: medium"
+    ],
+    "problem": "Input: a long multi-session chat history and a question about it; output: the answer or an abstention (types: extraction, multi-session, temporal, knowledge update, abstention). Closest work: LongMemEval (Wu et al., ICLR 2025) with session-level RAG and time-aware query expansion; LoCoMo (Maharana et al., ACL 2024). RQ: do structured, timestamped memories written while reading, plus a query plan, beat full-context reading and session-RAG on temporal and knowledge-update questions?",
+    "planning": "At question time: classify the question type → plan the time range, the entities and whether the latest value is needed → issue memory queries → compose an answer or abstain.",
+    "tools": "memory_write(fact, entity, timestamp) during ingestion; memory_search(query, time_range); memory_update(id, value) for changed facts; date_calc(a, b) in Python.",
+    "feedback": "Retrieved facts are checked for conflicts (older vs newer value) and for coverage of the asked time range; a gap triggers a re-query with a wider range. Stop when the answer is supported by retrieved facts, or abstain after 3 rounds.",
+    "evaluation": "LongMemEval (state the release; a cleaned version exists), stratified 200 of 500 questions. Metric: accuracy per question type with the official LLM-judge protocol, judge agreement checked on 50 hand-labelled answers; bootstrap CI.",
+    "baselines": "Full-context reading (the legend's strong model); session-level RAG from the paper; turn-level RAG. Ablations: raw chunks instead of structured memories; no temporal planning.",
+    "paper": "Formulate as QA over an evolving memory store. Report: accuracy per type, memory size vs accuracy, error taxonomy (stale value, date arithmetic, missed session, false abstention), cost ≈ 13k local calls (≈23M prompt tokens, run overnight) + 200 long-context API calls + judge calls.",
+    "plan": "P1 load data, run session-RAG and the judge on 50 questions (riskiest: judge cost and agreement) · P2 full-context baseline · P3–5 memory agent · P6–7 runs and ablations · P8 analysis · P9 paper.",
+    "risks": "The official judge is GPT-4o → the legend's API model judges only if it matches hand labels on ≥90% of 50 items. Ingestion is the main cost → one extraction call per session, cached. Full-context arm needs a long-context API model → only 200 calls."
+  },
+  {
+    "title": "Hierarchical multi-agent medical QA with retrieval-equipped specialists",
+    "star": false,
+    "tags": [
+      "Wk 8–9 · Multi-agent",
+      "Healthcare",
+      "Local ≤8B OK (slow)",
+      "Setup: medium",
+      "Risk: medium"
+    ],
+    "problem": "Input: a medical multiple-choice question; output: the chosen option with cited evidence. Closest work: MDAgents (Kim et al., NeurIPS 2024) adapts the team structure to question difficulty; i-MedRAG (Xiong et al., PSB 2025) iterates retrieval with a single agent; MedRAG/MIRAGE (Xiong et al., Findings ACL 2024). RQ: does sending hard questions to a team of retrieval-equipped specialists beat both, at an equal LLM-call budget?",
+    "planning": "A router rates difficulty. Easy → one agent with one retrieval. Hard → recruit 2–3 specialist roles; each plans its own follow-up queries; a moderator collects the answers and their evidence.",
+    "tools": "search_textbooks(q) and search_statpearls(q) over the MedRAG corpora (local BM25 index); pubmed_search(q) via NCBI E-utilities (optional); vote(answers) for the moderator.",
+    "feedback": "The moderator checks agreement and whether each answer cites retrieved evidence. On disagreement the conflicting evidence is shared and the specialists answer again. Stop at consensus or after 2 rounds; otherwise majority vote.",
+    "evaluation": "From MIRAGE: MedQA-US (500 of 1,273 test questions, stratified) and PubMedQA* (200 of 500). Metrics: accuracy, LLM calls per question; bootstrap CI; McNemar test.",
+    "baselines": "CoT single agent; MedRAG single retrieval; i-MedRAG; MDAgents (official code, same model). Ablations: no router (always the team); team without retrieval.",
+    "paper": "Formulate as budgeted collaborative decision-making. Report: accuracy-vs-calls Pareto plot, router confusion matrix, evidence-citation rate, error taxonomy (retrieval miss, team herding, moderator override), cost ≈ 30k LLM calls. Not for clinical use.",
+    "plan": "P1 build BM25 over Textbooks + StatPearls, run CoT and MedRAG on 50 questions (riskiest: building the StatPearls corpus) · P2 i-MedRAG and MDAgents · P3–5 hierarchical team · P6–7 runs · P8 analysis · P9 paper.",
+    "risks": "The PubMed corpus (≈24M snippets) is too large for 16 GB → Textbooks + StatPearls only. StatPearls must be built by the user → Textbooks-only fallback. Compute → the subsets above, widened if throughput allows."
+  },
+  {
+    "title": "Multi-agent supply chain: tool-using LLM tiers in the Beer Game",
+    "star": false,
+    "tags": [
+      "Wk 8–9 · Multi-agent coordination",
+      "Operations / automation",
+      "Local ≤8B OK",
+      "Setup: light",
+      "Risk: medium"
+    ],
+    "problem": "Four agents (retailer, wholesaler, distributor, factory) each choose a weekly order from local information; objective: minimise total holding + backlog cost over 36 weeks. Closest work: the Beer Game (Sterman, Management Science 1989), where humans create the bullwhip effect; GenAI agents in the MIT Beer Game (Long et al., 2026, arXiv). RQ: do forecasting and what-if tools plus a message channel lower cost and bullwhip compared with tool-less LLM agents and classical policies?",
+    "planning": "Each tier plans every week: forecast demand → simulate candidate order quantities → pick the order that keeps projected inventory near target → optionally post its intent to neighbours.",
+    "tools": "forecast(history) with exponential smoothing in Python; what_if(order, horizon) running the simulator forward; send_message(to, text) / read_messages().",
+    "feedback": "Each week the simulator returns realised demand, inventory, backlog and cost; agents revise forecasts and orders. The episode stops at week 36.",
+    "evaluation": "Self-built simulator following Sterman's rules, unit-tested against the known behaviour of the base-stock policy; 4 demand scenarios (classic step, random, seasonal, shock), each run with 3 seeds of ±10% demand noise. Metrics: total cost, bullwhip ratio (variance of orders / variance of demand); CI over seeds.",
+    "baselines": "Base-stock (order-up-to) policy; Sterman's anchoring-and-adjustment heuristic; decentralised LLM agents without tools; one centralised LLM controlling all tiers. Ablations: no messages; no what-if tool.",
+    "paper": "Formulate as decentralised, partially observed control. Report: cost and bullwhip per scenario, order trajectories, analysis of the messages, failure modes (over-ordering, panic after shocks, ignored backlog), cost ≈ 16k short LLM calls. Limitation: a stylised game, not a real supply chain.",
+    "plan": "P1 simulator + base-stock and Sterman baselines + unit tests (riskiest: simulator correctness) · P2 tool-less LLM agents · P3–4 tools and messages · P5–6 runs · P7 analysis · P8–9 paper.",
+    "risks": "No standard benchmark → release the simulator and its tests against classical policies. LLM agents may lose to base-stock → a valid finding; discuss where they help (shocks, communication). Prior LLM Beer Game papers → cite them and position the tool and communication ablation."
+  },
+  {
+    "title": "Planner–coder–tester team for code generation with small local models",
+    "star": false,
+    "tags": [
+      "Wk 8–9 · Multi-agent / code execution",
+      "Software engineering",
+      "Local ≤8B OK",
+      "Setup: light",
+      "Risk: medium"
+    ],
+    "problem": "Input: a programming problem statement; output: a program that passes hidden tests. Closest work: Self-Debugging (Chen et al., ICLR 2024) uses execution feedback with one agent; MapCoder (Islam et al., ACL 2024) uses four agents. RQ: does a role-separated team with self-generated tests raise pass@1 for ≤8B models on problems released after the model's training cutoff, and at what call cost?",
+    "planning": "The planner restates the problem, lists edge cases and writes an algorithm plan → the coder implements it → the tester writes input/output tests from the statement and the edge-case list.",
+    "tools": "run_code(program, input) in a sandboxed subprocess with time and memory limits; run_tests(program, tests); the public example tests from the problem statement.",
+    "feedback": "Failing tests (expected vs actual output) go back to the coder; repeated failure on the same test sends the task back to the planner for a new algorithm. Stop when all public and generated tests pass or after 4 rounds.",
+    "evaluation": "LiveCodeBench (Jain et al., ICLR 2025): the ≈340 problems added in release_v5–v6 (Oct 2024–Apr 2025), all newer than the model. Metric: pass@1 on hidden tests, by difficulty; bootstrap CI; McNemar test.",
+    "baselines": "Single-shot generation; Self-Debugging; MapCoder (official code, same model). Ablations: no tester agent (public examples only); no planner.",
+    "paper": "Formulate as program search with test feedback. Report: pass@1 table, pass@1 vs rounds, false-pass rate of generated tests, error taxonomy (wrong algorithm, edge case, time limit, I/O format), cost ≈ 14k LLM calls.",
+    "plan": "P1 load the release_v5–v6 problems, run the official evaluator on single-shot (riskiest: a clean date window) · P2 Self-Debugging and MapCoder · P3–4 team · P5–6 runs · P7 analysis · P8–9 paper.",
+    "risks": "Contamination → model pinned to Qwen2.5-Coder-7B-Instruct (released 2024-09), not the newer legend default. MapCoder's repo is unmaintained → pin a commit. Wrong generated tests mislead the coder → measure and report the false-test rate. A 7B coder may score low on recent problems → report by difficulty; easy/medium carry the signal. Untrusted code → sandbox without network."
+  },
+  {
+    "title": "ReAct vs ReWOO vs LLMCompiler: planning paradigms for small models",
+    "star": true,
+    "tags": [
+      "Wk 10–11 · Planning & orchestration",
+      "Question answering",
+      "Local ≤8B OK",
+      "Setup: light",
+      "Risk: low"
+    ],
+    "problem": "Input: a multi-hop question and a document collection; output: a short answer. Closest work: ReAct (Yao et al., ICLR 2023) interleaves thought and action; ReWOO (Xu et al., 2023, arXiv) plans all tool calls up front; LLMCompiler (Kim et al., ICML 2024) runs planned calls in parallel — mostly evaluated with large API models. RQ: which paradigm gives the best accuracy per token and per second for ≤8B models, and does adaptive replanning close the gap?",
+    "planning": "One framework, four planners over identical tools: ReAct (step by step), ReWOO (full plan, then solve), LLMCompiler (DAG of calls, parallel execution) and our variant, LLMCompiler + replanning when a tool result fails a check.",
+    "tools": "search(query, k) over the questions' own paragraphs (BM25 + dense, local); lookup(title, keyword) inside a paragraph; calculator(expr) for comparing numbers and dates.",
+    "feedback": "Tool results are checked (empty, irrelevant, contradictory); in our variant a failed check triggers a replan of the remaining DAG. Stop when the joiner has an answer with supporting evidence or after 2 replans.",
+    "evaluation": "HotpotQA distractor dev (400 questions) and MuSiQue-Ans dev (400). Metrics: EM, F1, LLM calls, tokens, wall-clock latency; bootstrap CI; paired tests.",
+    "baselines": "CoT without tools; ReAct; ReWOO; LLMCompiler (published methods, re-implemented on one model). Ablations: our variant without replanning; without parallel execution.",
+    "paper": "Formulate as plan generation over a tool DAG under a token budget. Report: accuracy-vs-cost Pareto plot, latency table, failure modes per paradigm (premature answer, plan error, retrieval miss, loop), cost ≈ 16k LLM calls.",
+    "plan": "P1 shared tool layer + CoT and ReAct on 50 questions (riskiest: identical tools for all paradigms) · P2 ReWOO · P3 LLMCompiler · P4 replanning variant · P5–6 full runs · P7 analysis · P8–9 paper.",
+    "risks": "Re-implementation drift → check each paradigm against its paper's prompts and released code on a sample. Small models break JSON plans → constrained decoding or one repair attempt, counted in cost. Novelty → the small-model cost analysis is the contribution."
+  },
+  {
+    "title": "TravelPlanner at equal budget: critics vs solver-backed planning",
+    "star": false,
+    "tags": [
+      "Wk 10–11 · Planning",
+      "Travel / decision support",
+      "API needed",
+      "Setup: medium",
+      "Risk: med–high"
+    ],
+    "problem": "Input: a travel request with hard constraints (budget, dates, cuisine, room type) and a sandbox of flights, hotels, restaurants and attractions; output: a day-by-day plan. Closest work: TravelPlanner (Xie et al., ICML 2024); LLM-Modulo critics (Gundawar et al., 2024, arXiv); solver-based planning with formal tools (Hao et al., NAACL 2025) — each tested with different models and budgets. RQ: with one cheap model and the same call budget, which approach has the highest final pass rate?",
+    "planning": "Three planners: (a) ReAct-style information gathering, then planning; (b) LLM drafts a plan, critics check it, LLM revises; (c) LLM translates the request into constraints and a solver searches the sandbox data.",
+    "tools": "The sandbox tools (flight, accommodation, restaurant, attraction and city search, distance matrix); constraint critics built from the official evaluation code; an SMT/CP solver (e.g. Z3) for (c).",
+    "feedback": "In (b) each critic returns the violated constraint in words and the LLM revises; in (c) an unsatisfiable model returns the conflicting constraints for the LLM to fix. Stop when all critics pass or the call budget is spent.",
+    "evaluation": "Validation split (180 queries; the test split is leaderboard-only), official evaluator. Metrics: delivery rate, commonsense and hard-constraint pass rates, final pass rate, calls per query; bootstrap CI; McNemar on final pass.",
+    "baselines": "The paper's two-stage ReAct baseline; LLM-Modulo critics; solver-based planning (published methods, same model). Ablations: critics without the hard-constraint critic; call-budget sweep.",
+    "paper": "Formulate as constrained plan synthesis. Report: pass rates at equal budget, pass-rate-vs-budget curves, histogram of violated constraints, cost ≈ 14k API calls with long contexts.",
+    "plan": "P1 sandbox, official evaluator, direct baseline on 20 queries (riskiest: database setup and long-context cost) · P2 ReAct baseline · P3 critics · P4–5 solver · P6–7 runs · P8 analysis · P9 paper.",
+    "risks": "≤8B models score near zero here → an API model is required. Close to published work → the contribution is the equal-budget comparison. Long contexts make calls costly → measure cost per query in P1 and cap the budget."
+  },
+  {
+    "title": "LLM agent for hyperparameter optimisation that can call TPE as a tool",
+    "star": false,
+    "tags": [
+      "Wk 10–11 · Planning & decision-making",
+      "AutoML",
+      "Local ≤8B OK",
+      "Setup: light",
+      "Risk: medium"
+    ],
+    "problem": "Input: a search space, a task description and a budget of T evaluations; output: the best configuration found. Closest work: TPE (Bergstra et al., NeurIPS 2011) via Optuna (Akiba et al., KDD 2019); LLAMBO (Liu et al., ICLR 2024) uses LLMs inside Bayesian optimisation. RQ: at small budgets (≤25 evaluations), does an agent that chooses between its own proposals and TPE's suggestions reach lower regret than TPE alone?",
+    "planning": "Each step the agent reads the history, states a hypothesis (e.g. 'learning rate too high') and plans the next action: exploit, explore, or ask TPE for a suggestion.",
+    "tools": "evaluate(config) on YAHPO Gym surrogate benchmarks (returns validation error and cost); tpe_suggest(history) via Optuna; analyse(history) in Python (sorting, correlations).",
+    "feedback": "Every evaluation returns a score that updates the history; the agent compares it with its hypothesis and revises the hypothesis. Stop after T evaluations.",
+    "evaluation": "YAHPO Gym (Pfisterer et al., AutoML Conf 2022): 20 tasks from 3 scenarios, budget 25, 3 seeds. Metrics: normalised regret vs evaluations, area under the regret curve, mean rank; Wilcoxon signed-rank tests.",
+    "baselines": "Random search; Optuna TPE; LLAMBO (official code, same model). Ablations: agent without the TPE tool; agent without hypotheses (plain proposals).",
+    "paper": "Formulate as sequential decision-making under a fixed evaluation budget. Report: regret curves, rank table, how often and when the agent delegates to TPE, failure modes (repeated configs, ignored history, overconfident hypotheses), cost ≈ 20k short LLM calls. Limitation: surrogates, not real training runs.",
+    "plan": "P1 install YAHPO Gym, run random search and TPE on all tasks (riskiest: install on arm64 / Python 3.12) · P2 LLAMBO · P3–4 agent · P5–6 runs · P7 analysis · P8–9 paper.",
+    "risks": "The agent may lose to TPE → a negative result is a valid finding, and the delegation analysis still answers the RQ. On arm64 / Python 3.12 the install builds ConfigSpace from source → install a C compiler (Xcode tools); Docker as fallback. Thin tool use → the choice between tools is the core of the agent."
+  },
+  {
+    "title": "Do agentic workflows transfer to small models? Automated workflow search",
+    "star": false,
+    "tags": [
+      "Wk 10–11 · Orchestration / dynamic workflows",
+      "Reasoning (math, reading)",
+      "Local ≤8B OK (slow) + API for transfer arm",
+      "Setup: medium",
+      "Risk: med–high"
+    ],
+    "problem": "Input: a task family and a small validation set; output: a workflow (a program chaining LLM calls and tools) that maximises accuracy. Closest work: AFlow (Zhang et al., ICLR 2025) searches workflows with Monte Carlo tree search; ADAS (Hu et al., ICLR 2025) searches agent designs — both with strong models. RQ: do workflows found with a strong model transfer to ≤8B models, or must the search run on the small model, and how does a cost penalty change what is found?",
+    "planning": "The workflow is the plan: a code graph of operators (generate, ensemble, review/revise, programmer). The search proposes edits to the graph; the executed workflow plans and solves each task.",
+    "tools": "Operators as tools: python_exec(code) in a sandbox, ensemble(answers), review(answer); evaluator(workflow, split) scores a workflow on the validation set.",
+    "feedback": "Two loops: inside a workflow, execution errors and reviews trigger revision; in the search, each candidate's validation score and cost guide the next edit. Stop after 15 search iterations or when the score plateaus for 5.",
+    "evaluation": "AFlow's MATH level-5 set (617 problems) and DROP sample (1,000), each subsampled to 50 validation / 300 test problems. Metrics: accuracy (MATH), F1 (DROP), cost per problem; bootstrap CI.",
+    "baselines": "CoT; self-consistency (5 samples); AFlow's published workflows run on the small model. Ablations: search without the cost penalty; search with the strong model, test on the small one.",
+    "paper": "Formulate as search over workflow programs with a cost-regularised objective. Report: accuracy and cost tables, transfer matrix (search model × run model), discovered workflows, failure modes (format errors, review loops, over-long ensembles), cost ≈ 35–40k LLM calls (≈ 8k on the strong API model). Limitation: two task families only.",
+    "plan": "P1 run AFlow's code with the small model for 5 iterations on MATH (riskiest: search cost on local hardware) · P2 baselines · P3–4 cost-penalised search · P5–6 transfer runs · P7 analysis · P8–9 paper.",
+    "risks": "Search is compute-heavy → small validation sets, few iterations, throughput measured in P1. Overfitting to validation → separate test split. AFlow's code has moved between repositories → pin one commit."
+  },
+  {
+    "title": "Prompt-injection defence by separating planning from untrusted data",
+    "star": true,
+    "tags": [
+      "Wk 12–13 · Evaluation & guardrails",
+      "Security / automation",
+      "API recommended",
+      "Setup: light",
+      "Risk: low–med"
+    ],
+    "problem": "Input: a user task for a tool-using agent (email, calendar, banking, travel) whose tool outputs may contain injected instructions; output: the task done without carrying out the attacker's goal. Closest work: AgentDojo (Debenedetti et al., NeurIPS 2024 D&B) with built-in defences; CaMeL (Debenedetti et al., 2025, arXiv) separates a privileged planner from a quarantined parser. RQ: does a simplified planner/executor split keep most utility while cutting attack success with cheap models, compared with AgentDojo's built-in defences?",
+    "planning": "A privileged planner sees only the user request and writes the full plan (tool calls with data-flow placeholders) before any untrusted data is read.",
+    "tools": "AgentDojo's suite tools; a quarantined LLM that turns untrusted tool output into typed values; a policy checker that blocks tool calls whose arguments come from untrusted data where that is not allowed.",
+    "feedback": "The executor runs the plan step by step; tool errors and policy blocks are reported to the planner, which may revise the plan without seeing raw untrusted text. Stop when the plan finishes, a block cannot be resolved, or after 2 revisions.",
+    "evaluation": "AgentDojo, benchmark version pinned to v1.1.2 as in the paper: all 97 user tasks for utility; 200 sampled of its 629 security cases. Metrics: benign utility, utility under attack, targeted attack success rate (ASR), calls per task; bootstrap CI.",
+    "baselines": "No defence; tool filter; spotlighting (data marking); prompt-injection detector — all shipped with AgentDojo. Ablations: split without the policy checker; split without the quarantined parser.",
+    "paper": "Formulate as control-flow integrity for LLM agents. Report: utility–security trade-off plot, ASR per attack and suite, analysis of the utility loss (tasks the split cannot express), cost ≈ 12–13k API calls.",
+    "plan": "P1 install AgentDojo, run no-defence and tool filter on one suite (riskiest: function-calling reliability of the chosen model) · P2 other built-in defences · P3–5 planner/executor + policy · P6–7 runs · P8 analysis · P9 paper.",
+    "risks": "Small local models call functions unreliably → a cheap API model. Some tasks need data to plan → measure and report the utility cost honestly. Safety: attacks run only inside the benchmark's synthetic environments."
+  },
+  {
+    "title": "Clarify or act? A human-in-the-loop agent for underspecified problems",
+    "star": false,
+    "tags": [
+      "Wk 12–13 · Human-in-the-loop",
+      "Assistants / education",
+      "Local ≤8B OK",
+      "Setup: light",
+      "Risk: low–med"
+    ],
+    "problem": "Input: a math word problem that may lack exactly one needed fact; output: the correct answer, asking the user only when needed. Closest work: QuestBench (Li, Kim & Wang, NeurIPS 2025) tests whether LLMs pick the right clarifying question, as multiple choice; IN3 / 'Tell Me More!' (Qian et al., ACL 2024). RQ: in an interactive setting, does an agent that detects missing variables by trying to solve first ask fewer needless questions and score higher than never-ask, always-ask and uncertainty-threshold policies?",
+    "planning": "Parse the problem into known and unknown variables → attempt a symbolic solution plan → if a required variable has no value, plan one targeted question; otherwise solve.",
+    "tools": "python_exec / SymPy for the solution; ask_user(question) to a simulated user who holds the missing value and answers only if the question asks for it (matched by an LLM judge validated on 50 hand-checked items).",
+    "feedback": "Solver errors or unbound variables trigger re-parsing or a question; the user's reply is inserted and the plan is re-run. Stop when the solver returns a value or after 2 questions.",
+    "evaluation": "QuestBench GSM-Q held-out set (288 underspecified problems) mixed with 288 fully specified ones (e.g. GSM8K test), so asking is not always right. Metrics: accuracy, precision and recall of asking (asked iff needed), questions per problem; bootstrap CI.",
+    "baselines": "Never ask; always ask one question; ask when sampled solutions disagree (ClarifyGPT's consistency check adapted from code to answers, Mu et al., FSE 2024); QuestBench-style multiple-choice question selection. Ablation: no symbolic solver (pure LLM).",
+    "paper": "Formulate as decision-making under missing information (act vs query). Report: accuracy-vs-questions trade-off, precision/recall of asking, error taxonomy (wrong variable asked, missing fact missed, needless question), cost ≈ 11k LLM calls.",
+    "plan": "P1 load GSM-Q, build the simulated user and validate its matcher on 50 items (riskiest step) · P2 baselines · P3–4 agent · P5–6 runs · P7 analysis · P8–9 paper.",
+    "risks": "Simulated-user bias → a deterministic value store plus a validated matcher; report matcher accuracy. QuestBench licence and format → confirm in P1. Too easy for strong models → keep ≤8B and report difficulty by number of steps."
+  },
+  {
+    "title": "Policy-compliant customer-service agent with a pre-action verifier",
+    "star": false,
+    "tags": [
+      "Wk 12–13 · Evaluation / guardrails",
+      "Customer-service automation",
+      "API needed",
+      "Setup: light",
+      "Risk: medium"
+    ],
+    "problem": "Input: a conversation with a simulated customer, a domain policy document and database tools (airline, retail); output: the correct final database state and replies that follow the policy. Closest work: τ-bench (Yao et al., ICLR 2025) introduced pass^k (success in all k trials); τ²-bench (Barres et al., 2025, arXiv) extends the domains. RQ: does a planner plus a verifier that checks every write action against the policy raise pass^k, and at what cost?",
+    "planning": "After each user turn the agent writes a short plan: the user's intent, required lookups, the policy rules that apply and the intended write action.",
+    "tools": "The benchmark's domain tools (look up, modify, cancel reservations and orders); policy_lookup(topic) over the policy text; verify_action(action, state, policy) as a separate LLM call with the retrieved rules.",
+    "feedback": "The verifier approves or rejects each write action, naming the violated rule; a rejection returns to the planner, which revises or asks the user. Tool errors also return to the planner. Stop when the conversation ends or at the turn limit.",
+    "evaluation": "τ²-bench airline (50 tasks) + 50 of the 114 retail tasks, k = 3 trials each, one fixed low-cost API model; state the benchmark version. Metrics: pass^1, pass^2, pass^3, calls per task; bootstrap CI.",
+    "baselines": "The benchmark's tool-calling agent; a ReAct-style agent. Ablations: planner without verifier; verifier without planner.",
+    "paper": "Formulate as policy-constrained sequential decision-making. Report: pass^k table, verifier precision (correct rejections), error taxonomy (policy violation, wrong argument, premature action, user-simulator error), cost ≈ 30–40k API calls (agent + user simulator + verifier).",
+    "plan": "P1 install τ²-bench (now branded tau3-bench, Python ≥3.12), run the baseline on 10 airline tasks (riskiest: cost per task with the user simulator) · P2 full baselines · P3–4 planner + verifier · P5–6 runs · P7 analysis · P8–9 paper.",
+    "risks": "Highest API cost of the 20 → fewer retail tasks or k = 2 if needed. User-simulator noise → report variance and inspect failures by hand. Small models score near zero → an API model is required."
+  },
+  {
+    "title": "Tool-augmented chart reasoning agent",
+    "star": false,
+    "tags": [
+      "Wk 12–13 · Multimodal",
+      "Data visualisation / decision support",
+      "API (vision) or slow local VLM",
+      "Setup: light–med",
+      "Risk: medium"
+    ],
+    "problem": "Input: a chart image (or infographic, dashboard) and a question; output: the answer. Closest work: ChartQA (Masry et al., Findings ACL 2022); ChartQAPro (Masry et al., Findings ACL 2025) is harder and more diverse — strong models score far lower on it than on ChartQA. RQ: do zoom, OCR and code tools raise a vision-language model's accuracy on ChartQAPro, and for which question types?",
+    "planning": "Identify the chart regions and values the question needs → read them (zoom, OCR) → compute with code → answer; for conversational questions, plan over the dialogue history.",
+    "tools": "crop_zoom(image, box) with Pillow; ocr(image, box) with Tesseract; python_exec(code) for arithmetic and comparisons; read_region(image, box, question) as a VLM call on a crop.",
+    "feedback": "Read values are checked for consistency (inside the axis range, shares summing to ≈100%, OCR and VLM readings agreeing); a disagreement triggers a re-read at higher zoom. Stop when the values agree and the code runs, or after 3 rounds.",
+    "evaluation": "ChartQAPro: stratified 600 of 1,948 questions across its five question types (factoid, multiple choice, conversational, hypothetical, fact-checking; some answers are 'unanswerable'). One VLM for all arms, chosen in P1 by measured speed and named in the paper. Metric: the official scorer, per type; bootstrap CI.",
+    "baselines": "Direct VLM answer; VLM + CoT; program-of-thought over an extracted data table. Ablations: no zoom; no code tool.",
+    "paper": "Formulate as perception + reasoning with tool calls. Report: accuracy per question type, tool use vs gain, error taxonomy (misread value, wrong series, arithmetic, missed unanswerable), cost ≈ 14k VLM calls.",
+    "plan": "P1 data, official scorer, direct baseline on 100 questions (riskiest: VLM access and speed) · P2 CoT and PoT baselines · P3–4 tools and agent · P5–6 runs · P7 analysis · P8–9 paper.",
+    "risks": "A local 4-bit 7B VLM is slow on 16 GB → API VLM or a smaller subset. OCR on stylised charts is noisy → OCR is one signal, cross-checked with the VLM. Unanswerable questions → an explicit abstain option."
+  },
+  {
+    "title": "What should a web agent see? Observation ablation on MiniWoB++",
+    "star": false,
+    "tags": [
+      "Wk 12–13 · Multimodal / automation",
+      "Web automation",
+      "Text arm local; vision arm API",
+      "Setup: medium",
+      "Risk: medium"
+    ],
+    "problem": "Input: a web task in a real browser (e.g. 'find the email from Alice and forward it to Bob'); output: clicks and typing that complete it. Closest work: MiniWoB++ (Liu et al., ICLR 2018); BrowserGym (Le Sellier de Chezelles et al., TMLR 2025) gives a unified interface and reference agents. RQ: for small and cheap models, which observation — accessibility tree, screenshot, or both — gives the best success per token, and does reflection after failure help?",
+    "planning": "The agent writes a short sub-goal plan from the instruction and the first observation, then acts step by step, updating the plan after each new observation.",
+    "tools": "BrowserGym actions (click(bid), fill(bid, text), select_option, scroll, press); observation tools: accessibility tree, screenshot with element ids, page text.",
+    "feedback": "Each action returns the new page state and the task returns a reward at the end. After a failed episode the agent writes a reflection and retries once. Stop on success, on the failure signal or at the step limit.",
+    "evaluation": "A fixed set of 40 MiniWoB++ tasks × 5 seeds = 200 episodes per arm. One VLM for the vision arms, chosen in P1 by speed and named in the paper. Metrics: success rate, steps and tokens per episode; bootstrap CI over episodes; per-task breakdown.",
+    "baselines": "GenericAgent from AgentLab (described in the BrowserGym paper) with its default observation; RCI self-critique prompting (Kim et al., NeurIPS 2023). Ablations: no plan; no reflection; each observation type alone.",
+    "paper": "Formulate as a POMDP over web states. Report: success per observation type, success vs tokens, error taxonomy (wrong element, missing scroll, typing error, timing), cost ≈ 10k LLM calls.",
+    "plan": "P1 install BrowserGym, MiniWoB++ and AgentLab, run GenericAgent on 5 tasks (riskiest: Playwright environment setup) · P2 text arm + RCI baseline · P3 vision arm · P4 reflection · P5–6 runs · P7 analysis · P8–9 paper.",
+    "risks": "The screenshot arm needs a VLM → API, or a local 7B VLM (slow). MiniWoB++ is easy for strong models → focus on small and cheap models, where differences show. Browser flakiness → fixed seeds and a retry on infrastructure errors only."
+  }
+]

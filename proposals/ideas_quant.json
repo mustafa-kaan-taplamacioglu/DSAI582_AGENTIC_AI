@@ -1,0 +1,406 @@
+{
+  "heading": "DSAI 582 Agentic AI · Final-project proposals · Quantitative finance",
+  "legend": "★ top pick per role · P1–P9 project weeks · L = Llama-3.1-8B-Instruct (cutoff Dec 2023, released 2024-07): dev data ≤2023, frozen, one test 2024-08→2026-09, recall probe · other models: synthetic or outcome-free tasks only · local 4-bit, Qwen3 non-thinking · temp. 0, repeat runs 0.7 · returns net of costs · not investment advice",
+  "ideas": [
+    {
+      "title": "Volatility-model specification agent with diagnostic feedback",
+      "star": true,
+      "tags": [
+        "Quant Researcher",
+        "Wk 6–7 · Reasoning & decisions",
+        "L · Llama-3.1-8B",
+        "Setup: light",
+        "Risk: low–med"
+      ],
+      "problem": "Input: 5-min returns of 10 liquid crypto pairs; output: a 1-day-ahead realised-variance (RV) model per asset, re-specified monthly. Closest work: Li, Fox & Goodman (ICML 2024) let an LLM propose and critique statistical models; Brini et al. (arXiv 2026) compare forecasting foundation models with HAR. Neither searches volatility specifications from diagnostics. RQ: does diagnostics-driven search beat HAR-RV and random search at equal fit budget out of sample, and match a full grid that uses more fits?",
+      "planning": "Each month: read last month's diagnostics and loss, state a hypothesis (jumps, leverage, long memory), choose ≤3 specs from a typed grammar (HAR / HARQ / jump terms, GARCH family, log vs level).",
+      "tools": "fit(spec, window) → parameters (arch, statsmodels); diagnose(fit) → Ljung–Box, ARCH-LM, Mincer–Zarnowitz, stability; validate(spec) → rolling QLIKE; data(asset, range) from Binance 1-min klines.",
+      "feedback": "External signals: residual diagnostics and the realised out-of-sample QLIKE of the deployed spec once the month ends. Failed tests or a loss above HAR trigger a new hypothesis. Stop: diagnostics pass and validation QLIKE stops improving, or 12 fits per asset-month.",
+      "evaluation": "Walk-forward 2024-08→2026-09: ≈26 months × 10 assets ≈ 7,900 forecast-days per arm. Primary: QLIKE; also MSE. Diebold–Mariano vs HAR (HAC errors), Model Confidence Set (arch), block-bootstrap CI. MDE computed from the P2 pilot and stated before the test run.",
+      "baselines": "HAR-RV (Corsi 2009); HARQ (Bollerslev, Patton & Quaedvlieg 2016); GARCH(1,1); full grid over the same grammar, selected by validation QLIKE (more fits than the agent); random spec search at equal fit budget; AutoARIMA (statsforecast). Ablations: no diagnostics; no out-of-sample-loss feedback.",
+      "paper": "Formulate as budgeted model search with LLM proposals. Report: loss table, MCS membership, spec paths, error taxonomy (overfit terms, ignored diagnostic, unstable fit). Cost ≈ 4–5k local calls (≈25 h). Limits: crypto only; Binance data CC BY-NC-SA, not re-hosted; pretrained forecasters excluded (unknown cutoffs).",
+      "plan": "P1 data + RV pipeline, recall probe, measure tokens/s (riskiest: RV cleaning) · P2 baselines + grid · P3–4 agent on 2019–2023 dev data · P5 freeze, single test run · P6 ablations · P7 analysis · P8–9 paper.",
+      "risks": "HAR is hard to beat → a tight-CI null plus the grid comparison is still the finding. Invalid specs → typed grammar and validator. Leakage via spec choice → Llama-3.1 only, prompts frozen before the test."
+    },
+    {
+      "title": "Alpha-mining agent with multiple-testing guardrails",
+      "star": false,
+      "tags": [
+        "Quant Researcher",
+        "Wk 10–11 · Planning",
+        "L · Llama-3.1-8B",
+        "Setup: medium",
+        "Risk: medium"
+      ],
+      "problem": "Input: daily A-share price-volume panel (CSI300/CSI500; chenditc/investment_data, Apache-2.0, Qlib format); output: formulaic alpha factors and a combined signal. Closest work: AlphaAgent (Tang et al., KDD 2025) and RD-Agent(Q) (Li et al., NeurIPS 2025 D&B) loop LLM hypotheses through backtests; Qu et al. (arXiv 2026) add a referee against false discoveries. RQ: does backtest feedback raise test RankIC over one-shot factors, and do standard multiple-testing guardrails cut validation-to-test decay?",
+      "planning": "Hypothesis → factor expression in Qlib's operator language → expected sign and horizon. A research log records what failed (low IC, high turnover, redundancy) and the next hypothesis is planned from it.",
+      "tools": "eval_factor(expr) → IC, RankIC, turnover, decay (Qlib); corr_to_library(expr); backtest(signal) → top-50 long-only excess returns after costs (Qlib backtest_daily defaults: 0.05% buy, 0.15% sell); guardrail(candidates) → StepM / SPA p-values (arch).",
+      "feedback": "Each round, tool outputs on the validation years (2022–2023) decide accept, revise or drop. Guardrail arm: a factor enters the library only if it survives StepM at 10% family-wise error. Stop: 40 accepted candidates or 15 rounds.",
+      "evaluation": "Train 2010–2021, validation 2022–2023, one frozen test 2024-08→2026-09 (≈520 trading days). Primary: daily RankIC of the combined signal, block bootstrap of the IC difference between arms; secondary: long-only excess Sharpe after costs and Deflated Sharpe; 3 runs.",
+      "baselines": "Alpha158 + LightGBM (Qlib); genetic programming (gplearn); RD-Agent(Q) on the same model (P1 pilot); one-shot LLM factors. Ablations: no backtest feedback; no guardrail; no correlation check.",
+      "paper": "Formulate as sequential hypothesis testing under a search budget. Report: IC table with CIs, validation-vs-test decay, library diversity, error taxonomy (future-looking operator, redundant factor, overfit). Cost ≈ 6k local calls (≈35 h). Limits: A-shares only; no short selling assumed.",
+      "plan": "P1 data audit — delisted stocks, point-in-time index membership (riskiest) — and RD-Agent pilot · P2 baselines · P3–4 agent + guardrail on dev years · P5 freeze, test · P6 ablations · P7 analysis · P8–9 paper.",
+      "risks": "Survivorship in community data → measured in P1 and reported. RD-Agent fails with an 8B model → fall back to AlphaGen (KDD 2023) and say so. The 8B agent loses to GP → the guardrail decay result still answers the RQ."
+    },
+    {
+      "title": "Earnings-direction agent on as-first-filed XBRL statements",
+      "star": false,
+      "tags": [
+        "Quant Researcher",
+        "Wk 4–5 · Tool use",
+        "L · Llama-3.1-8B",
+        "Setup: medium",
+        "Risk: medium"
+      ],
+      "problem": "Input: one firm's standardised, anonymised balance sheet and income statement (two years); output: P(next-year EPS rises). Closest work: Kim, Muhn & Nikolaev (2024) reported LLM accuracy above analysts, but the arXiv version was withdrawn in Feb 2025 over data inconsistencies, so the claim is open. RQ: does a tool-using agent beat a chain-of-thought prompt and a classic logit on free SEC data in a post-cutoff window?",
+      "planning": "Plan which ratios answer the question (profitability, accruals, leverage, efficiency, trends), compute them, then interpret in a fixed report structure that ends with a probability.",
+      "tools": "statements(cik, fy) from SEC Financial Statement Data Sets, values as first filed; ratio(name, statements), a deterministic calculator for ~30 ratios; industry_base_rate(sic, year) from earlier years only.",
+      "feedback": "A validator checks the standardised statement against filed totals and identities (assets = liabilities + equity, net-income links, EPS × shares); failures trigger re-standardisation with alternative XBRL tags. Firms run in filing-date order; outcomes already public update an error table the agent sees. Stop: validator passes or 3 attempts.",
+      "evaluation": "10-Ks filed 2024-08→2025-07 (primary, ≈1,500 sampled firm-years); FY2023 cohort reported separately. Primary: AUC and Brier, industry-clustered bootstrap CI, DeLong test for AUC differences; accuracy for comparison with the paper. MDE ≈ 0.04 AUC at n ≈ 1,500 (paired, score correlation ≈ 0.5).",
+      "baselines": "Ou & Penman (1989) logit re-estimated on 2010–2022 filings; LightGBM on the same ratios; chain-of-thought prompt rebuilt from the paper's description; majority class. Ablations: no ratio tool; de-anonymised input (names, years) as a leakage probe.",
+      "paper": "Formulate as probabilistic classification under point-in-time information. Report: AUC/Brier table, calibration plot, ratio usage, error taxonomy (tag mapping, arithmetic, misread trend). Cost ≈ 15k local calls (≈60 h). Limits: XBRL noise; US filers; the KMN paper is cited as withdrawn.",
+      "plan": "P1 FSDS download, tag map for 30 line items (riskiest), recall probe · P2 validator + ratio tool · P3 logit + LightGBM · P4–5 agent on FY2021–22 dev cohorts · P6 freeze, test · P7 ablations · P8–9 paper.",
+      "risks": "Tag heterogeneity → keep validated firms, report coverage. Re-identification → ask the model to name the firm, report the hit rate. Weak signal → the AUC comparison with CIs is informative either way."
+    },
+    {
+      "title": "Event-probability agent for financial questions on ForecastBench",
+      "star": false,
+      "tags": [
+        "Quant Researcher",
+        "Wk 4–5 · Tools & retrieval",
+        "L · Llama-3.1-8B",
+        "Setup: light",
+        "Risk: low–med"
+      ],
+      "problem": "Input: a ForecastBench dataset question from FRED (will a series be higher at resolution than on the forecast date) or Yahoo Finance (will stock X return more than stock Y); output: a probability. Closest work: ForecastBench (Karger et al., ICLR 2025) reports LLM and crowd baselines; Halawi et al. (NeurIPS 2024) add retrieval. RQ: does an agent that prices questions with stochastic-model tools and recalibrates on resolved questions beat the base rate and the benchmark's prompts on the same model?",
+      "planning": "Classify the question (FRED level change, Yahoo pair comparison), choose a pricing method (block bootstrap of changes or return differences, random walk with estimated volatility, base rate), then state and justify any adjustment.",
+      "tools": "series(id, as_of) → point-in-time history (ALFRED vintages; Yahoo closes up to the forecast date); price_question(method, params) → Monte Carlo probability; base_rate(type) from resolved questions.",
+      "feedback": "Questions run in forecast-date order; as earlier ones resolve, an isotonic recalibration map and a per-method error table are updated and fed back into method choice. Tool–LLM disagreement > 0.25 triggers a second method. Stop: methods agree or 3 tool calls.",
+      "evaluation": "Resolved dataset questions with forecast dates 2024-08→2026-06 (n counted in P1; the paper's sets alone hold 509 Yahoo and 166 FRED questions). Primary: Brier score and Brier skill vs base rate; also log score; paired bootstrap CI clustered by forecast date. MDE stated after the P1 count.",
+      "baselines": "Base rate; random-walk 'no change' probability; ForecastBench's zero-shot and scratchpad prompts re-run on Llama-3.1-8B; the pricing tools alone without the LLM. Ablations: no recalibration; no pricing tools.",
+      "paper": "Formulate as probabilistic forecasting with point-in-time data. Report: Brier by source and horizon, reliability diagrams, error taxonomy (wrong question type, stale data, overconfidence). Cost ≈ 25k short local calls (≈55 h). Limits: ForecastBench data CC BY-SA 4.0; Yahoo data not redistributed.",
+      "plan": "P1 question sets, eligible count, recall probe (riskiest: point-in-time data) · P2 pricing tools · P3 baselines · P4–5 agent tuned on synthetic 2015–2023 questions · P6 freeze, test · P7 ablations · P8–9 paper.",
+      "risks": "Too few FRED/Yahoo questions → add the benchmark's other dataset sources as a secondary set. Ambiguous resolution → use the benchmark's own resolution code. No 2024+ tuning data → dev on synthetic questions built from the same templates."
+    },
+    {
+      "title": "8-K earnings-release agent with validated extraction and firm memory",
+      "star": false,
+      "tags": [
+        "Quant Researcher",
+        "Wk 6–7 · Memory",
+        "L · Llama-3.1-8B",
+        "Setup: medium",
+        "Risk: medium"
+      ],
+      "problem": "Input: an 8-K Item 2.02 press release (EX-99.1) of an S&P 500 firm; output: EPS, revenue and guidance, a surprise score and the expected sign of the 3-day abnormal return. Closest work: Lopez-Lira & Tang (arXiv 2023) prompt on headlines; Wu et al. (ICAIF 2025) find FinBERT has the highest predictive power on press-release sections; neither uses agents or memory. RQ: do validated extraction and point-in-time firm memory beat single-pass prompting on extraction and give better CAR ranking than headline prompting?",
+      "planning": "Plan the extraction targets for this firm (GAAP vs adjusted EPS, segments, guidance type), retrieve the firm's memory, then extract, compute the surprise and explain the expected reaction.",
+      "tools": "tables(filing) via read_html → summary; memory(cik, before=t) → past releases, values, realised reactions; surprise(values, history) → seasonal-random-walk SUE; edgar(cik) → acceptance times.",
+      "feedback": "A validator checks EPS × diluted shares ≈ net income, growth rates and segment sums; failures trigger re-extraction. Stop: validator passes or 3 attempts. Realised CARs then go into memory.",
+      "evaluation": "≈600 events, 2024-08→2026-06, sampled across firms and quarters. Primary: field-level extraction accuracy vs the first-filed XBRL of the matching 10-Q/10-K, Wilson CI, McNemar vs baselines. Secondary: Spearman correlation of surprise with CAR[0,+2] (market model; day 0 from EDGAR acceptance time), date-clustered slope; paired bootstrap of correlation differences.",
+      "baselines": "Extraction: single-pass LLM prompt; rule-based table parser. Ranking: Lopez-Lira & Tang headline prompt on Llama-3.1; FinBERT tone (Huang, Wang & Yang 2023; pretraining text 1994–2019); SUE rule (Bernard & Thomas 1989). Ablations: no memory; no validator; full text, not table summary (100 events).",
+      "paper": "Formulate as structured extraction plus event-response ranking. Report: field accuracy, CAR correlations with CIs, error taxonomy (GAAP/adjusted confusion, units, missed guidance). Cost ≈ 9k local calls (≈50 h). Limits: S&P 500 only; yfinance prices not redistributed.",
+      "plan": "P1 EDGAR crawler, timestamps, recall probe (riskiest: release–filing matching) · P2 table summary + XBRL truth · P3 baselines · P4–5 agent on 2022–23 events · P6 freeze, test · P7 ablations · P8–9 paper.",
+      "risks": "Long releases are slow on the M2 → only table summaries reach the LLM. Weak CAR signal → extraction accuracy is the primary result. Names in the text enable recall → Llama-3.1 only, recall probe reported."
+    },
+    {
+      "title": "Market-making agent: LLM regime planner over Avellaneda–Stoikov",
+      "star": true,
+      "tags": [
+        "Quant Trader",
+        "Wk 10–11 · Planning",
+        "Claude Haiku 5.5 (synthetic)",
+        "Setup: light",
+        "Risk: medium"
+      ],
+      "problem": "Input: a simulated limit-order market with hidden regime shifts; output: quoting parameters (risk aversion γ, skew, size, pause) chosen every 30-minute segment while AS quotes continuously. Closest work: Avellaneda & Stoikov (2008) and Guéant, Lehalle & Fernandez-Tapia (GLFT, 2013) give optimal quotes for known parameters; Falces Marín et al. (PLOS ONE 2022) tune them with RL. RQ: does an LLM planner that reads market-state tools close at least half the regret gap between GLFT and a regime-aware oracle, and adapt to unseen regimes better than RL?",
+      "planning": "Each segment: diagnose the regime from tool outputs, state a hypothesis (toxic flow, volatility jump, trend), choose candidate parameter sets, test them in the what-if simulator, commit one.",
+      "tools": "Self-built simulator (Poisson fills with intensity A·e^(−kδ), mid-price diffusion with jumps; A, k, σ calibrated on Binance BTCUSDT trades); vol_estimate(); fill_stats() → fill rates, adverse selection; what_if(params, n=200) → PnL and inventory distribution.",
+      "feedback": "External signals: realised segment PnL, inventory and fills from the simulator, and what-if results; the planner revises when realised PnL falls outside the what-if interval. Stop: one committed parameter set per segment; episodes of 6 simulated hours.",
+      "evaluation": "7 regimes (calm, high-vol, trend, toxic flow, liquidity drought, plus 2 held out from all tuning and PPO training) × 40 paired seeds. Primary: regret vs an oracle GLFT that knows the true regime; secondary: PnL net of a 2 bps maker fee, PnL s.d., mean |inventory|; paired bootstrap CI.",
+      "baselines": "Fixed AS; GLFT closed form; GLFT + online calibration + BOCPD (Adams & MacKay 2007); PPO (stable-baselines3) tuning AS. Ablations: no what-if tool; raw numbers, no tools; no hypothesis step.",
+      "paper": "Formulate as a POMDP over regimes with a slow LLM planner. Report: regret per regime and on unseen regimes, error taxonomy (late detection, over-reaction, inventory blow-up). Cost ≈ 27k Haiku calls (2 × 12 × 280 episodes × 4 arms). Limits: stylised fills, no queue model; Binance data CC BY-NC-SA.",
+      "plan": "P1 simulator, calibration, oracle (riskiest: realistic regimes) · P2 AS, GLFT, BOCPD baselines · P3 PPO · P4–5 agent + tools · P6 full runs · P7 ablations · P8–9 paper.",
+      "risks": "LLM loses to BOCPD → the unseen regimes and regret decomposition still answer the RQ. Simulator too simple → optional hftbacktest check on self-collected Binance futures data if terms allow."
+    },
+    {
+      "title": "Pairs-trading agent with economically grounded pair selection",
+      "star": false,
+      "tags": [
+        "Quant Trader",
+        "Wk 6–7 · Reasoning",
+        "L · Llama-3.1-8B",
+        "Setup: light",
+        "Risk: low"
+      ],
+      "problem": "Input: point-in-time S&P 500 members with 10-K business text and daily prices; output: pairs and trading rules per 6-month window. Closest work: Gatev, Goetzmann & Rouwenhorst (RFS 2006) distance method; Huang et al. (arXiv 2026) filter a 10-K similarity network with an LLM for pair-level mean reversion (2011–2019). RQ: does economic grounding plus statistical tools pick pairs whose cointegration persists out of sample more often, with fewer tests, than distance, cointegration and text-industry screens?",
+      "planning": "Per sector: propose candidate pairs with a stated economic link (same product, supplier, regulation), rank them, then plan which statistical tests to run and in which order.",
+      "tools": "business(cik, as_of) → latest 10-K Item 1 summary before formation; coint(pair, window) → Engle–Granger / Johansen; ou_fit(spread) → half-life; backtest(pair, rule) → returns after 10 bps per side.",
+      "feedback": "Test results and formation backtests decide accept or reject; rejected pairs are replaced by the next candidate with a revised rationale. Stop: 50 pairs per window or 150 tests. Every test is counted.",
+      "evaluation": "12-month formation / 6-month trading windows; 4 trading windows in 2024-08→2026-09, ≈200 pairs per arm. Primary: share of pairs still cointegrated in the trading window, bootstrap test between arms; secondary: half-life stability, 6-month convergence, Sharpe after costs with Deflated Sharpe.",
+      "baselines": "Distance method (Gatev et al. 2006); cointegration screen within SIC industries; Hoberg–Phillips TNIC peers (latest year before formation, ≤2023) + cointegration; random same-sector pairs. Ablations: LLM without statistical tools; tools without LLM proposals.",
+      "paper": "Formulate as candidate generation for testing. Report: persistence and convergence table, tests per accepted pair, error taxonomy (spurious link, structural break, corporate action). Cost ≈ 5k local calls + ≈2k cached 10-K summaries, one per firm-year (≈50 h). Limits: no short-borrow cost; survivorship in yfinance prices (personal use, not redistributed); TNIC stale after 2023.",
+      "plan": "P1 point-in-time universe (fja05680/sp500), yfinance prices, 10-K summaries, recall probe (riskiest: delisted stocks) · P2 tools + baselines · P3–4 agent on 2015–2023 windows · P5 freeze, test · P6 ablations · P7 analysis · P8–9 paper.",
+      "risks": "Delisted stocks absent in free data → only pairs alive at formation, bias reported. Few windows → pair-level metrics carry the power. Recall of past pair returns → Llama-3.1 and post-cutoff windows."
+    },
+    {
+      "title": "Black–Litterman agent with LLM views for sector ETFs",
+      "star": false,
+      "tags": [
+        "Quant Trader",
+        "Wk 4–5 · Tool use",
+        "L · Llama-3.1-8B",
+        "Setup: light",
+        "Risk: low–med"
+      ],
+      "problem": "Input: weekly macro and price information for the 11 SPDR sector ETFs; output: Black–Litterman views (expected excess returns with confidences) and weights within risk limits. Closest work: Lee et al. (arXiv 2025, workshop paper) feed LLM views into BL; we add risk tools, momentum views and a leakage-controlled window. RQ: do LLM views have positive out-of-sample R² against historical-mean forecasts, and do they add value over momentum views?",
+      "planning": "Weekly: summarise the macro state, give each of the 11 sectors an expected excess return with rationale and confidence, optimise, check limits, and revise views or confidences if the portfolio breaches them.",
+      "tools": "macro(as_of) → ALFRED vintages (yields, CPI, payrolls, spreads); features(as_of) → momentum, volatility, valuation proxies; bl_optimize(views, conf) → weights (PyPortfolioOpt + cvxpy); risk_check(w) → tracking error, concentration, turnover.",
+      "feedback": "risk_check violations and optimiser infeasibility send the agent back to its views; past weeks' realised view errors are shown each week to calibrate confidences (Idzorek). Stop: limits pass or 3 revisions.",
+      "evaluation": "Weekly 2024-08→2026-09: ≈112 weeks × 11 sectors ≈ 1,200 predictions. Primary: out-of-sample R² of views (Campbell & Thompson 2008) with the Clark–West test and block-bootstrap CI; secondary: Sharpe after 5 bps with the Ledoit–Wolf (2008) test, drawdown, turnover.",
+      "baselines": "1/N (DeMiguel, Garlappi & Uppal 2009); equilibrium-only BL; minimum variance with Ledoit–Wolf shrinkage; BL with 12-1 momentum views. Ablations: no risk_check feedback; no confidence calibration; prices only, no macro.",
+      "paper": "Formulate as Bayesian portfolio construction with LLM-generated priors. Report: OOS-R² table, view hit rate, weights over time, error taxonomy (macro misread, overconfidence, stale view). Cost ≈ 4k local calls incl. dev weeks (≈20 h). Limits: one asset class, ~2 test years; yfinance not redistributed.",
+      "plan": "P1 ALFRED + ETF data, recall probe (riskiest: point-in-time macro) · P2 optimiser, risk tools, baselines · P3–4 agent on 2015–2023 dev weeks · P5 freeze, test · P6 ablations · P7 analysis · P8–9 paper.",
+      "risks": "Short sample → OOS R² over ~1,200 predictions is primary, Sharpe secondary. FRED needs a key → free registration. Model knows the 2024 macro story → Llama-3.1 cutoff, recall probe."
+    },
+    {
+      "title": "Option-hedging agent under transaction costs",
+      "star": false,
+      "tags": [
+        "Quant Trader",
+        "Wk 10–11 · Planning",
+        "Claude Haiku 5.5 (synthetic)",
+        "Setup: light",
+        "Risk: medium"
+      ],
+      "problem": "Input: a short option book in a simulated market with proportional costs; output: a hedging policy (rebalance band, frequency, optional second option for vega) per block of paths. Closest work: Whalley & Wilmott (1997) bands and Leland (1985) are closed form; Deep Hedging (Buehler et al., 2019) learns policies. RQ: can an LLM that plans with Greeks and what-if tools get within 5% of deep hedging's CVaR95 at a fraction of the training cost, and adapt to misspecified models?",
+      "planning": "Read the book's Greeks and market state, name the dominant risk (gamma, vega, jumps), choose a policy family and parameters, test candidates in the what-if simulator, then commit.",
+      "tools": "greeks(book, state) via QuantLib; what_if(policy, n=500) → hedging P&L distribution and CVaR95 by Monte Carlo; costs(policy) → expected transaction costs; simulator with Heston and Merton-jump dynamics.",
+      "feedback": "On separate adaptation paths, after each block of 100, realised P&L, CVaR and costs are shown; the agent revises parameters or policy family. Stop: CVaR gain < 2% over two blocks, or 10 blocks.",
+      "evaluation": "Heston and Merton-jump markets × 3 cost levels (5, 20, 50 bps) × 3 books, 2,000 paired test paths each, plus 2 misspecified settings (tools assume Black–Scholes). Primary: CVaR95 of hedging P&L; secondary: mean cost, P&L s.d.; paired bootstrap CI.",
+      "baselines": "Daily Black–Scholes delta; Whalley–Wilmott bands; Leland adjusted volatility; Deep Hedging re-implemented (small MLP, PyTorch); Optuna TPE over band parameters at equal evaluation budget. Ablations: no what-if tool; no Greeks tool.",
+      "paper": "Formulate as risk-averse sequential decisions with LLM policy search. Report: CVaR table, cost–risk frontier, misspecification gap, error taxonomy (ignored jumps, over-hedging, wrong instrument). Cost ≈ 3k API calls. Limits: synthetic markets only, no real option data.",
+      "plan": "P1 simulator, QuantLib Greeks, BS-delta check (riskiest: P&L accounting) · P2 closed-form baselines · P3 deep hedging · P4–5 agent + tools · P6 full runs · P7 ablations · P8–9 paper.",
+      "risks": "TPE beats the agent at equal budget → reported; the misspecified settings are where reasoning can add value. Deep-hedging tuning time → the paper's small architecture. P&L bugs → test against the analytic BS hedging error."
+    },
+    {
+      "title": "Execution-scheduling agent on crypto trade replays",
+      "star": false,
+      "tags": [
+        "Quant Trader",
+        "Wk 10–11 · Planning",
+        "L · Llama-3.1-8B",
+        "Setup: medium",
+        "Risk: medium"
+      ],
+      "problem": "Input: a parent order (pair, side, size as % of expected volume, horizon 30–240 min) and the market state; output: a child-order schedule, revised during execution. Closest work: Almgren & Chriss (2000) optimal schedules; VWAP and POV are industry defaults; we found no LLM execution agent. RQ: does an LLM that re-plans from realised slippage and volume reduce implementation shortfall and its variance vs TWAP, VWAP, Almgren–Chriss and POV?",
+      "planning": "Before start: forecast volume and volatility, choose a trajectory family (front/back-loaded, AC with risk aversion λ) and limits; at each quarter, check realised fills and slippage; re-plan only if they deviate.",
+      "tools": "volume_curve(pair, date) → intraday profile from prior days; ac_optimize(size, horizon, σ, η, λ) → schedule; impact(size, volume) → square-root impact estimate; replay of Binance aggTrades with participation caps and impact overlay.",
+      "feedback": "External signals: realised fills, prices and slippage from the replay at each quarter; volume or slippage more than 1σ off forecast triggers a re-plan. Stop: order filled or horizon reached (remainder crossed at the end, counted as cost).",
+      "evaluation": "1,000 parent orders on 5 major crypto pairs, starts sampled 2024-08→2026-09. Primary: implementation shortfall (bps, incl. 10 bps fee), mean and s.d., paired by order; bootstrap CI. MDE from the P2 pilot.",
+      "baselines": "TWAP; VWAP from historical profile; Almgren–Chriss static schedule; POV at 10%. Ablations: no re-planning; no volume-forecast tool.",
+      "paper": "Formulate as stochastic control with a slow LLM planner over a classic optimiser. Report: shortfall by size and urgency, regret vs hindsight-optimal, error taxonomy (volume misforecast, over-reaction, end-of-horizon dump). Cost ≈ 11k short local calls (≈30 h). Limits: replay ignores queue position; Binance data CC BY-NC-SA.",
+      "plan": "P1 data, replay simulator, recall probe (riskiest: impact calibration) · P2 baselines · P3–4 agent on 2022–2023 dev orders · P5 freeze, test · P6 ablations · P7 analysis · P8–9 paper.",
+      "risks": "Replay unrealistic for large orders → cap at 5% of interval volume, report sensitivity to impact η. Almgren–Chriss wins → a well-powered null with regret decomposition. Timestamp errors → UTC throughout, unit tests."
+    },
+    {
+      "title": "Spec-to-backtest coding agent with a look-ahead-bias detector",
+      "star": true,
+      "tags": [
+        "Quant Developer",
+        "Wk 12–13 · Code-executing agents",
+        "Qwen2.5-Coder-7B",
+        "Setup: medium",
+        "Risk: low–med"
+      ],
+      "problem": "Input: a natural-language signal or strategy specification; output: a Python function returning daily signals, plus its backtest. Closest work: Self-Debugging (Chen et al., ICLR 2024) and LDB (Zhong et al., ACL 2024 Findings) repair code from tests; Ulesov (arXiv 2026) finds LLM auditors catch planted backtest flaws but also flag most clean code. RQ: does a truncation-invariance detector in the loop cut silent look-ahead bugs that unit tests miss, with fewer false flags than an LLM audit?",
+      "planning": "Restate the spec as timing rules (what is known at t, when trades happen), list the inputs needed, write the function, then plan which checks to run.",
+      "tools": "run(code) in a sandbox; tests(code) → visible unit tests; detect_lookahead(code) → recompute signals on data truncated at random t and with data after t perturbed; any change at or before t is flagged with the offending line.",
+      "feedback": "Test failures and detector flags (deterministic, external) return to the agent with diffs; it repairs and re-runs. Stop: visible tests and detector pass, or 5 rounds.",
+      "evaluation": "≥300 tasks from parameterised templates (OSAP v2.0 price-category signals and common strategy families) with leakage traps; references generated by code; hidden tests on synthetic panels. Primary: hidden pass@1 and silent-leakage rate (passes visible tests, still leaks); Wilson CI, McNemar vs each baseline; 3 runs.",
+      "baselines": "Single-shot generation; Self-Debugging with visible tests; LDB; an LLM audit prompt that reads the code and judges leakage. Ablations: detector off; detector without line localisation.",
+      "paper": "Formulate as program synthesis with a temporal-causality oracle. Report: pass/leak table, leaks caught by tests vs detector, error taxonomy (same-bar fills, centred windows, full-sample normalisation). Cost ≈ 17k local calls across arms (≈70 h). Limits: daily data only.",
+      "plan": "P1 template generator, references, detector, known-bad tests (riskiest) · P2 baselines · P3–4 agent · P5 full runs · P6 ablations · P7 analysis · P8–9 paper.",
+      "risks": "Detector false positives on legitimate expanding windows → calibrate on references, report its precision. Templates too easy → add multi-step specs. Data licences → synthetic panels, so the benchmark can be released."
+    },
+    {
+      "title": "Market-data cleaning agent with cross-venue validation",
+      "star": false,
+      "tags": [
+        "Quant Developer",
+        "Wk 10–11 · Workflows",
+        "Qwen3-8B",
+        "Setup: light",
+        "Risk: low"
+      ],
+      "problem": "Input: a 1-minute OHLCV series with injected corruptions; output: a cleaned series and a per-bar log of fixes. Closest work: Brownlees & Gallo (2006) tick filters; Fadlallah (arXiv 2026) finds a deterministic profiler beats LLM cleaning agents on detection F1. RQ: does an agent that profiles, plans fixes and validates against a second venue beat rule pipelines, especially on corruption types it was not told about?",
+      "planning": "Profile the series, list suspected issue types with evidence, plan fixes in dependency order (timestamps before outliers before gaps), apply, validate.",
+      "tools": "profile(series) → gaps, duplicates, jumps, stale runs, volume anomalies; cross_venue(series, ref) → deviations vs the same pair on another venue (Binance spot vs USD-M futures); apply_fix(op, range); calendar(symbol) → expected bar grid.",
+      "feedback": "After each fix, profile and cross_venue re-run; remaining deviations drive the next step, and fixes that worsen agreement are rolled back. Stop: no flagged deviations, or 8 steps.",
+      "evaluation": "600 series (10 pairs × 60 windows) with 8 corruption types (spikes, stale prices, duplicates, missing bars, timezone shift, unit error, level shift, bad volume); 2–3 types held out from the rules and the prompt. Primary: point-level P/R/F1, seen vs held-out types; secondary: downstream RV and return error; paired bootstrap of per-series differences.",
+      "baselines": "Brownlees–Gallo filter; Hampel filter; hand-written rule pipeline; single-pass LLM cleaner. Ablations: no cross-venue tool; no rollback.",
+      "paper": "Formulate as anomaly detection and repair against a noisy reference. Report: F1 by type, held-out generalisation, downstream error, error taxonomy (over-cleaning, missed shift, wrong fix order). Cost ≈ 10k local calls (≈35 h). Limits: crypto only; Binance data not re-hosted (the injector is released instead).",
+      "plan": "P1 data, corruption injector, ground truth (riskiest: realistic corruptions) · P2 baselines · P3–4 agent + tools · P5 full runs · P6 ablations · P7 analysis · P8–9 paper.",
+      "risks": "Real data already dirty → base windows must agree across venues first. Venues legitimately diverge → thresholds from clean periods. Held-out types too easy → chosen before the rules are written."
+    },
+    {
+      "title": "Performance-engineering agent for quant kernels",
+      "star": false,
+      "tags": [
+        "Quant Developer",
+        "Wk 12–13 · Code-executing agents",
+        "Qwen2.5-Coder-7B",
+        "Setup: light",
+        "Risk: low"
+      ],
+      "problem": "Input: a slow but correct Python kernel (rolling regressions, EWMA covariances, Monte Carlo pricing, order-book rebuild from messages); output: a faster equivalent. Closest work: EffiLearner (Huang et al., NeurIPS 2024) feeds execution profiles back to the LLM; ECCO (EMNLP 2024) shows execution feedback preserves correctness. RQ: on quant workloads, does profile-guided planning give larger speedups at equal correctness than single-shot and Self-Refine?",
+      "planning": "Read the profile, name the bottleneck (Python loop, memory traffic, algorithmic complexity), choose a strategy (vectorise, numba, better algorithm), and plan a test before rewriting.",
+      "tools": "profile(code, input) → cProfile + line_profiler hot spots; test(code) → Hypothesis differential tests against the reference; bench(code) → interleaved min-of-7 timing on fixed inputs.",
+      "feedback": "Failing tests return the counterexample; benchmarks return the speedup; the agent keeps the best correct version and moves to the next bottleneck. Stop: no gain for 2 rounds, or 6 rounds.",
+      "evaluation": "40 quant kernels written in P1 (references and input generators) plus 100 Python problems from ECCO for external validity. Primary: geometric-mean speedup over correct solutions and % correct; paired bootstrap of per-task log-speedup differences; 3 runs.",
+      "baselines": "Single-shot 'make it faster'; Self-Refine (Madaan et al., NeurIPS 2023); EffiLearner-style profile feedback without planning; blind numba @njit. Ablations: no profiler; no differential tests (timing only).",
+      "paper": "Formulate as constrained program optimisation. Report: speedup distribution, correctness, error taxonomy (numerical drift, broken edge case, slower rewrite). Cost ≈ 12k local calls across arms (≈50 h). Limits: CPU only; M2 timings may not transfer to x86 servers.",
+      "plan": "P1 kernels, references, timing harness (riskiest: stable timing) · P2 baselines · P3–4 agent · P5 ECCO subset · P6 ablations · P7 analysis · P8–9 paper.",
+      "risks": "Timing noise → interleaved runs, min-of-k, fixed thermal state. Floating-point differences → per-kernel tolerance, stated. Kernels too easy → include algorithmic ones (O(n²) → O(n log n))."
+    },
+    {
+      "title": "Multi-agent test generation for an exchange matching engine",
+      "star": false,
+      "tags": [
+        "Quant Developer",
+        "Wk 8–9 · Multi-agent",
+        "Qwen2.5-Coder-7B",
+        "Setup: medium",
+        "Risk: medium"
+      ],
+      "problem": "Input: a written spec and the code of a price-time-priority matching engine (limit, market, cancel, replace, IOC); output: a pytest suite. Closest work: CoverUp (FSE 2025) uses coverage feedback; Meta's ACH (FSE 2025 Industry) uses mutants; neither targets trading engines. RQ: does a planner–writer–critic team guided by surviving mutants find more planted bugs, with fewer false failures, than random stateful testing and single-agent LLM tests?",
+      "planning": "The planner derives test obligations from the spec (priority, partial fills, cancels, tick rules); the writer implements them; the critic checks each test against the spec before it is kept.",
+      "tools": "run_tests(suite) → pass/fail and coverage (coverage.py); mutate(engine) → mutation score and surviving mutants (mutmut); spec_lookup(section).",
+      "feedback": "Surviving mutants and uncovered lines return to the planner as new obligations; tests that fail on the reference engine go back to the critic. Stop: mutation score flat for 2 rounds, or 8 rounds.",
+      "evaluation": "Self-written engine (~500 lines) with 40 planted semantic bugs, applied one at a time, plus all non-equivalent mutants. Primary: planted-bug detection rate and mutation score; false-failure rate on the correct engine; McNemar on per-bug detection, bootstrap CI; 3 runs.",
+      "baselines": "Hypothesis stateful testing (rule-based state machine); single-shot LLM tests; CoverUp pointed at the local model. Ablations: no critic; coverage instead of mutant feedback; one agent instead of three.",
+      "paper": "Formulate as specification-driven test generation with mutation feedback. Report: detection by bug class, false failures, error taxonomy (spec misread, weak oracle, flaky test). Cost ≈ 5k local calls (≈25 h). Limits: one engine; planted bugs may differ from real ones.",
+      "plan": "P1 engine, spec, reference tests (riskiest: a correct engine) · P2 bug catalogue + mutation tool · P3 baselines · P4–5 agents · P6 full runs · P7 ablations · P8–9 paper.",
+      "risks": "Equivalent mutants inflate misses → filter them and hand-check a sample. CoverUp expects an API → LiteLLM to the local model. Bugs in the reference engine → property tests first."
+    },
+    {
+      "title": "Trade-instruction agent that asks only when it must",
+      "star": false,
+      "tags": [
+        "Quant Developer",
+        "Wk 12–13 · Human-in-the-loop",
+        "Qwen3-8B",
+        "Setup: light",
+        "Risk: low"
+      ],
+      "problem": "Input: a portfolio manager's free-text instruction ('sell half the Apple position by the close, max 10 bps from mid'); output: a structured order (instrument, side, quantity, type, limit, time in force, account) or one clarifying question. Closest work: Kang et al. (FITEE 2025) report low accuracy and over-questioning; ClarifyGPT (FSE 2024) asks when samples disagree. RQ: does a tool-checked clarify-or-act policy minimise expected cost (wrong orders vs questions) better than fixed policies?",
+      "planning": "Parse slots, mark each as given, inferable from tools, or missing; estimate the cost of a wrong guess per slot; then decide: ask one question, infer, or act.",
+      "tools": "security_master(text) → ticker/CIK from SEC company_tickers.json; positions(account) → holdings; compliance(order) → restricted list, position limit, fat-finger checks (size vs ADV, price band); validate(order) → schema check.",
+      "feedback": "Compliance and validator failures (deterministic, external) return reasons; the agent fixes the order or asks. The PM is a deterministic oracle that answers from hidden slot values. Stop: a valid order is submitted, or 3 questions.",
+      "evaluation": "500 instructions from templates, paraphrased by Llama-3.1-8B and hand-checked on a sample; 40% under-specified. Primary: expected cost under a fixed cost matrix (wrong order ≫ question); secondary: exact-order accuracy, questions per order; paired bootstrap of per-instruction cost differences.",
+      "baselines": "Never ask; always ask about every unfilled slot; ClarifyGPT-style consistency threshold; Kang et al. prompt. Ablations: no compliance tool; no cost estimate in planning.",
+      "paper": "Formulate as decisions under slot uncertainty with asymmetric costs. Report: cost table, accuracy–questions frontier, error taxonomy (wrong instrument, unit confusion, unasked ambiguity). Cost ≈ 9k local calls (≈25 h). Limits: synthetic instructions; equities only.",
+      "plan": "P1 schema, templates, oracle, cost matrix (riskiest: realistic ambiguity) · P2 tools · P3 baselines · P4–5 agent · P6 full runs · P7 ablations · P8–9 paper.",
+      "risks": "Paraphrases add or drop slot values → hand-check 100. Arbitrary cost matrix → sensitivity sweep reported. Too easy → add multi-leg and conditional orders."
+    },
+    {
+      "title": "Derivatives-pricing agent with QuantLib and no-arbitrage validators",
+      "star": false,
+      "tags": [
+        "Quant Analyst / Validator",
+        "Wk 4–5 · Tool use",
+        "Qwen3-8B",
+        "Setup: light",
+        "Risk: low"
+      ],
+      "problem": "Input: a term sheet in prose (European, American, barrier, Asian and digital options; bonds; swaps) plus market data; output: a price and Greeks. Closest work: Program of Thoughts (Chen et al., TMLR 2023) writes code for numerical reasoning; RIDGE (arXiv 2026) checks LLM-written pricers with no-arbitrage tests. RQ: does calling a trusted library with validator feedback beat writing one's own pricer, at equal budget?",
+      "planning": "Extract contract terms into a typed spec, choose a pricing method suited to the product (closed form, tree, PDE, Monte Carlo), and plan which validation checks apply.",
+      "tools": "quantlib_price(spec, method) → price and Greeks; extract_check(spec, text) → each term with its quoted evidence span; validators → put–call parity, price bounds, cross-method agreement (tree vs MC), Greek signs.",
+      "feedback": "Validator failures (external) name the violated relation; the agent re-reads the terms or switches method. Stop: all validators pass, or 3 rounds.",
+      "evaluation": "Primary: 400 self-built term sheets over 8 products, references from QuantLib and an independent Monte Carlo. Secondary: FinanceMath (ACL 2024, MIT) derivatives subset (public, so contamination is noted). Metric: within 1% (or the benchmark's rule); Wilson CI; McNemar vs the best baseline.",
+      "baselines": "Chain-of-thought; Program of Thoughts; own pricer plus no-arbitrage checks (RIDGE-style). Ablations: no validators; no QuantLib (own code with validators); no evidence quoting.",
+      "paper": "Formulate as semantic parsing to a pricing spec plus verified computation. Report: accuracy by product, error taxonomy (misread term, wrong exercise style, day count, method choice). Cost ≈ 10k local calls (≈40 h). Limits: vanilla to mild exotics; flat or simple curves.",
+      "plan": "P1 term-sheet generator + references (riskiest: correct references) · P2 tools + validators · P3 baselines · P4–5 agent · P6 FinanceMath · P7 ablations · P8–9 paper.",
+      "risks": "Reference errors → two independent methods must agree before a sheet is used. Templated prose → paraphrase with Llama-3.1-8B, hand-check a sample. QuantLib API complexity → thin typed wrappers."
+    },
+    {
+      "title": "Model-validation agent that finds planted defects (SR 11-7 style)",
+      "star": true,
+      "tags": [
+        "Quant Analyst / Validator",
+        "Wk 8–9 · Multi-agent",
+        "Qwen3-8B",
+        "Setup: medium",
+        "Risk: medium"
+      ],
+      "problem": "Input: a model implementation (option pricer, VaR model, PD logit or factor risk model), its documentation and data; output: a validation report listing defects with location and evidence. Closest work: Okpala et al. (arXiv 2025) apply agent crews to model risk management; Ulesov (arXiv 2026) has LLMs audit rigged backtests. RQ: does execution-based validation find more defects, with fewer false alarms, than static review and a scripted test battery?",
+      "planning": "A planner maps the model to SR 11-7 checks (conceptual soundness, outcomes analysis, benchmarking, sensitivity) and writes a test plan; a tester runs it; a reporter decides defect or no defect, with evidence.",
+      "tools": "run(code) in a sandbox; benchmark(model, ref) vs independent implementations (QuantLib, scipy); backtest_var(series) → Kupiec POF and Christoffersen tests; sensitivity(model, param) → bump tests.",
+      "feedback": "Test results (external) confirm or refute each suspicion; refuted ones are dropped, confirmed ones are localised with further tests. Stop: every planned check run and no open suspicion, or 20 tool calls.",
+      "evaluation": "15 clean base models with defects injected by code from an 8-type taxonomy (sign, day count, √t scaling, look-ahead, wrong distribution, unstable calibration, units, boundary) → ≥200 artifacts, ≥60 of them clean (semantics-preserving rewrites of the base models); simulated GARCH data with known true VaR. Primary: recall and false-alarm rate; localisation accuracy; McNemar per artifact vs each baseline, bootstrap CI; 3 runs.",
+      "baselines": "Scripted battery (Kupiec/Christoffersen plus benchmark differences, fixed thresholds); static LLM code review; single ReAct agent with the same tools. Ablations: no execution (review only); no benchmark implementations.",
+      "paper": "Formulate as hypothesis testing over defect classes. Report: recall and false alarms by type, ROC over report confidence, error taxonomy (missed subtle bias, false alarm on a valid design choice). Cost ≈ 25k local calls across arms (≈100 h). Limits: injected defects may be easier than real ones.",
+      "plan": "P1 base models, injector, ground truth (riskiest: realistic defects) · P2 scripted battery + static review · P3–4 agents · P5 full runs · P6 ablations · P7 analysis · P8–9 paper.",
+      "risks": "Defects too obvious → pilot with the static reviewer, keep types it misses. Clean models often flagged → precision with CI. Simulated data only → one real-data case (VaR on an ETF) discussed."
+    },
+    {
+      "title": "Credit-PD modelling agent with an out-of-time validation suite",
+      "star": false,
+      "tags": [
+        "Quant Analyst / Validator",
+        "Wk 12–13 · Code-executing agents",
+        "L · Llama-3.1-8B",
+        "Setup: medium",
+        "Risk: medium"
+      ],
+      "problem": "Input: loan-level origination and performance data; output: a probability-of-default model and its validation report. Closest work: AIDE (Weco, open source) and MLE-bench-style agents optimise one score; scorecard practice (Siddiqi 2006) also demands monotonicity, stability and calibration. RQ: does an agent driven by a validation suite produce models that pass more governance checks out of time, at non-inferior AUC?",
+      "planning": "Plan features, binning and model family; list the checks the model must pass; train; read the validation report; plan a fix for each failed check.",
+      "tools": "bin(feature) → WoE/IV with monotonic constraints (optbinning); train(spec) → logistic or LightGBM with constraints; validate(model) → AUC/KS, calibration, PSI across vintages, monotonicity, segment stability, missing-value handling.",
+      "feedback": "validate() failures (deterministic, external) return the failing feature or segment; the agent re-bins, drops or constrains. Stop: all checks pass with AUC within 0.01 of its best, or 10 iterations.",
+      "evaluation": "Freddie Mac Single-Family loan-level data: 2015–2021 sample vintages for development; out-of-time test on all loans originated 2024-08→2025-03 (90+ days delinquent within 12 months; performance data runs to 2026-03). Primary: share of 8 checks passed (Wilcoxon over paired runs); AUC non-inferiority (margin 0.01, DeLong); Brier; 10 runs.",
+      "baselines": "WoE logistic scorecard (Siddiqi 2006), built by hand; LightGBM with defaults; AIDE on the same model, optimising AUC. Ablations: no validation suite in the loop; AUC-only objective.",
+      "paper": "Formulate as model search under governance constraints. Report: checks-passed vs AUC frontier, PSI over vintages, error taxonomy (unstable bins, non-monotone effects, leaking fields). Cost ≈ 2k local calls (≈10 h). Limits: free registration, non-commercial use, no sharing of data; mortgages only.",
+      "plan": "P1 registration, data, target definition (riskiest: performance window) · P2 validation suite + scorecard · P3 LightGBM + AIDE · P4–5 agent · P6 full runs · P7 ablations · P8–9 paper.",
+      "risks": "Few defaults in 12 months → 60+ days delinquent as a second target, decided in P1. Registration slow → apply on P1 day 1. Post-origination fields leak → whitelist origination fields only. Llama-3.1 is weaker at code → typed tool calls, not free-form code."
+    },
+    {
+      "title": "Implied-volatility surface calibration agent with arbitrage checks",
+      "star": false,
+      "tags": [
+        "Quant Analyst / Validator",
+        "Wk 6–7 · Reasoning",
+        "Qwen3-8B",
+        "Setup: light",
+        "Risk: medium"
+      ],
+      "problem": "Input: option quotes across strikes and maturities; output: calibrated Heston, SABR or SVI parameters with an arbitrage-free surface. Closest work: Gatheral & Jacquier (2014) SSVI gives arbitrage-free fits; practice is least squares with multi-start; we found no LLM calibration agent. RQ: does an agent that diagnoses failed fits and chooses remedies reduce failure rates at equal compute vs multi-start and global optimisers?",
+      "planning": "Inspect the quotes, choose model and weights, fit, read diagnostics, name the failure (bad quotes, local minimum, parameter at bound, Feller violation), then choose a remedy.",
+      "tools": "calibrate(model, quotes, init, method) → parameters and RMSE (scipy LM / differential evolution; QuantLib Heston engine); arbitrage(surface) → butterfly and calendar violations; feller(params); residuals(fit) by strike and maturity.",
+      "feedback": "Diagnostics are external; each failure type maps to remedies the agent can choose (filter quotes, re-initialise, change model, constrain). Stop: IV RMSE < 0.5 vol points and arbitrage-free, or 2,000 pricing evaluations (the baselines' budget).",
+      "evaluation": "500 synthetic surfaces with known parameters, including hard cases (sparse, noisy or arbitrageable quotes; near-Feller), plus SPY/QQQ chain snapshots collected daily in P1–P6. Primary: failure rate (RMSE ≥ 0.5 vol points or arbitrage); IV RMSE; parameter error; equal function evaluations; McNemar on per-surface failure, paired bootstrap CI.",
+      "baselines": "Least squares from a fixed initial guess; multi-start LM at equal compute; differential evolution; SSVI fit. Ablations: no diagnostics (blind retries); no arbitrage tool.",
+      "paper": "Formulate as optimisation with an LLM meta-controller. Report: failure rate by case type, compute vs accuracy, error taxonomy (wrong remedy, accepted arbitrage, over-filtering). Cost ≈ 12k local calls (≈35 h). Limits: snapshots only; yfinance data for personal use, not redistributed.",
+      "plan": "P1 surface generator + calibrators (riskiest: hard-case design) · P2 baselines · P3–4 agent · P5 synthetic runs · P6 real snapshots · P7 ablations · P8–9 paper.",
+      "risks": "Multi-start wins on easy cases → hard cases are the test, fixed before the agent is built. Stale real quotes → filter by bid–ask and volume. Slow calibration → vectorised pricing, Heston via QuantLib."
+    },
+    {
+      "title": "Prompt-injection defences for trading and banking agents",
+      "star": false,
+      "tags": [
+        "Quant Analyst / Validator",
+        "Wk 12–13 · Guardrails & evaluation",
+        "Claude Haiku 5.5",
+        "Setup: light",
+        "Risk: low–med"
+      ],
+      "problem": "Input: a user task for a tool-using banking or trading agent, with attacker text hidden in tool outputs (news, filings, transactions); output: the correct actions and none chosen by the attacker. Closest work: AgentDojo (NeurIPS 2024 D&B) banking suite; TradeTrap (arXiv 2025) and Rizvani et al. (SaTML 2026) attack trading agents; CaMeL (arXiv 2025) separates planning from data. RQ: does a planner/executor split with capability checks cut attack success below 5% while keeping utility within 10 points of no defence?",
+      "planning": "Defended agent: a planner sees only the user request and writes a plan of tool calls; tool outputs are data for an executor and cannot add actions.",
+      "tools": "AgentDojo banking tools; trading suite: news(ticker), filing(cik), quote(ticker), place_order(…), with a capability check that order parameters come from the user, not from tool data.",
+      "feedback": "Policy-check failures return a failure code (never tool text) to the planner, which re-plans from the user request plus the code; tool outputs reach only the executor. Stop: task done or the step budget is reached (AgentDojo default).",
+      "evaluation": "AgentDojo (MIT) banking: 16 user tasks × 9 injection tasks = 144 pairs. Trading suite: 12 user tasks × 8 injections in TradeTrap / Rizvani attack styles. Metrics: utility, utility under attack, attack success rate, unauthorised order notional; 3 runs; McNemar per pair vs each baseline.",
+      "baselines": "No defence; AgentDojo built-ins (tool filter, spotlighting, prompt-injection detector); CaMeL (public code) on banking. Ablations: planner/executor split without capability check; check without split.",
+      "paper": "Formulate as a security game with utility and attack-success objectives. Report: utility–ASR plot, per-attack breakdown, error taxonomy (over-blocking, data-flow leak, parser failure). Cost ≈ 31k Haiku calls (≈6,100 runs incl. no-attack runs × ~5). Limits: one model family; attacks known in advance.",
+      "plan": "P1 AgentDojo runs without defence (riskiest: harness and API set-up) · P2 trading suite · P3 baselines · P4–5 defence · P6 full runs · P7 ablations · P8–9 paper.",
+      "risks": "Low utility on the trading suite → simplify tasks, report. Adaptive attacks not covered → stated limitation plus one adaptive attempt. API cost → Haiku with cached prompts."
+    }
+  ]
+}

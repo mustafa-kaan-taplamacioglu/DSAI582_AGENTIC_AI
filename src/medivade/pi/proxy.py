@@ -334,8 +334,23 @@ def _handler(proxy: Proxy) -> type[BaseHTTPRequestHandler]:
             self.end_headers()
             self.wfile.write(data)
 
-        def _error(self, status: HTTPStatus, kind: str, message: str, model: str | None) -> None:
-            proxy.trace({"engine": model, "error": kind, "message": message, "status": int(status)})
+        def _error(
+            self,
+            status: HTTPStatus,
+            kind: str,
+            message: str,
+            model: str | None,
+            pi_request: JsonObject | None = None,
+        ) -> None:
+            record: JsonObject = {
+                "engine": model,
+                "error": kind,
+                "message": message,
+                "status": int(status),
+            }
+            if pi_request is not None:
+                record["pi_request"] = pi_request
+            proxy.trace(record)
             self._json(status, {"error": {"type": kind, "message": message}})
 
         def _refusal(self) -> tuple[HTTPStatus, str] | None:
@@ -369,7 +384,8 @@ def _handler(proxy: Proxy) -> type[BaseHTTPRequestHandler]:
                 response = proxy.client(body.model).complete(request)
             except LLMError as error:
                 status = _ERROR_STATUS.get(type(error), HTTPStatus.INTERNAL_SERVER_ERROR)
-                self._error(status, type(error).__name__, str(error), body.model)
+                received = JSON_OBJECT.validate_json(raw)
+                self._error(status, type(error).__name__, str(error), body.model, received)
                 return
             proxy.trace(
                 {

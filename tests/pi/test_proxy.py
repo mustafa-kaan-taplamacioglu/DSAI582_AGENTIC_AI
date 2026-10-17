@@ -187,6 +187,9 @@ def test_a_call_over_budget_is_refused_and_never_sent(tmp_path: Path) -> None:
         assert status == 402
         assert json.loads(body)["error"]["type"] == "BudgetExceeded"
         assert running.transport.sent == []
+        traced = json.loads(running.trace.read_text().splitlines()[-1])
+        assert traced["error"] == "BudgetExceeded"
+        assert traced["pi_request"]["model"] == "glm"
 
 
 def test_an_unknown_engine_is_refused(proxy: Running) -> None:

@@ -5,3 +5,9 @@ __pycache__/
 .env
 .env.*
 !.env.example
+.venv/
+.pytest_cache/
+.ruff_cache/
+data/raw/
+runs/*/traces/
+tools/pi/node_modules/

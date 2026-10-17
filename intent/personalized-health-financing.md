@@ -1,8 +1,10 @@
-# Personalised healthcare financing: a multi-agent payment planner (DSAI 582 final project)
+# Medivade — personalised healthcare financing: a multi-agent payment planner (DSAI 582 final project)
 
 Status: approved 2026-10-17 · amendment A1 (models and harness): approved 2026-10-17
 
-This supersedes the system design in `cherry_proje_raporu.pdf` (approved 2026-10-16). The
+Project name: **Medivade**, adopted 2026-10-17.
+
+This supersedes the system design in `medivade_fizibilite_raporu.pdf` (approved 2026-10-16). The
 report's verdict still holds: a research prototype, not a real lender. What changed is the
 design, after Kaan's decisions of 2026-10-17 (plan file
 `~/.claude/plans/imdi-benim-yle-bir-eventual-clover.md`):

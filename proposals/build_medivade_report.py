@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render proposals/cherry_report.html into cherry_proje_raporu.pdf via headless Chrome.
+"""Render proposals/medivade_report.html into medivade_fizibilite_raporu.pdf via headless Chrome.
 
 The build fails, and leaves any existing PDF untouched, when the PDF does not have 3 or 4
 pages, when a font is not embedded, or when the extracted text lacks the Turkish check
@@ -64,8 +64,8 @@ def build(html_path: Path, out_path: Path) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--html", type=Path, default=REPO_ROOT / "proposals" / "cherry_report.html")
-    parser.add_argument("--out", type=Path, default=REPO_ROOT / "cherry_proje_raporu.pdf")
+    parser.add_argument("--html", type=Path, default=REPO_ROOT / "proposals" / "medivade_report.html")
+    parser.add_argument("--out", type=Path, default=REPO_ROOT / "medivade_fizibilite_raporu.pdf")
     args = parser.parse_args()
     try:
         build(args.html, args.out)

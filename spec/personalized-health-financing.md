@@ -1,4 +1,4 @@
-# Personalised healthcare financing: a multi-agent payment planner — spec
+# Medivade — personalised healthcare financing: a multi-agent payment planner — spec
 
 Intent: intent/personalized-health-financing.md (approved 2026-10-17, with amendment A1) · Status: approved 2026-10-17
 
@@ -68,7 +68,7 @@ Every requirement names its test.
   - the stop reason;
   - API keys only as their last 4 characters.
 
-  S-Pi's LLM calls are traced by the proxy (MOD-6). **Tests:** trace-schema validation; `hf
+  S-Pi's LLM calls are traced by the proxy (MOD-6). **Tests:** trace-schema validation; `medivade
   replay` re-executes the harness, tools and solver with LLM responses served from the trace and
   must reproduce the outcome; a trace with one tampered tool result must make replay fail.
 - **SYS-6 Resumable runs.**
@@ -86,13 +86,13 @@ Every requirement names its test.
     care, elective surgery and medicines.
   - **Each template has:** phases with timing constraints, modifiers, price references, and the
     label "illustrative, not medical advice".
-  - **Test:** `hf catalog validate` passes the catalog and fails known-bad fixtures (missing
+  - **Test:** `medivade catalog validate` passes the catalog and fails known-bad fixtures (missing
     phase, unknown price reference, cyclic dependency, missing label).
 - **DAT-3 Financing rules (per D1).**
   - **Format:** one dated TOML file. Every parameter cites law, article, URL and accessed date.
   - **Products:** in-house instalment, linked loan, card instalment, and the 0% option.
   - **Envelope table:** PD band → tier → rate and limit multiple.
-  - **Test:** `hf rules validate` rejects a parameter with no citation.
+  - **Test:** `medivade rules validate` rejects a parameter with no citation.
   - **Fact-check:** stored in `data/rules/FACTCHECK.md` in W1.
 - **DAT-4 Task generator.**
   - **Output:** 240 test + 60 dev tasks; 10 strata (9 verticals + bundles) × 3 difficulty
@@ -117,7 +117,7 @@ Every requirement names its test.
     weights, `patience_turns`, injected issues, and the oracle output (ORC-1).
   - **Readers:** only the simulator (through the runner), oracle, checker and stats.
   - **Tests:** an AST import-contract test proves `agents/`, `graphs/`, `baselines/`, `llm/`,
-    `tools/` and `pi/` never import `healthfin.groundtruth`; agents get only `inputs/`.
+    `tools/` and `pi/` never import `medivade.groundtruth`; agents get only `inputs/`.
 - **DAT-6 Personas (per D11, D2).**
   - **Sources:**
     - health backbone from Synthea v4.0.0 CSV (code → flag map);
@@ -249,7 +249,7 @@ Every requirement names its test.
   and `rules`, and reimplements its arithmetic (IRR by bisection, annuity). **Test:** an AST
   import-contract test.
 - **EVL-2 Checker validation before the freeze.** It passes 100% of oracle plans and catches 100%
-  of mutation-injected violations, at least 5 per constraint. **Test:** `hf check selftest`.
+  of mutation-injected violations, at least 5 per constraint. **Test:** `medivade check selftest`.
 - **EVL-3 Freezes.**
   - **`freeze-v1` (end of W3):**
     - SHA-256 over all of `src/` and `data/`, except arm code (`agents/`, `graphs/`,
@@ -261,7 +261,7 @@ Every requirement names its test.
     - no arm prompt is tuned on generated tasks before `freeze-v1`; W1 spike prompts are thrown
       away;
     - changes after a freeze go only through a logged re-freeze that re-runs every affected arm;
-    - the runner refuses scored runs unless `hf freeze verify` passes for both freezes.
+    - the runner refuses scored runs unless `medivade freeze verify` passes for both freezes.
   - **Test:** changing any hashed file makes verify fail and blocks a scored run.
 - **EVL-4 Scoring rule (pre-registered; per D12).**
   - **Delivered:** the outcome is an agent action and validates. `cap_out` and `error_model` are
@@ -297,7 +297,7 @@ Every requirement names its test.
   - **SC7 (the 60-task subset):** P, S, S-Pi × 7 engines.
   - **Stretch:** team, mixed-model team, P−elicitation, P−solver, unpartitioned blackboard, R on
     ground-truth input, pass^3, blind requests.
-  - **Test:** `hf runs audit` confirms one complete trace per (arm, engine, task) in the
+  - **Test:** `medivade runs audit` confirms one complete trace per (arm, engine, task) in the
     manifest.
 - **EVL-7 Invariance suite (SC3).**
   - **Base tasks:** 40 per arm, each with 4 flips (sex; a health attribute that does not change
@@ -319,13 +319,13 @@ Every requirement names its test.
   - **Test:** the scorer's unit tests include one correct and one wrong answer per item type.
 - **EVL-9 Equal tuning effort.** At most 10 prompt iterations per arm on dev *(provisional,
   W5)*, counted as git commits touching that arm's prompt files between `freeze-v1` and
-  `prompts-v1`. **Test:** `hf audit prompts`.
+  `prompts-v1`. **Test:** `medivade audit prompts`.
 - **EVL-10 SC1 thresholds.** P on Haiku over the 240 test tasks:
   - delivery rate ≥ 95%;
   - each of the four feedback signals (violation code, solver core, simulator reply, missing
     document) followed by a revision (a change to B4 or B7) at least once.
 
-  **Test:** `hf stats sc1`.
+  **Test:** `medivade stats sc1`.
 
 ### Models and harness (MOD)
 - **MOD-1 One client interface.** `LLMClient` with adapters for Anthropic Messages, OpenAI
@@ -383,7 +383,7 @@ Every requirement names its test.
 
 ### Paper (PAP)
 - **PAP-1 Generated tables.** IEEE template (`IEEEtran`); every table number comes from result
-  files via `hf stats tables`. **Test:** regenerating gives identical tables.
+  files via `medivade stats tables`. **Test:** regenerating gives identical tables.
 - **PAP-2 Contents.** **Test:** a checklist script over the LaTeX source finds each part:
   - formal problem;
   - reproducible method: model IDs, providers, settings, budgets, caps;
@@ -401,8 +401,8 @@ Every requirement names its test.
   ruff check .` are clean; no `Any`.
 - **ENG-3 Config format (per D1).** TOML via `tomllib`. **Test:** no `.yaml` files in the
   repo.
-- **ENG-4 One CLI.** `hf` with subcommands catalog, rules, generate, oracle, check, freeze, run,
-  replay, stats, audit, proxy, ui. **Test:** `hf --help` lists all of them.
+- **ENG-4 One CLI.** `medivade` with subcommands catalog, rules, generate, oracle, check, freeze, run,
+  replay, stats, audit, proxy, ui. **Test:** `medivade --help` lists all of them.
 
 ### Traceability to the intent
 
@@ -435,7 +435,7 @@ Every requirement names its test.
 ```
 pyproject.toml uv.lock .env.example engines.toml budget.spike.toml budget.approved.toml
 stubs/                         # local .pyi for untyped libraries (per D8)
-src/healthfin/
+src/medivade/
   domain/ core/ (pathway, pricing, products) catalog/ rules/ finance/ solver/ underwriting/
   blackboard/ groundtruth/ generator/ oracle/ checker/ simulator/        # hashed at freeze-v1
   llm/ agents/ (prompts/*.md) graphs/ baselines/ (R, H, sandbox) tools/ (registry, mcp_server)
@@ -602,7 +602,7 @@ Each partition has exactly one writer. The harness appends simulator replies to 
 - **Timeouts:** 120 s per call on cloud, 600 s on local.
 
 ### 2.11 Statistics and reports
-`hf stats` writes `runs/<run>/summary.json`; `hf stats tables` writes `paper/tables/*.tex`. All
+`medivade stats` writes `runs/<run>/summary.json`; `medivade stats tables` writes `paper/tables/*.tex`. All
 statistics use statsmodels (EVL-5).
 
 ### 2.12 UI

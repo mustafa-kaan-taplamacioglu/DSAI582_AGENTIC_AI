@@ -1,7 +1,7 @@
-# Requirements and fact check — `cherry_proje_raporu.pdf`
+# Requirements and fact check — `medivade_fizibilite_raporu.pdf`
 
-Source: `proposals/cherry_report.html`, built by `python3 proposals/build_cherry_report.py`.
-Plan: `plan/cherry-feasibility-report.md`. All checks ran on 2026-10-16, done by fresh-context
+Source: `proposals/medivade_report.html`, built by `python3 proposals/build_medivade_report.py`.
+Plan: `plan/medivade-feasibility-report.md`. All checks ran on 2026-10-16, done by fresh-context
 agents that had no write access to the project.
 
 ## Method
@@ -34,8 +34,8 @@ agents that had no write access to the project.
 
 | Check | Result |
 |---|---|
-| Build | `python3 proposals/build_cherry_report.py` → "OK … 4 pages, fonts embedded, Turkish text intact." |
-| Types | `mypy --strict proposals/build_cherry_report.py` → "Success: no issues found in 1 source file" |
+| Build | `python3 proposals/build_medivade_report.py` → "OK … 4 pages, fonts embedded, Turkish text intact." |
+| Types | `mypy --strict proposals/build_medivade_report.py` → "Success: no issues found in 1 source file" |
 | Rubric round 1 (v1) | Decoy 1/15 (fails R3, R4, R5 and 12 more), so the round counts. Report 14/15: R7 failed because the budgets had no numbers. |
 | Fact round 1 (v1) | The plant was caught (WRONG, "≤150 bin" → 125.000 TL). Totals: 47 verified, 1 wrong (the plant), 3 partly, 2 unverifiable. |
 | Rubric round 2 (v2) | 15/15 on the full plan. The new minimum-scope line dropped graded items; 3 more issues found. |

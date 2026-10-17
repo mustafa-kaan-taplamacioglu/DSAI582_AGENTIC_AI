@@ -1,4 +1,4 @@
-# Plan: feasibility report for a Cherry-style healthcare-financing multi-agent project (Turkish PDF, 3–4 pages)
+# Plan: Medivade feasibility report — a healthcare-financing multi-agent project (Turkish PDF, 3–4 pages)
 
 (Approved by Kaan 2026-10-16; built 2026-10-16. Copy of the plan-mode file.)
 
@@ -177,9 +177,9 @@ Title: "Sağlık Hizmetlerinde Hasta Finansmanı için Çoklu-Ajan Prototip: Fiz
 ## Files
 
 All new; no existing file changes.
-- `proposals/cherry_report.html`: the report, the single source. Turkish text, inline CSS and
+- `proposals/medivade_report.html`: the report, the single source. Turkish text, inline CSS and
   an inline SVG figure.
-- `proposals/build_cherry_report.py`: about 60 lines, fully typed.
+- `proposals/build_medivade_report.py`: about 60 lines, fully typed.
   - Imports `CHROME`, `run` and `BuildError` from `proposals/build_pdf.py` (import only; that
     file is not modified). Sets `sys.dont_write_bytecode` so no `__pycache__` is left behind.
   - Prints the HTML with headless Chrome.
@@ -188,17 +188,17 @@ All new; no existing file changes.
     - a font is not embedded (`pdffonts`);
     - the extracted text lacks the Turkish check strings, i.e. mojibake (`pdftotext` must
       contain "Türkiye", "ş", "ğ", "ı", "İ").
-  - Default output: `cherry_proje_raporu.pdf`.
-- `cherry_proje_raporu.pdf` (repo root): the deliverable.
-- `proposals/cherry_report_check.md`: the method, the status table, the unverified list, and
+  - Default output: `medivade_fizibilite_raporu.pdf`.
+- `medivade_fizibilite_raporu.pdf` (repo root): the deliverable.
+- `proposals/medivade_report_check.md`: the method, the status table, the unverified list, and
   the checker reports verbatim.
-- `plan/cherry-feasibility-report.md`: a copy of this plan.
+- `plan/medivade-feasibility-report.md`: a copy of this plan.
 
 No new dependencies.
 
 ## Order of work
-1. Write `build_cherry_report.py`. Show it failing on known-bad inputs (see Verification).
-2. Write `cherry_report.html` section by section. Build, look, trim until it is ≤4 pages.
+1. Write `build_medivade_report.py`. Show it failing on known-bad inputs (see Verification).
+2. Write `medivade_report.html` section by section. Build, look, trim until it is ≤4 pages.
    Never trim by shrinking the body font below 9.5 pt.
 3. Run the independent checks in parallel, fix every FAIL, rebuild, and re-check the changed
    parts.
@@ -206,13 +206,13 @@ No new dependencies.
    steps.
 
 ## Verification
-- **Build.** `python3 proposals/build_cherry_report.py` exits 0, and `pdfinfo` says 3 or 4
+- **Build.** `python3 proposals/build_medivade_report.py` exits 0, and `pdfinfo` says 3 or 4
   pages.
 - **Known-bad inputs.** Scratch copies, none of which may leave a PDF behind:
   - the body duplicated (more than 4 pages) must exit 1;
   - the summary only (fewer than 3 pages) must exit 1;
   - `charset` set to iso-8859-1 (mojibake) must exit 1.
-- **Types.** `mypy --strict proposals/build_cherry_report.py` is clean.
+- **Types.** `mypy --strict proposals/build_medivade_report.py` is clean.
 - **Visual.** Render every page with `pdftoppm -r 80` and look at each one:
   - tables are not clipped;
   - the figure is legible;

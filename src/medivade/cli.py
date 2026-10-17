@@ -7,6 +7,9 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from medivade.llm import BudgetGuard, EngineConfig, LLMClient, load_engines, make_transport
+from medivade.llm.secrets import api_key
+
+PROXY_TOKEN_ENV = "MEDIVADE_PROXY_TOKEN"
 
 
 def _proxy(args: argparse.Namespace) -> int:
@@ -18,7 +21,8 @@ def _proxy(args: argparse.Namespace) -> int:
     def make_client(engine: EngineConfig) -> LLMClient:
         return LLMClient(engine, make_transport(engine, os.environ), budget)
 
-    server = make_server(Proxy(engines, make_client, Path(args.trace)), args.port)
+    token = api_key(PROXY_TOKEN_ENV)
+    server = make_server(Proxy(engines, make_client, Path(args.trace), token), args.port)
     host, port = server.server_address[0], server.server_address[1]
     print(f"medivade proxy on http://{host!s}:{port}/v1 (budget {budget.config.name})", flush=True)
     try:
@@ -33,7 +37,15 @@ def _proxy(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="medivade", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    proxy = commands.add_parser("proxy", help="local OpenAI-compatible endpoint for Pi (MOD-6)")
+    proxy = commands.add_parser(
+        "proxy",
+        help="local OpenAI-compatible endpoint for Pi (MOD-6)",
+        description=(
+            f"Requests must carry 'Authorization: Bearer ${PROXY_TOKEN_ENV}'. Set the variable "
+            "to a fresh random value of 32+ characters per run and give Pi the same value as its "
+            "API key."
+        ),
+    )
     proxy.add_argument("--engines", default="engines.toml")
     proxy.add_argument("--budget", required=True, help="budget TOML, e.g. budget.spike.toml")
     proxy.add_argument("--trace", required=True, help="JSONL trace file to append to")

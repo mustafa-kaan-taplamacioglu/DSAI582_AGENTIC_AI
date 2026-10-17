@@ -20,6 +20,8 @@ from medivade.llm.secrets import find_key_like
 from medivade.llm.types import JsonObject
 from medivade.pi.proxy import BadRequest, ChatBody, Proxy, make_server, to_llm_request
 
+TOKEN = "t" * 40
+
 UPSTREAM_REPLY: JsonObject = {
     "model": "z-ai/glm-5.3-flash",
     "provider": "Z.AI",
@@ -70,11 +72,13 @@ class Running:
         self.trace = trace
         self.guard = guard
 
-    def post(self, body: JsonObject) -> tuple[int, bytes]:
+    def post(self, body: JsonObject, **header_overrides: str) -> tuple[int, bytes]:
+        headers = {"Content-Type": "application/json", "Authorization": f"Bearer {TOKEN}"}
+        headers.update(header_overrides)
         request = urllib.request.Request(
             self.url,
             data=json.dumps(body).encode(),
-            headers={"Content-Type": "application/json"},
+            headers={k: v for k, v in headers.items() if v},
             method="POST",
         )
         try:
@@ -102,7 +106,7 @@ def _start(tmp_path: Path, replies: list[JsonObject], total: str = "1.00") -> It
         return LLMClient(engine, transport, guard)
 
     trace = tmp_path / "trace.jsonl"
-    server = make_server(Proxy({"glm": GLM}, make_client, trace), 0)
+    server = make_server(Proxy({"glm": GLM}, make_client, trace, TOKEN), 0)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     host, port = server.server_address[0], server.server_address[1]
@@ -241,3 +245,28 @@ def test_consecutive_tool_messages_become_one_tool_turn() -> None:
 def test_malformed_pi_requests_are_bad_requests(messages: list[JsonObject]) -> None:
     with pytest.raises(BadRequest):
         to_llm_request(ChatBody.model_validate({"model": "glm", "messages": messages}))
+
+
+@pytest.mark.parametrize(
+    ("headers", "status"),
+    [
+        ({"Authorization": ""}, 401),
+        ({"Authorization": "Bearer " + "x" * 40}, 401),
+        ({"Host": "attacker.example:8787"}, 403),
+        ({"Content-Type": "text/plain"}, 415),
+    ],
+)
+def test_requests_without_token_local_host_or_json_are_refused_unsent(
+    proxy: Running, headers: dict[str, str], status: int
+) -> None:
+    got, _ = proxy.post(PI_REQUEST, **headers)
+    assert got == status
+    assert proxy.transport.sent == []
+
+
+def test_a_short_token_is_rejected_at_start(tmp_path: Path) -> None:
+    def never(engine: EngineConfig) -> LLMClient:
+        raise AssertionError(f"no client should be built for {engine.name}")
+
+    with pytest.raises(ValueError, match="at least 32"):
+        Proxy({}, never, tmp_path / "trace.jsonl", "short")

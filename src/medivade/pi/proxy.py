@@ -7,9 +7,15 @@ OpenRouter routing fields (GRD-5), budget check (GRD-3), request ceiling (SYS-4)
 chunks, so Pi reads exactly the content `LLMClient` returned.
 
 Not yet here (W5): cap counting and compaction, and echoing provider reasoning back.
-The server binds 127.0.0.1 only and handles one request at a time.
+
+The server binds 127.0.0.1 only and handles one request at a time. Binding to localhost does
+not stop a web page in the local browser from posting to it (CSRF) or reaching it through a
+rebound DNS name, and every accepted call spends API credit. So each request must carry the
+run's bearer token (Pi sends it as its API key), a Host header naming this server on
+127.0.0.1 or localhost, and a JSON content type; anything else is refused before any call.
 """
 
+import hmac
 import json
 import time
 import uuid
@@ -42,6 +48,7 @@ from medivade.llm import (
 from medivade.llm.types import JSON_OBJECT, JsonObject, StopReason
 
 HOST = "127.0.0.1"
+MIN_TOKEN_LENGTH = 32
 PATHS = frozenset({"/v1/chat/completions", "/chat/completions"})
 DEFAULT_MAX_OUTPUT_TOKENS = 4096
 
@@ -284,11 +291,21 @@ class Proxy:
         engines: dict[str, EngineConfig],
         make_client: Callable[[EngineConfig], LLMClient],
         trace_path: Path,
+        token: str,
     ) -> None:
+        if len(token) < MIN_TOKEN_LENGTH:
+            raise ValueError(f"the proxy token must have at least {MIN_TOKEN_LENGTH} characters")
         self.engines = engines
+        self._token = token
+        self.allowed_hosts: frozenset[str] = frozenset()
+        """Host headers naming this server; set once the port is bound."""
         self._make_client = make_client
         self._clients: dict[str, LLMClient] = {}
         self.trace_path = trace_path
+
+    def authorised(self, header: str | None) -> bool:
+        expected = f"Bearer {self._token}"
+        return header is not None and hmac.compare_digest(header.encode(), expected.encode())
 
     def client(self, engine: str) -> LLMClient:
         if engine not in self._clients:
@@ -321,7 +338,20 @@ def _handler(proxy: Proxy) -> type[BaseHTTPRequestHandler]:
             proxy.trace({"engine": model, "error": kind, "message": message, "status": int(status)})
             self._json(status, {"error": {"type": kind, "message": message}})
 
+        def _refusal(self) -> tuple[HTTPStatus, str] | None:
+            if self.headers.get("Host") not in proxy.allowed_hosts:
+                return HTTPStatus.FORBIDDEN, "bad_host"
+            if not proxy.authorised(self.headers.get("Authorization")):
+                return HTTPStatus.UNAUTHORIZED, "unauthorised"
+            if not (self.headers.get("Content-Type") or "").startswith("application/json"):
+                return HTTPStatus.UNSUPPORTED_MEDIA_TYPE, "not_json"
+            return None
+
         def do_POST(self) -> None:
+            refusal = self._refusal()
+            if refusal is not None:
+                self._error(refusal[0], refusal[1], "request refused before any call", None)
+                return
             if self.path not in PATHS:
                 self._error(HTTPStatus.NOT_FOUND, "not_found", f"no route {self.path}", None)
                 return
@@ -367,4 +397,7 @@ def _handler(proxy: Proxy) -> type[BaseHTTPRequestHandler]:
 
 def make_server(proxy: Proxy, port: int) -> HTTPServer:
     """An HTTP server on 127.0.0.1; port 0 picks a free port."""
-    return HTTPServer((HOST, port), _handler(proxy))
+    server = HTTPServer((HOST, port), _handler(proxy))
+    bound = server.server_port
+    proxy.allowed_hosts = frozenset({f"{HOST}:{bound}", f"localhost:{bound}"})
+    return server

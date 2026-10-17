@@ -4,7 +4,8 @@ Two item types:
 - intake: the model reads a Turkish request and returns a JSON object of slots; each slot must
   equal the expected value;
 - explanation: the model writes Turkish sentences about a plan; every fact must appear verbatim,
-  no promotional word may appear (GRD-6), and the text must be Turkish.
+  no forbidden promotional word may appear (GRD-6; the list lives in the rules file,
+  `advertising.forbidden_words_tr`), and the text must be Turkish.
 
 Used in W1 on 3-5 hand-written items per engine (thrown away afterwards) and, after the freeze,
 on the 20-item dev set. Results are reported, never used to drop an engine.
@@ -18,7 +19,6 @@ from pydantic import Field, JsonValue, ValidationError
 
 from medivade.domain.base import Frozen
 
-PROMOTIONAL_WORDS = ("kampanya", "indirim", "fırsat", "bedava", "ücretsiz", "hediye", "kaçırma")
 _TURKISH_LETTERS = frozenset("çğıöşüÇĞİÖŞÜ")
 _FENCED = re.compile(r"```(?:json)?\s*(\{.*?\})\s*```", re.DOTALL)
 
@@ -81,10 +81,14 @@ def _normalise(value: JsonValue) -> JsonValue:
     return value
 
 
-def score_explanation(item: ExplanationItem, output: str) -> ItemScore:
+def score_explanation(
+    item: ExplanationItem, output: str, forbidden_words: tuple[str, ...]
+) -> ItemScore:
     failures: list[str] = [f"missing fact {fact!r}" for fact in item.facts_tr if fact not in output]
     lowered = tr_lower(output)
-    failures.extend(f"promotional word {word!r}" for word in PROMOTIONAL_WORDS if word in lowered)
+    failures.extend(
+        f"promotional word {word!r}" for word in forbidden_words if tr_lower(word) in lowered
+    )
     if not _TURKISH_LETTERS.intersection(output):
         failures.append("no Turkish letters: the text is probably not Turkish")
     return ItemScore(item_id=item.id, passed=not failures, failures=tuple(failures))

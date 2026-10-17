@@ -1,6 +1,6 @@
 # Personalised healthcare financing: a multi-agent payment planner (DSAI 582 final project)
 
-Status: approved 2026-10-17
+Status: approved 2026-10-17 · amendment A1 (models and harness): approved 2026-10-17
 
 This supersedes the system design in `cherry_proje_raporu.pdf` (approved 2026-10-16). The
 report's verdict still holds: a research prototype, not a real lender. What changed is the
@@ -168,6 +168,60 @@ rule-based system and an LLM→solver method.
     recorded replay is the fallback.
   - **UI library:** Streamlit (Decision 8). Its version and licence are checked in the registry
     and pinned in the spec.
+- **SC7. Model and harness study.** P, S and S-Pi run on the same stratified 60-task subset
+  with all seven engines (6 cloud + 1 local).
+  - Reported per model: final pass rate with Wilson CIs; exact McNemar for P vs S and for S vs
+    S-Pi; cost and latency.
+  - At n = 60 only large differences are detectable (about 16–20 points), so these results are
+    secondary and reported either way.
+
+**Models and harnesses (amendment A1, Kaan, 2026-10-17).**
+- **The model is a configuration setting, not code.** Every LLM role calls one adapter
+  interface, with adapters for the Anthropic API, the OpenAI API and OpenAI-compatible endpoints
+  (OpenRouter, local Ollama). Agents, tools, rules, solver and tasks stay identical when the
+  model changes.
+- **Engines:** 6 cloud models and 1 local reference. All IDs and prices are as of 2026-10-17;
+  prices are per 1M tokens, input/output.
+
+  | Model | Access | Model ID | Price | Tasks (P / S / S-Pi / R, H, Seq) |
+  |---|---|---|---|---|
+  | Claude Haiku 5.5, main engine | Anthropic API | `claude-haiku-5-5` | $0.10 / $0.50 | 240 / 240 / 60 / 240 |
+  | GPT-6 Luna | OpenAI API (Responses API) | `gpt-6-luna` | $0.10 / $0.50 | 60 / 60 / 60 / — |
+  | GLM-5.3-Flash | OpenRouter, provider Z.AI | `z-ai/glm-5.3-flash` | $0.15 / $0.50 | 60 / 60 / 60 / — |
+  | DeepSeek-V4.1-Flash-1017 | OpenRouter | `deepseek/deepseek-v4.1-flash-1017` | $0.15 / $0.60 | 60 / 60 / 60 / — |
+  | MiMo-V2.6-Flash | OpenRouter, provider Xiaomi | `xiaomi/mimo-v2.6-flash` | $0.14 / $0.28 | 60 / 60 / 60 / — |
+  | Qwen3.8-Flash (served from Qwen3.8-Flash-Next) | OpenRouter, provider Alibaba | `qwen/qwen3.8-flash` | $0.15 / $0.47 | 60 / 60 / 60 / — |
+  | Local reference: `qwen3.5:4b` (3.3 GB, Apache-2.0) | Ollama on Kaan's M2 MacBook Air (16 GB) | `qwen3.5:4b` | $0 | 60 / 60 / 60 / — |
+
+  The 60 tasks are one stratified subset of the 240, the same for every model.
+- **OpenRouter rules:**
+  - The provider is pinned per model.
+  - Prompts never go to a provider that trains on them (`data_collection: "deny"`).
+  - `require_parameters: true` keeps requests on endpoints that support tools.
+  - Zero-retention-only routing (`zdr`) is not used: it would exclude Alibaba, the only Qwen3.8
+    provider, which keeps prompts but does not train on them.
+  - If DeepSeek's own endpoint fails the no-training rule, the fp8 DeepInfra endpoint serves
+    1017. That choice is recorded.
+- **Pi harness.** S-Pi is the single agent run inside Pi:
+  - Pi 1.3.x is Earendil's minimal agent harness: MIT, TypeScript, Node ≥22.19.
+  - It gets the same tools, through one MCP server (stdio) that wraps our Python tools, and the
+    same models and caps.
+  - It is driven from Python through Pi's RPC mode. Pi is used as-is, with no TypeScript code
+    unless a W1 spike shows it is needed.
+  - Pi has no built-in multi-agent support, so P stays in LangGraph.
+- **Comparability across models:**
+  - Each model runs at the lowest thinking setting it supports. GLM-5.3-Flash always thinks, so
+    it runs at "low"; the others run with thinking off.
+  - This is stated in the paper as a limitation.
+  - The caps count thinking tokens.
+  - Every run logs the model ID, provider, settings, tokens, cost and latency.
+- **Turkish.** No cloud model has a published Turkish score. A small Turkish smoke test (intake
+  and explanation tasks from dev) runs on every model in W1. Its results are reported, not used
+  to drop a model.
+- **Secondary questions:**
+  - RQ2: does P > S hold across model families: closed US APIs, open-weight models, and a small
+    local model?
+  - RQ3: does the harness matter? This is S vs S-Pi with the same model.
 
 **Evaluation design the spec must keep:**
 - **Task set.** 240 test + 60 dev tasks in 10 strata (9 verticals + bundles) × easy, medium and
@@ -199,7 +253,8 @@ rule-based system and an LLM→solver method.
   - 9 verticals × 5 templates; all 4 products;
   - arms P, S, R, H and Seq on n = 240;
   - the invariance suite with its known-bad control;
-  - Qwen3-8B (local) on P and S over a stratified 60-task subset, run unattended;
+  - the model and harness study (SC7): P, S and S-Pi × 7 engines on the 60-task subset; the
+    local model runs unattended;
   - the cost table; MAST coding;
   - the live demo; the paper.
 - **De-scope gate in W2:** if fewer than 25 templates exist by mid-W2:
@@ -214,7 +269,8 @@ rule-based system and an LLM→solver method.
     loss;
   - pass^3;
   - about 30 requests written blind by classmates;
-  - P without elicitation; P without the solver; an unpartitioned blackboard.
+  - P without elicitation; P without the solver; an unpartitioned blackboard;
+  - a mixed-model team: each agent on a different model, on the 60-task subset.
 
 ## Affected users and systems
 
@@ -226,8 +282,16 @@ rule-based system and an LLM→solver method.
   citations and dates, Pydantic schemas, task generator, oracle, checker, patient simulator, the
   agents and tools, baselines, statistics, the web UI, the paper.
 - **External services and data:**
-  - an API model (e.g. Claude Haiku) for the main arms;
-  - llama.cpp with Qwen3-8B as the second model;
+  - Anthropic API: `claude-haiku-5-5`, the main engine;
+  - OpenAI API: `gpt-6-luna`;
+  - OpenRouter: GLM-5.3-Flash, DeepSeek-V4.1-Flash-1017, MiMo-V2.6-Flash and Qwen3.8-Flash, each
+    pinned to a provider;
+  - Ollama, local: `qwen3.5:4b` on the M2 MacBook Air.
+    - Context 16k, model kept loaded, one request at a time, thinking off.
+    - Scored runs happen overnight with sleep prevented, and are resumable per task.
+    - Fallbacks if the M2 is too slow: Kaan's Windows desktop (GTX 970) or a rented RunPod
+      RTX 4090;
+  - Pi 1.3.x (`@earendil-works/pi-coding-agent`, MIT); Node 26.7 is installed;
   - Synthea v4.0.0 (Apache-2.0);
   - LendingClub 2007–2018 (the Kaggle CC0 label is the uploader's);
   - the TDB 2026 tariff and SGK SUT EK-2B (public).
@@ -236,8 +300,26 @@ rule-based system and an LLM→solver method.
 
 - **Time:** the week-14 demo, about 10 weeks from 2026-10-17. Solo, 24 h a week or more.
 - **Hardware:** Apple M2, 16 GB; Python 3.12.
-- **Money:** a small API budget. The amount is computed from call counts in W1 and needs Kaan's
-  yes before anything is spent.
+- **Money:**
+  - Small budgets on three accounts: Anthropic, OpenAI and OpenRouter. OpenRouter charges a
+    5.5% fee on card top-ups.
+  - Estimate for all runs: about $35–50, of which about $16 is the main experiment.
+  - RunPod, about $3–6, only if the M2 proves too slow for the local reference.
+  - Each amount is computed in W1 and needs Kaan's yes before anything is spent.
+- **Data leaving the machine:**
+  - Prompts (synthetic data only) go to Anthropic, OpenAI and OpenRouter, which forwards them to
+    Z.AI, DeepSeek or DeepInfra, Xiaomi and Alibaba. Kaan approved this on 2026-10-17.
+  - Provider terms as of 2026-10-17:
+    - Anthropic and OpenAI do not train on API data by default; OpenAI keeps abuse logs up to
+      30 days.
+    - On OpenRouter, only providers that do not train on prompts are allowed.
+    - Xiaomi and Alibaba keep prompts temporarily.
+- **Secrets:** API keys live in a gitignored `.env`. They are never printed, logged or committed.
+- **Installs:** Ollama (Homebrew, on the M2) and Pi (npm) are installed in W1 with Kaan's yes,
+  with versions pinned.
+- **Disk:** the M2 had 3.2 GB free on 2026-10-17. At least 20–25 GB must be free before the W1
+  installs and data downloads: model 3.3 GB, LendingClub about 1.7 GB, Python packages, Synthea
+  output, and macOS swap headroom.
 - **Data and law:**
   - Synthetic data only. No real patients, no real lending, no offers to real people, no claim
     that the design is legal to operate.
@@ -256,7 +338,9 @@ interoperability (a mapping table in the paper is enough), production deployment
 
 | Question | Who answers | By |
 |---|---|---|
-| API budget amount and exact model ID | Kaan, after the W1 cost-per-call measurement | W1 |
+| Budget amount per account (Anthropic, OpenAI, OpenRouter, optional RunPod) | Kaan, after the W1 cost-per-call measurement | W1 |
+| Free at least 20–25 GB of disk on the M2 | Kaan (Claude can list the largest folders, read-only) | Before W1 installs |
+| Can thinking be switched off for MiMo-V2.6-Flash and Qwen3.8-Flash through OpenRouter? Which DeepSeek endpoint passes the no-training rule? Do Pi's RPC mode and MCP work with all seven engines? | Claude (W1 spikes), reviewed by Kaan | W1 |
 | Every legal parameter in the rules YAML, checked against primary text (6502, 6361, 6701, Regulation 29363, BDDK 11152, the card caps, RG 33075, the KVKK guide). Includes: whether 11152 binds finance companies as well as banks; the card cap for health services (sources say 9 or 12 months); medicines on card instalments; whether KKDF/BSMV enter the annual cost rate (YMO). | Claude (fact-check agent), reviewed by Kaan | W1, before the W3 freeze |
 | A recorded literature search (queries, sources, date) that confirms or refutes the research gap | Claude (research agent), reviewed by Kaan | W1 |
 | Does the instructor accept a self-built task set, a re-implemented Hao baseline and the shift from the report's design, and what is the IEEE page limit? | Kaan asks the course instructor | W1 office hours |

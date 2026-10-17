@@ -15,8 +15,10 @@ _Where this project stands. CLAUDE.md holds how it works._
     CP-SAT solver gate, ~10 ms on the implant case (step 7); `engines.toml`,
     `budget.spike.toml`, `spikes/engines.py` (step 4, prep); `finance_apr` MCP server and the
     Pi proxy with token/Host/JSON checks (step 5, code); Turkish smoke scorer (step 8, scorer).
-  - waiting: the engine spike and Turkish smoke runs need `.env` keys; the Pi spike needs the Pi
-    install; rules (step 6) and the literature search (step 9) wait for the background agents;
+  - Pi 1.3.0 is installed in `tools/pi/` (approved 2026-10-18, `--ignore-scripts`);
+    `spikes/pi_spike.py` passed a keyless dry run (Pi -> proxy -> MCP tool declared).
+  - waiting: the engine, Pi and Turkish smoke runs need `.env` keys; rules (step 6) and the
+    literature search (step 9) wait for the background agents;
     Synthea (step 10) needs its install and disk; budget stage 1 (step 11) follows the spike.
 - **Course timing:** the course is in week 3–4, and the week-14 demo is about 10 weeks away. Kaan
   works solo, at 24 h a week or more.
@@ -26,8 +28,8 @@ _Where this project stands. CLAUDE.md holds how it works._
 ## Next
 - [ ] **Kaan's actions before W1** (from the plan's "Before W1" list):
   - free disk to 20–25 GB;
-  - say yes to each remaining install: Pi 1.3.0, Ollama with `qwen3.5:4b`, the Synthea jar
-    (`uv sync` was approved and done on 2026-10-18);
+  - say yes to each remaining install: Ollama with `qwen3.5:4b`, the Synthea jar
+    (`uv sync` and Pi 1.3.0 were approved and done on 2026-10-18);
   - put the three API keys in `.env`, with credit for the $5 spike; then run
     `uv run --env-file .env python spikes/engines.py <engine> ...`;
   - download LendingClub into `data/raw/` (Kaggle login);
@@ -37,6 +39,12 @@ _Where this project stands. CLAUDE.md holds how it works._
   background research agents from day 1.
 
 ## Open questions
+- **Proposed SA-8 (MOD-4), needs Kaan's yes:** the Pi invocation found in the W1 dry run differs
+  from the spec. It adds `--exclude-tools list_mcp_resources,list_mcp_resource_templates,
+  read_mcp_resource`, `--offline`, `--no-approve`, `--thinking off`, `--no-prompt-templates` and
+  `--no-themes`, plus the env `PI_TELEMETRY=0`, `PI_OFFLINE=1`, `PI_SKIP_VERSION_CHECK=1` and a
+  run-local `PI_CODING_AGENT_DIR`. `--system-prompt` takes text. The MOD-4 test compares tool lists
+  after stripping the `mcp__medivade__` prefix.
 - **For the instructor (Kaan asks in W1):** is a self-built task set acceptable; is a
   re-implemented Hao baseline acceptable; is the design shift from the feasibility report
   acceptable; what is the IEEE page limit; what is the demo date?
@@ -87,6 +95,15 @@ fails at least one test.
 - A background security review found the proxy unauthenticated (CSRF / DNS rebinding could
   spend API credit). It was fixed in `c3ada57`: a bearer token, a local Host header and JSON
   are now required.
+
+**Pi findings**
+- Install telemetry is on by default (`enableInstallTelemetry`), so every Pi run sets
+  `PI_TELEMETRY=0` and `PI_OFFLINE=1`.
+- My first `pi --version` / `pi --help` ran without those variables. They created
+  `~/.pi/agent/` with two empty files, which I removed. Whether they fetched pi.dev's model
+  catalog is unverified; no code or prompts were sent.
+- Pi appends a `<cwd>` block to the system prompt, so W5 uses a fixed neutral cwd. It asks for
+  16,384 output tokens by default, which W5 sets in models.json to match S.
 
 **Didn't work** I committed `3598d94` without reading the check output; mypy and ruff had one
 error each. The commit was amended to `6103c83` after the fix. From then on, commits go through

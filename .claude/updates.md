@@ -10,17 +10,26 @@ _Where this project stands. CLAUDE.md holds how it works._
     (`42b5939`);
   - `plan/personalized-health-financing.md`, 2026-10-18 (`398c82e`). It is the week-by-week
     source of truth: W1 starts 2026-10-19, W10 ends 2026-12-27, and W7 is the buffer.
-- **No code yet.**
+- **W1 code (2026-10-18), all checks green (132 tests, mypy strict, ruff):**
+  - done: uv skeleton (step 1); finance and domain types (step 2); `LLMClient` (step 3);
+    CP-SAT solver gate, ~10 ms on the implant case (step 7); `engines.toml`,
+    `budget.spike.toml`, `spikes/engines.py` (step 4, prep); `finance_apr` MCP server and the
+    Pi proxy with token/Host/JSON checks (step 5, code); Turkish smoke scorer (step 8, scorer).
+  - waiting: the engine spike and Turkish smoke runs need `.env` keys; the Pi spike needs the Pi
+    install; rules (step 6) and the literature search (step 9) wait for the background agents;
+    Synthea (step 10) needs its install and disk; budget stage 1 (step 11) follows the spike.
 - **Course timing:** the course is in week 3–4, and the week-14 demo is about 10 weeks away. Kaan
   works solo, at 24 h a week or more.
-- **Disk:** 13 GB free on 2026-10-18 (`df -h /`), up from 3.2 GB; W1 needs 20–25 GB. Cloud-only W1
-  steps run first; Ollama, LendingClub and Synthea wait for the space.
+- **Disk:** 11 GB free on 2026-10-18 after `uv sync` (`.venv` is 810 MB); W1 needs 20–25 GB.
+  Ollama, LendingClub and Synthea wait for the space.
 
 ## Next
 - [ ] **Kaan's actions before W1** (from the plan's "Before W1" list):
   - free disk to 20–25 GB;
-  - say yes to each install: `uv sync`, Ollama with `qwen3.5:4b`, Pi 1.3.0, the Synthea jar;
-  - put the three API keys in `.env`, with credit for the $5 spike;
+  - say yes to each remaining install: Pi 1.3.0, Ollama with `qwen3.5:4b`, the Synthea jar
+    (`uv sync` was approved and done on 2026-10-18);
+  - put the three API keys in `.env`, with credit for the $5 spike; then run
+    `uv run --env-file .env python spikes/engines.py <engine> ...`;
   - download LendingClub into `data/raw/` (Kaggle login);
   - ask the instructor the W1 questions, including the demo date;
   - pick a repo backup.
@@ -44,6 +53,9 @@ _Where this project stands. CLAUDE.md holds how it works._
   report and its check. Kaan may still ask to remove them.
 
 ## Maybe for CLAUDE.md
+- **Project checks (ENG-2):** `uv run pytest`, `uv run mypy --strict src tests`,
+  `uv run ruff check .`. Proxy for Pi: `MEDIVADE_PROXY_TOKEN=<32+ chars> uv run medivade proxy
+  --budget budget.spike.toml --trace <file>`.
 - **Build commands for the existing decks:**
   - `python3 proposals/build_pdf.py` → `proje_onerileri.pdf`;
   - `python3 proposals/build_quant_pdf.py` → `quant_project_ideas.pdf`;
@@ -54,6 +66,31 @@ _Where this project stands. CLAUDE.md holds how it works._
 ---
 
 ## Log
+
+### 2026-10-18 (evening) — W1 code steps built ahead of keys and installs
+**Did** Steps 1, 2, 3 and 7 are done, plus the code halves of steps 4, 5 and 8. Commits run
+from `06b1ae8` to `c3ada57`. Each guard was checked by injected mutations; every mutation
+fails at least one test.
+
+**Why** None of these need keys, money or installs beyond `uv sync`, so W1's riskiest unknowns
+(the engines, Pi) can run the moment `.env` and the Pi install exist.
+
+**Findings**
+- Haiku 5.5 rejects temperature, top_p and top_k with a 400. `EngineConfig` forbids them for
+  Anthropic engines.
+- OpenRouter's `provider.order` takes slugs (`z-ai`, `deepseek`, `xiaomi`, `alibaba`) or a
+  variant (`crusoe/bf16`). The API does not expose training policy, so `data_collection: deny`
+  is checked live in the spike.
+- mcp 2.x renamed FastMCP to `MCPServer`. Wire tool names use `_`, not `.`.
+- uv reinstalls z3-solver on every `uv run`: the wheel's tag (macosx_13_3) does not match the
+  installed tag check (15_0). It costs 2 ms and z3 works, so it is not fixed.
+- A background security review found the proxy unauthenticated (CSRF / DNS rebinding could
+  spend API credit). It was fixed in `c3ada57`: a bearer token, a local Host header and JSON
+  are now required.
+
+**Didn't work** I committed `3598d94` without reading the check output; mypy and ruff had one
+error each. The commit was amended to `6103c83` after the fix. From then on, commits go through
+a gate script that stops on any failing check.
 
 ### 2026-10-18 — Build plan approved; spec amended (SA-1 to SA-7)
 **Did** Wrote `plan/personalized-health-financing.md` in plan mode. Kaan approved it, and the

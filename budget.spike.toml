@@ -1,0 +1,14 @@
+# W1 spike budget (spec D9, approved by Kaan 2026-10-17): a $5 total ceiling across all
+# providers. Each provider ceiling equals the total, so only the total binds. Spend is appended
+# to the ledger below by every paid call (GRD-3).
+name = "w1-spike"
+approved_by = "Kaan"
+approved_on = 2026-10-17
+total_usd = "5.00"
+ledger = "runs/spend/w1-spike.jsonl"
+
+[providers]
+anthropic = "5.00"
+openai = "5.00"
+openrouter = "5.00"
+ollama = "0"

@@ -23,6 +23,7 @@ def engine(**overrides: str | int | float | tuple[str, ...] | None) -> EngineCon
         "timeout_s": 120,
         "price_in_per_mtok": "1.00",
         "price_out_per_mtok": "2.00",
+        "prices_checked_on": "2026-10-18",
     }
     fields.update(overrides)
     return EngineConfig.model_validate(fields)

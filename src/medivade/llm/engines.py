@@ -5,6 +5,7 @@ decides the adapter, endpoint, thinking setting, prices and request ceiling.
 """
 
 import tomllib
+from datetime import date
 from decimal import Decimal
 from pathlib import Path
 from typing import Literal
@@ -27,7 +28,7 @@ class EngineConfig(Frozen):
     provider: Literal["anthropic", "openai", "openrouter", "ollama"]
     model_id: str
     base_url: str | None = None
-    api_key_env: str | None
+    api_key_env: str | None = None
     openrouter_provider_order: tuple[str, ...] = ()
     thinking: Literal["off", "low"]
     context_window: int = Field(gt=CONTEXT_HEADROOM)
@@ -38,6 +39,7 @@ class EngineConfig(Frozen):
     price_out_per_mtok: Decimal = Field(ge=0)
     price_cache_read_per_mtok: Decimal | None = Field(default=None, ge=0)
     price_cache_write_per_mtok: Decimal | None = Field(default=None, ge=0)
+    prices_checked_on: date
 
     @model_validator(mode="after")
     def _consistent(self) -> "EngineConfig":
@@ -58,6 +60,10 @@ class EngineConfig(Frozen):
                 raise ValueError("an Ollama engine has a base_url and no API key")
         elif self.api_key_env is None:
             raise ValueError(f"a {self.provider} engine needs api_key_env")
+        if self.provider == "anthropic" and (
+            self.temperature is not None or self.top_p is not None
+        ):
+            raise ValueError("Haiku 5.5 rejects sampling parameters; leave them unset")
         if self.thinking == "low" and self.provider not in {"openrouter", "openai"}:
             raise ValueError(f"thinking 'low' is not supported for provider {self.provider}")
         return self

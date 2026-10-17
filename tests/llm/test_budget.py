@@ -1,11 +1,14 @@
 """GRD-3: spend ceilings live outside the model; at a ceiling the run stops loudly, before the
 paid call is sent."""
 
+from datetime import date
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 from support.llm import BudgetFactory, FakeTransport, engine, tool_round_trip
 
+from medivade.llm.budget import BudgetGuard
 from medivade.llm.client import LLMClient
 from medivade.llm.errors import BudgetExceeded
 from medivade.llm.types import JsonObject
@@ -72,3 +75,12 @@ def test_a_higher_reported_cost_wins_over_the_price_table(
     response = LLMClient(engine(), FakeTransport([reply]), guard).complete(tool_round_trip())
     assert response.cost_usd == Decimal("0.5")
     assert guard.spent_usd() == Decimal("0.5")
+
+
+def test_the_spike_budget_file_caps_the_total_at_five_dollars() -> None:
+    path = Path(__file__).resolve().parents[2] / "budget.spike.toml"
+    guard = BudgetGuard.from_file(path)
+    assert guard.config.total_usd == Decimal("5.00")
+    assert guard.config.approved_on == date(2026, 10, 17)
+    assert guard.ledger_path == path.parent / "runs" / "spend" / "w1-spike.jsonl"
+    assert set(guard.config.providers) == {"anthropic", "openai", "openrouter", "ollama"}

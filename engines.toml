@@ -1,0 +1,133 @@
+# Engines (spec §2.7, D5). The model is configuration, not code.
+#
+# Prices are USD per million tokens, checked 2026-10-18 against:
+#   Anthropic  https://platform.claude.com/docs/en/models/haiku-5-5/overview (prompts <= 100k tokens)
+#   OpenAI     https://developers.openai.com/api/docs/models/gpt-6-luna
+#   OpenRouter https://openrouter.ai/api/v1/models/<id>/endpoints (the pinned endpoint's price)
+# Context windows come from the same pages. The request ceiling is derived:
+# min(60,000, context_window - 4,000) input tokens.
+#
+# Sampling: Haiku 5.5 rejects temperature/top_p/top_k (400), so they are never sent to it.
+# The other engines run at provider defaults until W1 step 4 records model-card values.
+#
+# OpenRouter engines name the pinned provider by slug (docs: provider-routing, "order");
+# every request also sets allow_fallbacks=false, data_collection="deny" and
+# require_parameters=true (GRD-5). Whether each pinned provider passes data_collection="deny"
+# is checked by the W1 engine spike.
+
+[engines.haiku-5-5]
+adapter = "anthropic"
+provider = "anthropic"
+model_id = "claude-haiku-5-5"
+api_key_env = "ANTHROPIC_API_KEY"
+thinking = "off"
+context_window = 1_000_000
+timeout_s = 120
+price_in_per_mtok = "0.10"
+price_out_per_mtok = "0.50"
+price_cache_read_per_mtok = "0.01"
+price_cache_write_per_mtok = "0.125"
+prices_checked_on = 2026-10-18
+
+[engines.gpt-6-luna]
+adapter = "openai_responses"
+provider = "openai"
+model_id = "gpt-6-luna"
+api_key_env = "OPENAI_API_KEY"
+thinking = "off"
+context_window = 1_050_000
+timeout_s = 120
+price_in_per_mtok = "0.10"
+price_out_per_mtok = "0.50"
+price_cache_read_per_mtok = "0.01"
+prices_checked_on = 2026-10-18
+
+[engines.glm-5-3-flash]
+adapter = "openai_chat"
+provider = "openrouter"
+model_id = "z-ai/glm-5.3-flash"
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+openrouter_provider_order = ["z-ai"]
+thinking = "low"  # GLM-5.3-Flash cannot switch thinking off.
+context_window = 1_048_576
+timeout_s = 120
+price_in_per_mtok = "0.15"
+price_out_per_mtok = "0.50"
+price_cache_read_per_mtok = "0.03"
+prices_checked_on = 2026-10-18
+
+[engines.deepseek-v4-1-flash-1017]
+adapter = "openai_chat"
+provider = "openrouter"
+model_id = "deepseek/deepseek-v4.1-flash-1017"
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+openrouter_provider_order = ["deepseek"]  # "deepinfra/fp8" if DeepSeek fails the no-training rule.
+thinking = "off"
+context_window = 1_048_576
+timeout_s = 120
+price_in_per_mtok = "0.15"
+price_out_per_mtok = "0.60"
+price_cache_read_per_mtok = "0.003"
+prices_checked_on = 2026-10-18
+
+[engines.mimo-v2-6-flash]
+adapter = "openai_chat"
+provider = "openrouter"
+model_id = "xiaomi/mimo-v2.6-flash"
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+openrouter_provider_order = ["xiaomi"]
+thinking = "off"
+context_window = 1_048_576
+timeout_s = 120
+price_in_per_mtok = "0.14"
+price_out_per_mtok = "0.28"
+price_cache_read_per_mtok = "0.0028"
+prices_checked_on = 2026-10-18
+
+[engines.qwen3-8-flash]
+adapter = "openai_chat"
+provider = "openrouter"
+model_id = "qwen/qwen3.8-flash"
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+openrouter_provider_order = ["alibaba"]
+thinking = "off"
+context_window = 1_000_000
+timeout_s = 120
+price_in_per_mtok = "0.15"
+price_out_per_mtok = "0.47"
+price_cache_read_per_mtok = "0.016"
+price_cache_write_per_mtok = "0.20"
+prices_checked_on = 2026-10-18
+
+[engines.qwen3-5-4b-local]
+adapter = "openai_chat"
+provider = "ollama"
+model_id = "qwen3.5:4b"
+base_url = "http://localhost:11434/v1"
+thinking = "off"
+context_window = 16_384  # OLLAMA_CONTEXT_LENGTH (MOD-5)
+timeout_s = 600
+price_in_per_mtok = "0"
+price_out_per_mtok = "0"
+prices_checked_on = 2026-10-18
+
+# Paraphrase model (D2): run once in W3 over patient-visible text; not an experimental arm.
+[engines.gemma-4-31b]
+role = "paraphrase"
+adapter = "openai_chat"
+provider = "openrouter"
+model_id = "google/gemma-4-31b-it"
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+openrouter_provider_order = ["crusoe/bf16"]
+thinking = "off"
+context_window = 262_144
+timeout_s = 120
+price_in_per_mtok = "0.14"
+price_out_per_mtok = "0.40"
+price_cache_read_per_mtok = "0.14"
+prices_checked_on = 2026-10-18

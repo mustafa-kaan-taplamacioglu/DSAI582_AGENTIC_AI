@@ -23,13 +23,24 @@ from support.agents import (
     _task,
     _tools,
 )
+from support.outcomes import proposal_of
 
 from medivade.agents.graph import Step, TaskGraph
 from medivade.agents.memory import READS, AccessDenied, Memory
-from medivade.agents.system import CLINICAL, EXPLAINER, INTAKE, PLANNER, MultiAgent
+from medivade.agents.system import (
+    CLINICAL,
+    EXPLAINER,
+    INTAKE,
+    PLANNER,
+    PLANNER_PROPOSE,
+    SINGLE_PASS,
+    MultiAgent,
+)
+from medivade.evaluation.scoring import score
 from medivade.groundtruth import Task
 from medivade.llm.types import JsonObject, LLMRequest, LLMResponse
 from medivade.runner import SimulatedPatient, run_task
+from medivade.session import Session
 from medivade.tools.toolbox import CaseFile, PlanArgs, Toolbox
 from medivade.trace import End, ToolStep
 
@@ -404,3 +415,139 @@ def test_a_plan_that_breaks_a_preference_is_a_counter_offer() -> None:
     MultiAgent().run(task.case, session)
     assert session.toolbox.outcome is not None
     assert session.toolbox.outcome.action == "counter_offer"
+
+
+# ----------------------------------------------------------------------------- P - feedback
+
+
+def _offers(session: Session) -> list[str]:
+    return [
+        str(e.event.arguments["offer_plan_id"])
+        for e in session.events
+        if isinstance(e, ToolStep) and "offer_plan_id" in e.event.arguments
+    ]
+
+
+def test_without_feedback_a_counter_ends_the_case() -> None:
+    task = _task("conflict")
+    llm = RoleScript(
+        {
+            INTAKE: _intake(task),
+            CLINICAL: _clinical(task),
+            PLANNER: _solve(task, "plan-3", down_budget_tl=None),
+            EXPLAINER: _explain("Planınız hazırdır."),
+        }
+    )
+    session = _session(task, llm)
+    MultiAgent(feedback=False).run(task.case, session)
+    assert _offers(session) == ["plan-3"]
+    decisions = [
+        e.event.result.get("decision")
+        for e in session.events
+        if isinstance(e, ToolStep) and "offer_plan_id" in e.event.arguments
+    ]
+    assert decisions == ["counter"]
+    outcome = session.toolbox.outcome
+    assert outcome is not None and outcome.plan is not None
+    assert {s.provenance for s in outcome.plan.segments} == {"plan-3"}
+    planner = [r for r in llm.requests if r.system.startswith(PLANNER[:40])]
+    assert all(r.system.endswith(SINGLE_PASS) for r in planner)
+
+
+def test_without_feedback_a_second_plan_is_refused() -> None:
+    task = _task("conflict")
+    infeasible = _solve(task, "unused")[0]
+    retry = _solve(task, "unused", quote=False, relaxed=list(task.expected.relaxed))[0]
+    report: Turn = [("report_plan", {"plan_id": None, "conflict": list(task.expected.core)})]
+    llm = RoleScript(
+        {
+            INTAKE: _intake(task),
+            CLINICAL: _clinical(task),
+            PLANNER: [infeasible, retry, report],
+            EXPLAINER: _explain("Bir danışmanımız sizinle iletişime geçecektir."),
+        }
+    )
+    session = _session(task, llm)
+    MultiAgent(feedback=False).run(task.case, session)
+    planner = [r for r in llm.requests if r.system.startswith(PLANNER[:40])]
+    refused = planner[2].messages[-1].tool_results[0]
+    assert refused.is_error and "single pass" in refused.content
+    assert _tools(session).count("plan_solve") == 1
+    assert session.toolbox.outcome is not None and session.toolbox.outcome.action == "escalate"
+
+
+def test_without_feedback_a_call_that_failed_is_not_the_one_plan() -> None:
+    """As on dev: the Planner first passes the pathway's ID as the quote's, then corrects it."""
+    task = _task("plain")
+    solve = _solve(task, "plan-3")
+    wrong = solve[0][1][1] | {"quote_id": "pathway-1"}
+    llm = RoleScript(
+        {
+            INTAKE: _intake(task),
+            CLINICAL: _clinical(task),
+            PLANNER: [[solve[0][0], ("plan_solve", wrong)], [solve[0][1]], solve[1]],
+            EXPLAINER: _explain("Planınız hazırdır."),
+        }
+    )
+    session = _session(task, llm)
+    MultiAgent(feedback=False).run(task.case, session)
+    assert _tools(session).count("plan_solve") == 2
+    assert _offers(session) == ["plan-3"]
+
+
+def test_without_feedback_violations_end_the_case() -> None:
+    task = _task("plain")
+    llm = RoleScript(
+        {
+            INTAKE: _intake(task),
+            CLINICAL: _clinical(task),
+            PLANNER: _solve(task, "plan-3"),
+            EXPLAINER: _explain("Bir danışmanımız sizinle iletişime geçecektir."),
+        }
+    )
+    session = _session(task, llm, _violating(task, {"plan-3"}))
+    MultiAgent(feedback=False).run(task.case, session)
+    assert _offers(session) == []
+    assert _tools(session).count("plan_solve") == 1
+    assert session.toolbox.outcome is not None and session.toolbox.outcome.action == "escalate"
+
+
+# ----------------------------------------------------------------------------- P - solver
+
+
+def test_without_the_solver_the_planner_proposes_and_compliance_verifies() -> None:
+    task = _task("plain")
+    good = proposal_of(task, "quote-2")
+    bad = proposal_of(task, "quote-2")
+    segments = bad["segments"]
+    assert isinstance(segments, list) and isinstance(segments[0], dict)
+    segments[0] |= {"down_payment_tl": "0", "months": 7}
+    planner: list[Turn] = [
+        [("price_quote", {"pathway_id": "pathway-1"}), ("plan_propose", bad)],
+        [("report_plan", {"plan_id": "plan-3"})],
+        [("plan_propose", good)],
+        [("report_plan", {"plan_id": "plan-4"})],
+    ]
+    llm = RoleScript(
+        {
+            INTAKE: _intake(task),
+            CLINICAL: _clinical(task),
+            PLANNER_PROPOSE: planner,
+            EXPLAINER: _explain("Planınız hazırdır."),
+        }
+    )
+    events = run_task(MultiAgent(row="P-solver", solver=False), task, WORLD, llm)
+    turns = [r for r in llm.requests if r.system.startswith(PLANNER_PROPOSE[:40])]
+    tools = {t.name for t in turns[0].tools}
+    assert "plan_propose" in tools and "plan_solve" not in tools
+    assert "term_bands" in turns[0].system
+    first_view = json.loads(turns[0].messages[0].text)
+    starts = good["phase_starts_day"]
+    assert isinstance(starts, dict)
+    assert [p["id"] for p in first_view["phases"]] == list(starts)
+    revision = json.loads(turns[2].messages[0].text)["revisions"][0]
+    assert revision["trigger"] == "violations" and "TERM_NOT_OFFERED" in revision["detail"]
+    explainer = next(r for r in llm.requests if r.system.startswith(EXPLAINER[:40]))
+    assert json.loads(explainer.messages[0].text)["plan"]["plan_id"] == "plan-4"
+    result = score(events, task, WORLD)
+    assert result.action == "offer" and result.success, result

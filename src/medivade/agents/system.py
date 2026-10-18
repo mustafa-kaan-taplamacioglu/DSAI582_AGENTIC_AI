@@ -14,6 +14,13 @@ patient, and a counter goes back to the Planner too, each round logged. It stops
 patient accepts a compliant plan, after four rounds, at the call cap, or when the same
 violations come back twice. What memory holds comes from the tools' own state, not from what
 an agent says it did.
+
+Two ablations of spec v2 §2.7 run the same system with one part taken out:
+- P - feedback (`feedback=False`): a single pass. The Planner gets one answer from plan_solve,
+  core included, and no violation, core or rejection starts a revision;
+- P - solver (`solver=False`): the Planner chooses the plan itself and makes it with
+  plan_propose, seeing the phases and the financing rules; rules_check verifies it, and the
+  feedback loop runs as in P.
 """
 
 import json
@@ -21,7 +28,7 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, JsonValue, ValidationError
 
 from medivade.agents.graph import FIXED, Condition, Step, TaskGraph
 from medivade.agents.memory import FieldName, Memory, Revision
@@ -42,11 +49,13 @@ from medivade.llm.types import (
 from medivade.patient import Slot
 from medivade.session import ArmGaveUp, Session
 from medivade.solver import PreferenceName
+from medivade.tables import rules_table
 
 MAX_ROUNDS = 4
 MAX_AGENT_TURNS = 8
 MAX_OUTPUT_TOKENS = 1_536
 NUDGE = "Use your tools; finish by calling your report tool."
+PLAN_TOOLS = ("plan_solve", "plan_propose")
 
 
 class AgentGaveUp(ArmGaveUp):
@@ -172,6 +181,31 @@ reply and the violations in your view: keep what the patient insists on, soften 
 or change the plan, and never offer the same plan again. Report the plan_id, what you relaxed
 and the first conflict you met."""
 
+SINGLE_PASS = """
+
+This is a single pass: plan_solve answers once, and you report what it gives, a conflict
+included. There is no revision."""
+
+PLANNER_PROPOSE = """\
+You are the Planner agent, working without a solver: you choose the payment plan yourself. Turn
+the pathway, the credit envelope and the patient's preferences into a plan. Price the pathway
+with price_quote once. Then make the plan with plan_propose: the day each phase starts (days
+from today; a phase ends duration_days after it starts, and starts between gap_days[0] and
+gap_days[1] days after each phase it comes after has ended), and for each group of phases the
+product that pays it, the down payment (lira) and the months. plan_propose works out the
+instalments from the envelope's rate; nothing checks the plan until Compliance does. Keep to
+the financing rules below and to the envelope (each product's limit; the monthly cap on all
+instalments due in one month), meet the patient's preferences (lira amounts, due day), and keep
+the cost of credit low: paying up front or at 0% costs nothing. If no plan can meet every
+preference, find out which matters least to the patient (ask with patient_ask about priority,
+once), give that one up as little as you can, and say so in relaxed and conflict. On a
+revision, read the patient's reply and the violations in your view: keep what the patient
+insists on, change the plan, and never offer the same plan again. Report the plan_id, what you
+relaxed and the conflict you met.
+
+Financing rules (values):
+"""
+
 EXPLAINER = """\
 You are the Explainer. Write the patient a short, plain Turkish explanation of the decision,
 from the tool results in your view only. Quote every amount, rate and date exactly as the tools
@@ -198,9 +232,14 @@ def _no_offers(call: ToolCall) -> str | None:
 class CaseRun:
     """One case: the memory, the graph and what the loop has found so far."""
 
-    def __init__(self, case: CaseInput, session: Session) -> None:
+    def __init__(
+        self, case: CaseInput, session: Session, *, feedback: bool = True, solver: bool = True
+    ) -> None:
         self.case = case
         self.session = session
+        self.feedback = feedback
+        self.solver = solver
+        self.max_rounds = MAX_ROUNDS if feedback else 1
         self.memory = Memory()
         self.memory.write("dispatcher", "request_tr", case.request_tr)
         self.memory.write("dispatcher", "has_health_note", bool(case.health_note_tr))
@@ -338,13 +377,21 @@ class CaseRun:
             self.action = "decline"
             return
         self.rounds += 1
+        view = self.memory.view("planner")
+        if self.solver:
+            system = PLANNER if self.feedback else PLANNER + SINGLE_PASS
+            tools: tuple[str, ...] = ("price_quote", "plan_solve", "finance_ymo", "patient_ask")
+        else:
+            system = PLANNER_PROPOSE + rules_table(self.session.toolbox.world)
+            tools = ("price_quote", "plan_propose", "finance_ymo", "patient_ask")
+            view |= {"phases": self._phases()}
         report = run_agent(
             self.session,
-            system=PLANNER,
-            user=json.dumps(self.memory.view("planner"), ensure_ascii=False, default=str),
-            tools=("price_quote", "plan_solve", "finance_ymo", "patient_ask"),
+            system=system,
+            user=json.dumps(view, ensure_ascii=False, default=str),
+            tools=tools,
             report=("report_plan", "Report the plan you propose.", PlanReport),
-            refuse=_no_offers,
+            refuse=self._refuse,
         )
         if report.plan_id is not None and report.plan_id not in self.session.toolbox.plans:
             report = report.model_copy(update={"plan_id": None})
@@ -354,11 +401,31 @@ class CaseRun:
             (
                 e.result
                 for e in reversed(self.session.toolbox.events)
-                if e.result.get("plan_id") == report.plan_id and e.name == "plan_solve"
+                if e.result.get("plan_id") == report.plan_id and e.name in PLAN_TOOLS
             ),
             None,
         )
         self.memory.write("planner", "plan", planned)
+
+    def _phases(self) -> JsonValue:
+        """The pathway's phases as pathway_build gave them: P - solver's Planner dates them."""
+        pathway = self._field("pathway")
+        built = pathway.get("pathway_id") if isinstance(pathway, dict) else None
+        return next(
+            (
+                e.result.get("phases")
+                for e in self.session.toolbox.events
+                if e.name == "pathway_build" and e.result.get("pathway_id") == built
+            ),
+            None,
+        )
+
+    def _refuse(self, call: ToolCall) -> str | None:
+        """No offers before Compliance; in a single pass, no second plan."""
+        made = any(e.name in PLAN_TOOLS and not e.is_error for e in self.session.toolbox.events)
+        if call.name in PLAN_TOOLS and made and not self.feedback:
+            return "a single pass: your one plan is made; report it with report_plan"
+        return _no_offers(call)
 
     def comply(self) -> None:
         """The feedback loop: check, offer, revise, until a stop rule. Each pass either returns
@@ -373,7 +440,7 @@ class CaseRun:
                     "dispatcher",
                     Revision(round=self.rounds, trigger="infeasible", detail="no plan"),
                 )
-                if self.rounds >= MAX_ROUNDS:
+                if self.rounds >= self.max_rounds:
                     return
                 self.plan()
                 continue
@@ -394,7 +461,7 @@ class CaseRun:
                         plan_id=self.plan_id,
                     ),
                 )
-                if codes == previous or self.rounds >= MAX_ROUNDS:
+                if codes == previous or self.rounds >= self.max_rounds:
                     self.plan_id = None
                     return
                 previous = codes
@@ -418,7 +485,7 @@ class CaseRun:
                     plan_id=self.plan_id,
                 ),
             )
-            if self.rounds >= MAX_ROUNDS:
+            if self.rounds >= self.max_rounds:
                 return
             self.plan()
         raise AgentGaveUp("the feedback loop did not settle within its bound")
@@ -506,16 +573,24 @@ class CaseRun:
 
 
 class MultiAgent:
-    """P runs the orchestrator's graph; P-plan (the default, `FIXED`) the fixed pipeline."""
+    """P runs the orchestrator's graph; P-plan (the default, `FIXED`) the fixed pipeline;
+    P-feedback and P-solver the orchestrator's graph without the feedback loop or the solver."""
 
     def __init__(
-        self, row: str = "P-plan", graph: Callable[[CaseRun], TaskGraph] | None = None
+        self,
+        row: str = "P-plan",
+        graph: Callable[[CaseRun], TaskGraph] | None = None,
+        *,
+        feedback: bool = True,
+        solver: bool = True,
     ) -> None:
         self.row = row
         self._graph = graph or (lambda run: FIXED)
+        self._feedback = feedback
+        self._solver = solver
 
     def run(self, case: CaseInput, session: Session) -> None:
-        state = CaseRun(case, session)
+        state = CaseRun(case, session, feedback=self._feedback, solver=self._solver)
         graph = self._graph(state)
         finished: set[str] = set()
         steps = list(graph.steps)

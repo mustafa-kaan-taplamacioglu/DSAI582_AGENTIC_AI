@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 import pytest
+from support.outcomes import lira, proposal_of
 
 from medivade.domain.credit import FinancialProfile
 from medivade.groundtruth import Task, load_tasks
@@ -237,30 +238,6 @@ def test_a_zero_interest_part_has_a_ymo_of_zero_without_a_sign() -> None:
     assert by_product.get("card") == "0.00"
 
 
-def _lira(kurus: int) -> str:
-    return f"{kurus // 100}.{kurus % 100:02d}"
-
-
-def _proposal(task: Task, quote_id: str) -> JsonObject:
-    """The oracle's own choices, as P - solver's Planner would propose them."""
-    solution = task.expected.solution
-    assert solution is not None
-    return {
-        "quote_id": quote_id,
-        "due_day_of_month": task.truth.due_day_of_month,
-        "phase_starts_day": dict(solution.phase_starts),
-        "segments": [
-            {
-                "product": s.product.value,
-                "phase_ids": list(s.phase_ids),
-                "down_payment_tl": _lira(s.down_payment_kurus),
-                "months": s.term_months,
-            }
-            for s in solution.segments
-        ],
-    }
-
-
 def _priced(task: Task) -> tuple[Toolbox, str]:
     box, _ = _box(task)
     built = _call(
@@ -292,7 +269,7 @@ def test_a_proposal_of_the_oracles_choices_is_the_oracles_plan_and_complies() ->
         if task.expected.solution is None:
             continue
         box, quote_id = _priced(task)
-        made = _call(box, "plan_propose", **_proposal(task, quote_id))
+        made = _call(box, "plan_propose", **proposal_of(task, quote_id))
         p = task.truth.preferences
         solved = _call(
             box,
@@ -301,8 +278,8 @@ def test_a_proposal_of_the_oracles_choices_is_the_oracles_plan_and_complies() ->
             due_day_of_month=task.truth.due_day_of_month,
             monthly_budget_tl=None
             if p.monthly_budget_kurus is None
-            else _lira(p.monthly_budget_kurus),
-            down_budget_tl=None if p.down_budget_kurus is None else _lira(p.down_budget_kurus),
+            else lira(p.monthly_budget_kurus),
+            down_budget_tl=None if p.down_budget_kurus is None else lira(p.down_budget_kurus),
             avoid_product=p.avoid_product,
             finish_by_day=p.finish_by_day,
             relaxed=list(task.expected.relaxed),
@@ -321,7 +298,7 @@ def test_a_proposal_of_the_oracles_choices_is_the_oracles_plan_and_complies() ->
 def test_rules_check_verifies_a_proposal_with_a_term_not_offered() -> None:
     task = _task("plain")
     box, quote_id = _priced(task)
-    proposal = _proposal(task, quote_id)
+    proposal = proposal_of(task, quote_id)
     segments = proposal["segments"]
     assert isinstance(segments, list) and isinstance(segments[0], dict)
     segments[0] |= {"down_payment_tl": "0", "months": 7}
@@ -333,7 +310,7 @@ def test_rules_check_verifies_a_proposal_with_a_term_not_offered() -> None:
 
 def _broken(task: Task, change: str) -> JsonObject:
     box, quote_id = _priced(task)
-    proposal = _proposal(task, quote_id)
+    proposal = proposal_of(task, quote_id)
     segments = proposal["segments"]
     starts = proposal["phase_starts_day"]
     assert isinstance(segments, list) and isinstance(segments[0], dict)
@@ -374,10 +351,10 @@ def test_a_bad_proposal_returns_its_typed_error(change: str, code: str) -> None:
 def test_a_proposal_needs_an_eligible_credit_assessment() -> None:
     task = _task("plain")
     box, quote_id = _prepared(task)
-    assert _error(_call(box, "plan_propose", **_proposal(task, quote_id))) == "NEEDS_CREDIT"
+    assert _error(_call(box, "plan_propose", **proposal_of(task, quote_id))) == "NEEDS_CREDIT"
     declined, declined_quote = _prepared(_task("decline"))
     _call(declined, "credit_assess")
-    proposal = _proposal(task, declined_quote)
+    proposal = proposal_of(task, declined_quote)
     assert _error(_call(declined, "plan_propose", **proposal)) == "DECLINED"
 
 
@@ -403,4 +380,4 @@ def test_a_product_pays_only_the_phases_it_may() -> None:
     )
     mixed = priced.pathway.model_copy(update={"phases": phases})
     box.quotes[quote_id] = (priced.model_copy(update={"pathway": mixed}), pathway_id)
-    assert _error(_call(box, "plan_propose", **_proposal(task, quote_id))) == "NOT_OFFERED"
+    assert _error(_call(box, "plan_propose", **proposal_of(task, quote_id))) == "NOT_OFFERED"

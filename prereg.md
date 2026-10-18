@@ -135,3 +135,12 @@ Status: approved by Kaan 2026-10-19 · Binding from the commit tagged `eval-v1`.
 ## Deviations
 
 Any change after the tag is listed here with its date and reason before results are read.
+
+- **2026-10-19, row R, run 0:** R crashed at test-009 and its batch stopped; no result had been
+  read. Its lexicon put a rhythm and a technique into a medicine request, and R read
+  pathway_build's refusal as a pathway.
+  - **The fix (`4ad1e41`):** a tool error R cannot handle now ends the case as gave_up, a
+    failure as this page already counts it.
+  - **The rerun:** R's run 0 runs again in full from that commit. R is deterministic and
+    calls no model.
+  - **Unchanged:** no other row, prompt or rule.

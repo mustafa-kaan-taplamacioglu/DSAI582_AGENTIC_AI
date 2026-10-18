@@ -45,12 +45,6 @@ _Where this project stands. CLAUDE.md holds how it works._
   background research agents from day 1.
 
 ## Open questions
-- **Proposed SA-8 (MOD-4), needs Kaan's yes:** the Pi invocation found in the W1 dry run differs
-  from the spec. It adds `--exclude-tools list_mcp_resources,list_mcp_resource_templates,
-  read_mcp_resource`, `--offline`, `--no-approve`, `--thinking off`, `--no-prompt-templates` and
-  `--no-themes`, plus the env `PI_TELEMETRY=0`, `PI_OFFLINE=1`, `PI_SKIP_VERSION_CHECK=1` and a
-  run-local `PI_CODING_AGENT_DIR`. `--system-prompt` takes text. The MOD-4 test compares tool lists
-  after stripping the `mcp__medivade__` prefix.
 - **For the instructor (Kaan asks in W1):** is a self-built task set acceptable; is a
   re-implemented Hao baseline acceptable; is the design shift from the feasibility report
   acceptable; what is the IEEE page limit; what is the demo date?

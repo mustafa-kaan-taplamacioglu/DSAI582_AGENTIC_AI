@@ -4,6 +4,7 @@ import argparse
 import os
 import sys
 from collections.abc import Sequence
+from decimal import Decimal
 from pathlib import Path
 
 from medivade.llm import BudgetGuard, EngineConfig, LLMClient, load_engines, make_transport
@@ -75,6 +76,69 @@ def _tasks_generate(args: argparse.Namespace) -> int:
     return 0
 
 
+PREREG = Path("prereg.md")
+EVAL_TAG = "eval-v1"
+
+
+def refuse_test_run(repo: Path) -> str | None:
+    """EV-9: test runs need the pre-registration and the eval tag; None means allowed."""
+    import subprocess
+
+    if not (repo / PREREG).is_file():
+        return f"{PREREG} is missing"
+    tags = subprocess.run(
+        ["git", "-C", str(repo), "tag", "--list", EVAL_TAG],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split()
+    if EVAL_TAG not in tags:
+        return f"git tag {EVAL_TAG} is missing"
+    return None
+
+
+def _run(args: argparse.Namespace) -> int:
+    from medivade.baselines.react import ReactAgent
+    from medivade.groundtruth import load_tasks
+    from medivade.runner import Arm, run_task
+    from medivade.trace import End, LLMStep, write_trace
+    from medivade.world import load_world
+
+    if args.split == "test":
+        refusal = refuse_test_run(Path("."))
+        if refusal is not None:
+            print(f"refused: {refusal} (EV-9: prompts are tuned on dev only)", file=sys.stderr)
+            return 2
+    rows: dict[str, Arm] = {"S": ReactAgent()}
+    arm = rows[args.row]
+    data = Path(args.data)
+    world = load_world(data)
+    tasks = load_tasks(data / "tasks" / f"{args.split}.jsonl")
+    if args.task:
+        tasks = [t for t in tasks if t.case.task_id in set(args.task)]
+    tasks = tasks[: args.limit] if args.limit else tasks
+    engine = load_engines(Path(args.engines))[args.engine]
+    budget = BudgetGuard.from_file(Path(args.budget))
+    client = LLMClient(engine, make_transport(engine, os.environ), budget)
+    out = Path(args.out)
+    spent_before = budget.spent_usd()
+    for task in tasks:
+        events = run_task(arm, task, world, client, run=args.run, engine=engine.name)
+        write_trace(out / "traces" / f"{task.case.task_id}-r{args.run}.jsonl", events)
+        end = events[-1]
+        assert isinstance(end, End)
+        calls = [e for e in events if isinstance(e, LLMStep)]
+        cost = sum((e.response.cost_usd for e in calls), start=Decimal(0))
+        action = end.outcome.action if end.outcome else "-"
+        print(
+            f"{task.case.task_id} {task.kind:9s} expected {task.expected.action:13s} "
+            f"got {action:13s} stop {end.stop:9s} llm {len(calls):2d} ${cost:.4f}",
+            flush=True,
+        )
+    print(f"spent ${budget.spent_usd() - spent_before:.4f}; ledger total ${budget.spent_usd():.4f}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="medivade", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -108,6 +172,18 @@ def build_parser() -> argparse.ArgumentParser:
     generate.add_argument("--data", default="data")
     generate.add_argument("--out", default="data/tasks")
     generate.set_defaults(handler=_tasks_generate)
+    run = commands.add_parser("run", help="run one row on dev or test tasks (EV-4)")
+    run.add_argument("--row", required=True, choices=["S"])
+    run.add_argument("--split", required=True, choices=["dev", "test"])
+    run.add_argument("--task", action="append", help="a task ID; repeat for more")
+    run.add_argument("--limit", type=int, default=0, help="run only the first N tasks")
+    run.add_argument("--run", type=int, default=0, help="repeat index (P and S run 3 times)")
+    run.add_argument("--engine", default="haiku-5-5")
+    run.add_argument("--engines", default="engines.toml")
+    run.add_argument("--budget", required=True, help="budget TOML, e.g. budget.approved.toml")
+    run.add_argument("--data", default="data")
+    run.add_argument("--out", required=True, help="run directory, e.g. runs/dev-s-1")
+    run.set_defaults(handler=_run)
     return parser
 
 

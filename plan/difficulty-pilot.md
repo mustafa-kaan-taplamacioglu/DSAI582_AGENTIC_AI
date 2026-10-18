@@ -122,3 +122,38 @@ A kind is kept for the test set if S succeeds on 4–8 of its 10 pilot tasks.
 | Dev and test unchanged | `uv run medivade tasks generate` followed by `git diff --exit-code data/tasks/dev.jsonl data/tasks/test.jsonl` |
 | Each new check can fail | Mutants on the new generator and simulator branches |
 | Pilot results | `runs/pilot-{p,s,rgold}-1/scores.jsonl`; per-kind table in `.claude/updates.md` |
+
+## Outcome (2026-10-19)
+
+**Pilot results** (seen phrasings, Haiku 5.5):
+
+| Row | compound | negotiation | Run |
+|---|---|---|---|
+| S | 8/10 | 1/10 | `runs/pilot-s-1` |
+| P, before the label fix | 5/10 | 9/10 | `runs/pilot-p-1` |
+| P, after `eea2a70` | 10/10 | 10/10 | `runs/pilot-p-2` |
+| R-gold | 8/10 | 10/10 | `runs/pilot-rgold-1` |
+
+**Where the failures came from:**
+- **S negotiation:** 8 of its 9 misses had the oracle's plan, accepted by the patient, but
+  were submitted as counter-offers; 1 declined an eligible patient after a counter.
+- **S compound:** both misses built one treatment of the bundle.
+- **P compound, first run:** 4 misses had the oracle's plan but were submitted as offers. P
+  judged the action on Intake's report alone and missed a preference learned later; fixed in
+  `eea2a70`.
+- **P's other two misses** (pilot-000, pilot-012) passed in the second run. That is
+  run-to-run variance, not the fix.
+- **R-gold compound:** its 2 misses softened the wrong preference. It is not told the ranking.
+
+**Decision (Kaan):**
+- The pre-set rule kept compound (S 8/10) and would have dropped negotiation (S 1/10).
+- Kaan amended the rule after seeing the results and kept both. Prereg and the paper must say
+  so.
+- Test is now 40 easy, 70 medium and 90 hard (15 of each of six kinds). Dev gains `dev-020`
+  (compound) and `dev-021` (negotiation). Spec §2.6 and EV-1 are amended (`8181f7f`).
+
+**Open:**
+- P was fixed after seeing the pilot. S's main pilot failure, labelling negotiated offers as
+  counter-offers, is a prompt-level behaviour that has not been tuned.
+- EV-4 asks for an equal tuning budget, so whether S gets one equivalent clarification
+  before prereg is Kaan's call.

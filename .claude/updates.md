@@ -5,7 +5,7 @@ _Where this project stands. CLAUDE.md holds how it works._
 - **Medivade v2, rubric-first since 2026-10-18.** `intent/` (A2), `spec/` v2 and `plan/` v2 are
   the source of truth. W1 = 2026-10-19; W10 ends 2026-12-27. Work is weeks ahead of the plan.
 - **All eight rows of spec §2.7 run, the replay viewer works, and the task set has two new hard
-  kinds** (last commit `b6b5795`; 492 tests, mypy strict and ruff green). Nothing is
+  kinds** (last commit `eb83ddb`; 492 tests, mypy strict and ruff green). Nothing is
   half-done.
 - **Tasks (2026-10-19):**
   - **Test:** 40 easy, 70 medium, 90 hard. The six hard kinds are conflict, decline, red flag,
@@ -29,12 +29,13 @@ _Where this project stands. CLAUDE.md holds how it works._
 
   NoTools' faithfulness is low by construction: its numbers come from no tool. P lost dev-011
   in `dev-p-6` to Intake writing a preference into `choices` twice: run-to-run variance.
-- **Spend:** $2.04 of the $15 dev budget (`runs/spend/dev-w3-w5.jsonl`).
-- **Difficulty pilot (20 tasks):**
-  - **S:** 9/20 (compound 8, negotiation 1).
-  - **P:** 20/20 after fixing its action label (`eea2a70`).
+- **Spend:** $2.27 of the $15 dev budget (`runs/spend/dev-w3-w5.jsonl`).
+- **Difficulty pilot (20 tasks), with equal tuning (one action-label step each):**
+  - **P:** 20/20 (`pilot-p-2`).
+  - **S:** 15/20 (`pilot-s-2`; compound 8, negotiation 7).
   - **R-gold:** 18/20.
-  - **Where S fails:** most of its negotiation misses submit the right plan as a counter-offer.
+  - **S's misses:** three submit a plan the patient just countered; two label an accepted
+    plan as a counter-offer.
 - **On dev, the ablations separate and P against S does not.** The pilot kinds separate P from
   S. P − feedback fails exactly the conflict
   and counter tasks, P − solver fails on cost, NoTools on arithmetic. P against S is one task
@@ -46,7 +47,8 @@ _Where this project stands. CLAUDE.md holds how it works._
   - a look at the replay viewer (`uv run medivade app`): the look is his to judge;
 
 ## Next (W5)
-- [ ] **Equal tuning for S** (Open questions): Kaan decides before prereg.
+- [ ] **Rerun S on dev:** its prompt changed in `27169fb`, so `dev-s-2` no longer matches it
+  (22 tasks, about $0.10).
 - [ ] **Before any test run:** `prereg.md`, the git tag `eval-v1`, and Kaan's approval of the
   test budget. `medivade run --split test` refuses without the first two.
   - The prereg states that the pilot's keep rule was amended after the results.
@@ -58,10 +60,6 @@ _Where this project stands. CLAUDE.md holds how it works._
   why negotiation keeps choices out.
 
 ## Open questions
-- **Equal tuning for S (EV-4):** P was fixed after the pilot (`eea2a70`, a harness bug). S's main
-  pilot failure, labelling a negotiated offer as a counter-offer, is prompt-level and untuned.
-  - Options: one clarifying line in S's prompt, tuned on the pilot, then rerun S on it (about
-    $0.21); or leave S as it is and say so in the paper.
 - **For the instructor (Kaan asks):** the demo date; the IEEE page limit; is a self-built
   synthetic task set acceptable?
 - **Spec v2 §2.10:** a plain-Python dispatcher instead of LangGraph (built that way). Kaan may
@@ -113,6 +111,9 @@ _Where this project stands. CLAUDE.md holds how it works._
 **Decisions**
 - **Kaan amended the pre-set keep rule after the results** (S 4–8 of 10). Negotiation (S
   1/10) is kept. This must be stated in prereg and the paper.
+- **Equal tuning (Kaan):** S got one prompt line on offer against counter-offer (`27169fb`),
+  matching P's label fix. S went from 9/20 to 15/20 on the pilot; negotiation went from 1 to
+  7, which the pre-set rule would also keep.
 - **Negotiation never hides a treatment choice:** a late choice would need the pathway
   rebuilt, which P cannot do (re-planning is optional, not built).
 

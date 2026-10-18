@@ -12,22 +12,31 @@ _Where this project stands. CLAUDE.md holds how it works._
   - rows S (ReAct, Haiku), R and R-gold (rules, no LLM);
   - the independent checker (EV-3) and the scoring rule (EV-5);
   - `medivade run` / `medivade score`.
-- **First dev results (2026-10-18):** S 19/20, R 18/20, R-gold 20/20. Spent $0.0911 of the $15
-  dev budget (`runs/spend/dev-w3-w5.jsonl`).
-- **The dev tasks look too easy** (plan risk 4: S should sit near 40–80%). Kaan decides how to
-  make them harder; see Open questions.
-- **Waiting on Kaan:** the clinical and Turkish wording review (`data/catalog/*.toml`,
-  `data/tasks/phrases.toml`); the difficulty decision; `/security-review` on `8e827fc` to
-  confirm it fixes what the review of `023e895` meant (only its title reached the session).
+- **Dev results (2026-10-18), before and after the harder tasks (`18a38ca`):**
+
+  | Row | Before | After |
+  |---|---|---|
+  | S | 19/20 | 19/20 |
+  | R | 18/20 | 18/20 |
+  | R-gold | 20/20 | 20/20 |
+
+  - **Spend:** $0.19 of the $15 dev budget so far.
+  - **S asks for the priority** in every conflict and resolves it. The dev tasks sit near the
+    ceiling for Haiku 5.5.
+  - **Kaan's decision:** go to W4 and look at difficulty again at W5, with every row side by side.
+- **Waiting on Kaan:**
+  - the clinical and Turkish wording review (`data/catalog/*.toml`, `data/tasks/phrases.toml`);
+  - `/security-review` on `8e827fc`, to confirm it fixes what the review of `023e895` meant
+    (only its title reached the session).
 
 ## Next
-- [ ] **Difficulty:** apply Kaan's decision in the generator, regenerate, recalibrate on dev.
 - [ ] **W4, P:** the fixed pipeline first (= P − plan), then the orchestrator's task graph, the
   three feedback triggers and the explainer (AS-1, AS-2, AS-4, AS-5).
 - [ ] **NoTools and the ablations** (W5), Streamlit replay (W5).
+- [ ] **W5: difficulty again.** If P and S still tie near the ceiling, the strongest lever
+  offered is multi-round negotiation: the patient reveals hidden flexibility only in a counter.
 
 ## Open questions
-- **Difficulty** (above): which way to make tasks harder.
 - **For the instructor (Kaan asks):** the demo date; the IEEE page limit; is a self-built
   synthetic task set acceptable?
 - **Spec v2 §2.10:** a plain-Python dispatcher instead of LangGraph. Kaan may overrule.
@@ -88,7 +97,17 @@ _Where this project stands. CLAUDE.md holds how it works._
 - dev-001: the explanation rounded an amount ("yaklaşık 1.598 TL"), which is a faithfulness
   miss. 17/20 explanations were faithful.
 
-**Stopped at** W3 core done. Waiting on Kaan's difficulty decision before W4.
+**Difficulty, same day**
+- **Kaan chose A+B:**
+  - a hidden priority slot;
+  - two missing slots in ask tasks;
+  - amounts in four Turkish forms;
+  - distractor sentences.
+- **Measured afterwards:** no change on dev (S 19/20). Haiku reads word amounts, asks for both
+  missing slots, and asks for the priority before softening.
+- **Kaan's decision:** build P (W4) and revisit at W5.
+
+**Stopped at** W3 core done; W4 (P) starts with the fixed pipeline.
 
 ### 2026-10-18 — W2 built: solver core, catalog, oracle, simulator, generator
 **Did**

@@ -1,6 +1,7 @@
 """AGT-4 gate: the reference implant case with four products solves in under 1 s, with the
 deterministic settings, and the plan it returns satisfies every modelled constraint."""
 
+import math
 import time
 from decimal import Decimal
 
@@ -8,14 +9,17 @@ import pytest
 from support.solver import ReferenceCase
 from support.solver import reference_case as _case
 
-from medivade.domain import Pathway
-from medivade.finance import annuity_payment
+from medivade.domain import FinancingOption, Pathway
+from medivade.finance import amortisation_schedule, annuity_payment
 from medivade.solver import (
+    SCALE,
     Infeasible,
     PreferenceName,
     Preferences,
     Solution,
     SolverSettings,
+    annuity_factor_scaled,
+    rounding_margin_kurus,
     solve,
 )
 
@@ -132,3 +136,34 @@ def test_amount_bands_forbid_a_long_term_on_a_large_principal() -> None:
     )
     assert isinstance(unbanded, Solution)
     assert unbanded.segments[0].term_months == 36
+
+
+def test_taxes_on_interest_count_against_the_monthly_cap() -> None:
+    # KKDF 15% and BSMV 10% on the interest raise 3.49% a month to 4.3625%. A cap equal to the
+    # untaxed 36-month instalment on 100,000 TL fits no term once the taxes are in; at 6,000 TL
+    # only 36 months fits, and the bound covers every instalment of the taxed schedule.
+    case = _case()
+    linked = next(o for o in case.options if o.product == "linked_loan")
+    taxes = (Decimal("0.15"), Decimal("0.10"))
+    taxed = FinancingOption.model_validate(
+        linked.model_dump() | {"taxes_on_interest": taxes, "phase_ids": ("consult",)}
+    )
+    one_phase = Pathway(
+        template_id="tax-check",
+        phases=(case.pathway.phases[0].model_copy(update={"cost_kurus": 10_000_000}),),
+    )
+    no_down, settings = Preferences(down_budget_kurus=0), SolverSettings()
+    untaxed = annuity_payment(10_000_000, Decimal("0.0349"), 36)
+    result = solve(
+        one_phase, (taxed,), max_monthly_kurus=untaxed, preferences=no_down, settings=settings
+    )
+    assert isinstance(result, Infeasible)
+    roomy = solve(
+        one_phase, (taxed,), max_monthly_kurus=600_000, preferences=no_down, settings=settings
+    )
+    assert isinstance(roomy, Solution)
+    assert roomy.segments[0].term_months == 36
+    schedule = amortisation_schedule(10_000_000, Decimal("0.0349"), 36, taxes)
+    assert max(row.payment for row in schedule) <= roomy.approx_peak_monthly_kurus <= 600_000
+    level = math.ceil(annuity_factor_scaled(349, 36, taxes) * 10_000_000 / SCALE)
+    assert roomy.approx_peak_monthly_kurus == level + rounding_margin_kurus(349, 36, taxes)

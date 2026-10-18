@@ -10,6 +10,7 @@ from medivade.solver.model import (
     SolverError,
     SolverSettings,
     annuity_factor_scaled,
+    rounding_margin_kurus,
     solve,
 )
 
@@ -23,5 +24,6 @@ __all__ = [
     "SolverError",
     "SolverSettings",
     "annuity_factor_scaled",
+    "rounding_margin_kurus",
     "solve",
 ]

@@ -14,13 +14,16 @@ as possible. That plan is the counter-offer (decided by Kaan on 2026-10-18).
 
 The model stays linear because the annuity factor of every (option, term) pair is precomputed:
 the principal of an option is split into one variable per term, and at most one is non-zero.
-Factors are rounded up, so the model never under-estimates an instalment.
+Factors include the taxes on interest and are rounded up, and each term used adds the largest
+kuruş rounding the amortisation schedule can carry into an instalment, so the model never
+under-estimates an instalment.
 
 The solver runs on one worker with a deterministic time budget, so the same input always gives
 the same plan or core (ORC-1).
 """
 
 import math
+from decimal import Decimal
 from fractions import Fraction
 from typing import Literal
 
@@ -81,7 +84,7 @@ class Solution(Frozen):
     phase_starts: dict[str, int]
     segments: tuple[SegmentChoice, ...]
     approx_peak_monthly_kurus: int
-    """Sum of every segment's instalment, from the rounded-up factors (an upper bound)."""
+    """An upper bound on any month's total instalment: rounded-up factors plus rounding margins."""
     objective: int
     wall_time_s: float
     deterministic_time: float
@@ -98,13 +101,34 @@ class SolverError(RuntimeError):
     """The model is invalid, or the time budget ran out before any plan was found."""
 
 
-def annuity_factor_scaled(monthly_rate_bp: int, term_months: int) -> int:
-    """ceil(SCALE * r(1+r)^n / ((1+r)^n - 1)), computed exactly with fractions."""
+def annuity_factor_scaled(
+    monthly_rate_bp: int, term_months: int, taxes_on_interest: tuple[Decimal, ...] = ()
+) -> int:
+    """ceil(SCALE * r(1+r)^n / ((1+r)^n - 1)), computed exactly with fractions, where r is the
+    monthly rate once the taxes on interest are added (finance.gross_rate)."""
     if monthly_rate_bp == 0:
         return math.ceil(Fraction(SCALE, term_months))
-    rate = Fraction(monthly_rate_bp, 10_000)
+    rate = Fraction(monthly_rate_bp, 10_000) * (1 + sum(map(Fraction, taxes_on_interest)))
     growth = (1 + rate) ** term_months
     return math.ceil(SCALE * rate * growth / (growth - 1))
+
+
+def rounding_margin_kurus(
+    monthly_rate_bp: int, term_months: int, taxes_on_interest: tuple[Decimal, ...] = ()
+) -> int:
+    """The most an instalment of `finance.amortisation_schedule` can exceed the exact level
+    payment. Each month the level payment, the interest and every tax are rounded to the
+    kuruş; the error stays in the balance, grows at the gross rate, and the last instalment
+    repays it. Adding this keeps the solver from ever under-estimating an instalment."""
+    if monthly_rate_bp == 0:
+        per_month = Fraction(0)
+        growth = Fraction(1)
+    else:
+        tax_rates = [Fraction(t) for t in taxes_on_interest]
+        per_month = Fraction(1, 2) * (1 + sum(tax_rates)) + Fraction(len(tax_rates), 2)
+        growth = 1 + Fraction(monthly_rate_bp, 10_000) * (1 + sum(tax_rates))
+    carried = sum(growth**month for month in range(1, term_months))
+    return math.ceil((Fraction(1, 2) + per_month) * carried + per_month)
 
 
 def _term_caps(option: FinancingOption) -> dict[int, int]:
@@ -186,6 +210,8 @@ def solve(
     monthly_terms: list[cp_model.LinearExprT] = []
     monthly_coefficients: list[int] = []
     interest_coefficients: list[int] = []
+    margin_terms: list[cp_model.LinearExprT] = []
+    margin_coefficients: list[int] = []
     term_choice: dict[tuple[int, int], cp_model.IntVar] = {}
     principal_at: dict[tuple[int, int], cp_model.IntVar] = {}
     for j, option in enumerate(options):
@@ -211,14 +237,19 @@ def solve(
             term_choice[j, term] = choice
             principal_at[j, term] = principal
             choices.append(choice)
-            factor = annuity_factor_scaled(option.monthly_rate_bp, term)
+            factor = annuity_factor_scaled(option.monthly_rate_bp, term, option.taxes_on_interest)
             monthly_terms.append(principal)
             monthly_coefficients.append(factor)
             interest_coefficients.append(factor * term - SCALE)
+            margin = rounding_margin_kurus(option.monthly_rate_bp, term, option.taxes_on_interest)
+            margin_terms.append(choice)
+            margin_coefficients.append(margin * SCALE)
         model.add(cp_model.LinearExpr.sum(choices) == used)
         model.add(cp_model.LinearExpr.sum([principal_at[j, t] for t in caps]) == financed - down)
 
-    monthly = cp_model.LinearExpr.weighted_sum(monthly_terms, monthly_coefficients)
+    monthly = cp_model.LinearExpr.weighted_sum(
+        monthly_terms, monthly_coefficients
+    ) + cp_model.LinearExpr.weighted_sum(margin_terms, margin_coefficients)
     model.add(monthly <= max_monthly_kurus * SCALE)
 
     assumptions: dict[PreferenceName, cp_model.IntVar] = {}

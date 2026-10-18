@@ -5,6 +5,7 @@ terms are allowed, the effective monthly rate, the limit, the amount bands, and 
 each product may pay for.
 """
 
+from decimal import Decimal
 from enum import StrEnum
 
 from pydantic import Field, model_validator
@@ -39,6 +40,9 @@ class FinancingOption(Frozen):
     limit_kurus: int = Field(ge=0)
     term_bands: tuple[TermBand, ...] = ()
     phase_ids: tuple[str, ...] = Field(min_length=1)
+    taxes_on_interest: tuple[Decimal, ...] = ()
+    """Taxes charged on each month's interest (KKDF, BSMV on a linked loan); they are part of
+    the instalment, so the solver prices them in."""
 
     @model_validator(mode="after")
     def _terms_sorted_and_positive(self) -> "FinancingOption":

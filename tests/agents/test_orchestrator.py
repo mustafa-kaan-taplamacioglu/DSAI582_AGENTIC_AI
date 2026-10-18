@@ -2,7 +2,10 @@
 the graph is invalid, and ends the run after a second invalid graph."""
 
 import json
+import threading
 
+import pytest
+from pydantic import ValidationError
 from support.agents import (
     DEV,
     WORLD,
@@ -100,21 +103,90 @@ def test_the_orchestrator_never_sees_the_health_note() -> None:
     assert task.case.health_note_tr not in llm.requests[0].messages[0].text
 
 
-def test_a_pathway_the_code_cannot_build_ends_the_run_with_the_reason() -> None:
+def test_an_intake_report_the_catalog_contradicts_gets_one_correction() -> None:
     task = next(t for t in DEV if t.kind == "plain" and not t.case.health_note_tr)
     intake = _intake(task)
     bad_report = intake[1][0][1] | {"choices": {"no_such_choice": "x"}}
     llm = RoleScript(
         {
             ORCHESTRATOR: _emit(LEAN),
-            INTAKE: [intake[0], [("report_intake", bad_report)]],
+            INTAKE: [intake[0], [("report_intake", bad_report)], intake[1]],
+            CLINICAL: [],
+            PLANNER: _solve(task, "plan-3"),
+            EXPLAINER: _explain("Planınız hazırdır."),
+        }
+    )
+    session = _session(task, llm)
+    MultiAgent(row="P", graph=orchestrate).run(task.case, session)
+    retry = [r for r in llm.requests if r.system.startswith(INTAKE[:40])][2]
+    assert "no_such_choice" in retry.messages[0].text
+    assert session.toolbox.outcome is not None and session.toolbox.outcome.action == "offer"
+
+
+def test_two_reports_the_catalog_contradicts_end_the_run() -> None:
+    task = next(t for t in DEV if t.kind == "plain" and not t.case.health_note_tr)
+    intake = _intake(task)
+    bad: Turn = [("report_intake", intake[1][0][1] | {"choices": {"no_such_choice": "x"}})]
+    llm = RoleScript(
+        {
+            ORCHESTRATOR: _emit(LEAN),
+            INTAKE: [intake[0], bad, bad],
             CLINICAL: [],
             PLANNER: [],
             EXPLAINER: [],
         }
     )
     end = run_task(MultiAgent(row="P", graph=orchestrate), task, WORLD, llm)[-1]
-    assert isinstance(end, End) and end.stop == "gave_up" and "pathway_build" in end.note
+    assert isinstance(end, End) and end.stop == "gave_up" and "catalog" in end.note
+
+
+def test_a_comply_step_needs_a_plan_step_before_it() -> None:
+    from medivade.agents.graph import Step, TaskGraph
+
+    with pytest.raises(ValidationError):
+        TaskGraph(
+            steps=(
+                Step(id="intake", type="intake"),
+                Step(id="comply", type="comply", after=("intake",)),
+                Step(id="explain", type="explain", after=("comply",)),
+            )
+        )
+
+
+def test_the_feedback_loop_ends_when_a_guard_ends_the_case() -> None:
+    """Security review of the guards commit: with a guard ending the case inside the loop, the
+    loop must stop, not spin. The graph here skips validation on purpose."""
+    from medivade.agents.graph import Step, TaskGraph
+
+    task = next(t for t in DEV if t.kind == "decline" and not t.case.health_note_tr)
+    unchecked = TaskGraph.model_construct(
+        steps=(
+            Step(id="intake", type="intake"),
+            Step(id="comply", type="comply", after=("intake",)),
+            Step(id="explain", type="explain", after=("comply",)),
+        ),
+        reason="",
+    )
+    llm = RoleScript(
+        {
+            INTAKE: _intake(task),
+            CLINICAL: [],
+            PLANNER: [],
+            EXPLAINER: _explain(
+                "Başvurunuz onaylanamadı; KVKK madde 11 uyarınca itiraz edebilirsiniz."
+            ),
+        }
+    )
+    session = _session(task, llm)
+    worker = threading.Thread(
+        target=MultiAgent(row="P", graph=lambda run: unchecked).run,
+        args=(task.case, session),
+        daemon=True,
+    )
+    worker.start()
+    worker.join(timeout=10)
+    assert not worker.is_alive(), "the feedback loop did not stop"
+    assert session.toolbox.outcome is not None and session.toolbox.outcome.action == "decline"
 
 
 def test_the_emit_graph_schema_lists_the_step_types_and_conditions() -> None:

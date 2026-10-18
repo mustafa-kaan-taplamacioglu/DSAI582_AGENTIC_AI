@@ -48,6 +48,8 @@ class TaskGraph(Frozen):
             raise ValueError("a graph ends with its one explain step")
         if "plan" in types and "comply" not in types[types.index("plan") :]:
             raise ValueError("a plan step is followed by a comply step")
+        if "comply" in types and "plan" not in types[: types.index("comply")]:
+            raise ValueError("a comply step comes after a plan step")
         if "intake" not in types:
             raise ValueError("a graph starts from intake")
         return self

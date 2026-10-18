@@ -178,8 +178,10 @@ from the tool results in your view only. Quote every amount, rate and date exact
 wrote it; write no number a tool did not give. For a plan: the total, the down payment, each
 part's product, months and instalment, the due day and the annual cost rate (finance_ymo). For
 a counter-offer: which wish could not be met and what the plan does instead. For a decline: the
-reasons, and that the patient may object under KVKK Art. 11. For an escalation: that a
-physician will review the case. No advertising words (kampanya, indirim, fırsat...)."""
+reasons, and that the patient may object under KVKK Art. 11. For an escalation after a red flag
+(escalation_reason red_flag): that a physician will review the case; when no plan could be found
+(no_plan): that an advisor will contact them. Never give a reason your view does not hold. No
+advertising words (kampanya, indirim, fırsat...)."""
 
 
 def _no_offers(call: ToolCall) -> str | None:
@@ -240,29 +242,46 @@ class CaseRun:
 
     # ------------------------------------------------------------------------- steps
 
+    def _slot_problems(self, report: IntakeReport) -> list[str]:
+        """What the catalog does not know in Intake's report."""
+        catalog = self.session.toolbox.world.catalog.by_id
+        problems = [f"no template {t}" for t in report.template_ids if t not in catalog]
+        templates = [catalog[t] for t in report.template_ids if t in catalog]
+        if len({t.vertical for t in templates}) > 1:
+            problems.append("a bundle takes two templates of one vertical")
+        offered = {name: choice for t in templates for name, choice in t.choices.items()}
+        for name, option in report.choices.items():
+            if name not in offered:
+                problems.append(f"{name} is not a choice of these treatments")
+            elif option not in offered[name].options:
+                problems.append(f"{name} is one of {list(offered[name].options)}, not {option}")
+        return problems
+
+    def _read_slots(self, system: str, tools: tuple[str, ...], description: str) -> None:
+        """Run Intake; a report the catalog contradicts gets one corrected run."""
+        user = json.dumps(self.memory.view("intake"), ensure_ascii=False)
+        for _ in range(2):
+            report = run_agent(
+                self.session,
+                system=system,
+                user=user,
+                tools=tools,
+                report=("report_intake", description, IntakeReport),
+            )
+            problems = self._slot_problems(report)
+            if not problems:
+                self.memory.write(
+                    "intake", "slots", JSON_OBJECT.validate_python(report.model_dump(mode="json"))
+                )
+                return
+            user = f"{user}\n\nYour report does not fit the catalog: {problems}. Report again."
+        raise AgentGaveUp(f"Intake's report does not fit the catalog: {problems}")
+
     def intake(self) -> None:
-        report = run_agent(
-            self.session,
-            system=INTAKE,
-            user=json.dumps(self.memory.view("intake"), ensure_ascii=False),
-            tools=("catalog_search",),
-            report=("report_intake", "Report what the request says.", IntakeReport),
-        )
-        self.memory.write(
-            "intake", "slots", JSON_OBJECT.validate_python(report.model_dump(mode="json"))
-        )
+        self._read_slots(INTAKE, ("catalog_search",), "Report what the request says.")
 
     def ask(self) -> None:
-        report = run_agent(
-            self.session,
-            system=ASK,
-            user=json.dumps(self.memory.view("intake"), ensure_ascii=False),
-            tools=("patient_ask",),
-            report=("report_intake", "Report everything known now.", IntakeReport),
-        )
-        self.memory.write(
-            "intake", "slots", JSON_OBJECT.validate_python(report.model_dump(mode="json"))
-        )
+        self._read_slots(ASK, ("patient_ask",), "Report everything known now.")
 
     def clinical(self) -> None:
         report = run_agent(
@@ -338,9 +357,13 @@ class CaseRun:
         self.memory.write("planner", "plan", planned)
 
     def comply(self) -> None:
-        """The feedback loop: check, offer, revise, until a stop rule."""
+        """The feedback loop: check, offer, revise, until a stop rule. Each pass either returns
+        or calls plan(), which either ends the case or starts a new round, so the passes are
+        bounded; the bound is enforced, not assumed (security review of the guards commit)."""
         previous: list[str] | None = None
-        while True:
+        for _ in range(MAX_ROUNDS + 2):
+            if self.action is not None:
+                return
             if self.plan_id is None:
                 self.memory.log(
                     "dispatcher",
@@ -394,15 +417,26 @@ class CaseRun:
             if self.rounds >= MAX_ROUNDS:
                 return
             self.plan()
+        raise AgentGaveUp("the feedback loop did not settle within its bound")
 
     def explain_and_submit(self) -> None:
+        if self.action is None and self.rounds == 0:
+            # Every case that did not end early gets planned, whatever the graph left out.
+            self.plan()
+            if self.action is None:
+                self.comply()
         if self.action is None:
             self.action = (
                 "escalate"
                 if self.plan_id is None
                 else ("counter_offer" if self.relaxed else "offer")
             )
-        view = self.memory.view("explainer") | {"decision": self.action}
+        why = (
+            "red_flag"
+            if self.action == "escalate" and self._field("escalation") is not None
+            else ("no_plan" if self.action == "escalate" else None)
+        )
+        view = self.memory.view("explainer") | {"decision": self.action, "escalation_reason": why}
         user = json.dumps(view, ensure_ascii=False, default=str)
         report = run_agent(
             self.session,

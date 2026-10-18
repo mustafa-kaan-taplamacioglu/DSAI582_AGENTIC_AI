@@ -79,7 +79,9 @@ def segment(
         monthly_rate_bp=rate,
         instalments=tuple(
             Instalment(
-                month=r.month, due_day=first_due_day + 30 * (r.month - 1), amount_kurus=r.payment
+                month=first_due_day // 30 + r.month - 1,
+                due_day=first_due_day + 30 * (r.month - 1),
+                amount_kurus=r.payment,
             )
             for r in rows
         ),
@@ -313,21 +315,55 @@ def test_a_segment_with_no_principal_cannot_have_a_term() -> None:
         segment(ProductType.IN_HOUSE, ("consult",), 0, 3, down=350_000)
 
 
-def test_a_segment_may_start_in_a_later_month_but_not_skip_one() -> None:
-    late = segment(ProductType.CARD, ("prosthetic",), 2_500_000, 9)
-    shifted = tuple(
-        i.model_copy(update={"month": i.month + 3, "due_day": i.due_day + 90})
-        for i in late.instalments
+def _shifted(base: PlanSegment, months: int) -> PlanSegment:
+    return base.model_copy(
+        update={
+            "instalments": tuple(
+                i.model_copy(update={"month": i.month + months, "due_day": i.due_day + 30 * months})
+                for i in base.instalments
+            )
+        }
     )
-    assert (
-        check(
-            with_segment(2, late.model_copy(update={"instalments": shifted})),
-            PATHWAY,
-            ENVELOPE,
-            RULES,
-        )
-        == []
+
+
+def test_months_must_be_consecutive() -> None:
+    late = _shifted(segment(ProductType.CARD, ("prosthetic",), 2_500_000, 9), 3)
+    gap = (
+        late.instalments[0],
+        *(i.model_copy(update={"month": i.month + 1}) for i in late.instalments[1:]),
     )
-    gap = (shifted[0], *(i.model_copy(update={"month": i.month + 1}) for i in shifted[1:]))
     with pytest.raises(ValueError, match="consecutive"):
         PlanSegment.model_validate(late.model_dump() | {"instalments": gap})
+
+
+# Fail-closed (security review of 023e895): once months could start anywhere, a plan could
+# spread its segments over different months to slip under the monthly cap.
+
+
+def test_a_loan_or_card_deferred_past_month_one_is_a_violation() -> None:
+    late = _shifted(segment(ProductType.CARD, ("prosthetic",), 2_500_000, 9), 3)
+    codes = [v.code for v in check(with_segment(2, late), PATHWAY, ENVELOPE, RULES)]
+    assert codes == ["INSTALMENT_START"]
+
+
+def test_in_house_instalments_start_with_their_phase_not_later() -> None:
+    # The prosthetic starts on day 98, so the first in-house instalment is due in month 3 (day
+    # 98 to 127 at the latest); month 4 is a deferral.
+    on_time = segment(ProductType.IN_HOUSE, ("prosthetic",), 2_500_000, 12, first_due_day=100)
+    assert check(with_segment(2, on_time), PATHWAY, ENVELOPE, RULES) == []
+    deferred = _shifted(on_time, 1)
+    codes = [v.code for v in check(with_segment(2, deferred), PATHWAY, ENVELOPE, RULES)]
+    assert codes == ["INSTALMENT_START"]
+
+
+def test_a_month_that_disagrees_with_its_due_day_is_a_violation() -> None:
+    honest = segment(ProductType.CARD, ("prosthetic",), 2_500_000, 9)
+    relabelled = honest.model_copy(
+        update={
+            "instalments": tuple(
+                i.model_copy(update={"month": i.month + 6}) for i in honest.instalments
+            )
+        }
+    )
+    codes = [v.code for v in check(with_segment(2, relabelled), PATHWAY, ENVELOPE, RULES)]
+    assert "INSTALMENT_DATES" in codes

@@ -9,9 +9,10 @@ from medivade.compliance import check
 from medivade.credit import assess
 from medivade.domain import CarePathway, Pathway, ProductType
 from medivade.domain.credit import CreditEnvelope
+from medivade.domain.plan import DAYS_PER_MONTH
 from medivade.groundtruth import Task, load_tasks
 from medivade.groundtruth.simulator import judge
-from medivade.plans import DAYS_PER_MONTH, offer_of, to_plan
+from medivade.plans import offer_of, to_plan
 from medivade.products import eligible
 from medivade.world import load_world
 

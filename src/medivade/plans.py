@@ -12,12 +12,10 @@ import math
 from decimal import Decimal
 
 from medivade.domain import FinancingOption, Pathway, ProductType
-from medivade.domain.plan import Instalment, Plan, PlanSegment
+from medivade.domain.plan import DAYS_PER_MONTH, Instalment, Plan, PlanSegment
 from medivade.finance import amortisation_schedule
 from medivade.patient import Offer
 from medivade.solver import Solution
-
-DAYS_PER_MONTH = 30
 
 
 def due_day(month: int, day_of_month: int) -> int:

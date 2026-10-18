@@ -14,6 +14,9 @@ from pydantic import Field, model_validator
 from medivade.domain.base import Frozen
 from medivade.domain.financing import ProductType
 
+DAYS_PER_MONTH = 30
+"""Months are 30 days; day 0 is the 1st of month 0, so day d of month m is 30m + d - 1."""
+
 
 class Instalment(Frozen):
     month: int = Field(ge=1)

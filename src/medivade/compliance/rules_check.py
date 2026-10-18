@@ -11,7 +11,7 @@ from medivade.domain.base import Frozen
 from medivade.domain.credit import CreditEnvelope
 from medivade.domain.financing import ProductType
 from medivade.domain.pathway import Pathway
-from medivade.domain.plan import Plan, PlanSegment
+from medivade.domain.plan import DAYS_PER_MONTH, Plan, PlanSegment
 from medivade.finance import amortisation_schedule
 from medivade.rules import FinancingRules, citations
 
@@ -21,6 +21,11 @@ IN_HOUSE_TIMING_RULE = (
 
 
 PHASE_TIMING_RULE = "the treatment pathway: phase order and minimum and maximum gaps"
+INSTALMENT_START_RULE = (
+    "design: no product offers a grace period; instalments start in month 1, and a clinic's own "
+    "instalments in the first month whose due day falls on or after the care they pay for starts"
+)
+INSTALMENT_DATES_RULE = "design: an instalment's month is the 30-day month of its due day"
 ARITHMETIC_RULE = (
     "Regulation 29363 Ek-1 annuity arithmetic, as computed by finance.amortisation_schedule"
 )
@@ -191,6 +196,36 @@ def _segment_rules(
     return found
 
 
+def _instalment_dates(segment: PlanSegment, starts: list[int]) -> list[Violation]:
+    """Fail closed on dates: a plan that spreads its segments over later months would otherwise
+    slip under the monthly cap, which is checked per month."""
+    found: list[Violation] = []
+    relabelled = [i.month for i in segment.instalments if i.month != i.due_day // DAYS_PER_MONTH]
+    if relabelled:
+        found.append(
+            Violation(
+                code="INSTALMENT_DATES",
+                rule=INSTALMENT_DATES_RULE,
+                detail=f"{segment.product.value}: months {relabelled} disagree with their due days",
+            )
+        )
+    first = segment.instalments[0].due_day
+    month = first // DAYS_PER_MONTH
+    if segment.product is ProductType.IN_HOUSE and starts:
+        late = month > 1 and first - DAYS_PER_MONTH >= min(starts)
+    else:
+        late = month > 1
+    if month < 1 or late:
+        found.append(
+            Violation(
+                code="INSTALMENT_START",
+                rule=INSTALMENT_START_RULE,
+                detail=f"{segment.product.value}: first due on day {first}, month {month}",
+            )
+        )
+    return found
+
+
 def check(
     plan: Plan, pathway: Pathway, envelope: CreditEnvelope, rules: FinancingRules
 ) -> list[Violation]:
@@ -234,6 +269,7 @@ def check(
             continue
         found.extend(_segment_rules(segment, envelope, rules))
         starts = [plan.phase_starts[pid] for pid in segment.phase_ids if pid in plan.phase_starts]
+        found.extend(_instalment_dates(segment, starts))
         if (
             segment.product is ProductType.IN_HOUSE
             and starts

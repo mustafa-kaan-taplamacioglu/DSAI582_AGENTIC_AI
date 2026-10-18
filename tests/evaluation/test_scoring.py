@@ -106,7 +106,8 @@ def test_a_dearer_plan_than_the_oracles_fails_on_cost() -> None:
             assert base.pathway is not None
             envelope = assess(True, task.case.profile, WORLD.scorecard, WORLD.rules)
             plan = to_plan(
-                dearer_solution,
+                dearer_solution.phase_starts,
+                dearer_solution.segments,
                 base.pathway,
                 eligible(envelope, WORLD.rules, base.pathway),
                 due_day_of_month=task.truth.due_day_of_month,

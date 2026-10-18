@@ -19,7 +19,8 @@ def outcome_of(task: Task, world: World) -> Outcome:
     pathway = quote(care, world.catalog.prices).pathway
     envelope = assess(task.case.is_adult, task.case.profile, world.scorecard, world.rules)
     plan = to_plan(
-        solution,
+        solution.phase_starts,
+        solution.segments,
         pathway,
         eligible(envelope, world.rules, pathway),
         due_day_of_month=task.truth.due_day_of_month,

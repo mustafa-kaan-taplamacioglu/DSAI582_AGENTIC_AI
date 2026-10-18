@@ -40,7 +40,8 @@ def test_every_oracle_plan_becomes_a_compliant_plan_the_patient_accepts() -> Non
         assert solution is not None
         pathway, envelope = _inputs(task)
         plan = to_plan(
-            solution,
+            solution.phase_starts,
+            solution.segments,
             pathway,
             eligible(envelope, WORLD.rules, pathway),
             due_day_of_month=task.truth.due_day_of_month,
@@ -73,7 +74,8 @@ def test_a_segment_the_down_payment_covers_is_paid_up_front() -> None:
             continue
         pathway, envelope = _inputs(task)
         plan = to_plan(
-            solution,
+            solution.phase_starts,
+            solution.segments,
             pathway,
             eligible(envelope, WORLD.rules, pathway),
             due_day_of_month=task.truth.due_day_of_month,

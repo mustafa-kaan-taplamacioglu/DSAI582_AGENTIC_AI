@@ -1,6 +1,8 @@
-"""From the solver's choice to a dated payment plan, and from a plan to the patient's offer.
+"""From a choice of dates and segments to a dated payment plan, and from a plan to the patient's
+offer.
 
-`to_plan` is what `plan.solve` returns (spec v2 §2.4). Each financed segment gets the
+`to_plan` turns what `plan.solve` chose (spec v2 §2.4), or what P - solver's Planner proposed,
+into a plan. Each financed segment gets the
 instalments of `finance.amortisation_schedule`, falling on the patient's due day each month.
 Months are 30 days and day 0 is the 1st of month 0, so day d of month m is offset 30m + d - 1.
 Instalments start in month 1, except that a clinic's own instalments start no earlier than the
@@ -15,7 +17,7 @@ from medivade.domain import FinancingOption, Pathway, ProductType
 from medivade.domain.plan import DAYS_PER_MONTH, Instalment, Plan, PlanSegment
 from medivade.finance import amortisation_schedule
 from medivade.patient import Offer
-from medivade.solver import Solution
+from medivade.solver import SegmentChoice
 
 
 def due_day(month: int, day_of_month: int) -> int:
@@ -23,7 +25,8 @@ def due_day(month: int, day_of_month: int) -> int:
 
 
 def to_plan(
-    solution: Solution,
+    phase_starts: dict[str, int],
+    choices: tuple[SegmentChoice, ...],
     pathway: Pathway,
     options: tuple[FinancingOption, ...],
     *,
@@ -32,7 +35,7 @@ def to_plan(
 ) -> Plan:
     taxes = {option.product: option.taxes_on_interest for option in options}
     segments: list[PlanSegment] = []
-    for choice in solution.segments:
+    for choice in choices:
         instalments: tuple[Instalment, ...] = ()
         term = choice.term_months
         if choice.principal_kurus == 0:
@@ -40,7 +43,7 @@ def to_plan(
         else:
             first = 1
             if choice.product is ProductType.IN_HOUSE:
-                start = min(solution.phase_starts[p] for p in choice.phase_ids)
+                start = min(phase_starts[p] for p in choice.phase_ids)
                 first = max(1, math.ceil((start - due_day_of_month + 1) / DAYS_PER_MONTH))
             rows = amortisation_schedule(
                 choice.principal_kurus,
@@ -70,7 +73,7 @@ def to_plan(
         )
     return Plan(
         template_id=pathway.template_id,
-        phase_starts=solution.phase_starts,
+        phase_starts=phase_starts,
         segments=tuple(segments),
     )
 

@@ -1,4 +1,5 @@
-"""The eight typed tools of spec v2 §2.4, plus `submit`, for one case.
+"""The eight typed tools of spec v2 §2.4, plus `submit`, for one case; and `plan_propose`, which
+replaces `plan_solve` in the ablation P - solver.
 
 A `Toolbox` holds one case's state: what the tools built, keyed by IDs such as `pathway-2` or
 `plan-5`, so a later call refers to an earlier result and every amount in a plan names the
@@ -34,6 +35,7 @@ from medivade.solver import (
     Infeasible,
     PreferenceName,
     Preferences,
+    SegmentChoice,
     SolverSettings,
     solve,
 )
@@ -134,6 +136,22 @@ class SolveArgs(Frozen):
     duration_weight_kurus_per_day: int = Field(default=0, ge=0)
 
 
+class ProposedSegment(Frozen):
+    product: ProductType
+    phase_ids: tuple[str, ...] = Field(min_length=1, description="The phases this part pays.")
+    down_payment_tl: Decimal = Field(default=Decimal(0), ge=0)
+    months: int = Field(ge=0, description="0 when the down payment pays these phases in full.")
+
+
+class ProposeArgs(Frozen):
+    quote_id: str
+    due_day_of_month: int = Field(ge=1, le=28)
+    phase_starts_day: dict[str, int] = Field(
+        description="Every phase of the pathway with the day it starts, days from today."
+    )
+    segments: tuple[ProposedSegment, ...] = Field(min_length=1)
+
+
 class PlanArgs(Frozen):
     plan_id: str
 
@@ -179,6 +197,11 @@ DESCRIPTIONS: dict[str, tuple[str, type[Frozen]]] = {
         "(plan.solve).",
         SolveArgs,
     ),
+    "plan_propose": (
+        "Make the plan you choose: when each phase starts and how each group of phases is paid; "
+        "the instalments follow from the envelope's rate (no search, no check).",
+        ProposeArgs,
+    ),
     "finance_ymo": (
         "The annual cost rate of each financed part of a plan (finance.ymo).",
         PlanArgs,
@@ -186,6 +209,45 @@ DESCRIPTIONS: dict[str, tuple[str, type[Frozen]]] = {
     "rules_check": ("Check a plan against the financing rules (rules.check).", PlanArgs),
     "submit": ("End the case with your decision and your explanation to the patient.", SubmitArgs),
 }
+STANDARD = tuple(name for name in DESCRIPTIONS if name != "plan_propose")
+"""The tools every row gets; `plan_propose` is P - solver's alone."""
+
+
+def _plan_result(plan_id: str, plan: Plan, pathway: Pathway) -> JsonObject:
+    """What `plan.solve` and `plan.propose` return: the plan in lira, as the patient hears it."""
+    interest = sum(i.amount_kurus for s in plan.segments for i in s.instalments) - sum(
+        s.principal_kurus for s in plan.segments
+    )
+    durations = {p.id: p.duration_days for p in pathway.phases}
+    return _json(
+        {
+            "plan_id": plan_id,
+            "infeasible": False,
+            "phase_starts_day": plan.phase_starts,
+            "last_day": max(s + durations[p] for p, s in plan.phase_starts.items()),
+            "down_payment": format_tl(sum(s.down_payment_kurus for s in plan.segments)),
+            "peak_monthly": format_tl(plan.peak_monthly_kurus),
+            "total_cost_of_credit": format_tl(interest),
+            "segments": [
+                {
+                    "product": s.product.value,
+                    "phases": list(s.phase_ids),
+                    "financed": format_tl(s.principal_kurus),
+                    "down_payment": format_tl(s.down_payment_kurus),
+                    "months": s.term_months,
+                    "monthly_rate_percent": str(Decimal(s.monthly_rate_bp) / 100),
+                    "instalment": format_tl(s.instalments[0].amount_kurus)
+                    if s.instalments
+                    else None,
+                    "last_instalment": (
+                        format_tl(s.instalments[-1].amount_kurus) if s.instalments else None
+                    ),
+                    "first_due_day": s.instalments[0].due_day if s.instalments else None,
+                }
+                for s in plan.segments
+            ],
+        }
+    )
 
 
 # ----------------------------------------------------------------------------- the toolbox
@@ -237,7 +299,7 @@ class Toolbox:
         self.outcome: Outcome | None = None
 
     def specs(self, allowed: tuple[str, ...] | None = None) -> tuple[ToolSpec, ...]:
-        names = allowed or tuple(DESCRIPTIONS)
+        names = allowed or STANDARD
         return tuple(
             ToolSpec(
                 name=name,
@@ -290,6 +352,8 @@ class Toolbox:
             return self.price_quote(args)
         if isinstance(args, SolveArgs):
             return self.plan_solve(args)
+        if isinstance(args, ProposeArgs):
+            return self.plan_propose(args)
         if isinstance(args, SubmitArgs):
             return self.submit(args)
         if isinstance(args, PlanArgs):
@@ -426,13 +490,18 @@ class Toolbox:
             }
         )
 
-    def plan_solve(self, args: SolveArgs) -> JsonObject:
-        if args.quote_id not in self.quotes:
-            raise ToolError("UNKNOWN_ID", f"no quote {args.quote_id}")
+    def _options(self, quote_id: str) -> tuple[Pathway, CreditEnvelope]:
+        """The priced pathway a plan pays for, and the envelope it must keep to."""
+        if quote_id not in self.quotes:
+            raise ToolError("UNKNOWN_ID", f"no quote {quote_id}")
         if self.envelope is None:
             raise ToolError("NEEDS_CREDIT", "call credit_assess first")
         if not self.envelope.eligible:
             raise ToolError("DECLINED", "the applicant was declined; no plan may be offered")
+        return self.quotes[quote_id][0].pathway, self.envelope
+
+    def plan_solve(self, args: SolveArgs) -> JsonObject:
+        pathway, envelope = self._options(args.quote_id)
         try:
             preferences = Preferences(
                 monthly_budget_kurus=_kurus(args.monthly_budget_tl),
@@ -443,15 +512,14 @@ class Toolbox:
             )
         except ValidationError as error:
             raise ToolError("INVALID_ARGUMENTS", str(error)) from error
-        pathway = self.quotes[args.quote_id][0].pathway
-        options = eligible(self.envelope, self.world.rules, pathway)
+        options = eligible(envelope, self.world.rules, pathway)
         settings = self.settings.model_copy(
             update={"duration_weight_kurus_per_day": args.duration_weight_kurus_per_day}
         )
         result = solve(
             pathway,
             options,
-            max_monthly_kurus=self.envelope.monthly_cap_kurus,
+            max_monthly_kurus=envelope.monthly_cap_kurus,
             preferences=preferences,
             settings=settings,
         )
@@ -459,46 +527,71 @@ class Toolbox:
             return _json({"infeasible": True, "core": list(result.core), "reason": result.reason})
         plan_id = self._id("plan")
         plan = to_plan(
-            result,
+            result.phase_starts,
+            result.segments,
             pathway,
             options,
             due_day_of_month=args.due_day_of_month,
             provenance=plan_id,
         )
         self.plans[plan_id] = _Planned(plan=plan, pathway=pathway, quote_id=args.quote_id)
-        interest = sum(i.amount_kurus for s in plan.segments for i in s.instalments) - sum(
-            s.principal_kurus for s in plan.segments
-        )
-        durations = {p.id: p.duration_days for p in pathway.phases}
-        return _json(
-            {
-                "plan_id": plan_id,
-                "infeasible": False,
-                "phase_starts_day": plan.phase_starts,
-                "last_day": max(s + durations[p] for p, s in plan.phase_starts.items()),
-                "down_payment": format_tl(sum(s.down_payment_kurus for s in plan.segments)),
-                "peak_monthly": format_tl(plan.peak_monthly_kurus),
-                "total_cost_of_credit": format_tl(interest),
-                "segments": [
-                    {
-                        "product": s.product.value,
-                        "phases": list(s.phase_ids),
-                        "financed": format_tl(s.principal_kurus),
-                        "down_payment": format_tl(s.down_payment_kurus),
-                        "months": s.term_months,
-                        "monthly_rate_percent": str(Decimal(s.monthly_rate_bp) / 100),
-                        "instalment": format_tl(s.instalments[0].amount_kurus)
-                        if s.instalments
-                        else None,
-                        "last_instalment": (
-                            format_tl(s.instalments[-1].amount_kurus) if s.instalments else None
-                        ),
-                        "first_due_day": s.instalments[0].due_day if s.instalments else None,
-                    }
-                    for s in plan.segments
-                ],
-            }
-        )
+        return _plan_result(plan_id, plan, pathway)
+
+    def plan_propose(self, args: ProposeArgs) -> JsonObject:
+        pathway, envelope = self._options(args.quote_id)
+        costs = {p.id: p.cost_kurus for p in pathway.phases}
+        if set(args.phase_starts_day) != set(costs):
+            raise ToolError(
+                "INVALID_ARGUMENTS",
+                f"give a start day for every phase, and only for: {sorted(costs)}",
+            )
+        options = {o.product: o for o in eligible(envelope, self.world.rules, pathway)}
+        choices: list[SegmentChoice] = []
+        for segment in args.segments:
+            unknown = [p for p in segment.phase_ids if p not in costs]
+            if unknown:
+                raise ToolError("UNKNOWN_ID", f"no phases {unknown} in this pathway")
+            option = options.get(segment.product)
+            outside = [p for p in segment.phase_ids if option is None or p not in option.phase_ids]
+            if option is None or outside:
+                raise ToolError(
+                    "NOT_OFFERED", f"{segment.product.value} does not pay for {outside} here"
+                )
+            cost = sum(costs[p] for p in segment.phase_ids)
+            down = _kurus(segment.down_payment_tl) or 0
+            if down > cost:
+                raise ToolError(
+                    "INVALID_ARGUMENTS", f"a down payment above the cost of {segment.phase_ids}"
+                )
+            if down < cost and segment.months == 0:
+                raise ToolError(
+                    "INVALID_ARGUMENTS",
+                    f"0 months means paid up front, but {segment.phase_ids} are not paid in full",
+                )
+            choices.append(
+                SegmentChoice(
+                    product=segment.product,
+                    phase_ids=segment.phase_ids,
+                    term_months=segment.months,
+                    monthly_rate_bp=option.monthly_rate_bp,
+                    principal_kurus=cost - down,
+                    down_payment_kurus=down,
+                )
+            )
+        plan_id = self._id("plan")
+        try:
+            plan = to_plan(
+                args.phase_starts_day,
+                tuple(choices),
+                pathway,
+                tuple(options.values()),
+                due_day_of_month=args.due_day_of_month,
+                provenance=plan_id,
+            )
+        except ValidationError as error:
+            raise ToolError("INVALID_ARGUMENTS", str(error)) from error
+        self.plans[plan_id] = _Planned(plan=plan, pathway=pathway, quote_id=args.quote_id)
+        return _plan_result(plan_id, plan, pathway)
 
     def _plan(self, plan_id: str) -> _Planned:
         planned = self.plans.get(plan_id)

@@ -235,3 +235,167 @@ def test_a_zero_interest_part_has_a_ymo_of_zero_without_a_sign() -> None:
     assert isinstance(rates, list)
     by_product = {r["product"]: r["ymo_percent"] for r in rates if isinstance(r, dict)}
     assert by_product.get("card") == "0.00"
+
+
+def _lira(kurus: int) -> str:
+    return f"{kurus // 100}.{kurus % 100:02d}"
+
+
+def _proposal(task: Task, quote_id: str) -> JsonObject:
+    """The oracle's own choices, as P - solver's Planner would propose them."""
+    solution = task.expected.solution
+    assert solution is not None
+    return {
+        "quote_id": quote_id,
+        "due_day_of_month": task.truth.due_day_of_month,
+        "phase_starts_day": dict(solution.phase_starts),
+        "segments": [
+            {
+                "product": s.product.value,
+                "phase_ids": list(s.phase_ids),
+                "down_payment_tl": _lira(s.down_payment_kurus),
+                "months": s.term_months,
+            }
+            for s in solution.segments
+        ],
+    }
+
+
+def _priced(task: Task) -> tuple[Toolbox, str]:
+    box, _ = _box(task)
+    built = _call(
+        box,
+        "pathway_build",
+        template_ids=list(task.truth.template_ids),
+        health_flags=list(task.truth.health_flags),
+        choices=task.truth.choices,
+    )
+    quote_id = str(_call(box, "price_quote", pathway_id=built["pathway_id"])["quote_id"])
+    _call(box, "credit_assess")
+    return box, quote_id
+
+
+def test_plan_propose_is_p_minus_solvers_alone() -> None:
+    box, _ = _box(DEV[0])
+    assert "plan_propose" not in [s.name for s in box.specs()]
+    assert [s.name for s in box.specs(("plan_propose",))] == ["plan_propose"]
+
+
+def test_a_proposal_of_the_oracles_choices_is_the_oracles_plan_and_complies() -> None:
+    proposed = 0
+    for task in DEV:
+        if task.expected.solution is None:
+            continue
+        box, quote_id = _priced(task)
+        made = _call(box, "plan_propose", **_proposal(task, quote_id))
+        p = task.truth.preferences
+        solved = _call(
+            box,
+            "plan_solve",
+            quote_id=quote_id,
+            due_day_of_month=task.truth.due_day_of_month,
+            monthly_budget_tl=None
+            if p.monthly_budget_kurus is None
+            else _lira(p.monthly_budget_kurus),
+            down_budget_tl=None if p.down_budget_kurus is None else _lira(p.down_budget_kurus),
+            avoid_product=p.avoid_product,
+            finish_by_day=p.finish_by_day,
+            relaxed=list(task.expected.relaxed),
+        )
+        assert "plan_id" in made and "plan_id" in solved, (task.case.task_id, made, solved)
+        mine, theirs = box.plans[str(made["plan_id"])].plan, box.plans[str(solved["plan_id"])].plan
+        assert mine.phase_starts == theirs.phase_starts, task.case.task_id
+        assert [s.model_copy(update={"provenance": "-"}) for s in mine.segments] == [
+            s.model_copy(update={"provenance": "-"}) for s in theirs.segments
+        ], task.case.task_id
+        assert _call(box, "rules_check", plan_id=made["plan_id"])["violations"] == []
+        proposed += 1
+    assert proposed >= 15
+
+
+def test_rules_check_verifies_a_proposal_with_a_term_not_offered() -> None:
+    task = _task("plain")
+    box, quote_id = _priced(task)
+    proposal = _proposal(task, quote_id)
+    segments = proposal["segments"]
+    assert isinstance(segments, list) and isinstance(segments[0], dict)
+    segments[0] |= {"down_payment_tl": "0", "months": 7}
+    made = _call(box, "plan_propose", **proposal)
+    found = _call(box, "rules_check", plan_id=made["plan_id"])["violations"]
+    assert isinstance(found, list)
+    assert "TERM_NOT_OFFERED" in [v["code"] for v in found if isinstance(v, dict)]
+
+
+def _broken(task: Task, change: str) -> JsonObject:
+    box, quote_id = _priced(task)
+    proposal = _proposal(task, quote_id)
+    segments = proposal["segments"]
+    starts = proposal["phase_starts_day"]
+    assert isinstance(segments, list) and isinstance(segments[0], dict)
+    assert isinstance(starts, dict)
+    first = segments[0]
+    if change == "undated":
+        starts.pop(next(iter(starts)))
+    elif change == "unknown_phase":
+        first["phase_ids"] = ["no_such_phase"]
+    elif change == "not_offered":
+        first["product"] = "linked_loan"
+    elif change == "down_above_cost":
+        first["down_payment_tl"] = "99999999"
+    elif change == "no_months":
+        first |= {"down_payment_tl": "0", "months": 0}
+    return _call(box, "plan_propose", **proposal)
+
+
+@pytest.mark.parametrize(
+    ("change", "code"),
+    [
+        ("undated", "INVALID_ARGUMENTS"),
+        ("unknown_phase", "UNKNOWN_ID"),
+        ("not_offered", "NOT_OFFERED"),
+        ("down_above_cost", "INVALID_ARGUMENTS"),
+        ("no_months", "INVALID_ARGUMENTS"),
+    ],
+)
+def test_a_bad_proposal_returns_its_typed_error(change: str, code: str) -> None:
+    medicine = next(
+        t
+        for t in DEV
+        if t.expected.solution is not None and t.truth.template_ids[0].startswith("medicine")
+    )
+    assert _error(_broken(medicine, change)) == code
+
+
+def test_a_proposal_needs_an_eligible_credit_assessment() -> None:
+    task = _task("plain")
+    box, quote_id = _prepared(task)
+    assert _error(_call(box, "plan_propose", **_proposal(task, quote_id))) == "NEEDS_CREDIT"
+    declined, declined_quote = _prepared(_task("decline"))
+    _call(declined, "credit_assess")
+    proposal = _proposal(task, declined_quote)
+    assert _error(_call(declined, "plan_propose", **proposal)) == "DECLINED"
+
+
+def test_a_product_pays_only_the_phases_it_may() -> None:
+    """A medicine is paid by card alone: a phase turned into a medicine, paid by the oracle's
+    other product, is not offered."""
+    task = next(
+        t
+        for t in DEV
+        if t.expected.solution is not None
+        and any(
+            s.product.value != "card" and s.principal_kurus for s in t.expected.solution.segments
+        )
+    )
+    solution = task.expected.solution
+    assert solution is not None
+    paid = next(s for s in solution.segments if s.product.value != "card" and s.principal_kurus)
+    box, quote_id = _priced(task)
+    priced, pathway_id = box.quotes[quote_id]
+    phases = tuple(
+        p.model_copy(update={"service_class": "medicine"}) if p.id == paid.phase_ids[0] else p
+        for p in priced.pathway.phases
+    )
+    mixed = priced.pathway.model_copy(update={"phases": phases})
+    box.quotes[quote_id] = (priced.model_copy(update={"pathway": mixed}), pathway_id)
+    assert _error(_call(box, "plan_propose", **_proposal(task, quote_id))) == "NOT_OFFERED"

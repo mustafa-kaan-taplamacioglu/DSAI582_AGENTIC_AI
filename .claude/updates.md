@@ -3,48 +3,36 @@ _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
 - **Medivade v2, rubric-first since 2026-10-18.** `intent/` (A2), `spec/` v2 and `plan/` v2 are
-  the source of truth. Every item names its rubric line and the evidence a grader sees.
-  W1 = 2026-10-19; W10 ends 2026-12-27.
-- **W1 and W2 are built** (W2 commits `730bb79`..`b31de62`; 268 tests, mypy strict and ruff
-  green). W2 added:
-  - solver: hidden preferences as assumptions, a minimal infeasibility core, softened
-    relaxation for counter-offers, and an instalment bound that includes KKDF/BSMV and kuruş
-    rounding;
-  - `data/catalog/` (10 templates, 33 prices) with `build_pathway` and `quote`;
-    `products.eligible`;
-  - `medivade.groundtruth`: task schema, oracle (10 hand-made cases + brute force), the
-    structured patient simulator, the seeded generator and `data/tasks/{dev,test}.jsonl`
-    (`uv run medivade tasks generate` reproduces them byte for byte).
-- **Waiting on Kaan:** the end-of-W2 review of clinical plausibility and Turkish wording:
-  `data/catalog/templates.toml`, `data/catalog/prices.toml`, `data/tasks/phrases.toml`.
-- **The fresh-context verifier checked W2** (read and run only). It found no fault in the
-  solver, the oracle or the labels: the peak bound held on 60,000 loans and 308 multi-segment
-  plans, every oracle plan passed `rules.check`, and `judge` accepted every oracle plan. Its
-  three generator findings are fixed in `eaed36b` (see the log); the spec objective line is
-  fixed in `f303e7b`. Tests: 269.
-- **Keys and money:** `.env` holds `ANTHROPIC_API_KEY` only. Budgets: spike $5
-  (`budget.spike.toml`), dev $15 Anthropic only (`budget.approved.toml`, Kaan, 2026-10-18).
-  Nothing was spent in W2.
-- **Frozen, not extended:** the Pi proxy, MCP server and Pi install; the 7-engine
-  `engines.toml`; `--strict` rule checks.
+  the source of truth. W1 = 2026-10-19; W10 ends 2026-12-27. Work is ahead of the calendar.
+- **W1, W2 and the W3 core are built** (last commit `4dd1058`; 378 tests, mypy strict and ruff
+  green). W3 added:
+  - the plan builder (`plans.py`) and fail-closed date checks in `rules.check`;
+  - the 8 typed tools + `submit` (`tools/toolbox.py`) with provenance IDs;
+  - JSONL traces, offline replay, the runner;
+  - rows S (ReAct, Haiku), R and R-gold (rules, no LLM);
+  - the independent checker (EV-3) and the scoring rule (EV-5);
+  - `medivade run` / `medivade score`.
+- **First dev results (2026-10-18):** S 19/20, R 18/20, R-gold 20/20. Spent $0.0911 of the $15
+  dev budget (`runs/spend/dev-w3-w5.jsonl`).
+- **The dev tasks look too easy** (plan risk 4: S should sit near 40–80%). Kaan decides how to
+  make them harder; see Open questions.
+- **Waiting on Kaan:** the clinical and Turkish wording review (`data/catalog/*.toml`,
+  `data/tasks/phrases.toml`); the difficulty decision; `/security-review` on `8e827fc` to
+  confirm it fixes what the review of `023e895` meant (only its title reached the session).
 
-## Next (W3)
-- [ ] **Tool layer:** the 8 typed tools over the W2 code, with typed errors and provenance.
-  `plan.solve` must turn a `Solution` into a `Plan` (instalments with due days from the due-day
-  preference) and pass `rules.check`; `patient.ask` builds the simulator's `Offer` from a plan.
-  The plan builder must drop segments paid fully up front (the solver returns them with a term
-  and 0 principal, e.g. dev-001) and start in-house instalments no earlier than the phase they
-  pay for (the solver does not model that rule).
-- [ ] **Trace and runner;** then S end to end on dev (the first dev spend, under the $15 budget).
-- [ ] **R and R-gold; the independent checker and scoring (EV-3, EV-5).**
+## Next
+- [ ] **Difficulty:** apply Kaan's decision in the generator, regenerate, recalibrate on dev.
+- [ ] **W4, P:** the fixed pipeline first (= P − plan), then the orchestrator's task graph, the
+  three feedback triggers and the explainer (AS-1, AS-2, AS-4, AS-5).
+- [ ] **NoTools and the ablations** (W5), Streamlit replay (W5).
 
 ## Open questions
+- **Difficulty** (above): which way to make tasks harder.
 - **For the instructor (Kaan asks):** the demo date; the IEEE page limit; is a self-built
   synthetic task set acceptable?
-- **Bundles:** spec v2 §2.6 lists "a bundle" as a hard case; the generator has none (hard =
-  conflict, decline, red flag). Build it in W3, or drop it from the spec? Kaan decides.
 - **Spec v2 §2.10:** a plain-Python dispatcher instead of LangGraph. Kaan may overrule.
-- **Test-run budget:** about $18. Kaan approves it at W5.
+- **Test-run budget:** about $18 estimated; dev cost so far suggests less ($0.005 per S task).
+  Kaan approves it at W5.
 - **Repo backup:** there is no remote. Options are an external disk, or a private remote, which
   needs Kaan's yes.
 - **FACTCHECK:** whether the TDB 2026 tariff is a binding minimum stays open; no rubric line
@@ -55,7 +43,10 @@ _Where this project stands. CLAUDE.md holds how it works._
   stretch." This needs Kaan's yes.
 - **Checks:** `uv run pytest`, `uv run mypy --strict src tests`, `uv run ruff check .`.
 - **Tasks:** `uv run medivade tasks generate` (writes `data/tasks/`).
-- **Paid runs:** `uv run --env-file .env python spikes/engines.py <engine>`.
+- **Runs:**
+  - `uv run --env-file .env medivade run --row S --split dev --budget budget.approved.toml --out runs/<name>`;
+  - `--row R` and `--row R-gold` need no budget;
+  - then `uv run medivade score runs/<name>`.
 - **Rules:** `uv run medivade rules validate`.
 - **Deck builders:**
   - `python3 proposals/build_pdf.py`;
@@ -65,6 +56,39 @@ _Where this project stands. CLAUDE.md holds how it works._
 ---
 
 ## Log
+
+### 2026-10-18 — W3 core: tools, runner, S/R/R-gold, checker, scoring; bundles kept
+**Did**
+- **Bundles stay** (Kaan): two treatments of one vertical, 15 per kind in test.
+- **The plan builder:** due days, in-house instalments starting with their phase, up-front
+  segments with term 0.
+- **The tool layer:** IDs give every amount its provenance; typed errors; `credit_assess` reads
+  the form and takes no arguments.
+- **Traces:** every LLM and tool call, raw responses kept. Replay reproduces the outcome and
+  stops on divergence.
+- **The checker** has its own fraction arithmetic and agrees with the system on all 187 oracle
+  plans; 39 mutants.
+- **Scoring:** 12 hand-made outcomes.
+- **R-gold solves all dev tasks:** an end-to-end consistency test with no LLM.
+
+**Found and fixed**
+- **The commit security review flagged a bypass in `023e895`.** A plan could defer segments to
+  later months and slip under MONTHLY_CAP. `8e827fc` fails closed on deferred and relabelled
+  instalments.
+- **A zero YMO printed as -0.00** (`e82de24`).
+
+**Didn't do, on purpose**
+- `catalog_search` was not tuned. It puts the right template first for 59/100 unseen test
+  requests against 115/120 seen ones. Tuning it on that evidence would leak the test set.
+  Report it as a threat to validity.
+
+**Observed in the S traces**
+- dev-002: S softened the wrong preference, then declined after the patient's counter instead
+  of revising. This is the feedback-loop gap P should close.
+- dev-001: the explanation rounded an amount ("yaklaşık 1.598 TL"), which is a faithfulness
+  miss. 17/20 explanations were faithful.
+
+**Stopped at** W3 core done. Waiting on Kaan's difficulty decision before W4.
 
 ### 2026-10-18 — W2 built: solver core, catalog, oracle, simulator, generator
 **Did**

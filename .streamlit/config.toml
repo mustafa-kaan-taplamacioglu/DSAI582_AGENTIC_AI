@@ -1,0 +1,14 @@
+# The replay viewer runs on this machine only and sends nothing out (Kaan's rule: code and
+# prompts do not leave the machine unasked). Read when `streamlit run` starts in the repo root.
+
+[browser]
+gatherUsageStats = false
+serverAddress = "localhost"
+
+[server]
+address = "localhost"
+headless = true
+
+[client]
+# No "Deploy" button: the viewer is not published anywhere.
+toolbarMode = "viewer"

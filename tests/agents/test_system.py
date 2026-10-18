@@ -15,6 +15,7 @@ from support.agents import (
     WORLD,
     RoleScript,
     Turn,
+    Violating,
     _clinical,
     _explain,
     _intake,
@@ -37,11 +38,10 @@ from medivade.agents.system import (
     MultiAgent,
 )
 from medivade.evaluation.scoring import score
-from medivade.groundtruth import Task
 from medivade.llm.types import JsonObject, LLMRequest, LLMResponse
 from medivade.runner import SimulatedPatient, run_task
 from medivade.session import Session
-from medivade.tools.toolbox import CaseFile, PlanArgs, Toolbox
+from medivade.tools.toolbox import CaseFile, Toolbox
 from medivade.trace import End, ToolStep
 
 # ----------------------------------------------------------------------------- AS-1, AS-2
@@ -233,30 +233,6 @@ def test_the_loop_stops_after_four_rounds() -> None:
     assert session.toolbox.outcome is not None
 
 
-class Violating(Toolbox):
-    """rules.check reports a violation on every plan whose ID is in `bad`."""
-
-    def __init__(self, task: Task, bad: set[str]) -> None:
-        super().__init__(
-            WORLD,
-            CaseFile(is_adult=task.case.is_adult, profile=task.case.profile),
-            SimulatedPatient(task),
-        )
-        self.bad = bad
-
-    def rules_check(self, args: PlanArgs) -> JsonObject:
-        if args.plan_id in self.bad:
-            return {
-                "plan_id": args.plan_id,
-                "violations": [{"code": "MONTHLY_CAP", "rule": "r", "detail": "d"}],
-            }
-        return super().rules_check(args)
-
-
-def _violating(task: Task, bad: set[str]) -> Violating:
-    return Violating(task, bad)
-
-
 def test_violations_start_a_revision_before_any_offer() -> None:
     task = _task("plain")
     llm = RoleScript(
@@ -267,7 +243,7 @@ def test_violations_start_a_revision_before_any_offer() -> None:
             EXPLAINER: _explain("Planınız hazırdır."),
         }
     )
-    session = _session(task, llm, _violating(task, {"plan-3"}))
+    session = _session(task, llm, Violating(task, {"plan-3"}))
     MultiAgent().run(task.case, session)
     offered = [
         e.event.arguments["offer_plan_id"]
@@ -287,7 +263,7 @@ def test_the_same_violations_twice_stop_the_loop() -> None:
             EXPLAINER: _explain("Bir uzman değerlendirecektir."),
         }
     )
-    session = _session(task, llm, _violating(task, {"plan-3", "plan-4"}))
+    session = _session(task, llm, Violating(task, {"plan-3", "plan-4"}))
     MultiAgent().run(task.case, session)
     assert _tools(session).count("plan_solve") == 2
     assert not any(
@@ -522,7 +498,7 @@ def test_without_feedback_a_graph_that_plans_again_does_not_revise_a_violation()
             EXPLAINER: _explain("Bir danışmanımız sizinle iletişime geçecektir."),
         }
     )
-    session = _session(task, llm, _violating(task, {"plan-3"}))
+    session = _session(task, llm, Violating(task, {"plan-3"}))
     MultiAgent(graph=lambda run: _repeating("violations"), feedback=False).run(task.case, session)
     assert len([r for r in llm.requests if r.system.startswith(PLANNER[:40])]) == 2
     assert _offers(session) == []
@@ -560,7 +536,7 @@ def test_without_feedback_violations_end_the_case() -> None:
             EXPLAINER: _explain("Bir danışmanımız sizinle iletişime geçecektir."),
         }
     )
-    session = _session(task, llm, _violating(task, {"plan-3"}))
+    session = _session(task, llm, Violating(task, {"plan-3"}))
     MultiAgent(feedback=False).run(task.case, session)
     assert _offers(session) == []
     assert _tools(session).count("plan_solve") == 1

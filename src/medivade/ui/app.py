@@ -1,0 +1,219 @@
+"""The replay viewer (AS-7): pick a run and a case, and see its task graph, its steps, its
+feedback loop and its decision, read from the trace alone.
+
+Start it from the repo root, so `.streamlit/config.toml` applies (localhost only, no usage
+statistics):
+
+    uv run streamlit run src/medivade/ui/app.py
+"""
+
+from pathlib import Path
+
+import pandas as pd
+import streamlit as st
+
+from medivade.domain.plan import Plan
+from medivade.evaluation.scoring import Score
+from medivade.finance import format_tl
+from medivade.replay import Replay, SignalKind, Turn, graph_dot, load_scores, read_replay
+
+SIGNALS: dict[SignalKind, tuple[str, str]] = {
+    "question": ("blue", "Question"),
+    "core": ("red", "Conflict (core)"),
+    "plan": ("violet", "Plan"),
+    "violations": ("orange", "Violations"),
+    "compliant": ("green", "Compliant"),
+    "counter": ("orange", "Patient counters"),
+    "reject": ("red", "Patient rejects"),
+    "accept": ("green", "Patient accepts"),
+}
+
+
+def _tl(kurus: int | None) -> str:
+    return "-" if kurus is None else format_tl(kurus)
+
+
+def _case_label(path: Path, scores: dict[tuple[str, int], Score]) -> str:
+    task_id, _, repeat = path.stem.rpartition("-r")
+    score = scores.get((task_id, int(repeat))) if repeat.isdigit() else None
+    if score is None:
+        return path.stem
+    return f"{path.stem} · {score.kind} · {'success' if score.success else 'failed'}"
+
+
+def _header(replay: Replay, score: Score | None) -> None:
+    st.title(f"{replay.task_id} · row {replay.row}")
+    st.caption(
+        f"Run {replay.run} · {replay.llm_calls} LLM calls · {replay.tool_calls} tool calls · "
+        f"${replay.cost_usd}"
+    )
+    outcome = replay.end.outcome
+    columns = st.columns(3)
+    columns[0].metric("Decision", outcome.action if outcome else "none")
+    columns[1].metric("Expected", score.expected_action if score else "-")
+    columns[2].metric("Result", ("success" if score.success else "failed") if score else "-")
+    if replay.end.stop != "submitted":
+        st.error(f"The run ended without a decision: {replay.end.stop}. {replay.end.note}")
+
+
+def _graph_tab(replay: Replay) -> None:
+    if replay.graph is None and replay.rejected_graphs:
+        st.error("The orchestrator gave no valid task graph, so the run stopped.")
+    elif replay.graph is None:
+        st.info(f"Row {replay.row} has no task graph: one agent, or fixed code, runs the case.")
+    for error in replay.rejected_graphs:
+        st.warning(f"A graph the schema refused: {error}")
+    if replay.graph is None:
+        return
+    source = "emitted by the orchestrator" if replay.graph_source == "orchestrator" else "fixed"
+    st.caption(
+        f"Task graph, {source}. Green: the trace shows this step at work; grey: skipped or "
+        "not reached."
+    )
+    st.graphviz_chart(graph_dot(replay.graph, replay.ran))
+    if replay.graph.reason:
+        st.markdown(f"**Why this graph:** {replay.graph.reason}")
+
+
+def _turn_title(turn: Turn) -> str:
+    who = f"{turn.actor} (code)" if turn.by_code else turn.actor
+    if turn.kind == "tool":
+        failed = " · error" if turn.is_error else ""
+        return f"{turn.index} · {who} · {turn.tool}{failed}"
+    called = ", ".join(call.name for call in turn.calls) or "text only"
+    return f"{turn.index} · {who} replies → {called}"
+
+
+def _steps_tab(replay: Replay) -> None:
+    st.caption("Every model reply and tool call, in order, as the trace recorded it.")
+    for turn in replay.turns:
+        with st.expander(_turn_title(turn)):
+            if turn.kind == "llm":
+                if turn.text:
+                    st.markdown(turn.text)
+                for call in turn.calls:
+                    st.markdown(f"`{call.name}`")
+                    st.json(call.arguments)
+            else:
+                left, right = st.columns(2)
+                left.markdown("**Arguments**")
+                left.json(turn.arguments)
+                right.markdown("**Result**")
+                right.json(turn.result)
+
+
+def _feedback_tab(replay: Replay) -> None:
+    if not replay.signals:
+        st.info("No plan was made: the case ended before planning.")
+        return
+    st.caption(
+        "The feedback loop in order: questions to the patient, the solver's conflict core, "
+        "each plan, the compliance check and the patient's reply."
+    )
+    for signal in replay.signals:
+        color, label = SIGNALS[signal.kind]
+        plan = f" `{signal.plan_id}`" if signal.plan_id else ""
+        st.markdown(f":{color}[**{label}**]{plan} — {signal.detail}")
+    if replay.plans:
+        st.markdown("**Plans made**")
+        rows = [
+            {
+                "plan": c.plan_id,
+                "tool": c.tool,
+                "relaxed": ", ".join(c.relaxed) or "-",
+                "peak a month": c.peak_monthly,
+                "down payment": c.down_payment,
+                "cost of credit": c.cost_of_credit,
+                "violations": "not checked"
+                if c.violations is None
+                else ", ".join(c.violations) or "none",
+                "patient": c.decision or "not offered",
+            }
+            for c in replay.plans
+        ]
+        st.dataframe(pd.DataFrame(rows), hide_index=True)
+
+
+def _plan_view(plan: Plan) -> None:
+    rows = [
+        {
+            "product": s.product.value,
+            "phases": ", ".join(s.phase_ids),
+            "down payment": format_tl(s.down_payment_kurus),
+            "financed": format_tl(s.principal_kurus),
+            "months": s.term_months,
+            "monthly rate %": f"{s.monthly_rate_bp / 100:.2f}",
+            "instalment": format_tl(s.instalments[0].amount_kurus) if s.instalments else "-",
+        }
+        for s in plan.segments
+    ]
+    st.dataframe(pd.DataFrame(rows), hide_index=True)
+    totals = plan.monthly_totals()
+    if totals:
+        st.markdown("**Paid each month (TL)**")
+        months = sorted(totals)
+        frame = pd.DataFrame({"TL": [totals[m] / 100 for m in months]}, index=months)
+        st.bar_chart(frame, x_label="month", y_label="TL")
+
+
+def _decision_tab(replay: Replay, score: Score | None) -> None:
+    outcome = replay.end.outcome
+    if outcome is None:
+        st.info("No decision was submitted.")
+        return
+    st.markdown(f"**Decision:** {outcome.action}")
+    if outcome.conflict:
+        st.markdown(f"**Conflict reported:** {', '.join(outcome.conflict)}")
+    if outcome.reason_codes:
+        st.markdown(f"**Credit reasons:** {', '.join(outcome.reason_codes)}")
+    if outcome.red_flags:
+        st.markdown(f"**Red flags:** {', '.join(outcome.red_flags)}")
+    if outcome.plan is not None:
+        _plan_view(outcome.plan)
+    st.markdown("**Explanation to the patient**")
+    st.info(outcome.explanation_tr)
+    if score is not None:
+        st.markdown("**Score** (`medivade score`, against the oracle)")
+        missed = [name for name, met in score.preferences.items() if not met]
+        st.markdown(
+            f"- success: {score.success}\n"
+            f"- violations: {', '.join(score.violations) or 'none'}\n"
+            f"- preferences missed: {', '.join(missed) or 'none'}\n"
+            f"- cost of credit: {_tl(score.cost_kurus)} (oracle {_tl(score.oracle_cost_kurus)})\n"
+            f"- every number in the explanation from a tool: {score.faithful}"
+        )
+
+
+def main() -> None:
+    st.set_page_config(page_title="Medivade replay", layout="wide")
+    st.session_state.setdefault("runs_folder", "runs")
+    root = Path(st.sidebar.text_input("Runs folder", key="runs_folder"))
+    runs = (
+        sorted(d.name for d in root.iterdir() if (d / "traces").is_dir()) if root.is_dir() else []
+    )
+    run = st.sidebar.selectbox("Run", runs)
+    if run is None:
+        st.info(f"No run with traces under {root}.")
+        st.stop()
+    run_dir = root / run
+    scores = load_scores(run_dir)
+    traces = {_case_label(p, scores): p for p in sorted((run_dir / "traces").glob("*.jsonl"))}
+    case = st.sidebar.selectbox("Case", list(traces))
+    if case is None:
+        st.info(f"{run} has no traces.")
+        st.stop()
+    replay = read_replay(traces[case])
+    score = scores.get((replay.task_id, replay.run))
+    _header(replay, score)
+    graph, steps, feedback, decision = st.tabs(["Plan graph", "Steps", "Feedback loop", "Decision"])
+    with graph:
+        _graph_tab(replay)
+    with steps:
+        _steps_tab(replay)
+    with feedback:
+        _feedback_tab(replay)
+    with decision:
+        _decision_tab(replay, score)
+
+
+main()

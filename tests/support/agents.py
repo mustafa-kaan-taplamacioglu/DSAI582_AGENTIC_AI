@@ -11,7 +11,7 @@ from medivade.llm.engines import load_engines
 from medivade.llm.types import JsonObject, LLMRequest, LLMResponse, Message, ToolCall, Usage
 from medivade.runner import SimulatedPatient
 from medivade.session import Session
-from medivade.tools.toolbox import CaseFile, Toolbox
+from medivade.tools.toolbox import CaseFile, PlanArgs, Toolbox
 from medivade.trace import ToolStep
 from medivade.world import load_world
 
@@ -129,3 +129,23 @@ def _session(task: Task, llm: RoleScript, toolbox: Toolbox | None = None) -> Ses
 
 def _tools(session: Session) -> list[str]:
     return [e.event.name for e in session.events if isinstance(e, ToolStep)]
+
+
+class Violating(Toolbox):
+    """rules.check reports a violation on every plan whose ID is in `bad`."""
+
+    def __init__(self, task: Task, bad: set[str]) -> None:
+        super().__init__(
+            WORLD,
+            CaseFile(is_adult=task.case.is_adult, profile=task.case.profile),
+            SimulatedPatient(task),
+        )
+        self.bad = bad
+
+    def rules_check(self, args: PlanArgs) -> JsonObject:
+        if args.plan_id in self.bad:
+            return {
+                "plan_id": args.plan_id,
+                "violations": [{"code": "MONTHLY_CAP", "rule": "r", "detail": "d"}],
+            }
+        return super().rules_check(args)

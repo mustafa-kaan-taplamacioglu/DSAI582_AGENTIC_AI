@@ -1,0 +1,82 @@
+"""AS-7: the replay viewer shows a run's case, with its graph, steps, feedback loop and
+decision (Streamlit AppTest, on a scripted run written to a temporary runs folder)."""
+
+from pathlib import Path
+
+from streamlit.testing.v1 import AppTest
+from support.agents import WORLD, RoleScript, _clinical, _explain, _intake, _solve, _task
+
+from medivade.agents.orchestrator import ORCHESTRATOR, orchestrate
+from medivade.agents.system import CLINICAL, EXPLAINER, INTAKE, PLANNER, MultiAgent
+from medivade.evaluation.scoring import Score, score
+from medivade.llm.types import JsonObject
+from medivade.replay import replay
+from medivade.runner import run_task
+from medivade.trace import write_trace
+
+APP = Path(__file__).resolve().parents[2] / "src" / "medivade" / "ui" / "app.py"
+
+
+def _runs(tmp_path: Path) -> tuple[Path, Score, int]:
+    task = _task("conflict")
+    first = _solve(task, "plan-3", down_budget_tl=None)
+    second = _solve(task, "plan-4", quote=False, relaxed=list(task.expected.relaxed))
+    llm = RoleScript(
+        {
+            INTAKE: _intake(task),
+            CLINICAL: _clinical(task),
+            PLANNER: first + second,
+            EXPLAINER: _explain("Planınız hazırdır."),
+        }
+    )
+    events = run_task(MultiAgent(), task, WORLD, llm)
+    run_dir = tmp_path / "dev-scripted"
+    write_trace(run_dir / "traces" / f"{task.case.task_id}-r0.jsonl", events)
+    scored = score(events, task, WORLD)
+    (run_dir / "scores.jsonl").write_text(scored.model_dump_json() + "\n")
+    return tmp_path, scored, len(replay(events).turns)
+
+
+def _app(root: Path) -> AppTest:
+    app = AppTest.from_file(str(APP), default_timeout=60)
+    app.session_state["runs_folder"] = str(root)
+    return app.run()
+
+
+def test_the_viewer_shows_a_cases_graph_steps_loop_and_decision(tmp_path: Path) -> None:
+    root, scored, turns = _runs(tmp_path)
+    app = _app(root)
+    assert not app.exception
+    assert app.title[0].value == f"{scored.task_id} · row P-plan"
+    assert [tab.label for tab in app.tabs] == ["Plan graph", "Steps", "Feedback loop", "Decision"]
+    assert len(app.get("graphviz_chart")) == 1
+    assert len(app.expander) == turns
+    loop = [m.value for m in app.markdown if m.value.startswith(":")]
+    assert loop[2].startswith(":orange[**Patient counters**] `plan-3`")
+    assert loop[-1].startswith(":green[**Patient accepts**] `plan-4`")
+    assert [m.label for m in app.metric][:3] == ["Decision", "Expected", "Result"]
+    shown = {m.label: m.value for m in app.metric}
+    assert shown["Decision"] == scored.action and shown["Expected"] == scored.expected_action
+    assert shown["Result"] == ("success" if scored.success else "failed")
+    assert len(app.dataframe) == 2
+
+
+def test_the_viewer_says_so_when_there_is_no_run(tmp_path: Path) -> None:
+    app = _app(tmp_path)
+    assert not app.exception
+    assert app.info[0].value == f"No run with traces under {tmp_path}."
+
+
+def test_a_run_whose_orchestrator_gave_no_valid_graph_says_so(tmp_path: Path) -> None:
+    task = _task("plain")
+    refused: JsonObject = {"steps": [{"id": "a", "type": "intake"}]}
+    llm = RoleScript({ORCHESTRATOR: [[("emit_graph", refused)], [("emit_graph", refused)]]})
+    events = run_task(MultiAgent(row="P", graph=orchestrate), task, WORLD, llm)
+    write_trace(tmp_path / "dev-p" / "traces" / f"{task.case.task_id}-r0.jsonl", events)
+    app = _app(tmp_path)
+    assert not app.exception
+    assert app.error[0].value.startswith("The run ended without a decision: gave_up.")
+    assert app.error[1].value == "The orchestrator gave no valid task graph, so the run stopped."
+    assert [w.value for w in app.warning] == [
+        "A graph the schema refused: Value error, a graph ends with its one explain step"
+    ] * 2

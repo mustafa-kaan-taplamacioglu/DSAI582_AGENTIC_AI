@@ -2,78 +2,84 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **The final project is Medivade**: a multi-agent planner that makes personalised healthcare
-  payment plans in Turkey. It is a research prototype on synthetic data, with no real lending.
-- **The work-loop artifacts are all approved and committed:**
-  - `intent/personalized-health-financing.md` (with A1), 2026-10-17;
-  - `spec/personalized-health-financing.md`, 2026-10-17, amended 2026-10-18 by SA-1 to SA-7
-    (`42b5939`);
-  - `plan/personalized-health-financing.md`, 2026-10-18 (`398c82e`). It is the week-by-week
-    source of truth: W1 starts 2026-10-19, W10 ends 2026-12-27, and W7 is the buffer.
-- **W1 code (2026-10-18), all checks green (132 tests, mypy strict, ruff):**
-  - done: uv skeleton (step 1); finance and domain types (step 2); `LLMClient` (step 3);
-    CP-SAT solver gate, ~10 ms on the implant case (step 7); `engines.toml`,
-    `budget.spike.toml`, `spikes/engines.py` (step 4, prep); `finance_apr` MCP server and the
-    Pi proxy with token/Host/JSON checks (step 5, code); Turkish smoke scorer (step 8, scorer).
-  - Pi 1.3.0 is installed in `tools/pi/` (approved 2026-10-18, `--ignore-scripts`);
-    `spikes/pi_spike.py` passed a keyless dry run (Pi -> proxy -> MCP tool declared).
-  - fact-check (step 6) in `data/rules/FACTCHECK.md` and literature search (step 9) in
-    `paper/litsearch.md`, both committed; the finance code reproduces Regulation 29363 Ek-1
-    to the kuruş, with KKDF and BSMV.
-  - `data/rules/financing.toml` with `medivade rules validate` (step 6). Kaan decided on
-    2026-10-18: in-house maximum term 12 months; medicines on cards count as health products
-    (9 months). `--strict` lists 12 legal citations to re-read before freeze-v1.
-  - waiting: three runs need `.env` keys:
-    `uv run --env-file .env python spikes/{engines,pi_spike,tr_smoke}.py <engines>`;
-    Synthea (step 10) needs its install and disk; budget stage 1 (step 11) follows the spike.
-- **Course timing:** the course is in week 3–4, and the week-14 demo is about 10 weeks away. Kaan
-  works solo, at 24 h a week or more.
-- **Disk:** 11 GB free on 2026-10-18 after `uv sync` (`.venv` is 810 MB); W1 needs 20–25 GB.
-  Ollama, LendingClub and Synthea wait for the space.
+- **The final project is Medivade:** a multi-agent planner for personalised healthcare payment
+  plans in Turkey. It runs on synthetic data, with no real lending.
+- **Rubric-first v2 since 2026-10-18 (`1e4479b`).** Kaan's direction: implement the course
+  rubric visibly and aim for full marks. Every item names its rubric line and the evidence a
+  grader sees.
+  - `intent/` (A2), `spec/` v2 and `plan/` v2 are the source of truth.
+  - W1 = 2026-10-19; W10 ends 2026-12-27.
+- **Built and green** (147 tests, mypy strict, ruff):
+  - finance, which reproduces Regulation 29363 Ek-1;
+  - the CP-SAT solver gate;
+  - `LLMClient` with its budget guard and key masking;
+  - the cited rules file and `medivade rules validate`;
+  - the Turkish smoke scorer;
+  - spike scripts that wait for keys.
+- **Frozen, not extended:** the Pi proxy, MCP server and Pi install, and `engines.toml` with 7
+  engines.
+- **Dropped:** Synthea, LendingClub, the paraphrase model, LightGBM, SHAP, Z3, LangGraph, the
+  Hao baseline and hash freezes. Disk and Kaggle are no longer needed.
 
 ## Next
-- [ ] **Kaan's actions before W1** (from the plan's "Before W1" list):
-  - free disk to 20–25 GB;
-  - say yes to each remaining install: Ollama with `qwen3.5:4b`, the Synthea jar
-    (`uv sync` and Pi 1.3.0 were approved and done on 2026-10-18);
-  - put the three API keys in `.env`, with credit for the $5 spike; then run
-    `uv run --env-file .env python spikes/engines.py <engine> ...`;
-  - download LendingClub into `data/raw/` (Kaggle login);
-  - ask the instructor the W1 questions, including the demo date;
-  - pick a repo backup.
-- [ ] **W1 steps 1–11 of the plan.** Steps 6 (rules fact-check) and 9 (literature search) run as
-  background research agents from day 1.
+- [ ] **Rest of W1 (code):** the credit points scorecard (`credit.assess`) and `rules.check`.
+- [ ] **When `.env` has the Anthropic key:**
+  - `uv run --env-file .env python spikes/engines.py haiku-5-5`, for cost per call;
+  - `uv run --env-file .env python spikes/tr_smoke.py haiku-5-5`;
+  - then a dev-run budget proposal for Kaan.
+- [ ] **W2:** solver preferences and infeasibility core (first); catalog (10 templates) and
+  pathway; prices; patient simulator; generator; oracle; brute-force check.
 
 ## Open questions
-- **For the instructor (Kaan asks in W1):** is a self-built task set acceptable; is a
-  re-implemented Hao baseline acceptable; is the design shift from the feasibility report
-  acceptable; what is the IEEE page limit; what is the demo date?
-- **Budget per account** (Anthropic, OpenAI, OpenRouter; RunPod only if the M2 is too slow),
-  approved in two stages: dev runs and the paraphrase after W1; the scored runs at `prompts-v1`.
-  The total estimate is about $35–50.
-- **Repo backup:** there is no remote and no backup. An external disk keeps the code local; a
-  private remote sends it off the machine and needs Kaan's yes.
-- **A second Claude session in its own worktree** for prompt-free code in W2–W4: Kaan decides at
-  the end of W1.
-- **Clinical modifiers:** are they plausible? Kaan, by W2.
-- **About 30 blind requests from classmates:** Kaan, by W3.
-- **Factual mentions of Cherry Technologies:** they are kept as US-market references in the old
-  report and its check. Kaan may still ask to remove them.
+- **For the instructor (Kaan asks):** the demo date, the IEEE page limit, and whether a
+  self-built synthetic task set is acceptable.
+- **The v2 dispatcher** is plain Python instead of LangGraph (spec v2 §2.10). Kaan may overrule.
+- **The test-run budget:** about $25–45 on Haiku 5.5, unverified. Kaan approves it at W5,
+  after the spike.
+- **Repo backup:** there is no remote. Options are an external disk, or a private remote
+  (needs Kaan's yes).
 
 ## Maybe for CLAUDE.md
-- **Project checks (ENG-2):** `uv run pytest`, `uv run mypy --strict src tests`,
-  `uv run ruff check .`. Proxy for Pi: `MEDIVADE_PROXY_TOKEN=<32+ chars> uv run medivade proxy
-  --budget budget.spike.toml --trace <file>`.
+- **Every planned item names its rubric line** (agent system / evaluation / IEEE paper) and its
+  evidence. Anything else is stretch. This is a proposed one-liner for the project CLAUDE.md;
+  it needs Kaan's yes.
+- **Project checks:** `uv run pytest`, `uv run mypy --strict src tests`, `uv run ruff check .`.
+  CLI: `medivade`.
 - **Build commands for the existing decks:**
   - `python3 proposals/build_pdf.py` → `proje_onerileri.pdf`;
   - `python3 proposals/build_quant_pdf.py` → `quant_project_ideas.pdf`;
   - `python3 proposals/build_medivade_report.py` → `medivade_fizibilite_raporu.pdf`.
-- **After W1 setup, the spec's commands:** `uv run pytest`, `uv run mypy --strict src tests`,
-  `uv run ruff check .`, and the CLI `medivade`.
 
 ---
 
 ## Log
+
+### 2026-10-18 (night) — Re-scoped to a rubric-first v2
+**Did** Kaan redirected the project: "proje instructionlarını explainable bir şekilde implement
+edip projeden tam puan almaya odaklanmalıyız". The three artifacts were rewritten as intent A2,
+spec v2 and plan v2 (`1e4479b`), and four unused dependencies were removed (`f1c2f3f`).
+
+**Why** W1 had drifted into work that earns no rubric points:
+- primary-text legal checks;
+- Pi telemetry and proxy hardening;
+- 7 engines;
+- hash freezes.
+
+The real risk was the schedule.
+
+**What a Plan-agent critique added:**
+- task graphs that differ per case;
+- named memory, parallel steps and human-in-the-loop (course topics);
+- fair baselines: NoTools gets the data it needs, plus R-gold and P − solver rows;
+- n = 200, with P and S run 3 times;
+- an error taxonomy and an unseen-phrasing split;
+- W4 de-risked by building P from the fixed pipeline first.
+
+**Didn't work**
+- The first commit attempt of the re-scope went in without spec v2: the Write was rejected
+  because the file had changed since it was read.
+- The commit was amended once spec v2 was written.
+
 
 ### 2026-10-18 (evening) — W1 code steps built ahead of keys and installs
 **Did** Steps 1, 2, 3 and 7 are done, plus the code halves of steps 4, 5 and 8. Commits run

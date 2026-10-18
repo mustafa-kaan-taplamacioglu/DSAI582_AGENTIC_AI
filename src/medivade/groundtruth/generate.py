@@ -44,11 +44,11 @@ from medivade.groundtruth.task import (
     Difficulty,
     Kind,
     Phrasing,
-    Slot,
     Split,
     Task,
     Truth,
 )
+from medivade.patient import Slot
 from medivade.products import eligible
 from medivade.solver import PreferenceName, Preferences, Solution, solve
 

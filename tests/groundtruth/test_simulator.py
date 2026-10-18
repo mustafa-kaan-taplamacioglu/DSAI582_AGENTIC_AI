@@ -3,8 +3,9 @@
 import pytest
 
 from medivade.domain import ProductType
-from medivade.groundtruth import Expected, Slot, Truth
-from medivade.groundtruth.simulator import Offer, ask, judge
+from medivade.groundtruth import Expected, Truth
+from medivade.groundtruth.simulator import ask, judge
+from medivade.patient import Offer, Slot
 from medivade.solver import Preferences
 
 TRUTH = Truth(

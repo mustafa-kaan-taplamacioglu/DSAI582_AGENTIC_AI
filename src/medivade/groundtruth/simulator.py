@@ -11,9 +11,9 @@ important preference the offer breaks. An offer for another treatment is rejecte
 from typing import Literal
 
 from medivade.domain import ProductType
-from medivade.domain.base import Frozen
 from medivade.finance import format_tl
-from medivade.groundtruth.task import Expected, Slot, Truth
+from medivade.groundtruth.task import Expected, Truth
+from medivade.patient import Answer, Offer, Slot, Verdict
 from medivade.solver import PreferenceName
 
 AVOID_TR: dict[ProductType, str] = {
@@ -33,31 +33,6 @@ OPTION_TR: dict[str, str] = {
     "fue": "FUE yöntemi olsun.",
     "dhi": "DHI yöntemini istiyorum.",
 }
-
-
-class Answer(Frozen):
-    slot: Slot
-    text_tr: str
-
-
-class Offer(Frozen):
-    """What the patient weighs in an offer; the tool layer builds it from the plan."""
-
-    template_ids: tuple[str, ...]
-    choices: dict[str, str]
-    peak_monthly_kurus: int
-    down_payment_kurus: int
-    financed_by_product: dict[ProductType, int]
-    """Phase costs each product pays for, down payment included."""
-    last_day: int
-    """The day the last phase ends."""
-
-
-class Verdict(Frozen):
-    decision: Literal["accept", "counter", "reject"]
-    broken: tuple[PreferenceName | Literal["choice"], ...]
-    """What the offer breaks, most important first."""
-    text_tr: str
 
 
 def _span(days: int) -> str:

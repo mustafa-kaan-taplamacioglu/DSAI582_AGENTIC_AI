@@ -291,6 +291,8 @@ class CaseRun:
         built = self.tool(
             "pathway_build", template_ids=list(slots.template_ids), choices=slots.choices
         )
+        if "pathway_id" not in built:
+            raise AgentGaveUp(f"pathway_build without Clinical failed: {built.get('message')}")
         self._record_pathway(str(built["pathway_id"]))
 
     def credit(self) -> None:

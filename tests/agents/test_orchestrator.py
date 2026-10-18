@@ -97,3 +97,20 @@ def test_the_orchestrator_never_sees_the_health_note() -> None:
     view = json.loads(llm.requests[0].messages[0].text)
     assert view["has_health_note"] is True
     assert task.case.health_note_tr not in llm.requests[0].messages[0].text
+
+
+def test_a_pathway_the_code_cannot_build_ends_the_run_with_the_reason() -> None:
+    task = next(t for t in DEV if t.kind == "plain" and not t.case.health_note_tr)
+    intake = _intake(task)
+    bad_report = intake[1][0][1] | {"choices": {"no_such_choice": "x"}}
+    llm = RoleScript(
+        {
+            ORCHESTRATOR: _emit(LEAN),
+            INTAKE: [intake[0], [("report_intake", bad_report)]],
+            CLINICAL: [],
+            PLANNER: [],
+            EXPLAINER: [],
+        }
+    )
+    end = run_task(MultiAgent(row="P", graph=orchestrate), task, WORLD, llm)[-1]
+    assert isinstance(end, End) and end.stop == "gave_up" and "pathway_build" in end.note

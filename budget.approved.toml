@@ -1,0 +1,12 @@
+# Dev-run budget, stage 1 (plan v2: W3-W5 dev runs), approved by Kaan on 2026-10-18.
+# Anthropic only: any other provider has no ceiling and is refused (GRD-3, default deny).
+# The test-run budget (W6) is a separate approval at W5. Spend is appended to the ledger
+# below by every paid call.
+name = "dev-w3-w5"
+approved_by = "Kaan"
+approved_on = 2026-10-18
+total_usd = "15.00"
+ledger = "runs/spend/dev-w3-w5.jsonl"
+
+[providers]
+anthropic = "15.00"

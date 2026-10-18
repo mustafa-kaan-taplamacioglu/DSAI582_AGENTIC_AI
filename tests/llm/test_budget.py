@@ -84,3 +84,11 @@ def test_the_spike_budget_file_caps_the_total_at_five_dollars() -> None:
     assert guard.config.approved_on == date(2026, 10, 17)
     assert guard.ledger_path == path.parent / "runs" / "spend" / "w1-spike.jsonl"
     assert set(guard.config.providers) == {"anthropic", "openai", "openrouter", "ollama"}
+
+
+def test_the_dev_budget_allows_anthropic_only_up_to_fifteen_dollars() -> None:
+    guard = BudgetGuard.from_file(Path(__file__).resolve().parents[2] / "budget.approved.toml")
+    assert guard.config.total_usd == Decimal("15.00")
+    assert set(guard.config.providers) == {"anthropic"}
+    with pytest.raises(BudgetExceeded, match="no ceiling for openrouter"):
+        guard.check("openrouter", Decimal(0))

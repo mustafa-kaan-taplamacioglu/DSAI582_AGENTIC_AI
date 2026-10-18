@@ -1,7 +1,9 @@
 """A payment plan: phase dates and financing segments with their instalments.
 
 Every segment names the tool call that produced its numbers (`provenance`, AS-3). Money is
-`int` kuruş; `month` counts months from contract day 0, and `due_day` is the day offset.
+`int` kuruş; `month` is the calendar month counted from contract day 0, and `due_day` is the day
+offset. A segment's instalments fall in consecutive months, from whichever month it starts in;
+a segment with a term of 0 is paid in full up front and has no instalments.
 """
 
 from collections import defaultdict
@@ -24,17 +26,24 @@ class PlanSegment(Frozen):
     phase_ids: tuple[str, ...] = Field(min_length=1)
     principal_kurus: int = Field(ge=0)
     down_payment_kurus: int = Field(ge=0)
-    term_months: int = Field(ge=1)
+    term_months: int = Field(ge=0)
     monthly_rate_bp: int = Field(ge=0)
     instalments: tuple[Instalment, ...]
     provenance: str = Field(min_length=1)
 
     @model_validator(mode="after")
     def _one_instalment_per_month(self) -> "PlanSegment":
+        if self.term_months == 0:
+            if self.principal_kurus or self.instalments:
+                raise ValueError(f"{self.product}: a term of 0 means paid up front, no instalments")
+            return self
+        if self.principal_kurus == 0:
+            raise ValueError(f"{self.product}: no principal means paid up front, with a term of 0")
         months = [i.month for i in self.instalments]
-        if months != list(range(1, self.term_months + 1)):
+        start = months[0] if months else 1
+        if months != list(range(start, start + self.term_months)):
             raise ValueError(
-                f"{self.product}: instalments must cover months 1..{self.term_months} in order, "
+                f"{self.product}: {self.term_months} instalments must fall in consecutive months, "
                 f"got {months}"
             )
         days = [i.due_day for i in self.instalments]

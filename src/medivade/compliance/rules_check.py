@@ -230,6 +230,8 @@ def check(
                     ),
                 )
             )
+        if segment.term_months == 0:
+            continue
         found.extend(_segment_rules(segment, envelope, rules))
         starts = [plan.phase_starts[pid] for pid in segment.phase_ids if pid in plan.phase_starts]
         if (

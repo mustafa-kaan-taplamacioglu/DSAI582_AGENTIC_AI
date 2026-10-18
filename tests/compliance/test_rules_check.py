@@ -268,5 +268,66 @@ def test_understated_instalments_are_a_violation() -> None:
 def test_instalments_out_of_month_order_are_rejected() -> None:
     good = segment(ProductType.CARD, ("prosthetic",), 2_500_000, 9)
     shuffled = (good.instalments[1], good.instalments[0], *good.instalments[2:])
-    with pytest.raises(ValueError, match="months 1"):
+    with pytest.raises(ValueError, match="consecutive"):
         PlanSegment.model_validate(good.model_dump() | {"instalments": shuffled})
+
+
+def _paid_up_front(product: ProductType, phase: str, cost: int) -> PlanSegment:
+    return PlanSegment(
+        product=product,
+        phase_ids=(phase,),
+        principal_kurus=0,
+        down_payment_kurus=cost,
+        term_months=0,
+        monthly_rate_bp=ENVELOPE.rates_bp[product],
+        instalments=(),
+        provenance="test",
+    )
+
+
+def test_a_phase_paid_in_full_up_front_has_no_term_and_complies() -> None:
+    plan = with_segment(0, _paid_up_front(ProductType.IN_HOUSE, "consult", 350_000))
+    assert check(plan, PATHWAY, ENVELOPE, RULES) == []
+
+
+def test_up_front_still_has_to_pay_the_whole_phase() -> None:
+    plan = with_segment(0, _paid_up_front(ProductType.IN_HOUSE, "consult", 300_000))
+    assert [v.code for v in check(plan, PATHWAY, ENVELOPE, RULES)] == ["AMOUNT_MISMATCH"]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [{"principal_kurus": 100}, {"instalments": (Instalment(month=1, due_day=30, amount_kurus=1),)}],
+)
+def test_a_term_of_zero_carries_no_principal_and_no_instalments(
+    change: dict[str, object],
+) -> None:
+    with pytest.raises(ValueError, match="up front"):
+        PlanSegment.model_validate(
+            _paid_up_front(ProductType.IN_HOUSE, "consult", 350_000).model_dump() | change
+        )
+
+
+def test_a_segment_with_no_principal_cannot_have_a_term() -> None:
+    with pytest.raises(ValueError, match="up front"):
+        segment(ProductType.IN_HOUSE, ("consult",), 0, 3, down=350_000)
+
+
+def test_a_segment_may_start_in_a_later_month_but_not_skip_one() -> None:
+    late = segment(ProductType.CARD, ("prosthetic",), 2_500_000, 9)
+    shifted = tuple(
+        i.model_copy(update={"month": i.month + 3, "due_day": i.due_day + 90})
+        for i in late.instalments
+    )
+    assert (
+        check(
+            with_segment(2, late.model_copy(update={"instalments": shifted})),
+            PATHWAY,
+            ENVELOPE,
+            RULES,
+        )
+        == []
+    )
+    gap = (shifted[0], *(i.model_copy(update={"month": i.month + 1}) for i in shifted[1:]))
+    with pytest.raises(ValueError, match="consecutive"):
+        PlanSegment.model_validate(late.model_dump() | {"instalments": gap})

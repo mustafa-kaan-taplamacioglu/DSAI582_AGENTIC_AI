@@ -20,8 +20,11 @@ _Where this project stands. CLAUDE.md holds how it works._
   - fact-check (step 6) in `data/rules/FACTCHECK.md` and literature search (step 9) in
     `paper/litsearch.md`, both committed; the finance code reproduces Regulation 29363 Ek-1
     to the kuruş, with KKDF and BSMV.
-  - waiting: the engine, Pi and Turkish smoke runs need `.env` keys; `financing.toml` waits
-    for Kaan's two rule decisions (see Open questions);
+  - `data/rules/financing.toml` with `medivade rules validate` (step 6). Kaan decided on
+    2026-10-18: in-house maximum term 12 months; medicines on cards count as health products
+    (9 months). `--strict` lists 12 legal citations to re-read before freeze-v1.
+  - waiting: three runs need `.env` keys:
+    `uv run --env-file .env python spikes/{engines,pi_spike,tr_smoke}.py <engines>`;
     Synthea (step 10) needs its install and disk; budget stage 1 (step 11) follows the spike.
 - **Course timing:** the course is in week 3–4, and the week-14 demo is about 10 weeks away. Kaan
   works solo, at 24 h a week or more.
@@ -42,10 +45,6 @@ _Where this project stands. CLAUDE.md holds how it works._
   background research agents from day 1.
 
 ## Open questions
-- **Rules decisions for Kaan (FACTCHECK.md, notes B and D):**
-  - the in-house maximum term, now that RG 33401 (15.10.2026) repealed the 12-month retail cap
-    and no Ministry decision exists yet;
-  - whether medicines on card instalments count as "sağlık ürünü" (9 months under BDDK 8198).
 - **Proposed SA-8 (MOD-4), needs Kaan's yes:** the Pi invocation found in the W1 dry run differs
   from the spec. It adds `--exclude-tools list_mcp_resources,list_mcp_resource_templates,
   read_mcp_resource`, `--offline`, `--no-approve`, `--thinking off`, `--no-prompt-templates` and

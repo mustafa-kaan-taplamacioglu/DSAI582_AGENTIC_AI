@@ -2,38 +2,31 @@
 deterministic settings, and the plan it returns satisfies every modelled constraint."""
 
 import time
-import tomllib
 from decimal import Decimal
-from pathlib import Path
 
 import pytest
-from pydantic import BaseModel
+from support.solver import ReferenceCase
+from support.solver import reference_case as _case
 
-from medivade.domain import FinancingOption, Pathway
+from medivade.domain import Pathway
 from medivade.finance import annuity_payment
-from medivade.solver import Infeasible, Solution, SolverSettings, solve
-
-REFERENCE = Path(__file__).resolve().parents[1] / "fixtures" / "solver" / "implant_reference.toml"
-
-
-class ReferenceCase(BaseModel):
-    max_monthly_kurus: int
-    max_down_kurus: int
-    pathway: Pathway
-    options: tuple[FinancingOption, ...]
-
-
-def _case() -> ReferenceCase:
-    with REFERENCE.open("rb") as handle:
-        return ReferenceCase.model_validate(tomllib.load(handle))
+from medivade.solver import (
+    Infeasible,
+    PreferenceName,
+    Preferences,
+    Solution,
+    SolverSettings,
+    solve,
+)
 
 
 def _solve(case: ReferenceCase, **overrides: int) -> Solution | Infeasible:
+    down = overrides.get("down_budget_kurus", case.down_budget_kurus)
     return solve(
         case.pathway,
         case.options,
         max_monthly_kurus=overrides.get("max_monthly_kurus", case.max_monthly_kurus),
-        max_down_kurus=overrides.get("max_down_kurus", case.max_down_kurus),
+        preferences=Preferences(down_budget_kurus=down),
         settings=SolverSettings(duration_weight_kurus_per_day=100),
     )
 
@@ -57,7 +50,7 @@ def test_reference_plan_satisfies_every_modelled_constraint() -> None:
     assert sorted(paid) == sorted(p.id for p in case.pathway.phases)
     options = {o.product: o for o in case.options}
     down = sum(s.down_payment_kurus for s in result.segments)
-    assert down <= case.max_down_kurus
+    assert down <= case.down_budget_kurus
     assert sum(s.principal_kurus for s in result.segments) + down == case.pathway.total_cost_kurus
     exact_monthly = 0
     for segment in result.segments:
@@ -87,11 +80,18 @@ def test_same_input_gives_the_same_plan() -> None:
 
 
 @pytest.mark.parametrize(
-    "overrides",
-    [{"max_monthly_kurus": 10_000}, {"max_monthly_kurus": 300_000, "max_down_kurus": 0}],
+    ("overrides", "core"),
+    [
+        ({"max_monthly_kurus": 10_000}, ("down_budget_kurus",)),
+        ({"max_monthly_kurus": 300_000, "down_budget_kurus": 0}, ("down_budget_kurus",)),
+    ],
 )
-def test_an_impossible_monthly_cap_is_reported_infeasible(overrides: dict[str, int]) -> None:
-    assert isinstance(_solve(_case(), **overrides), Infeasible)
+def test_an_impossible_monthly_cap_is_reported_infeasible(
+    overrides: dict[str, int], core: tuple[PreferenceName, ...]
+) -> None:
+    result = _solve(_case(), **overrides)
+    assert isinstance(result, Infeasible)
+    assert result.core == core
 
 
 def test_a_phase_no_option_may_pay_is_reported_infeasible() -> None:
@@ -103,11 +103,12 @@ def test_a_phase_no_option_may_pay_is_reported_infeasible() -> None:
         case.pathway,
         narrowed,
         max_monthly_kurus=case.max_monthly_kurus,
-        max_down_kurus=case.max_down_kurus,
+        preferences=Preferences(down_budget_kurus=case.down_budget_kurus),
         settings=SolverSettings(),
     )
     assert isinstance(result, Infeasible)
     assert "prosthetic" in result.reason
+    assert result.core == ()
 
 
 def test_amount_bands_forbid_a_long_term_on_a_large_principal() -> None:
@@ -120,14 +121,14 @@ def test_amount_bands_forbid_a_long_term_on_a_large_principal() -> None:
         phases=(case.pathway.phases[0].model_copy(update={"cost_kurus": 20_000_000}),),
     )
     wide = linked.model_copy(update={"limit_kurus": 30_000_000, "phase_ids": ("consult",)})
-    settings = SolverSettings()
+    no_down, settings = Preferences(down_budget_kurus=0), SolverSettings()
     result = solve(
-        one_phase, (wide,), max_monthly_kurus=1_100_000, max_down_kurus=0, settings=settings
+        one_phase, (wide,), max_monthly_kurus=1_100_000, preferences=no_down, settings=settings
     )
     assert isinstance(result, Infeasible)
     no_bands = wide.model_copy(update={"term_bands": ()})
     unbanded = solve(
-        one_phase, (no_bands,), max_monthly_kurus=1_100_000, max_down_kurus=0, settings=settings
+        one_phase, (no_bands,), max_monthly_kurus=1_100_000, preferences=no_down, settings=settings
     )
     assert isinstance(unbanded, Solution)
     assert unbanded.segments[0].term_months == 36

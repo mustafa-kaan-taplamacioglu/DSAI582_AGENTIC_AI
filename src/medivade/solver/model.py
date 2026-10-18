@@ -1,17 +1,21 @@
-"""CP-SAT model of a payment plan (AGT-4, spec §2.6).
+"""CP-SAT model of a payment plan (`plan.solve`, spec v2 §2.1 and §2.4).
 
 Decisions: when each phase starts; which financing option pays for each phase; the term of
-each option used; how much of each option is paid up front. Constraints: phase order and gaps,
-option limits, amount bands by term, the down-payment cap and the monthly cap. Objective: total
-cost of credit plus a duration penalty.
+each option used; how much of each option is paid up front. Hard constraints: phase order and
+gaps, option limits, amount bands by term and the credit envelope's monthly cap. Objective:
+total cost of credit plus a duration penalty.
+
+The patient's hidden preferences (monthly budget, down-payment budget, an avoided product, a
+finish date) are assumption literals. When no plan honours them all, the solver returns the
+preferences in conflict (the infeasibility core), which is the second feedback signal of the
+loop (spec v2 §2.5). An empty core means the hard constraints alone fail.
 
 The model stays linear because the annuity factor of every (option, term) pair is precomputed:
 the principal of an option is split into one variable per term, and at most one is non-zero.
 Factors are rounded up, so the model never under-estimates an instalment.
 
-This is the W1 gate version. Preferences as assumption literals and the infeasibility core
-follow in W2. The solver runs on one worker with a deterministic time budget, so the same input
-always gives the same plan (ORC-1).
+The solver runs on one worker with a deterministic time budget, so the same input always gives
+the same plan or core (ORC-1).
 """
 
 import math
@@ -26,6 +30,23 @@ from medivade.domain.base import Frozen
 
 SCALE = 1_000_000
 """Fixed-point scale of annuity factors: kuruş of instalment per kuruş of principal * SCALE."""
+
+
+type PreferenceName = Literal[
+    "monthly_budget_kurus", "down_budget_kurus", "avoid_product", "finish_by_day"
+]
+
+
+class Preferences(Frozen):
+    """The patient's hidden preferences that the solver enforces; None means no preference."""
+
+    monthly_budget_kurus: int | None = Field(default=None, ge=0)
+    """The most the patient pays a month, over every segment together."""
+    down_budget_kurus: int | None = Field(default=None, ge=0)
+    """The most the patient pays up front, over every segment together."""
+    avoid_product: ProductType | None = None
+    finish_by_day: int | None = Field(default=None, ge=0)
+    """The day by which every phase has ended."""
 
 
 class SolverSettings(Frozen):
@@ -56,6 +77,8 @@ class Solution(Frozen):
 
 class Infeasible(Frozen):
     reason: str
+    core: tuple[PreferenceName, ...]
+    """Preferences that cannot hold together; empty when the hard constraints alone fail."""
     wall_time_s: float
 
 
@@ -84,18 +107,44 @@ def _term_caps(option: FinancingOption) -> dict[int, int]:
     return caps
 
 
+def _minimal_core(
+    model: cp_model.CpModel,
+    solver: cp_model.CpSolver,
+    assumptions: dict[PreferenceName, cp_model.IntVar],
+) -> tuple[tuple[PreferenceName, ...], float]:
+    """Shrink CP-SAT's core, which need not be minimal, by deletion: a preference stays only if
+    the others in the core can hold without it. Also returns the wall time of the re-solves."""
+    found = set(solver.sufficient_assumptions_for_infeasibility())
+    core = [name for name, literal in assumptions.items() if literal.index in found]
+    spent = 0.0
+    for name in list(core):
+        trial = [kept for kept in core if kept != name]
+        model.clear_assumptions()
+        model.add_assumptions(assumptions[kept] for kept in trial)
+        status = solver.solve(model)
+        spent += solver.wall_time
+        if status == cp_model.INFEASIBLE:
+            core = trial
+        elif status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            raise SolverError(f"core check ended with status {solver.status_name(status)}")
+    return tuple(core), spent
+
+
 def solve(
     pathway: Pathway,
     options: tuple[FinancingOption, ...],
     *,
     max_monthly_kurus: int,
-    max_down_kurus: int,
+    preferences: Preferences,
     settings: SolverSettings,
 ) -> Solution | Infeasible:
+    """`max_monthly_kurus` is the credit envelope's cap, a hard constraint."""
     phases = pathway.phases
     unpayable = [p.id for p in phases if not any(p.id in o.phase_ids for o in options)]
     if unpayable:
-        return Infeasible(reason=f"no financing option may pay phases {unpayable}", wall_time_s=0.0)
+        return Infeasible(
+            reason=f"no financing option may pay phases {unpayable}", core=(), wall_time_s=0.0
+        )
 
     model = cp_model.CpModel()
     horizon = settings.horizon_days
@@ -157,9 +206,31 @@ def solve(
         model.add(cp_model.LinearExpr.sum(choices) == used)
         model.add(cp_model.LinearExpr.sum([principal_at[j, t] for t in caps]) == financed - down)
 
-    model.add(cp_model.LinearExpr.sum(downs) <= max_down_kurus)
     monthly = cp_model.LinearExpr.weighted_sum(monthly_terms, monthly_coefficients)
     model.add(monthly <= max_monthly_kurus * SCALE)
+
+    assumptions: dict[PreferenceName, cp_model.IntVar] = {}
+
+    def assume(name: PreferenceName) -> cp_model.IntVar:
+        assumptions[name] = model.new_bool_var(f"prefer[{name}]")
+        return assumptions[name]
+
+    if preferences.monthly_budget_kurus is not None:
+        budget = preferences.monthly_budget_kurus * SCALE
+        model.add(monthly <= budget).only_enforce_if(assume("monthly_budget_kurus"))
+    if preferences.down_budget_kurus is not None:
+        down_total = cp_model.LinearExpr.sum(downs)
+        model.add(down_total <= preferences.down_budget_kurus).only_enforce_if(
+            assume("down_budget_kurus")
+        )
+    if preferences.avoid_product is not None:
+        avoid = assume("avoid_product")
+        for (_, j), literal in pays.items():
+            if options[j].product is preferences.avoid_product:
+                model.add_implication(avoid, ~literal)
+    if preferences.finish_by_day is not None:
+        model.add(makespan <= preferences.finish_by_day).only_enforce_if(assume("finish_by_day"))
+    model.add_assumptions(assumptions.values())
     interest = cp_model.LinearExpr.weighted_sum(monthly_terms, interest_coefficients)
     model.minimize(interest + settings.duration_weight_kurus_per_day * SCALE * makespan)
 
@@ -169,7 +240,14 @@ def solve(
     solver.parameters.max_deterministic_time = settings.max_deterministic_time
     status = solver.solve(model)
     if status == cp_model.INFEASIBLE:
-        return Infeasible(reason="constraints cannot all hold", wall_time_s=solver.wall_time)
+        first_wall_time = solver.wall_time
+        core, spent = _minimal_core(model, solver, assumptions)
+        reason = (
+            f"preferences {list(core)} cannot all hold"
+            if core
+            else "the hard constraints cannot all hold"
+        )
+        return Infeasible(reason=reason, core=core, wall_time_s=first_wall_time + spent)
     if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         raise SolverError(f"CP-SAT ended with status {solver.status_name(status)}")
 

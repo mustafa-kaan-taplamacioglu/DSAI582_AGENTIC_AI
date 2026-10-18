@@ -1,8 +1,10 @@
-"""Plan optimisation with OR-Tools CP-SAT (AGT-4)."""
+"""Plan optimisation with OR-Tools CP-SAT (`plan.solve`)."""
 
 from medivade.solver.model import (
     SCALE,
     Infeasible,
+    PreferenceName,
+    Preferences,
     SegmentChoice,
     Solution,
     SolverError,
@@ -14,6 +16,8 @@ from medivade.solver.model import (
 __all__ = [
     "SCALE",
     "Infeasible",
+    "PreferenceName",
+    "Preferences",
     "SegmentChoice",
     "Solution",
     "SolverError",

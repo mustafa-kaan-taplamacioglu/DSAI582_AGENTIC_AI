@@ -136,7 +136,7 @@ revised graph.
 |---|---|---|
 | `catalog.search` | Turkish text, vertical? → ranked template IDs | Intake |
 | `patient.ask` | Turkish question or offer → reply (simulator or human) and accept / reject / counter | Intake, Planner |
-| `pathway.build` | template ID, health flags, material or rhythm choice → unpriced `CarePathway`, or `Escalation` on a red flag | Clinical |
+| `pathway.build` | template ID (two for a bundle), health flags, material or rhythm choice → unpriced `CarePathway`, or `Escalation` on a red flag | Clinical |
 | `credit.assess` | `is_adult`, financial profile → envelope (eligible, tier, limits, monthly cap, rates) + reason codes | Credit |
 | `price.quote` | `CarePathway` → priced `Pathway`, with a source (TDB 2026 or synthetic) per line | Planner |
 | `plan.solve` | pathway, options, preferences (relaxed ones in the order given up), duration weight → `Plan` or `Infeasible{core}` | Planner |
@@ -175,7 +175,7 @@ treatment templates.
 |---|---|
 | Easy | All information in the request; feasible |
 | Medium | One hidden preference that needs a question, or a health modifier |
-| Hard | Conflicting preferences (a counter-offer), a credit decline, a red flag, or a bundle |
+| Hard | Conflicting preferences (a counter-offer), a credit decline, a red flag, or a bundle (both treatments of one vertical in one request; Kaan kept it on 2026-10-18) |
 
 **Prices:** the TDB 2026 tariff for dental, synthetic for the rest, each flagged.
 

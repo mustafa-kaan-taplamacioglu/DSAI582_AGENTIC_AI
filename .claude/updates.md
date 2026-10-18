@@ -3,59 +3,52 @@ _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
 - **Medivade v2, rubric-first since 2026-10-18.** `intent/` (A2), `spec/` v2 and `plan/` v2 are
-  the source of truth. Every item names its rubric line (agent system, evaluation, IEEE paper)
-  and the evidence a grader sees. W1 = 2026-10-19; W10 ends 2026-12-27.
-- **W1 is finished.** Nothing is half-done. The working tree was clean at `6a432e3`, with 182
-  tests, mypy strict and ruff green. Built so far:
-  - finance (Regulation 29363 Ek-1 reproduced to the kuruş);
-  - the CP-SAT solver gate;
-  - `LLMClient` with a budget guard and key masking;
-  - the cited rules file and `medivade rules validate`;
-  - `credit.assess` (points scorecard);
-  - `rules.check` (fail-closed);
-  - the Turkish smoke scorer.
-- **The first paid call worked (Haiku 5.5):**
-  - it called the tool with correct arguments and answered in Turkish;
-  - the smoke test passed 5 of 5;
-  - it cost $0.0005;
-  - details are in `spikes/RESULTS.md`.
-- **Keys and money:**
-  - `.env` holds `ANTHROPIC_API_KEY` only (chmod 600, gitignored).
-  - The spike budget is $5 (`budget.spike.toml`).
-  - The dev budget is $15, Anthropic only (`budget.approved.toml`), approved by Kaan on
-    2026-10-18.
-- **Frozen, not extended:**
-  - the Pi proxy, MCP server and Pi install;
-  - the 7-engine `engines.toml`;
-  - `--strict` rule checks.
+  the source of truth. Every item names its rubric line and the evidence a grader sees.
+  W1 = 2026-10-19; W10 ends 2026-12-27.
+- **W1 and W2 are built** (W2 commits `730bb79`..`b31de62`; 268 tests, mypy strict and ruff
+  green). W2 added:
+  - solver: hidden preferences as assumptions, a minimal infeasibility core, softened
+    relaxation for counter-offers, and an instalment bound that includes KKDF/BSMV and kuruş
+    rounding;
+  - `data/catalog/` (10 templates, 33 prices) with `build_pathway` and `quote`;
+    `products.eligible`;
+  - `medivade.groundtruth`: task schema, oracle (10 hand-made cases + brute force), the
+    structured patient simulator, the seeded generator and `data/tasks/{dev,test}.jsonl`
+    (`uv run medivade tasks generate` reproduces them byte for byte).
+- **Waiting on Kaan:** the end-of-W2 review of clinical plausibility and Turkish wording:
+  `data/catalog/templates.toml`, `data/catalog/prices.toml`, `data/tasks/phrases.toml`.
+- **A fresh-context verifier** was checking W2 against plan v2 when this was written; act on its
+  findings before W3.
+- **Keys and money:** `.env` holds `ANTHROPIC_API_KEY` only. Budgets: spike $5
+  (`budget.spike.toml`), dev $15 Anthropic only (`budget.approved.toml`, Kaan, 2026-10-18).
+  Nothing was spent in W2.
+- **Frozen, not extended:** the Pi proxy, MCP server and Pi install; the 7-engine
+  `engines.toml`; `--strict` rule checks.
 
-## Next (W2, no API spend)
-- [ ] **Solver first:** hidden preferences as assumption literals, plus the infeasibility
-  core, in `src/medivade/solver/model.py`. Test: contradictory preferences give a core holding
-  both.
-- [ ] **Catalog:** 5 verticals × 2 templates (dental, physiotherapy, psychology/psychiatry,
-  aesthetic, medicines), plus the pathway builder with modifiers. Kaan judges the clinical
-  plausibility at the end of W2.
-- [ ] **Data:**
-  - prices: TDB 2026 for dental, synthetic for the rest, each flagged;
-  - the patient simulator;
-  - the task generator (200 test + 20 dev, seen and unseen phrasings, difficulty levels);
-  - the oracle, plus a brute-force check on small cases.
-- [ ] **Then W3:** tool layer, trace, runner; S end to end on dev (first dev spend); R and
-  R-gold; checker and scoring.
+## Next (W3)
+- [ ] **Tool layer:** the 8 typed tools over the W2 code, with typed errors and provenance.
+  `plan.solve` must turn a `Solution` into a `Plan` (instalments with due days from the due-day
+  preference) and pass `rules.check`; `patient.ask` builds the simulator's `Offer` from a plan.
+- [ ] **Trace and runner;** then S end to end on dev (the first dev spend, under the $15 budget).
+- [ ] **R and R-gold; the independent checker and scoring (EV-3, EV-5).**
 
 ## Open questions
 - **For the instructor (Kaan asks):** the demo date; the IEEE page limit; is a self-built
   synthetic task set acceptable?
+- **Bundles:** spec v2 §2.6 lists "a bundle" as a hard case; the generator has none (hard =
+  conflict, decline, red flag). Build it in W3, or drop it from the spec? Kaan decides.
 - **Spec v2 §2.10:** a plain-Python dispatcher instead of LangGraph. Kaan may overrule.
 - **Test-run budget:** about $18. Kaan approves it at W5.
 - **Repo backup:** there is no remote. Options are an external disk, or a private remote, which
   needs Kaan's yes.
+- **FACTCHECK:** whether the TDB 2026 tariff is a binding minimum stays open; no rubric line
+  depends on it.
 
 ## Maybe for CLAUDE.md
 - **Rubric line:** "Every planned item names its rubric line and its evidence; anything else is
   stretch." This needs Kaan's yes.
 - **Checks:** `uv run pytest`, `uv run mypy --strict src tests`, `uv run ruff check .`.
+- **Tasks:** `uv run medivade tasks generate` (writes `data/tasks/`).
 - **Paid runs:** `uv run --env-file .env python spikes/engines.py <engine>`.
 - **Rules:** `uv run medivade rules validate`.
 - **Deck builders:**
@@ -66,6 +59,44 @@ _Where this project stands. CLAUDE.md holds how it works._
 ---
 
 ## Log
+
+### 2026-10-18 — W2 built: solver core, catalog, oracle, simulator, generator
+**Did**
+- Solver: preferences are assumption literals; `Infeasible.core` names the conflict.
+- Catalog: 10 templates with modifiers, red flags and choices. Dental prices come from the
+  TDB 2026 tariff (KDV-inclusive column, parsed from the PDF text); the rest are synthetic.
+- `products.eligible`, the oracle, the simulator, and the generator with 220 committed tasks.
+- Every piece was seen failing on mutants before it counted.
+
+**Decided by Kaan**
+- A relaxed preference is **softened, not dropped**. Dropping a 4,000 TL monthly budget gave a
+  8,729 TL plan, and dropping a no-down-payment wish gave 63,500 TL cash. Softened, the plan is
+  5,787 TL a month. Recorded in spec §2.1.
+- The patient simulator is **structured and rule-based**, not an LLM: free, repeatable and the
+  same for every arm. The validity threat goes in the paper.
+
+**Decided by Claude (flag if wrong)**
+- Medicines are paid by card only.
+- The oracle's order: a red flag escalates, then a decline declines, then the solver.
+- `pathway.build` returns an unpriced `CarePathway` and `price.quote` prices it, so health data
+  and money never sit in one tool.
+
+**Bugs found and fixed**
+- **The linked loan was priced without KKDF and BSMV.** The solver saw 4,921 TL a month against
+  a real 5,557 TL. Fixed in `f6e93a3`.
+- **The last instalment absorbs every month's kuruş rounding:** up to 47 kuruş over the solver's
+  bound (measured). A derived margin now makes `approx_peak_monthly_kurus` a true upper bound.
+
+**Didn't work**
+- **CP-SAT's `sufficient_assumptions_for_infeasibility` is not minimal.** It included a
+  satisfiable finish day and an unrelated avoided product. The core is now shrunk by deletion.
+- **Hand-computed expectations were wrong twice** (e.g. 6,460 TL instead of 5,787 TL). Measure
+  with the solver before writing a number into a test.
+- **An equivalent mutant survived:** `principal <= cap * choice` is also bounded by the
+  variable's domain. Mutate the source (`_term_caps`) instead.
+- **Formatting shifts mutant anchors.** Rerun the mutants after `ruff format`.
+
+**Stopped at** W2 is complete apart from Kaan's review. A verifier report was pending.
 
 ### 2026-10-18 — v2 re-scope, W1 finished, first paid call
 **Did**

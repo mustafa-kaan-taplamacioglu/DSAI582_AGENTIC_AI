@@ -1,6 +1,6 @@
 # Medivade — personalised healthcare financing: a multi-agent payment planner — spec
 
-Intent: intent/personalized-health-financing.md (approved 2026-10-17, with amendment A1) · Status: approved 2026-10-17 · amended 2026-10-18 (SA-1 to SA-7, approved with `plan/personalized-health-financing.md`)
+Intent: intent/personalized-health-financing.md (approved 2026-10-17, with amendment A1) · Status: approved 2026-10-17 · amended 2026-10-18 (SA-1 to SA-7 with `plan/personalized-health-financing.md`; SA-8 after the W1 Pi dry run)
 
 **Schedule.** Week labels (W1–W10) come from the week plan approved with the planning session on
 2026-10-17. The plan file will restate that plan.
@@ -363,16 +363,30 @@ Every requirement names its test.
   effort low.
 - **MOD-4 Pi harness (S-Pi).**
   - **Version:** `@earendil-works/pi-coding-agent` 1.3.0, pinned in
-    `tools/pi/package-lock.json`, installed with Kaan's yes.
-  - **Invocation:** `--mode rpc --no-session --no-builtin-tools --no-context-files --no-skills
-    -ne -e builtin:mcp --system-prompt <S prompt file>`.
-  - **MCP:** exposure "direct". Pi's `compaction.enabled` and `retry.enabled` are false.
-  - **Tools:** S's tool set through one MCP stdio server.
+    `tools/pi/package-lock.json`, installed with Kaan's yes (2026-10-18, `--ignore-scripts`).
+  - **Invocation (SA-8):**
+    - flags: `--mode rpc --no-session --no-builtin-tools --no-context-files --no-skills
+      --no-prompt-templates --no-themes -ne -e builtin:mcp --offline --no-approve
+      --thinking off --exclude-tools list_mcp_resources,list_mcp_resource_templates,read_mcp_resource
+      --provider medivade --model <engine> --system-prompt <S prompt text>`;
+    - `--system-prompt` takes the prompt text, not a file path.
+  - **Environment (SA-8):**
+    - `PI_TELEMETRY=0`, `PI_OFFLINE=1`, `PI_SKIP_VERSION_CHECK=1`, `PI_CODING_AGENT_DIR`
+      set to a run-local directory;
+    - no provider keys; the proxy token as the only credential;
+    - a fixed, neutral working directory, because Pi appends a `<cwd>` block to the system
+      prompt.
+  - **MCP:** exposure "direct". Pi's `compaction.enabled`, `retry.enabled` and
+    `enableInstallTelemetry` are false. The model output limit is set in `models.json` to S's
+    `max_output_tokens`; Pi's default is 16,384.
+  - **Tools:** S's tool set through one MCP stdio server. Pi names them `mcp__medivade__<tool>`.
   - **Model:** one OpenAI-compatible provider whose `baseUrl` is the local proxy (MOD-6).
-  - **Verification:** flags and settings as in the Pi 1.3.0 docs read on 2026-10-17, confirmed
-    in the W1 spike.
-  - **Tests:** the declared tool list equals S's; Pi's settings file has compaction and retry
-    off.
+  - **Verification:** flags were checked against `pi --help` of 1.3.0. A keyless dry run on
+    2026-10-18 reached the proxy with only `mcp__medivade__finance_apr` declared. The run on all
+    seven engines follows once the keys exist.
+  - **Tests:**
+    - the declared tool list equals S's once the `mcp__medivade__` prefix is removed;
+    - Pi's settings file has compaction, retry and install telemetry off.
 - **MOD-5 Local engine.**
   - Ollama on the M2 with `qwen3.5:4b`.
   - **Settings:** `OLLAMA_CONTEXT_LENGTH=16384`, `OLLAMA_KEEP_ALIVE=-1`,
@@ -768,3 +782,9 @@ offline.
 | SA-5 | A PD-model backup feature list, fixed before training. | DAT-7 |
 | SA-6 | tectonic is added for the paper build. | §3 |
 | SA-7 | `medivade audit runs` (was `runs audit`); `spikes/` added to the layout; `prereg.md` at the root and hashed at `freeze-v1`; the Hao spike moves to early W2. | EVL-6, §2.2, EVL-3 |
+
+**2026-10-18, SA-8.** Approved by Kaan after the W1 keyless Pi dry run.
+
+| ID | What changed | Where |
+|---|---|---|
+| SA-8 | Pi invocation matches the installed 1.3.0. `--system-prompt` takes text. MCP resource tools are excluded, and tool names carry the `mcp__medivade__` prefix. Telemetry, version checks and catalog refreshes are off, with a run-local agent directory, no provider keys and a fixed working directory. | MOD-4 |

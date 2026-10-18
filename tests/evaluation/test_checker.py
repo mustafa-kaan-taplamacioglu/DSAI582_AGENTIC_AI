@@ -35,7 +35,7 @@ def oracle_outcome(task: Task) -> Outcome:
 
 
 def test_every_oracle_plan_passes_and_both_arithmetics_agree_on_cost() -> None:
-    assert len(PLANNED) == 187
+    assert len(PLANNED) == 189
     for task in PLANNED:
         outcome = oracle_outcome(task)
         assert check_plan(outcome, task, WORLD) == [], task.case.task_id

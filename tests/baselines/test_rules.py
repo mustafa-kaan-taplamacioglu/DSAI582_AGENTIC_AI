@@ -54,11 +54,18 @@ def test_the_reader_finds_each_slot() -> None:
 
 
 def test_r_gold_succeeds_on_every_dev_task() -> None:
+    """A compound task softens the preference the patient ranks lowest, and R-gold is given
+    the true slots but not the ranking: there it must reach a compliant counter-offer on the
+    right conflict, and succeeds only when its fixed order happens to match."""
     for task in DEV:
         events = run_task(RuleAgent(gold=gold_slots(task)), task, WORLD, None)
         result = score(events, task, WORLD)
-        assert result.success, (task.case.task_id, result)
         assert result.questions == 0 and result.llm_calls == 0
+        if task.kind == "compound":
+            assert result.action == "counter_offer" and result.conflict_ok, task.case.task_id
+            assert not result.violations, task.case.task_id
+        else:
+            assert result.success, (task.case.task_id, result)
 
 
 def test_r_reads_and_asks_for_what_is_missing() -> None:

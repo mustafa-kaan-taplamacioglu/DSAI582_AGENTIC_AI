@@ -27,7 +27,7 @@ Every requirement names the rubric line it serves and its proof. The rubric give
 
 | ID | Requirement | Proof |
 |---|---|---|
-| EV-1 | 200 test + 20 dev tasks: 5 verticals × 2 templates × 3 difficulty levels, seeded (§2.6). Phrasings come in a seen set (dev and test) and an unseen set (test only). Ground truth is out of the agents' reach. | Count and determinism tests; import contract |
+| EV-1 | 200 test + 22 dev tasks: 5 verticals × 2 templates × 3 difficulty levels, seeded (§2.6); a 20-task pilot set screened the two newest hard kinds. Phrasings come in a seen set (dev and test) and an unseen set (test only). Ground truth is out of the agents' reach. | Count and determinism tests; import contract |
 | EV-2 | A deterministic oracle with full information. On small cases it agrees with brute-force enumeration. | Oracle vs brute force; 10 hand-made cases |
 | EV-3 | An independent checker: constraint predicates with its own arithmetic. | Mutation selftest, 3 mutants per constraint |
 | EV-4 | The rows of §2.7, all on Claude Haiku 5.5 with equal caps and equal tuning budget. P and S are run 3 times. | A runs audit: one trace per (row, task, run) |
@@ -175,7 +175,12 @@ treatment templates.
 |---|---|
 | Easy | All information in the request; feasible |
 | Medium | One hidden preference that needs a question, or a health modifier |
-| Hard | Conflicting preferences (a counter-offer), a credit decline, a red flag, or a bundle (both treatments of one vertical in one request; Kaan kept it on 2026-10-18) |
+| Hard | Conflicting preferences (a counter-offer), a credit decline, a red flag, or a bundle (both treatments of one vertical in one request; Kaan kept it on 2026-10-18); a compound case (a bundle, a health modifier, a budget conflict and an unstated preference in one request) or a negotiation (two payment preferences the patient reveals only in counters). The last two were added on 2026-10-19 after the difficulty pilot (plan/difficulty-pilot.md) |
+
+**Composition (2026-10-19).**
+- **Test:** 40 easy, 70 medium, 90 hard (15 of each hard kind), half in seen and half in
+  unseen phrasings.
+- **Dev:** the 20 tasks it had, plus one compound and one negotiation.
 
 **Prices:** the TDB 2026 tariff for dental, synthetic for the rest, each flagged.
 

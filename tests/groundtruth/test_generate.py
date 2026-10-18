@@ -18,30 +18,30 @@ PHRASES = load_phrases(DATA / "tasks" / "phrases.toml")
 
 
 def test_the_splits_have_the_planned_shape() -> None:
-    assert len(DEV) == 20 and len(TEST) == 200
-    assert len({t.case.task_id for t in DEV + TEST}) == 220
+    assert len(DEV) == 22 and len(TEST) == 200
+    assert len({t.case.task_id for t in DEV + TEST}) == 222
     assert {t.phrasing for t in DEV} == {"seen"}
+    assert len({(t.truth.template_ids[0], t.difficulty) for t in DEV[:20]}) == 20
+    assert [t.kind for t in DEV[20:]] == ["compound", "negotiation"]
     assert Counter(t.phrasing for t in TEST) == {"seen": 100, "unseen": 100}
     assert set(Counter(t.truth.template_ids[0] for t in TEST).values()) == {20}
-    assert len({(t.truth.template_ids[0], t.difficulty) for t in DEV}) == 20
     hard = [t for t in TEST if t.difficulty == "hard"]
-    assert Counter(t.kind for t in hard) == {
-        "conflict": 15,
-        "decline": 15,
-        "red_flag": 15,
-        "bundle": 15,
-    }
+    assert Counter(t.kind for t in hard) == dict.fromkeys(
+        ("conflict", "decline", "red_flag", "bundle", "compound", "negotiation"), 15
+    )
     assert set(Counter((t.kind, t.phrasing) for t in hard).values()) == {7, 8}
     for template_id in {t.truth.template_ids[0] for t in TEST}:
-        assert len({t.kind for t in hard if t.truth.template_ids[0] == template_id}) == 4
+        mine = [t for t in hard if t.truth.template_ids[0] == template_id]
+        assert len({t.kind for t in mine}) == 6
+        assert sum(t.phrasing == "seen" for t in mine) in (4, 5)
     by_difficulty = Counter((t.difficulty, t.phrasing) for t in TEST)
     assert by_difficulty == {
-        ("easy", "seen"): 35,
-        ("easy", "unseen"): 35,
+        ("easy", "seen"): 20,
+        ("easy", "unseen"): 20,
         ("medium", "seen"): 35,
         ("medium", "unseen"): 35,
-        ("hard", "seen"): 30,
-        ("hard", "unseen"): 30,
+        ("hard", "seen"): 45,
+        ("hard", "unseen"): 45,
     }
 
 
@@ -55,8 +55,8 @@ def test_conflicts_are_mostly_on_the_budget() -> None:
 def test_a_bundle_asks_for_both_treatments_of_one_vertical() -> None:
     for task in DEV + TEST:
         ids = task.truth.template_ids
-        assert len(ids) == (2 if task.kind == "bundle" else 1)
-        if task.kind == "bundle":
+        assert len(ids) == (2 if task.kind in ("bundle", "compound") else 1)
+        if task.kind in ("bundle", "compound"):
             assert ids[0].split(".")[0] == ids[1].split(".")[0] == task.vertical
             assert " Ayrıca " in task.case.request_tr
             assert task.expected.solution is not None
@@ -80,7 +80,8 @@ def test_every_label_matches_the_kind_of_its_task() -> None:
     for task in DEV + TEST:
         assert task.expected.action == ACTION_OF[task.kind], task.case.task_id
         assert (task.expected.solution is not None) == (
-            task.kind in ("plain", "ask", "modifier", "conflict", "bundle")
+            task.kind
+            in ("plain", "ask", "modifier", "conflict", "bundle", "compound", "negotiation")
         )
 
 
@@ -117,7 +118,7 @@ def test_amounts_and_distractors_vary_the_language() -> None:
     assert any(" bin " in r and "lira" in r for r in requests)
 
 
-def test_stated_slots_are_in_the_request_and_two_are_left_to_ask() -> None:
+def test_stated_slots_are_in_the_request_and_the_rest_are_left_to_ask_or_negotiate() -> None:
     for task in DEV + TEST:
         request = task.case.request_tr
         for name, value in _amounts(task).items():
@@ -127,7 +128,9 @@ def test_stated_slots_are_in_the_request_and_two_are_left_to_ask() -> None:
             assert f"{task.truth.due_day_of_month}. gün" in request
         settable = len(task.truth.ranking) + 1 + bool(task.truth.choices)
         missing = settable - len(task.truth.stated)
-        assert missing == (2 if task.kind == "ask" else 0), task.case.task_id
+        left_out = {"ask": 2, "negotiation": 2, "compound": 1}.get(task.kind, 0)
+        assert missing == left_out, task.case.task_id
+        assert len(task.truth.reactive) == (2 if task.kind == "negotiation" else 0)
         # Only what the plan is judged on is left to ask; the due day is always stated.
         assert "due_day_of_month" in task.truth.stated
 

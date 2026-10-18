@@ -34,7 +34,7 @@ def _inputs(task: Task) -> tuple[Pathway, CreditEnvelope]:
 
 
 def test_every_oracle_plan_becomes_a_compliant_plan_the_patient_accepts() -> None:
-    assert len(PLANNED) == 187
+    assert len(PLANNED) == 189
     for task in PLANNED:
         solution = task.expected.solution
         assert solution is not None

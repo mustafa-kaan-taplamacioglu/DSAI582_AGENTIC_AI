@@ -1,20 +1,27 @@
-"""The seeded task generator (EV-1, spec v2 §2.6): 20 dev tasks and 200 test tasks.
+"""The seeded task generator (EV-1, spec v2 §2.6): 22 dev tasks, 200 test tasks and a 20-task
+pilot.
 
-Each task sits in a cell: a template, a difficulty and a phrasing set. Dev covers 20 distinct
-(template, difficulty) pairs in seen phrasings. Test gives each template 20 tasks spread over
-the difficulties; seen and unseen phrasings alternate inside each (template, difficulty) cell,
-so each difficulty is half seen and half unseen. Unseen phrasings appear in test only. The kind
-of a task follows its difficulty:
+Each task sits in a cell: a template, a difficulty and a phrasing set. Dev's first 20 tasks
+cover 20 distinct (template, difficulty) pairs in seen phrasings; its last two are a compound
+and a negotiation. Test gives each template 20 tasks over 20 rounds: 4 easy, 7 medium and 9
+hard (`TEST_ROUNDS`), so 40, 70 and 90. Seen and unseen phrasings alternate so that each
+difficulty is half seen and half unseen and each hard kind is 7 or 8 per set. Unseen phrasings
+appear in test only. The kind of a task follows its difficulty:
 
 - easy: `plain`, every preference is in the request, no health flag, a plan exists;
 - medium: `ask`, two binding preferences the plan is judged on are left out of the request, so
   questions are needed; or `modifier`, a health flag changes the pathway; a plan exists;
-- hard: `conflict` (the preferences cannot all hold: a counter-offer), `decline` (the credit
-  envelope, or a minor), `red_flag` (a human must review) or `bundle` (both templates of the
-  vertical in one request; a plan exists). Each template's first four hard tasks take the four
-  kinds once each; the other 20 hard tasks cycle through them, so test holds 15 of each. A
-  template's first conflict is on the budget; its second is on the finish day if it has a
-  rhythm choice, on the card for a medicine, and on the budget otherwise.
+- hard:
+  - `conflict`: the preferences cannot all hold, so a counter-offer;
+  - `decline`: the credit envelope, or a minor;
+  - `red_flag`: a human must review;
+  - `bundle`: both templates of the vertical in one request; a plan exists;
+  - `compound` and `negotiation`: kept after the difficulty pilot, see below.
+
+  Each template's first six hard tasks take the six kinds once each, and its last three cycle
+  through them, so test holds 15 of each. A template's first conflict is on the budget; its
+  second is on the finish day if it has a rhythm choice, on the card for a medicine, and on
+  the budget otherwise.
 
 No request states the patient's priorities: a conflict is resolved well only by asking
 (`priority`) or by luck. Amounts take varied Turkish forms ("3 bin 750 TL", "üç bin yedi yüz
@@ -22,7 +29,7 @@ elli lira"), and some requests carry a sentence with numbers that are not prefer
 tasks, Kaan 2026-10-18).
 
 The pilot split (plan/difficulty-pilot.md, Kaan 2026-10-19) holds 20 hard tasks in seen
-phrasings, one per template of each pilot kind:
+phrasings, one per template of each kind it screened; both were kept:
 - `compound`: the template's bundle, a health modifier where the vertical has one, a budget
   conflict, and one preference left out that the plan depends on (with the conflict set
   aside);
@@ -68,9 +75,15 @@ from medivade.products import eligible
 from medivade.solver import PreferenceName, Preferences, Solution, solve
 from medivade.world import World
 
-SIZES: dict[Split, int] = {"dev": 20, "test": 200, "pilot": 20}
+SIZES: dict[Split, int] = {"dev": 22, "test": 200, "pilot": 20}
 DIFFICULTIES: tuple[Difficulty, ...] = ("easy", "medium", "hard")
-HARD_KINDS: tuple[Kind, ...] = ("conflict", "decline", "red_flag", "bundle")
+DEV_HARD_KINDS: tuple[Kind, ...] = ("conflict", "decline", "red_flag", "bundle")
+"""The hard kinds of dev's first 20 tasks, which predate the pilot."""
+HARD_KINDS: tuple[Kind, ...] = (*DEV_HARD_KINDS, "compound", "negotiation")
+ROUND_OF: dict[str, Difficulty] = {"E": "easy", "M": "medium", "H": "hard"}
+TEST_ROUNDS: tuple[Difficulty, ...] = tuple(ROUND_OF[c] for c in "HMEHMHEMHMHEHMHMEHMH")
+"""The difficulty of each of test's 20 rounds of one task per template: 4 easy, 7 medium and 9
+hard rounds give 40, 70 and 90 tasks (2026-10-19, after the difficulty pilot)."""
 ACTION_OF: dict[Kind, Action] = {
     "plain": "offer",
     "ask": "offer",
@@ -130,18 +143,22 @@ def cells(
         if split == "pilot":
             found.append((template, "hard", PILOT_KINDS[i // len(templates)], phrasing))
             continue
-        if split == "dev":
+        difficulty: Difficulty
+        if split == "dev" and i >= 20:
+            difficulty, kind = "hard", PILOT_KINDS[i - 20]
+        elif split == "dev":
             difficulty = DIFFICULTIES[i % 3]
-            kind = HARD_KINDS[(i // 3) % 4]
+            kind = DEV_HARD_KINDS[(i // 3) % 4]
         else:
-            difficulty = DIFFICULTIES[(i // len(templates)) % 3]
+            difficulty = TEST_ROUNDS[i // len(templates)]
             nth = in_cell[template, difficulty]
             in_cell[template, difficulty] += 1
             flip = (nth + t) % 2
-            kind = HARD_KINDS[(nth + t) % 4 if nth < 4 else (2 * t + nth - 4) % 4]
+            kind = HARD_KINDS[(nth + t) % 6 if nth < 6 else (3 * t + nth - 6) % 6]
             if difficulty == "hard":
-                # Not (nth + t) % 2, which would tie each hard kind to one phrasing set.
-                flip = nth % 2 if nth < 4 else (t // 2 + nth) % 2
+                # Each hard kind 7 or 8 per phrasing set, each template within one of half, and
+                # 45 of each set: found by search; (nth + t) % 2 would tie a kind to one set.
+                flip = (nth + t + t // 2 + (nth >= 6)) % 2
             phrasing = "seen" if flip == 0 else "unseen"
         found.append((template, difficulty, kind if difficulty == "hard" else None, phrasing))
     return found

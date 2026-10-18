@@ -15,12 +15,12 @@ in the request).
 """
 
 import json
-import re
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 
 from medivade.domain import ProductType
 from medivade.domain.base import Frozen
 from medivade.evaluation.checker import check_plan, peak_month, plan_cost, solution_cost
+from medivade.faithfulness import faithful
 from medivade.finance import format_tl
 from medivade.groundtruth import Task
 from medivade.outcome import Action, Outcome
@@ -30,9 +30,6 @@ from medivade.world import World
 
 COST_SLACK = Decimal("0.02")
 COST_FLOOR_KURUS = 100
-ALLOWED_NUMBERS = {Decimal(6698), Decimal(11)}
-"""KVKK is Law 6698; Art. 11 gives the right to object, which a decline must mention."""
-NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 
 
 class Score(Frozen):
@@ -65,18 +62,6 @@ class Score(Frozen):
     latency_s: float
 
 
-def _values(token: str) -> set[Decimal]:
-    """The number a token can mean, read the Turkish way and the English way."""
-    found: set[Decimal] = set()
-    for thousands, decimal in ((".", ","), (",", ".")):
-        text = token.replace(thousands, "").replace(decimal, ".")
-        try:
-            found.add(Decimal(text))
-        except InvalidOperation:
-            continue
-    return found
-
-
 def _stated_amounts(task: Task) -> list[str]:
     """The amounts the request states, in digits, whatever words the patient used: restating
     the patient's own budget is not an invented number."""
@@ -90,14 +75,6 @@ def _stated_amounts(task: Task) -> list[str]:
         for name, value in stated.items()
         if value is not None and name in task.truth.stated
     ]
-
-
-def faithful(explanation: str, sources: list[str]) -> bool:
-    known = set(ALLOWED_NUMBERS)
-    for source in sources:
-        for token in NUMBER.findall(source):
-            known |= _values(token)
-    return all(_values(token) & known for token in NUMBER.findall(explanation))
 
 
 def preferences_met(outcome: Outcome, task: Task, world: World) -> dict[str, bool]:

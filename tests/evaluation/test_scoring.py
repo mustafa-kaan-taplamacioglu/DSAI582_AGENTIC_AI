@@ -6,7 +6,8 @@ from support.outcomes import outcome_of
 
 from medivade.credit import assess
 from medivade.domain import ProductType
-from medivade.evaluation.scoring import faithful, score
+from medivade.evaluation.scoring import score
+from medivade.faithfulness import faithful
 from medivade.groundtruth import Task, load_tasks
 from medivade.outcome import Outcome
 from medivade.plans import to_plan

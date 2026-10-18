@@ -1,0 +1,181 @@
+"""`rules.check`: the Compliance agent's tool (spec v2 §2.4 and §2.5).
+
+It checks a plan against the financing rules and the credit envelope. It returns violation
+codes, each naming the rule it rests on, so the Planner can revise. This is the first feedback
+signal of the loop. The independent evaluation checker (EV-3) is separate code.
+"""
+
+from medivade.domain.base import Frozen
+from medivade.domain.credit import CreditEnvelope
+from medivade.domain.financing import ProductType
+from medivade.domain.pathway import Pathway
+from medivade.domain.plan import Plan, PlanSegment
+from medivade.rules import FinancingRules, citations
+
+IN_HOUSE_TIMING_RULE = (
+    "design: a clinic's own instalments fall due only once the care they pay for has started"
+)
+
+
+class Violation(Frozen):
+    code: str
+    rule: str
+    """Where the rule comes from: a law and article, or a design rationale."""
+    detail: str
+
+
+def _rule(rules: FinancingRules, path: str) -> str:
+    cite = citations(rules)[path]
+    if cite.kind == "legal":
+        return f"{cite.law}, {cite.article}"
+    return f"design ({cite.decided_by}, {cite.decided_on}): {cite.rationale}"
+
+
+def _terms(rules: FinancingRules, product: ProductType) -> tuple[int, ...]:
+    return {
+        ProductType.IN_HOUSE: rules.in_house.terms_months.value,
+        ProductType.LINKED_LOAN: rules.linked_loan.terms_months.value,
+        ProductType.CARD: rules.card.terms_months.value,
+        ProductType.ZERO_PCT: rules.zero_pct.terms_months.value,
+    }[product]
+
+
+def _band_cap(rules: FinancingRules, term: int) -> int | None:
+    allowing = [b for b in rules.linked_loan.term_bands.value if b.max_term_months >= term]
+    if not allowing or any(b.max_principal_kurus is None for b in allowing):
+        return None if allowing else 0
+    return max(b.max_principal_kurus for b in allowing if b.max_principal_kurus is not None)
+
+
+def _segment_rules(
+    segment: PlanSegment, envelope: CreditEnvelope, rules: FinancingRules
+) -> list[Violation]:
+    found: list[Violation] = []
+    product, term, principal = segment.product, segment.term_months, segment.principal_kurus
+    terms_path = f"{product.value}.terms_months"
+    if term not in _terms(rules, product):
+        found.append(
+            Violation(
+                code="TERM_NOT_OFFERED",
+                rule=_rule(rules, terms_path),
+                detail=f"{product.value}: {term} months",
+            )
+        )
+    if product is ProductType.LINKED_LOAN:
+        cap = _band_cap(rules, term)
+        if cap is not None and principal > cap:
+            found.append(
+                Violation(
+                    code="TERM_BAND_EXCEEDED",
+                    rule=_rule(rules, "linked_loan.term_bands"),
+                    detail=f"{principal} kuruş over {term} months; the band allows {cap}",
+                )
+            )
+    if product is ProductType.CARD and term > rules.card.health_max_term_months.value:
+        found.append(
+            Violation(
+                code="CARD_TERM_CAP",
+                rule=_rule(rules, "card.health_max_term_months"),
+                detail=f"{term} > {rules.card.health_max_term_months.value} months",
+            )
+        )
+    if product is ProductType.IN_HOUSE and term > rules.in_house.max_term_months.value:
+        found.append(
+            Violation(
+                code="IN_HOUSE_TERM_CAP",
+                rule=_rule(rules, "in_house.max_term_months"),
+                detail=f"{term} > {rules.in_house.max_term_months.value} months",
+            )
+        )
+    if product is ProductType.ZERO_PCT and principal > rules.zero_pct.max_subsidy_kurus.value:
+        found.append(
+            Violation(
+                code="ZERO_PCT_SUBSIDY_CAP",
+                rule=_rule(rules, "zero_pct.max_subsidy_kurus"),
+                detail=f"{principal} > {rules.zero_pct.max_subsidy_kurus.value} kuruş",
+            )
+        )
+    limit = envelope.limits_kurus.get(product, 0)
+    if principal > limit:
+        found.append(
+            Violation(
+                code="ENVELOPE_LIMIT",
+                rule="credit envelope (credit.assess)",
+                detail=f"{product.value}: {principal} > {limit} kuruş",
+            )
+        )
+    rate = envelope.rates_bp.get(product)
+    if rate is None or segment.monthly_rate_bp != rate:
+        found.append(
+            Violation(
+                code="RATE_NOT_FROM_ENVELOPE",
+                rule="credit envelope (credit.assess)",
+                detail=f"{product.value}: {segment.monthly_rate_bp} bp, envelope {rate} bp",
+            )
+        )
+    return found
+
+
+def check(
+    plan: Plan, pathway: Pathway, envelope: CreditEnvelope, rules: FinancingRules
+) -> list[Violation]:
+    """Every rule the plan breaks; an empty list means the plan complies."""
+    if not envelope.eligible:
+        return [
+            Violation(
+                code="NOT_ELIGIBLE",
+                rule="credit envelope (credit.assess)",
+                detail="no plan may be offered after a decline",
+            )
+        ]
+    found: list[Violation] = []
+    costs = {p.id: p.cost_kurus for p in pathway.phases}
+    paid = [pid for s in plan.segments for pid in s.phase_ids]
+    missing = sorted(set(costs) - set(paid))
+    doubled = sorted({pid for pid in paid if paid.count(pid) > 1})
+    unknown = sorted(set(paid) - set(costs))
+    if missing or doubled or unknown:
+        found.append(
+            Violation(
+                code="PHASE_COVERAGE",
+                rule="every phase paid exactly once",
+                detail=f"missing {missing}, paid twice {doubled}, unknown {unknown}",
+            )
+        )
+    for segment in plan.segments:
+        financed = sum(costs.get(pid, 0) for pid in segment.phase_ids)
+        if segment.principal_kurus + segment.down_payment_kurus != financed:
+            found.append(
+                Violation(
+                    code="AMOUNT_MISMATCH",
+                    rule="principal + down payment = cost of the phases paid",
+                    detail=(
+                        f"{segment.product.value}: {segment.principal_kurus} + "
+                        f"{segment.down_payment_kurus} != {financed}"
+                    ),
+                )
+            )
+        found.extend(_segment_rules(segment, envelope, rules))
+        starts = [plan.phase_starts[pid] for pid in segment.phase_ids if pid in plan.phase_starts]
+        if (
+            segment.product is ProductType.IN_HOUSE
+            and starts
+            and segment.instalments[0].due_day < min(starts)
+        ):
+            found.append(
+                Violation(
+                    code="IN_HOUSE_BEFORE_PHASE",
+                    rule=IN_HOUSE_TIMING_RULE,
+                    detail=f"first instalment on day {segment.instalments[0].due_day}, "
+                    f"phase starts on day {min(starts)}",
+                )
+            )
+    if plan.peak_monthly_kurus > envelope.monthly_cap_kurus:
+        found.append(
+            Violation(
+                code="MONTHLY_CAP",
+                rule="credit envelope (credit.assess)",
+                detail=f"peak {plan.peak_monthly_kurus} > cap {envelope.monthly_cap_kurus} kuruş",
+            )
+        )
+    return found

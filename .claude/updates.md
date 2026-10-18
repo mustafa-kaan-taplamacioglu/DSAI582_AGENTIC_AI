@@ -17,8 +17,11 @@ _Where this project stands. CLAUDE.md holds how it works._
     (`uv run medivade tasks generate` reproduces them byte for byte).
 - **Waiting on Kaan:** the end-of-W2 review of clinical plausibility and Turkish wording:
   `data/catalog/templates.toml`, `data/catalog/prices.toml`, `data/tasks/phrases.toml`.
-- **A fresh-context verifier** was checking W2 against plan v2 when this was written; act on its
-  findings before W3.
+- **The fresh-context verifier checked W2** (read and run only). It found no fault in the
+  solver, the oracle or the labels: the peak bound held on 60,000 loans and 308 multi-segment
+  plans, every oracle plan passed `rules.check`, and `judge` accepted every oracle plan. Its
+  three generator findings are fixed in `eaed36b` (see the log); the spec objective line is
+  fixed in `f303e7b`. Tests: 269.
 - **Keys and money:** `.env` holds `ANTHROPIC_API_KEY` only. Budgets: spike $5
   (`budget.spike.toml`), dev $15 Anthropic only (`budget.approved.toml`, Kaan, 2026-10-18).
   Nothing was spent in W2.
@@ -29,6 +32,9 @@ _Where this project stands. CLAUDE.md holds how it works._
 - [ ] **Tool layer:** the 8 typed tools over the W2 code, with typed errors and provenance.
   `plan.solve` must turn a `Solution` into a `Plan` (instalments with due days from the due-day
   preference) and pass `rules.check`; `patient.ask` builds the simulator's `Offer` from a plan.
+  The plan builder must drop segments paid fully up front (the solver returns them with a term
+  and 0 principal, e.g. dev-001) and start in-house instalments no earlier than the phase they
+  pay for (the solver does not model that rule).
 - [ ] **Trace and runner;** then S end to end on dev (the first dev spend, under the $15 budget).
 - [ ] **R and R-gold; the independent checker and scoring (EV-3, EV-5).**
 
@@ -96,7 +102,18 @@ _Where this project stands. CLAUDE.md holds how it works._
   variable's domain. Mutate the source (`_term_caps`) instead.
 - **Formatting shifts mutant anchors.** Rerun the mutants after `ruff format`.
 
-**Stopped at** W2 is complete apart from Kaan's review. A verifier report was pending.
+**Verifier findings (fixed in `eaed36b`)**
+- 11 of 44 "ask" tasks left out only the due day, which nothing judges.
+- Phrasing was tied to difficulty.
+- Half the conflicts were on the finish day alone.
+
+Now every ask task leaves out a budget. This is all-budget, not varied: the avoided product and
+the choice rarely bind.
+
+**Follow-up, not fixed** `amortisation_schedule` (W1) gives negative principal rows for
+principals near 1 TL. Catalog amounts never get near that.
+
+**Stopped at** W2 is complete apart from Kaan's review of the clinical content and wording.
 
 ### 2026-10-18 — v2 re-scope, W1 finished, first paid call
 **Did**

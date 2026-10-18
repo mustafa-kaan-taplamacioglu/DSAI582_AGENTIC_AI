@@ -26,10 +26,11 @@ _Where this project stands. CLAUDE.md holds how it works._
 - [x] **Rest of W1 (code), done 2026-10-18:**
   - `credit.assess`, a points scorecard (`data/credit/scorecard.toml`), in `2256db4`;
   - `rules.check` with the `Plan` record, in `5432410`.
-- [ ] **When `.env` has the Anthropic key:**
-  - `uv run --env-file .env python spikes/engines.py haiku-5-5`, for cost per call;
-  - `uv run --env-file .env python spikes/tr_smoke.py haiku-5-5`;
-  - then a dev-run budget proposal for Kaan.
+- [x] **W1 spike done 2026-10-18 (`6b972d0`):**
+  - Haiku 5.5 tool call and Turkish answer correct; smoke test 5/5;
+  - $0.0005 spent;
+  - details in `spikes/RESULTS.md`.
+- [x] **Dev budget:** Kaan approved $15 for W3–W5, Anthropic only, in `budget.approved.toml`.
 - [ ] **W2:** solver preferences and infeasibility core (first); catalog (10 templates) and
   pathway; prices; patient simulator; generator; oracle; brute-force check.
 
@@ -37,8 +38,8 @@ _Where this project stands. CLAUDE.md holds how it works._
 - **For the instructor (Kaan asks):** the demo date, the IEEE page limit, and whether a
   self-built synthetic task set is acceptable.
 - **The v2 dispatcher** is plain Python instead of LangGraph (spec v2 §2.10). Kaan may overrule.
-- **The test-run budget:** about $25–45 on Haiku 5.5, unverified. Kaan approves it at W5,
-  after the spike.
+- **The test-run budget:** about $18 on Haiku 5.5 (estimate from the W1 spike). Kaan approves
+  it at W5.
 - **Repo backup:** there is no remote. Options are an external disk, or a private remote
   (needs Kaan's yes).
 

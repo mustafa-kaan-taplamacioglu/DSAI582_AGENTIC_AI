@@ -586,13 +586,13 @@ class MultiAgent:
         solver: bool = True,
     ) -> None:
         self.row = row
-        self._graph = graph or (lambda run: FIXED)
-        self._feedback = feedback
-        self._solver = solver
+        self.graph = graph or (lambda run: FIXED)
+        self.feedback = feedback
+        self.solver = solver
 
     def run(self, case: CaseInput, session: Session) -> None:
-        state = CaseRun(case, session, feedback=self._feedback, solver=self._solver)
-        graph = self._graph(state)
+        state = CaseRun(case, session, feedback=self.feedback, solver=self.solver)
+        graph = self.graph(state)
         finished: set[str] = set()
         steps = list(graph.steps)
         index = 0

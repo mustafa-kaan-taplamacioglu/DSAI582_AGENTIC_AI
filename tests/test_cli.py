@@ -5,7 +5,12 @@ from pathlib import Path
 
 import pytest
 
-from medivade.cli import build_parser, refuse_test_run
+from medivade.agents.orchestrator import orchestrate
+from medivade.agents.system import MultiAgent
+from medivade.baselines.notools import NoTools
+from medivade.baselines.react import ReactAgent
+from medivade.cli import LLM_ROWS, ROWS, build_parser, make_arm, refuse_test_run
+from medivade.groundtruth import load_tasks
 
 
 def test_installed_command_lists_its_subcommands() -> None:
@@ -41,3 +46,32 @@ def test_run_needs_a_row_a_split_a_budget_and_a_run_directory() -> None:
         ["run", "--row", "S", "--split", "dev", "--budget", "b.toml", "--out", "runs/x"]
     )
     assert (args.engine, args.run, args.limit) == ("haiku-5-5", 0, 0)
+
+
+def test_every_row_of_the_spec_runs_its_own_arm() -> None:
+    task = load_tasks(Path("data/tasks/dev.jsonl"))[0]
+    arms = {row: make_arm(row, task) for row in ROWS}
+    assert {row: arm.row for row, arm in arms.items()} == {row: row for row in ROWS}
+    variants = {
+        row: (arm.graph is orchestrate, arm.feedback, arm.solver)
+        for row, arm in arms.items()
+        if isinstance(arm, MultiAgent)
+    }
+    assert variants == {
+        "P": (True, True, True),
+        "P-plan": (False, True, True),
+        "P-feedback": (True, False, True),
+        "P-solver": (True, True, False),
+    }
+    assert isinstance(arms["NoTools"], NoTools) and isinstance(arms["S"], ReactAgent)
+    assert set(LLM_ROWS) == set(ROWS) - {"R", "R-gold"}
+
+
+def test_an_llm_row_without_a_budget_is_refused() -> None:
+    for row in LLM_ROWS:
+        result = subprocess.run(
+            ["medivade", "run", "--row", row, "--split", "dev", "--out", "unused", "--limit", "1"],
+            capture_output=True,
+            text=True,
+        )
+        assert result.returncode == 2 and "needs --budget" in result.stderr, row

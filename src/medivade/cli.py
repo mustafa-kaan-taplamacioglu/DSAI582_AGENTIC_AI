@@ -3,12 +3,17 @@
 import argparse
 import os
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from decimal import Decimal
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from medivade.llm import BudgetGuard, EngineConfig, LLMClient, load_engines, make_transport
 from medivade.llm.secrets import api_key
+
+if TYPE_CHECKING:
+    from medivade.groundtruth import Task
+    from medivade.runner import Arm
 
 PROXY_TOKEN_ENV = "MEDIVADE_PROXY_TOKEN"
 
@@ -97,13 +102,36 @@ def refuse_test_run(repo: Path) -> str | None:
     return None
 
 
-def _run(args: argparse.Namespace) -> int:
+ROWS = ("P", "P-plan", "P-feedback", "P-solver", "S", "NoTools", "R", "R-gold")
+"""The rows of spec v2 §2.7; all but R and R-gold call the LLM."""
+LLM_ROWS = ROWS[:-2]
+
+
+def make_arm(row: str, task: "Task") -> "Arm":
+    """One row's arm for one task (R-gold reads that task's true slots)."""
     from medivade.agents.orchestrator import orchestrate
     from medivade.agents.system import MultiAgent
+    from medivade.baselines.notools import NoTools
     from medivade.baselines.react import ReactAgent
     from medivade.baselines.rules import RuleAgent
+    from medivade.runner import gold_slots
+
+    arms: dict[str, Callable[[], Arm]] = {
+        "P": lambda: MultiAgent(row="P", graph=orchestrate),
+        "P-plan": lambda: MultiAgent(),
+        "P-feedback": lambda: MultiAgent(row="P-feedback", graph=orchestrate, feedback=False),
+        "P-solver": lambda: MultiAgent(row="P-solver", graph=orchestrate, solver=False),
+        "S": lambda: ReactAgent(),
+        "NoTools": lambda: NoTools(),
+        "R": lambda: RuleAgent(),
+        "R-gold": lambda: RuleAgent(gold=gold_slots(task)),
+    }
+    return arms[row]()
+
+
+def _run(args: argparse.Namespace) -> int:
     from medivade.groundtruth import load_tasks
-    from medivade.runner import Arm, gold_slots, run_task
+    from medivade.runner import Arm, run_task
     from medivade.session import LLM
     from medivade.trace import End, LLMStep, write_trace
     from medivade.world import load_world
@@ -122,7 +150,7 @@ def _run(args: argparse.Namespace) -> int:
     engine = load_engines(Path(args.engines))[args.engine]
     client: LLM | None = None
     budget: BudgetGuard | None = None
-    if args.row in ("S", "P", "P-plan"):
+    if args.row in LLM_ROWS:
         if args.budget is None:
             print("refused: an LLM row needs --budget", file=sys.stderr)
             return 2
@@ -131,17 +159,7 @@ def _run(args: argparse.Namespace) -> int:
     out = Path(args.out)
     spent_before = budget.spent_usd() if budget else Decimal(0)
     for task in tasks:
-        arm: Arm
-        if args.row == "S":
-            arm = ReactAgent()
-        elif args.row == "P":
-            arm = MultiAgent(row="P", graph=orchestrate)
-        elif args.row == "P-plan":
-            arm = MultiAgent()
-        elif args.row == "R":
-            arm = RuleAgent()
-        else:
-            arm = RuleAgent(gold=gold_slots(task))
+        arm: Arm = make_arm(args.row, task)
         name = engine.name if client is not None else None
         events = run_task(arm, task, world, client, run=args.run, engine=name)
         write_trace(out / "traces" / f"{task.case.task_id}-r{args.run}.jsonl", events)
@@ -246,7 +264,7 @@ def build_parser() -> argparse.ArgumentParser:
     generate.add_argument("--out", default="data/tasks")
     generate.set_defaults(handler=_tasks_generate)
     run = commands.add_parser("run", help="run one row on dev or test tasks (EV-4)")
-    run.add_argument("--row", required=True, choices=["P", "P-plan", "S", "R", "R-gold"])
+    run.add_argument("--row", required=True, choices=ROWS)
     run.add_argument("--split", required=True, choices=["dev", "test"])
     run.add_argument("--task", action="append", help="a task ID; repeat for more")
     run.add_argument("--limit", type=int, default=0, help="run only the first N tasks")

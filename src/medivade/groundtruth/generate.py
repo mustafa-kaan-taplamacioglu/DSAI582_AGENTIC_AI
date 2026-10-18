@@ -39,7 +39,6 @@ from medivade.finance import format_tl
 from medivade.groundtruth.oracle import SETTINGS, oracle
 from medivade.groundtruth.task import (
     PREFERENCE_NAMES,
-    Action,
     CaseInput,
     Difficulty,
     Kind,
@@ -48,6 +47,7 @@ from medivade.groundtruth.task import (
     Task,
     Truth,
 )
+from medivade.outcome import Action
 from medivade.patient import Slot
 from medivade.products import eligible
 from medivade.solver import PreferenceName, Preferences, Solution, solve

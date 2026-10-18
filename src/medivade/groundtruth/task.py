@@ -13,13 +13,13 @@ from pydantic import Field, model_validator
 from medivade.catalog import HealthFlag, Vertical
 from medivade.domain.base import Frozen
 from medivade.domain.credit import FinancialProfile
+from medivade.outcome import Action
 from medivade.patient import Slot
 from medivade.solver import PreferenceName, Preferences, Solution
 
 type Difficulty = Literal["easy", "medium", "hard"]
 type Split = Literal["dev", "test"]
 type Phrasing = Literal["seen", "unseen"]
-type Action = Literal["offer", "counter_offer", "decline", "escalate"]
 type Kind = Literal["plain", "ask", "modifier", "conflict", "decline", "red_flag", "bundle"]
 """How a task is hard: plain (easy); a question needed or a health modifier (medium); a
 conflict, a credit decline, a red flag or a bundle of two treatments (hard)."""

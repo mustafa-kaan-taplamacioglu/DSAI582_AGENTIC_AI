@@ -3,7 +3,6 @@
 from medivade.groundtruth.oracle import SETTINGS, OracleError, oracle
 from medivade.groundtruth.task import (
     PREFERENCE_NAMES,
-    Action,
     CaseInput,
     Difficulty,
     Expected,
@@ -18,7 +17,6 @@ from medivade.groundtruth.task import (
 __all__ = [
     "PREFERENCE_NAMES",
     "SETTINGS",
-    "Action",
     "CaseInput",
     "Difficulty",
     "Expected",

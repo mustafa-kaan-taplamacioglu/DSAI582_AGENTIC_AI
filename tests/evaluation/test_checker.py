@@ -439,3 +439,15 @@ def test_each_mutant_is_flagged_on_its_constraint(
 ) -> None:
     outcome, task = make()
     assert constraint in {f.constraint for f in check_plan(outcome, task, WORLD)}
+
+
+@pytest.mark.parametrize(
+    "choices", [{"rhythm": "weekly"}, {"crown_material": "gold"}], ids=["unknown", "no_such_option"]
+)
+def test_a_choice_the_treatment_does_not_have_is_a_pathway_finding(
+    choices: dict[str, str],
+) -> None:
+    """An arm that writes its own choices (NoTools) may name one the true treatment lacks."""
+    task = next(t for t in PLANNED if t.truth.template_ids == ("dental.implant_single",))
+    outcome = outcome_of(task, WORLD).model_copy(update={"choices": choices})
+    assert [f.constraint for f in check_plan(outcome, task, WORLD)] == ["pathway"]

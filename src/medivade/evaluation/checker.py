@@ -70,8 +70,13 @@ def schedule(principal: int, rate_bp: int, term: int, taxes: tuple[Fraction, ...
 
 
 def true_pathway(task: Task, world: World, choices: dict[str, str]) -> Pathway | None:
+    """The pathway the true treatment takes with the arm's choices; None when it escalates, or
+    when the arm chose something the treatment does not offer."""
     templates = [world.catalog.by_id[t] for t in task.truth.template_ids]
-    care = build_bundle(templates, set(task.truth.health_flags), choices)
+    try:
+        care = build_bundle(templates, set(task.truth.health_flags), choices)
+    except ValueError:
+        return None
     if not isinstance(care, CarePathway):
         return None
     return quote(care, world.catalog.prices).pathway

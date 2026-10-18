@@ -12,34 +12,42 @@ _Where this project stands. CLAUDE.md holds how it works._
   - rows S (ReAct, Haiku), R and R-gold (rules, no LLM);
   - the independent checker (EV-3) and the scoring rule (EV-5);
   - `medivade run` / `medivade score`.
-- **W4 has started.** P's fixed pipeline is row P-plan:
-  - memory with per-agent access;
-  - six agents;
-  - a dispatcher with Clinical and Credit in parallel;
-  - the feedback loop with a revision log and stop rules;
-  - the Explainer's number check;
-  - a guard against offers before Compliance.
+- **W4 core is built:**
+  - row P-plan is P's fixed pipeline;
+  - row P adds the orchestrator, which emits a graph per case. Its dev runs gave 8–9 distinct
+    final graphs; invalid graphs get one retry.
+  - Guards in code: a health note is always read by Clinical; credit is always assessed; a red
+    flag or a decline ends the case; every other case gets planned; offer versus counter-offer
+    follows the plan.
 - **Dev results** (harder tasks, 2026-10-18):
 
   | Row | Success | Faithful | Dev cost |
   |---|---|---|---|
+  | **P** | **20/20** | **20/20** | $0.0777 |
+  | P-plan | 20/20 | 20/20 | $0.0719 |
   | S | 19/20 | 16/20 | $0.0994 |
-  | **P-plan** | **20/20** | **20/20** | **$0.0719** |
   | R | 18/20 | 20/20 | $0 |
   | R-gold | 20/20 | 20/20 | $0 |
 
-  Spent so far: $0.34 of the $15 dev budget.
-- **Kaan's decision:** the tasks are near the ceiling; difficulty is revisited at W5 with every
-  row side by side.
+  - **Spend:** $0.66 of the $15 dev budget.
+  - **Noise:** 20 dev tasks are few, so P against S is one task apart. Difficulty is revisited
+    at W5 (Kaan).
 - **Waiting on Kaan:**
   - the clinical and Turkish wording review (`data/catalog/*.toml`, `data/tasks/phrases.toml`);
-  - `/security-review` on `8e827fc`, to confirm it fixes what the review of `023e895` meant
-    (only its title reached the session).
+  - `/security-review` on `8e827fc` and `fcd33f2`. Each fixes what a commit review flagged
+    (a MONTHLY_CAP bypass; an unbounded feedback loop). Only the titles reached the session.
 
 ## Next
 - [x] **W4, P's fixed pipeline** (P-plan), with the feedback triggers and the explainer.
-- [ ] **W4, P's orchestrator:** an LLM that emits the task graph per case and may re-plan
-  after feedback (AS-1). Count the distinct graphs on dev.
+- [x] **W4, P's orchestrator** (AS-1): a per-case graph, one retry, then gave_up.
+- [ ] **Re-planning after feedback** (the spec says "may"): not built. It needs continuation
+  graphs that do not start from intake.
+- [ ] **W5:**
+  - NoTools, P − feedback and P − solver;
+  - the Streamlit replay;
+  - the difficulty decision;
+  - `prereg.md` and the `eval-v1` tag;
+  - the test-run budget.
 - [ ] **NoTools and the ablations** (W5), Streamlit replay (W5).
 - [ ] **W5: difficulty again.** If P and S still tie near the ceiling, the strongest lever
   offered is multi-round negotiation: the patient reveals hidden flexibility only in a counter.
@@ -73,6 +81,29 @@ _Where this project stands. CLAUDE.md holds how it works._
 ---
 
 ## Log
+
+### 2026-10-18 — W4: P's orchestrator; guards from live dev runs; a second security fix
+**Did**
+- **The orchestrator** (`agents/orchestrator.py`):
+  - it sees the request and whether a note exists, never the note;
+  - the `emit_graph` schema lists the allowed step types and conditions;
+  - an invalid graph gets one retry carrying the error, then the run ends as gave_up.
+- **Each dev run of P showed one new failure, each fixed in code (harness), not by prompt
+  tuning:**
+  - a pathway the code could not build crashed the batch: it now ends as gave_up;
+  - a graph without decline kept planning for a declined applicant;
+  - a graph without plan escalated an eligible case;
+  - the Explainer invented a credit reason for an escalation;
+  - Intake invented a "choice": it now gets one correction against the catalog;
+  - the action label followed the Planner's word instead of the plan.
+
+**Security**
+- **The commit review flagged a DoS in `agents/system.py`.** `comply()` looped forever when a
+  guard ended the case and the graph had comply without plan. Fixed in `fcd33f2`: the loop is
+  bounded, it exits when the case has an action, and the schema refuses comply without plan. The
+  tests hung before the fix.
+
+**Stopped at** W4 core done; re-planning after feedback is not built; W5 is next.
 
 ### 2026-10-18 — W4 started: P's fixed pipeline (P-plan)
 **Did**

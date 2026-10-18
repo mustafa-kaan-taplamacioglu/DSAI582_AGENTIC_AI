@@ -136,6 +136,7 @@ def test_6_the_lowest_ranked_preference_in_the_conflict_is_softened() -> None:
     )
     assert _down(plan) == 0
     assert 288_000 < plan.approx_peak_monthly_kurus < 300_000
+    assert expected.achieved == {"monthly_budget_kurus": plan.approx_peak_monthly_kurus}
 
 
 def test_7_the_other_ranking_softens_the_other_preference() -> None:
@@ -145,7 +146,7 @@ def test_7_the_other_ranking_softens_the_other_preference() -> None:
     plan = _plan(expected)
     assert (expected.action, expected.relaxed) == ("counter_offer", ("down_budget_kurus",))
     assert plan.approx_peak_monthly_kurus <= 100_000
-    assert _down(plan) > 0
+    assert expected.achieved == {"down_budget_kurus": _down(plan)} and _down(plan) > 0
 
 
 def test_8_softening_continues_until_a_plan_exists() -> None:
@@ -166,6 +167,9 @@ def test_8_softening_continues_until_a_plan_exists() -> None:
     )
     assert [s.product for s in plan.segments] == [ProductType.CARD]
     assert plan.approx_peak_monthly_kurus <= 100_000
+    # All 45,000 TL goes through the card; 9 x 1,000 TL covers at most 9,000 TL of it.
+    assert expected.achieved["avoid_product"] == 4_500_000
+    assert expected.achieved["down_budget_kurus"] >= 4_500_000 - 9 * 100_000
 
 
 def test_9_a_slow_rhythm_misses_an_early_finish_by_as_little_as_possible() -> None:
@@ -181,6 +185,7 @@ def test_9_a_slow_rhythm_misses_an_early_finish_by_as_little_as_possible() -> No
     plan = _plan(expected)
     assert (expected.core, expected.relaxed) == (("finish_by_day",), ("finish_by_day",))
     assert plan.phase_starts["booster"] + 30 == 220
+    assert expected.achieved == {"finish_by_day": 220}
 
 
 def test_10_a_health_modifier_changes_the_planned_pathway() -> None:

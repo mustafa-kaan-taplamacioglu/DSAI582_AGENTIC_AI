@@ -12,6 +12,7 @@ from pathlib import Path
 
 from medivade.catalog import Catalog, Escalation, build_pathway, load_catalog, quote
 from medivade.credit import Scorecard, assess, load_scorecard
+from medivade.domain import Pathway
 from medivade.domain.base import Frozen
 from medivade.groundtruth.task import CaseInput, Expected, Truth
 from medivade.products import eligible
@@ -73,5 +74,26 @@ def oracle(case: CaseInput, truth: Truth, world: World) -> Expected:
     if not relaxed:
         return Expected(action="offer", solution=result)
     return Expected(
-        action="counter_offer", solution=result, core=first_core, relaxed=tuple(relaxed)
+        action="counter_offer",
+        solution=result,
+        core=first_core,
+        relaxed=tuple(relaxed),
+        achieved={name: achieved(name, result, pathway, truth) for name in relaxed},
     )
+
+
+def achieved(name: PreferenceName, solution: Solution, pathway: Pathway, truth: Truth) -> int:
+    """Where a plan lands on one preference, in the preference's own unit."""
+    if name == "monthly_budget_kurus":
+        return solution.approx_peak_monthly_kurus
+    if name == "down_budget_kurus":
+        return sum(s.down_payment_kurus for s in solution.segments)
+    if name == "avoid_product":
+        avoided = truth.preferences.avoid_product
+        return sum(
+            s.principal_kurus + s.down_payment_kurus
+            for s in solution.segments
+            if s.product is avoided
+        )
+    durations = {p.id: p.duration_days for p in pathway.phases}
+    return max(start + durations[pid] for pid, start in solution.phase_starts.items())

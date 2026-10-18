@@ -77,6 +77,9 @@ class Expected(Frozen):
     """For a counter-offer, the first conflict the solver found."""
     relaxed: tuple[PreferenceName, ...] = ()
     """For a counter-offer, the preferences softened, least important first."""
+    achieved: dict[PreferenceName, int] = Field(default_factory=dict)
+    """For each softened preference, where the oracle's plan lands: the peak monthly, the down
+    payment, the amount the avoided product finances, or the day the last phase ends."""
     red_flags: tuple[HealthFlag, ...] = ()
     reason_codes: tuple[str, ...] = ()
     """For a decline, the credit reason codes."""

@@ -85,7 +85,9 @@ a duration penalty.
 **Outputs.** One of four actions:
 - **offer:** the plan;
 - **counter-offer:** when the request cannot be met as asked, the plan after the lowest-ranked
-  preference is relaxed, together with the conflicting constraints;
+  preference is relaxed, together with the conflicting constraints. Relaxed means softened,
+  not dropped: the plan goes past the preference by as little as possible, then costs as little
+  as possible; with several relaxed, the last one given up is kept closest (Kaan, 2026-10-18);
 - **decline:** with credit reason codes;
 - **escalate:** a red flag goes to a human.
 
@@ -136,7 +138,7 @@ revised graph.
 | `pathway.build` | template ID, health flags, schedule preferences → `Pathway` | Clinical |
 | `credit.assess` | `is_adult`, financial profile → envelope (eligible, tier, limits, monthly cap, rates) + reason codes | Credit |
 | `price.quote` | pathway → priced phases with sources | Planner |
-| `plan.solve` | pathway, options, preferences, weights → `Plan` or `Infeasible{core}` | Planner |
+| `plan.solve` | pathway, options, preferences (relaxed ones in the order given up), duration weight → `Plan` or `Infeasible{core}` | Planner |
 | `finance.ymo` | cash flows → annual cost rate (Regulation 29363 Ek-1) | Planner, Explainer |
 | `rules.check` | plan, facts → violation codes with rule references | Compliance |
 

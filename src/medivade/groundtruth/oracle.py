@@ -8,37 +8,20 @@ lowest-ranked preference in the core is softened and the solver runs again, unti
 exists: that plan is the counter-offer (spec v2 §2.1).
 """
 
-from pathlib import Path
-
-from medivade.catalog import Catalog, Escalation, build_bundle, load_catalog, quote
-from medivade.credit import Scorecard, assess, load_scorecard
+from medivade.catalog import Escalation, build_bundle, quote
+from medivade.credit import assess
 from medivade.domain import Pathway
-from medivade.domain.base import Frozen
 from medivade.groundtruth.task import CaseInput, Expected, Truth
 from medivade.products import eligible
-from medivade.rules import FinancingRules, load_rules
 from medivade.solver import PreferenceName, Preferences, Solution, SolverSettings, solve
+from medivade.world import World
 
 SETTINGS = SolverSettings()
 """The settings `plan.solve` uses too, so the oracle and the arms optimise the same model."""
 
 
-class World(Frozen):
-    rules: FinancingRules
-    scorecard: Scorecard
-    catalog: Catalog
-
-
 class OracleError(RuntimeError):
     """The task has no plan even with every preference softened: a generator bug."""
-
-
-def load_world(data: Path) -> World:
-    return World(
-        rules=load_rules(data / "rules" / "financing.toml"),
-        scorecard=load_scorecard(data / "credit" / "scorecard.toml"),
-        catalog=load_catalog(data / "catalog"),
-    )
 
 
 def oracle(case: CaseInput, truth: Truth, world: World) -> Expected:

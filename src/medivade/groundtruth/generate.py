@@ -36,7 +36,7 @@ from medivade.domain import CarePathway, FinancingOption, Pathway, ProductType
 from medivade.domain.base import Frozen
 from medivade.domain.credit import CreditEnvelope, FinancialProfile
 from medivade.finance import format_tl
-from medivade.groundtruth.oracle import SETTINGS, World, oracle
+from medivade.groundtruth.oracle import SETTINGS, oracle
 from medivade.groundtruth.task import (
     PREFERENCE_NAMES,
     Action,
@@ -51,6 +51,7 @@ from medivade.groundtruth.task import (
 from medivade.patient import Slot
 from medivade.products import eligible
 from medivade.solver import PreferenceName, Preferences, Solution, solve
+from medivade.world import World
 
 SIZES: dict[Split, int] = {"dev": 20, "test": 200}
 DIFFICULTIES: tuple[Difficulty, ...] = ("easy", "medium", "hard")

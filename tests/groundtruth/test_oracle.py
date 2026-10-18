@@ -9,8 +9,9 @@ from pathlib import Path
 from medivade.catalog import HealthFlag
 from medivade.domain import ProductType
 from medivade.domain.credit import FinancialProfile
-from medivade.groundtruth import CaseInput, Expected, Truth, load_world, oracle
+from medivade.groundtruth import CaseInput, Expected, Truth, oracle
 from medivade.solver import PreferenceName, Preferences, Solution
+from medivade.world import load_world
 
 WORLD = load_world(Path(__file__).resolve().parents[2] / "data")
 STRONG = FinancialProfile(

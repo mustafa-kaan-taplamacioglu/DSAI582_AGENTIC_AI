@@ -56,8 +56,8 @@ def _rules_validate(args: argparse.Namespace) -> int:
 def _tasks_generate(args: argparse.Namespace) -> int:
     from collections import Counter
 
-    from medivade.groundtruth import load_world
     from medivade.groundtruth.generate import generate, load_phrases
+    from medivade.world import load_world
 
     data = Path(args.data)
     world = load_world(data)

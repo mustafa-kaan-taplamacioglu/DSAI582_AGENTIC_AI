@@ -9,10 +9,11 @@ from medivade.compliance import check
 from medivade.credit import assess
 from medivade.domain import CarePathway, Pathway, ProductType
 from medivade.domain.credit import CreditEnvelope
-from medivade.groundtruth import Task, load_tasks, load_world
+from medivade.groundtruth import Task, load_tasks
 from medivade.groundtruth.simulator import judge
 from medivade.plans import DAYS_PER_MONTH, offer_of, to_plan
 from medivade.products import eligible
+from medivade.world import load_world
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 WORLD = load_world(DATA)

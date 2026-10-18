@@ -4,7 +4,7 @@ _Where this project stands. CLAUDE.md holds how it works._
 ## Now
 - **Medivade v2, rubric-first since 2026-10-18.** `intent/` (A2), `spec/` v2 and `plan/` v2 are
   the source of truth. W1 = 2026-10-19; W10 ends 2026-12-27. Work is weeks ahead of the plan.
-- **All eight rows of spec §2.7 run, and the replay viewer works** (last commit `49db53f`; 468
+- **All eight rows of spec §2.7 run, and the replay viewer works** (last commit `2d88b48`; 471
   tests, mypy strict and ruff green). Nothing is half-done.
 - **Dev results** (20 dev tasks, Haiku 5.5, 2026-10-18, all under the current code):
 
@@ -28,8 +28,8 @@ _Where this project stands. CLAUDE.md holds how it works._
   - the clinical and Turkish wording review (`data/catalog/*.toml`, `data/tasks/phrases.toml`);
   - `/security-review` on `8e827fc` and `fcd33f2`, to confirm they fix what the commit reviews
     flagged (only the titles reached the session);
-  - a look at the replay viewer (`uv run streamlit run src/medivade/ui/app.py`): the look is
-    his to judge.
+  - a look at the replay viewer (`uv run medivade app`): the look is his to judge;
+  - which graph steps ran: record it in the trace, or keep inferring it (Open questions).
 
 ## Next (W5)
 - [ ] **Difficulty decision,** now with all eight rows on dev. The strongest lever offered:
@@ -42,6 +42,13 @@ _Where this project stands. CLAUDE.md holds how it works._
   that do not start from intake.
 
 ## Open questions
+- **Which graph steps ran** is inferred from agent and tool types (`replay._ran`), because the
+  trace does not record it. On dev this colours 3 steps that ran grey (an ask step whose
+  Intake did not ask). It could also colour a skipped step green (escalate after no plan; a
+  repeated step type).
+  - Fix that removes the class: the dispatcher writes one trace event per step, ran or
+    skipped. This is additive to the AS-6 format, but needs Kaan's yes.
+  - Patch: detect the ask step by its prompt, and colour escalate only on a red flag.
 - **For the instructor (Kaan asks):** the demo date; the IEEE page limit; is a self-built
   synthetic task set acceptable?
 - **Spec v2 §2.10:** a plain-Python dispatcher instead of LangGraph (built that way). Kaan may
@@ -61,8 +68,8 @@ _Where this project stands. CLAUDE.md holds how it works._
   - `--row R` and `--row R-gold` need no budget or key;
   - then `uv run medivade score runs/<name>`.
 - **Rules:** `uv run medivade rules validate`.
-- **Replay viewer:** `uv run streamlit run src/medivade/ui/app.py`, from the repo root so
-  `.streamlit/config.toml` applies (localhost only, no usage statistics).
+- **Replay viewer:** `uv run medivade app` (localhost only, no usage statistics, from any
+  folder); `streamlit run` from the repo root reads the same settings from `.streamlit/`.
 
 ---
 
@@ -87,6 +94,12 @@ _Where this project stands. CLAUDE.md holds how it works._
   - A headless Chrome check (DevTools protocol, `websockets` already installed) saw all
     ~138 requests of the page go to localhost.
   - The Claude-in-Chrome extension was not connected.
+
+**The verifier's findings, fixed in `2d88b48`:**
+- the NoTools feedback tab said "no plan" when there was one;
+- model markdown could load an outside image;
+- a DOT string could break;
+- the settings held only from the repo root.
 
 **Didn't work**
 - **Chrome's `--screenshot` flag** captured only the loading skeleton: virtual time does not

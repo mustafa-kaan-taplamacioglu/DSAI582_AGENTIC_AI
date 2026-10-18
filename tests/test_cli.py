@@ -110,3 +110,17 @@ def test_the_viewer_starts_on_this_machine_with_no_usage_statistics() -> None:
     }
     assert in_file == VIEWER_OPTIONS
     assert build_parser().parse_args(["app"]).handler.__name__ == "_app"
+
+
+def test_score_knows_the_pilot_tasks(tmp_path: Path) -> None:
+    from medivade.baselines.rules import RuleAgent
+    from medivade.cli import main
+    from medivade.runner import gold_slots, run_task
+    from medivade.trace import write_trace
+    from medivade.world import load_world
+
+    task = load_tasks(Path("data/tasks/pilot.jsonl"))[10]
+    events = run_task(RuleAgent(gold=gold_slots(task)), task, load_world(Path("data")), None)
+    write_trace(tmp_path / "traces" / f"{task.case.task_id}-r0.jsonl", events)
+    assert main(["score", str(tmp_path)]) == 0
+    assert task.case.task_id in (tmp_path / "scores.jsonl").read_text()

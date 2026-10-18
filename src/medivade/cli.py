@@ -215,7 +215,7 @@ def _score(args: argparse.Namespace) -> int:
     world = load_world(data)
     tasks = {
         t.case.task_id: t
-        for split in ("dev", "test")
+        for split in ("dev", "test", "pilot")
         for t in load_tasks(data / "tasks" / f"{split}.jsonl")
     }
     run_dir = Path(args.run_dir)

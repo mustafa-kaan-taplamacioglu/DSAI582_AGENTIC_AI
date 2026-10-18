@@ -1,0 +1,65 @@
+"""Rows R and R-gold: the Turkish reader on its own, and the whole pipeline without an LLM.
+
+R-gold, given the true slots, succeeds on every dev task: the tools, plans, simulator, checker
+and scoring agree end to end. R reads the same tasks from text alone.
+"""
+
+from pathlib import Path
+
+import pytest
+
+from medivade.baselines.rules import RuleAgent, read, read_money
+from medivade.domain import ProductType
+from medivade.evaluation.scoring import score
+from medivade.groundtruth import load_tasks
+from medivade.runner import gold_slots, run_task
+from medivade.world import load_world
+
+DATA = Path(__file__).resolve().parents[2] / "data"
+WORLD = load_world(DATA)
+DEV = load_tasks(DATA / "tasks" / "dev.jsonl")
+
+
+@pytest.mark.parametrize(
+    ("text", "cues", "lira"),
+    [
+        ("Ayda en fazla 4.000 TL ödeyebilirim.", r"ayda", "4000"),
+        ("Peşin olarak en fazla 2.500,50 TL verebilirim.", r"peşin", "2500.50"),
+        ("Aylık bütçem 750 TL ile sınırlı. Peşin 10.000 TL veririm.", r"aylık", "750"),
+        ("Aylık bütçem 750 TL ile sınırlı. Peşin 10.000 TL veririm.", r"peşin", "10000"),
+        ("Bir şey diyemem.", r"ayda", None),
+    ],
+)
+def test_amounts_are_read_after_their_cue(text: str, cues: str, lira: str | None) -> None:
+    assert read_money(text, cues) == lira
+
+
+def test_the_reader_finds_each_slot() -> None:
+    slots = read(
+        "Merhaba, implant istiyorum. Peşinat ödeyemem. Kredi kartımı kullanmak istemiyorum. "
+        "Tedavinin 6 ay içinde bitmesini istiyorum. Taksitler her ayın 15. günü olsun. "
+        "Zirkonyum kron tercih ederim.",
+        "Sigara içiyorum. Kan sulandırıcı kullanıyorum.",
+    )
+    assert slots.down_budget_tl == "0"
+    assert slots.avoid_product is ProductType.CARD
+    assert (slots.finish_by_day, slots.due_day_of_month) == (180, 15)
+    assert slots.choices == {"crown_material": "zirconia"}
+    assert set(slots.health_flags) == {"smoker", "anticoagulant"}
+    assert slots.monthly_budget_tl is None
+
+
+def test_r_gold_succeeds_on_every_dev_task() -> None:
+    for task in DEV:
+        events = run_task(RuleAgent(gold=gold_slots(task)), task, WORLD, None)
+        result = score(events, task, WORLD)
+        assert result.success, (task.case.task_id, result)
+        assert result.questions == 0 and result.llm_calls == 0
+
+
+def test_r_reads_and_asks_for_what_is_missing() -> None:
+    task = next(t for t in DEV if t.kind == "ask")
+    events = run_task(RuleAgent(), task, WORLD, None)
+    result = score(events, task, WORLD)
+    assert 1 <= result.questions <= 3
+    assert result.action == task.expected.action

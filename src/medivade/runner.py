@@ -8,6 +8,7 @@ other failure, such as an exhausted budget, stops the batch loudly.
 
 from typing import Protocol
 
+from medivade.baselines.rules import Slots
 from medivade.case import CaseInput
 from medivade.groundtruth import Task
 from medivade.groundtruth.simulator import ask, judge
@@ -60,3 +61,25 @@ def run_task(
     start = Start(row=arm.row, task_id=case.task_id, run=run, engine=engine)
     end = End(stop=stop, outcome=toolbox.outcome, questions=toolbox.questions)
     return [start, *session.events, end]
+
+
+def _lira(kurus: int | None) -> str | None:
+    if kurus is None:
+        return None
+    whole, rest = divmod(kurus, 100)
+    return f"{whole}.{rest:02d}" if rest else str(whole)
+
+
+def gold_slots(task: Task) -> Slots:
+    """The true slots, for R-gold: R's policy with nothing left to read or ask."""
+    p = task.truth.preferences
+    return Slots(
+        template_ids=task.truth.template_ids,
+        health_flags=task.truth.health_flags,
+        choices=task.truth.choices,
+        monthly_budget_tl=_lira(p.monthly_budget_kurus),
+        down_budget_tl=_lira(p.down_budget_kurus),
+        avoid_product=p.avoid_product,
+        finish_by_day=p.finish_by_day,
+        due_day_of_month=task.truth.due_day_of_month,
+    )

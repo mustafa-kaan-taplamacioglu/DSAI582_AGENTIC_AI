@@ -2,10 +2,13 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
+- **The evaluation is frozen:** `prereg.md`, approved by Kaan on 2026-10-19, at the commit
+  tagged `eval-v1` (`8ee93e2`). The test budget is $18 (`budget.test.toml`, ledger
+  `runs/spend/test-v1.jsonl`). Test runs wait for Kaan's "start".
 - **Medivade v2, rubric-first since 2026-10-18.** `intent/` (A2), `spec/` v2 and `plan/` v2 are
   the source of truth. W1 = 2026-10-19; W10 ends 2026-12-27. Work is weeks ahead of the plan.
 - **All eight rows of spec §2.7 run, the replay viewer works, and the task set has two new hard
-  kinds** (last commit `eb83ddb`; 492 tests, mypy strict and ruff green). Nothing is
+  kinds** (492 tests, mypy strict and ruff green). Nothing is
   half-done.
 - **Tasks (2026-10-19):**
   - **Test:** 40 easy, 70 medium, 90 hard. The six hard kinds are conflict, decline, red flag,
@@ -13,23 +16,25 @@ _Where this project stands. CLAUDE.md holds how it works._
   - **Dev:** 22 tasks.
   - **Pilot:** 20 tasks.
   - **The kinds** are defined in `plan/difficulty-pilot.md` and spec §2.6.
-- **Dev results** (20 dev tasks, Haiku 5.5, 2026-10-18). The four P rows ran on the latest
-  code, with step records:
+- **Dev results at the frozen code** (22 tasks, single runs, 2026-10-19; the `dev-*` runs
+  committed in `2424148`):
 
-  | Row | Success | Faithful | Dev cost | Run |
-  |---|---|---|---|---|
-  | P | 19/20 | 19/19 | $0.072 | `dev-p-6` (`dev-p-5`: 20/20) |
-  | P − plan | 20/20 | 20/20 | $0.073 | `dev-pplan-3` |
-  | P − feedback | 16/20 | 20/20 | $0.061 | `dev-pfeedback-3` |
-  | P − solver | 10/20 | 19/19 | $0.151 | `dev-psolver-2` |
-  | S | 19/20 | 16/20 | $0.099 | `dev-s-2` |
-  | NoTools | 7/20 | 1/20 | $0.079 | `dev-notools-1` |
-  | R | 18/20 | 20/20 | $0 | `dev-r-2` |
-  | R-gold | 20/20 | 20/20 | $0 | `dev-r-gold-2` |
+  | Row | Success | Run |
+  |---|---|---|
+  | P − plan | 21/22 | `dev-pplan-4` |
+  | R-gold | 21/22 | `dev-r-gold-3` |
+  | S | 20/22 | `dev-s-3` |
+  | P | 19/22 | `dev-p-7` |
+  | R | 18/22 | `dev-r-3` |
+  | P − feedback | 15/22 | `dev-pfeedback-4` |
+  | P − solver | 10/22 | `dev-psolver-3` |
+  | NoTools | 6/22 | `dev-notools-2` |
 
-  NoTools' faithfulness is low by construction: its numbers come from no tool. P lost dev-011
-  in `dev-p-6` to Intake writing a preference into `choices` twice: run-to-run variance.
-- **Spend:** $2.27 of the $15 dev budget (`runs/spend/dev-w3-w5.jsonl`).
+- **P's three dev misses are known failure modes, left untuned** (equal tuning was spent):
+  - Intake writes an unknown choice twice and gives up (dev-007);
+  - the Planner uses its 8 turns without a report (dev-020);
+  - the Planner never adds an in-house refusal the patient repeats (dev-021).
+- **Spend:** $2.93 of the $15 dev budget (`runs/spend/dev-w3-w5.jsonl`). Test: $0 of $18.
 - **Difficulty pilot (20 tasks), with equal tuning (one action-label step each):**
   - **P:** 20/20 (`pilot-p-2`).
   - **S:** 15/20 (`pilot-s-2`; compound 8, negotiation 7).
@@ -46,18 +51,19 @@ _Where this project stands. CLAUDE.md holds how it works._
     flagged (only the titles reached the session);
   - a look at the replay viewer (`uv run medivade app`): the look is his to judge;
 
-## Next (W5)
-- [ ] **Rerun S on dev:** its prompt changed in `27169fb`, so `dev-s-2` no longer matches it
-  (22 tasks, about $0.10).
-- [ ] **Before any test run:** `prereg.md`, the git tag `eval-v1`, and Kaan's approval of the
-  test budget. `medivade run --split test` refuses without the first two.
-  - The prereg states that the pilot's keep rule was amended after the results.
-  - Dev results for the two new dev tasks (`dev-020`, `dev-021`) do not exist yet for any row.
-- [ ] **AS-7, second half:** live mode (run a case from the viewer) and the human review queue
-  for escalations; a toggle lets a human answer the patient's questions.
-- [ ] **Optional (spec says "may"):** re-planning after feedback. It needs continuation graphs
-  that do not start from intake. A treatment choice revealed late would need it, and that is
-  why negotiation keeps choices out.
+## Next (W6)
+- [ ] **Test runs, on Kaan's "start":**
+  1. run 0 of all eight rows;
+  2. runs 1–2 of P and S;
+  3. the health-blind check (prereg.md).
+
+  Each uses `--split test --budget budget.test.toml`.
+- [ ] **Analysis code, written and tested on dev and pilot before reading test results:**
+  - Wilson intervals, Newcombe paired intervals, exact McNemar and Holm (EV-6);
+  - the error-stage rule (EV-7, stages fixed in prereg.md);
+  - the health-blind case builder (EV-8).
+- [ ] **AS-7, second half:** live mode and the human review queue.
+- [ ] **Paper §III–V draft** (plan v2, W5).
 
 ## Open questions
 - **For the instructor (Kaan asks):** the demo date; the IEEE page limit; is a self-built
@@ -85,6 +91,21 @@ _Where this project stands. CLAUDE.md holds how it works._
 ---
 
 ## Log
+
+### 2026-10-19 — Pre-registration and the `eval-v1` freeze
+**Did**
+- **A final dev sweep** of all eight rows on the 22 dev tasks at the frozen code
+  (`2424148`).
+- **The test cost estimate:** $11.86 from per-task, per-difficulty costs on dev and the
+  pilot; $18 approved with about 50% margin.
+- **`prereg.md`, approved:**
+  - the frozen code, model and task hash;
+  - P and S run 3 times;
+  - the primary test: exact McNemar of P against S on run 0, plus a Holm family of 7;
+  - Wilson and Newcombe intervals;
+  - the error stages and the health-blind check;
+  - disclosure of the tuning on dev and the pilot, and of the amended pilot rule.
+- **Tagged `eval-v1`.**
 
 ### 2026-10-19 — Difficulty pilot: compound and negotiation kept
 **Did**

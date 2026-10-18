@@ -1,9 +1,9 @@
 """Ground truth: generated tasks and the oracle. Arms never import this package (DAT-5)."""
 
+from medivade.case import CaseInput
 from medivade.groundtruth.oracle import SETTINGS, OracleError, oracle
 from medivade.groundtruth.task import (
     PREFERENCE_NAMES,
-    CaseInput,
     Difficulty,
     Expected,
     Kind,

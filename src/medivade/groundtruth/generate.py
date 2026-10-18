@@ -30,6 +30,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from medivade.case import CaseInput
 from medivade.catalog import HealthFlag, Template, build_bundle, quote
 from medivade.credit import assess
 from medivade.domain import CarePathway, FinancingOption, Pathway, ProductType
@@ -39,7 +40,6 @@ from medivade.finance import format_tl
 from medivade.groundtruth.oracle import SETTINGS, oracle
 from medivade.groundtruth.task import (
     PREFERENCE_NAMES,
-    CaseInput,
     Difficulty,
     Kind,
     Phrasing,

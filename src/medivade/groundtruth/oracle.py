@@ -8,10 +8,11 @@ lowest-ranked preference in the core is softened and the solver runs again, unti
 exists: that plan is the counter-offer (spec v2 §2.1).
 """
 
+from medivade.case import CaseInput
 from medivade.catalog import Escalation, build_bundle, quote
 from medivade.credit import assess
 from medivade.domain import Pathway
-from medivade.groundtruth.task import CaseInput, Expected, Truth
+from medivade.groundtruth.task import Expected, Truth
 from medivade.products import eligible
 from medivade.solver import PreferenceName, Preferences, Solution, SolverSettings, solve
 from medivade.world import World

@@ -10,9 +10,9 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
+from medivade.case import CaseInput
 from medivade.catalog import HealthFlag, Vertical
 from medivade.domain.base import Frozen
-from medivade.domain.credit import FinancialProfile
 from medivade.outcome import Action
 from medivade.patient import Slot
 from medivade.solver import PreferenceName, Preferences, Solution
@@ -31,16 +31,6 @@ PREFERENCE_NAMES: tuple[PreferenceName, ...] = (
     "avoid_product",
     "finish_by_day",
 )
-
-
-class CaseInput(Frozen):
-    task_id: str
-    request_tr: str
-    health_note_tr: str
-    """Health information in the patient's words; empty when there is none. Only the Clinical
-    agent reads it."""
-    is_adult: bool
-    profile: FinancialProfile
 
 
 class Truth(Frozen):

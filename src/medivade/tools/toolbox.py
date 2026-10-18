@@ -47,6 +47,9 @@ MAX_QUESTIONS = 3
 SEARCH_LIMIT = 3
 SEARCH_FLOOR = 60
 """rapidfuzz partial-ratio score below which a template is not listed."""
+MAX_PROPOSED_MONTHS = 120
+"""A proposal's longest term: past every product's terms, so rules.check still reports a term
+not offered, and short of where the annuity overflows."""
 
 
 class ToolError(Exception):
@@ -140,7 +143,9 @@ class ProposedSegment(Frozen):
     product: ProductType
     phase_ids: tuple[str, ...] = Field(min_length=1, description="The phases this part pays.")
     down_payment_tl: Decimal = Field(default=Decimal(0), ge=0)
-    months: int = Field(ge=0, description="0 when the down payment pays these phases in full.")
+    months: int = Field(
+        ge=0, le=MAX_PROPOSED_MONTHS, description="0 when the down payment pays in full."
+    )
 
 
 class ProposeArgs(Frozen):

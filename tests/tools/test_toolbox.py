@@ -13,7 +13,7 @@ from medivade.groundtruth import Task, load_tasks
 from medivade.groundtruth.simulator import ask, judge
 from medivade.llm.types import JsonObject, ToolCall
 from medivade.patient import Answer, Offer, Slot, Verdict
-from medivade.tools.toolbox import CaseFile, Toolbox
+from medivade.tools.toolbox import MAX_PROPOSED_MONTHS, CaseFile, Toolbox
 from medivade.world import load_world
 
 DATA = Path(__file__).resolve().parents[2] / "data"
@@ -326,6 +326,8 @@ def _broken(task: Task, change: str) -> JsonObject:
         first["down_payment_tl"] = "99999999"
     elif change == "no_months":
         first |= {"down_payment_tl": "0", "months": 0}
+    elif change == "endless_months":
+        first |= {"down_payment_tl": "0", "months": MAX_PROPOSED_MONTHS + 1}
     return _call(box, "plan_propose", **proposal)
 
 
@@ -337,6 +339,7 @@ def _broken(task: Task, change: str) -> JsonObject:
         ("not_offered", "NOT_OFFERED"),
         ("down_above_cost", "INVALID_ARGUMENTS"),
         ("no_months", "INVALID_ARGUMENTS"),
+        ("endless_months", "INVALID_ARGUMENTS"),
     ],
 )
 def test_a_bad_proposal_returns_its_typed_error(change: str, code: str) -> None:

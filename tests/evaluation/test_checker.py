@@ -7,10 +7,10 @@ from fractions import Fraction
 from pathlib import Path
 
 import pytest
+from support.outcomes import outcome_of
 
-from medivade.catalog import build_bundle, quote
 from medivade.credit import assess
-from medivade.domain import CarePathway, Pathway, ProductType
+from medivade.domain import Pathway, ProductType
 from medivade.domain.plan import Instalment, Plan, PlanSegment
 from medivade.evaluation.checker import (
     CONSTRAINTS,
@@ -22,8 +22,6 @@ from medivade.evaluation.checker import (
 )
 from medivade.groundtruth import Task, load_tasks
 from medivade.outcome import Outcome
-from medivade.plans import to_plan
-from medivade.products import eligible
 from medivade.world import load_world
 
 DATA = Path(__file__).resolve().parents[2] / "data"
@@ -33,28 +31,7 @@ PLANNED = [t for t in TASKS if t.expected.solution is not None]
 
 
 def oracle_outcome(task: Task) -> Outcome:
-    solution = task.expected.solution
-    assert solution is not None
-    templates = [WORLD.catalog.by_id[t] for t in task.truth.template_ids]
-    care = build_bundle(templates, set(task.truth.health_flags), task.truth.choices)
-    assert isinstance(care, CarePathway)
-    pathway = quote(care, WORLD.catalog.prices).pathway
-    envelope = assess(task.case.is_adult, task.case.profile, WORLD.scorecard, WORLD.rules)
-    plan = to_plan(
-        solution,
-        pathway,
-        eligible(envelope, WORLD.rules, pathway),
-        due_day_of_month=task.truth.due_day_of_month,
-        provenance="oracle",
-    )
-    return Outcome(
-        action=task.expected.action,
-        template_ids=task.truth.template_ids,
-        choices=task.truth.choices,
-        plan=plan,
-        pathway=pathway,
-        explanation_tr="-",
-    )
+    return outcome_of(task, WORLD)
 
 
 def test_every_oracle_plan_passes_and_both_arithmetics_agree_on_cost() -> None:

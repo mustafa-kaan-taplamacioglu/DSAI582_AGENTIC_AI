@@ -139,6 +139,57 @@ def _run(args: argparse.Namespace) -> int:
     return 0
 
 
+def _score(args: argparse.Namespace) -> int:
+    from collections import defaultdict
+
+    from medivade.evaluation.scoring import score
+    from medivade.groundtruth import load_tasks
+    from medivade.trace import read_trace
+    from medivade.world import load_world
+
+    data = Path(args.data)
+    world = load_world(data)
+    tasks = {
+        t.case.task_id: t
+        for split in ("dev", "test")
+        for t in load_tasks(data / "tasks" / f"{split}.jsonl")
+    }
+    run_dir = Path(args.run_dir)
+    traces = sorted((run_dir / "traces").glob("*.jsonl"))
+    if not traces:
+        print(f"no traces in {run_dir / 'traces'}", file=sys.stderr)
+        return 1
+    scores = []
+    for path in traces:
+        events = read_trace(path)
+        first = events[0]
+        task_id = getattr(first, "task_id", None)
+        if task_id not in tasks:
+            print(f"{path.name}: unknown task {task_id}", file=sys.stderr)
+            return 1
+        scores.append(score(events, tasks[task_id], world))
+    (run_dir / "scores.jsonl").write_text("".join(s.model_dump_json() + "\n" for s in scores))
+    by_kind: defaultdict[str, list[bool]] = defaultdict(list)
+    for result in scores:
+        by_kind[result.kind].append(result.success)
+        if not result.success:
+            prefs = [k for k, ok in result.preferences.items() if not ok]
+            print(
+                f"{result.task_id} {result.kind:9s} expected {result.expected_action:13s} "
+                f"got {result.action or '-':13s} violations {list(result.violations)} "
+                f"missed {prefs} cost {result.cost_kurus} vs {result.oracle_cost_kurus} "
+                f"conflict_ok {result.conflict_ok} grounded {result.grounded}"
+            )
+    wins = sum(s.success for s in scores)
+    print(f"success {wins}/{len(scores)}")
+    for kind, results in sorted(by_kind.items()):
+        print(f"  {kind:9s} {sum(results)}/{len(results)}")
+    faithful = [s.faithful for s in scores if s.faithful is not None]
+    cost = sum(s.cost_usd for s in scores)
+    print(f"faithful {sum(faithful)}/{len(faithful)}; LLM cost ${cost:.4f}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="medivade", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -184,6 +235,10 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--data", default="data")
     run.add_argument("--out", required=True, help="run directory, e.g. runs/dev-s-1")
     run.set_defaults(handler=_run)
+    scored = commands.add_parser("score", help="score a run directory's traces (EV-5)")
+    scored.add_argument("run_dir")
+    scored.add_argument("--data", default="data")
+    scored.set_defaults(handler=_score)
     return parser
 
 

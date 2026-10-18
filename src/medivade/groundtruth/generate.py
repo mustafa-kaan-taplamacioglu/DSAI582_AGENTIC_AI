@@ -21,6 +21,15 @@ No request states the patient's priorities: a conflict is resolved well only by 
 elli lira"), and some requests carry a sentence with numbers that are not preferences (harder
 tasks, Kaan 2026-10-18).
 
+The pilot split (plan/difficulty-pilot.md, Kaan 2026-10-19) holds 20 hard tasks in seen
+phrasings, one per template of each pilot kind:
+- `compound`: the template's bundle, a health modifier where the vertical has one, a budget
+  conflict, and one preference left out that the plan depends on (with the conflict set
+  aside);
+- `negotiation`: two payment preferences the patient keeps back, so an agent that never asks
+  and offers the cheapest plan it knows of meets exactly two counters before a plan the
+  patient accepts.
+
 Every value comes from a generator seeded by the task ID. The oracle labels each draw, and a
 draw whose label does not match its kind is drawn again, up to a limit.
 """
@@ -45,6 +54,7 @@ from medivade.groundtruth.amounts import amount_tr
 from medivade.groundtruth.oracle import SETTINGS, oracle
 from medivade.groundtruth.task import (
     PREFERENCE_NAMES,
+    REACTIVE,
     Difficulty,
     Kind,
     Phrasing,
@@ -58,7 +68,7 @@ from medivade.products import eligible
 from medivade.solver import PreferenceName, Preferences, Solution, solve
 from medivade.world import World
 
-SIZES: dict[Split, int] = {"dev": 20, "test": 200}
+SIZES: dict[Split, int] = {"dev": 20, "test": 200, "pilot": 20}
 DIFFICULTIES: tuple[Difficulty, ...] = ("easy", "medium", "hard")
 HARD_KINDS: tuple[Kind, ...] = ("conflict", "decline", "red_flag", "bundle")
 ACTION_OF: dict[Kind, Action] = {
@@ -69,7 +79,10 @@ ACTION_OF: dict[Kind, Action] = {
     "decline": "decline",
     "red_flag": "escalate",
     "bundle": "offer",
+    "compound": "counter_offer",
+    "negotiation": "offer",
 }
+PILOT_KINDS: tuple[Kind, ...] = ("compound", "negotiation")
 MAX_DRAWS = 200
 type Conflict = Literal["budget", "deadline", "avoid"]
 DISTRACTOR_SHARE = 0.6
@@ -114,6 +127,9 @@ def cells(
         t = i % len(templates)
         template = templates[t]
         phrasing: Phrasing = "seen"
+        if split == "pilot":
+            found.append((template, "hard", PILOT_KINDS[i // len(templates)], phrasing))
+            continue
         if split == "dev":
             difficulty = DIFFICULTIES[i % 3]
             kind = HARD_KINDS[(i // 3) % 4]
@@ -227,6 +243,45 @@ def _binding(
     return p.avoid_product in {s.product for s in without.segments if s.principal_kurus > 0}
 
 
+def _breaks(plan: Solution, name: Slot, preferences: Preferences) -> bool:
+    """Whether a plan goes past one payment preference."""
+    if name == "monthly_budget_kurus":
+        limit = preferences.monthly_budget_kurus
+        return limit is not None and plan.approx_peak_monthly_kurus > limit
+    if name == "down_budget_kurus":
+        limit = preferences.down_budget_kurus
+        return limit is not None and sum(s.down_payment_kurus for s in plan.segments) > limit
+    avoided = preferences.avoid_product
+    return any(
+        s.product is avoided and s.principal_kurus + s.down_payment_kurus > 0 for s in plan.segments
+    )
+
+
+def _counters(
+    truth: Truth,
+    reactive: tuple[Slot, ...],
+    pathway: Pathway,
+    options: tuple[FinancingOption, ...],
+    envelope: CreditEnvelope,
+) -> int:
+    """How many counters meet an agent that never asks and offers the cheapest plan for what it
+    knows; each counter names the most important preference the offer breaks. -1 when no plan
+    fits what is known."""
+    hidden = list(reactive)
+    known = truth.preferences.model_copy(update=dict.fromkeys(hidden))
+    count = 0
+    while True:
+        plan = _solve(pathway, options, envelope, known)
+        if plan is None:
+            return -1
+        broken = [s for s in truth.ranking if s in hidden and _breaks(plan, s, truth.preferences)]
+        if not broken:
+            return count
+        count += 1
+        hidden.remove(broken[0])
+        known = known.model_copy(update={broken[0]: getattr(truth.preferences, broken[0])})
+
+
 def _draw(
     rng: random.Random,
     templates: Sequence[Template],
@@ -244,6 +299,11 @@ def _draw(
         flags.append(rng.choice(template.red_flags))
         if template.modifiers and rng.random() < 0.5:
             flags.append(rng.choice(sorted(template.modifiers)))
+    if kind == "compound":
+        reds = {flag for t in templates for flag in t.red_flags}
+        modifiers = sorted({flag for t in templates for flag in t.modifiers} - reds)
+        if modifiers:
+            flags.append(rng.choice(modifiers))
     offered: dict[str, list[str]] = {}
     for t in templates:
         for name, choice in t.choices.items():
@@ -262,7 +322,8 @@ def _draw(
     options = eligible(envelope, world.rules, pathway)
     down = 0 if rng.random() < 0.3 else _up(rng.uniform(0.05, 0.3) * total, 50_000)
     payers = [o.product for o in options if o.product is not ProductType.ZERO_PCT]
-    avoid = rng.choice(payers) if len(payers) >= 2 and rng.random() < 0.35 else None
+    share = 0.7 if kind == "negotiation" else 0.35
+    avoid = rng.choice(payers) if len(payers) >= 2 and rng.random() < share else None
     end = earliest_end(pathway)
     finish = _up(end + rng.randint(15, 120), 30) if rng.random() < 0.35 else None
     if conflict == "deadline":
@@ -309,14 +370,46 @@ def _draw(
     slots: list[Slot] = [*present, "due_day_of_month"]
     if choices:
         slots.append("choice")
+    reactive: tuple[Slot, ...] = ()
     if kind == "ask":
         askable = [s for s in slots if _binding(s, truth, pathway, options, envelope, templates)]
         if len(askable) < 2:
             return None
         for slot in rng.sample(askable, 2):
             slots.remove(slot)
+    if kind == "compound":
+        # The budget conflicts by design; what binds is judged with it set aside.
+        loose = truth.model_copy(
+            update={"preferences": preferences.model_copy(update={"monthly_budget_kurus": None})}
+        )
+        askable = [
+            s
+            for s in slots
+            if s not in ("monthly_budget_kurus", "due_day_of_month")
+            and _binding(s, loose, pathway, options, envelope, templates)
+        ]
+        if askable:
+            slots.remove(rng.choice(askable))
+    if kind == "negotiation":
+        binding = [
+            s
+            for s in REACTIVE
+            if s in slots and _binding(s, truth, pathway, options, envelope, templates)
+        ]
+        pairs = [
+            (a, b)
+            for i, a in enumerate(binding)
+            for b in binding[i + 1 :]
+            if _counters(truth, (a, b), pathway, options, envelope) == 2
+        ]
+        if not pairs:
+            return None
+        reactive = rng.choice(pairs)
+        for slot in reactive:
+            slots.remove(slot)
     rng.shuffle(slots)
-    return truth.model_copy(update={"stated": tuple(slots)}), is_adult, profile, tuple(slots)
+    kept = truth.model_copy(update={"stated": tuple(slots), "reactive": reactive})
+    return Truth.model_validate(kept.model_dump()), is_adult, profile, tuple(slots)
 
 
 def _sentence(
@@ -415,8 +508,10 @@ def generate(split: Split, world: World, phrases: Phrases) -> list[Task]:
         if kind == "conflict":
             conflict = _conflict(template, conflicts[template.id])
             conflicts[template.id] += 1
+        if kind == "compound":
+            conflict = "budget"
         bundle = [template]
-        if kind == "bundle":
+        if kind in ("bundle", "compound"):
             bundle += [
                 t
                 for t in world.catalog.templates

@@ -18,11 +18,26 @@ from medivade.patient import Slot
 from medivade.solver import PreferenceName, Preferences, Solution
 
 type Difficulty = Literal["easy", "medium", "hard"]
-type Split = Literal["dev", "test"]
+type Split = Literal["dev", "test", "pilot"]
 type Phrasing = Literal["seen", "unseen"]
-type Kind = Literal["plain", "ask", "modifier", "conflict", "decline", "red_flag", "bundle"]
+type Kind = Literal[
+    "plain",
+    "ask",
+    "modifier",
+    "conflict",
+    "decline",
+    "red_flag",
+    "bundle",
+    "compound",
+    "negotiation",
+]
 """How a task is hard: plain (easy); a question needed or a health modifier (medium); a
-conflict, a credit decline, a red flag or a bundle of two treatments (hard)."""
+conflict, a credit decline, a red flag or a bundle of two treatments (hard). The difficulty
+pilot (plan/difficulty-pilot.md) adds two hard kinds: compound (a bundle, a modifier, a budget
+conflict and a preference left out, in one request) and negotiation (two payment preferences
+the patient reveals only in counters)."""
+REACTIVE: tuple[Slot, ...] = ("monthly_budget_kurus", "down_budget_kurus", "avoid_product")
+"""The preferences a negotiating patient may keep back: payment terms only."""
 
 
 PREFERENCE_NAMES: tuple[PreferenceName, ...] = (
@@ -46,6 +61,9 @@ class Truth(Frozen):
     due_day_of_month: int = Field(ge=1, le=28)
     stated: tuple[Slot, ...]
     """Slots the request states; the rest are known only if the patient is asked."""
+    reactive: tuple[Slot, ...] = Field(default=(), exclude_if=lambda slots: not slots)
+    """Preferences the patient will not state when asked, only when an offer breaks one
+    (negotiation). Left out of a stored task when empty, so older lines read unchanged."""
 
     @model_validator(mode="after")
     def _ranking_covers_the_preferences(self) -> "Truth":
@@ -54,6 +72,9 @@ class Truth(Frozen):
         present = [n for n in PREFERENCE_NAMES if getattr(self.preferences, n) is not None]
         if sorted(self.ranking) != sorted(present):
             raise ValueError(f"ranking {self.ranking} must list each set preference {present} once")
+        for slot in self.reactive:
+            if slot not in REACTIVE or slot not in present or slot in self.stated:
+                raise ValueError(f"{slot} cannot be reactive: a set, unstated payment preference")
         return self
 
 

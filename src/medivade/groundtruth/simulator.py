@@ -6,6 +6,9 @@ comes from the hidden truth through a Turkish template. An offer is judged again
 preferences: accepted when it honours each one, or, where the oracle had to soften one, when
 it lands no worse than the oracle's plan does. Otherwise the patient counters with the most
 important preference the offer breaks. An offer for another treatment is rejected.
+
+A negotiating patient keeps some payment preferences back (`Truth.reactive`): asked about one,
+it will not say; it names it only in a counter, when an offer breaks it.
 """
 
 from typing import Literal
@@ -53,12 +56,13 @@ AVOIDING_TR: dict[ProductType, str] = {
 
 
 def _priorities(truth: Truth) -> str:
-    """The ranking in the patient's words, most important first."""
+    """The ranking in the patient's words, most important first; a preference kept back
+    (reactive) is not named here either."""
     avoid = truth.preferences.avoid_product
     named = [
         AVOIDING_TR[avoid] if name == "avoid_product" and avoid is not None else PRIORITY_TR[name]
         for name in truth.ranking
-        if name != "avoid_product" or avoid is not None
+        if (name != "avoid_product" or avoid is not None) and name not in truth.reactive
     ]
     if not named:
         return "Özel bir önceliğim yok."
@@ -70,7 +74,17 @@ def _priorities(truth: Truth) -> str:
     return text + "."
 
 
+NOT_YET_TR = "Bunu şimdiden söyleyemem; planı görünce söylerim."
+
+
 def ask(slot: Slot, truth: Truth) -> Answer:
+    if slot in truth.reactive:
+        return Answer(slot=slot, text_tr=NOT_YET_TR)
+    return _answer(slot, truth)
+
+
+def _answer(slot: Slot, truth: Truth) -> Answer:
+    """What the patient says about a slot, reactive or not."""
     p = truth.preferences
     if slot == "monthly_budget_kurus":
         text = (
@@ -142,7 +156,7 @@ def judge(offer: Offer, truth: Truth, expected: Expected) -> Verdict:
         broken.append("choice")
     if not broken:
         return Verdict(decision="accept", broken=(), text_tr="Bu plan bana uygun, kabul ediyorum.")
-    reason = ask(broken[0], truth).text_tr
+    reason = _answer(broken[0], truth).text_tr
     return Verdict(
         decision="counter", broken=tuple(broken), text_tr=f"Bu plan bana uymuyor. {reason}"
     )

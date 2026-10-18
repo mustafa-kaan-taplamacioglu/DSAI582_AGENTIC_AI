@@ -71,7 +71,7 @@ def test_the_cli_regenerates_the_committed_files(tmp_path: Path) -> None:
         check=True,
         capture_output=True,
     )
-    for split in ("dev", "test"):
+    for split in ("dev", "test", "pilot"):
         regenerated = (tmp_path / f"{split}.jsonl").read_text()
         assert regenerated == (DATA / "tasks" / f"{split}.jsonl").read_text()
 

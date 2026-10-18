@@ -43,3 +43,17 @@ def test_hidden_preferences_are_never_relaxed() -> None:
     relaxed = Preferences(monthly_budget_kurus=500_000, relaxed=("monthly_budget_kurus",))
     with pytest.raises(ValidationError):
         _truth(relaxed, ("monthly_budget_kurus",))
+
+
+def test_a_reactive_preference_is_an_unstated_payment_preference() -> None:
+    truth = _truth(PREFERENCES, ("down_budget_kurus", "monthly_budget_kurus"))
+    fields = truth.model_dump()
+    Truth.model_validate(fields | {"reactive": ("down_budget_kurus",)})
+    for bad in (
+        {"reactive": ("down_budget_kurus",), "stated": ("down_budget_kurus",)},
+        {"reactive": ("avoid_product",)},
+        {"reactive": ("due_day_of_month",)},
+    ):
+        with pytest.raises(ValidationError):
+            Truth.model_validate(fields | bad)
+    assert "reactive" not in truth.model_dump_json()

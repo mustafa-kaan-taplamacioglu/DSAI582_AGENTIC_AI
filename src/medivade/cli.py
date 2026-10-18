@@ -70,7 +70,7 @@ def _tasks_generate(args: argparse.Namespace) -> int:
     phrases = load_phrases(data / "tasks" / "phrases.toml")
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    for split in ("dev", "test"):
+    for split in ("dev", "test", "pilot"):
         tasks = generate(split, world, phrases)
         (out / f"{split}.jsonl").write_text("".join(t.model_dump_json() + "\n" for t in tasks))
         actions = Counter(t.expected.action for t in tasks)
@@ -282,14 +282,19 @@ def build_parser() -> argparse.ArgumentParser:
     tasks = commands.add_parser("tasks", help="generated evaluation tasks (EV-1)")
     tasks_commands = tasks.add_subparsers(dest="tasks_command", required=True)
     generate = tasks_commands.add_parser(
-        "generate", help="write dev.jsonl and test.jsonl, labelled by the oracle"
+        "generate", help="write dev.jsonl, test.jsonl and pilot.jsonl, labelled by the oracle"
     )
     generate.add_argument("--data", default="data")
     generate.add_argument("--out", default="data/tasks")
     generate.set_defaults(handler=_tasks_generate)
     run = commands.add_parser("run", help="run one row on dev or test tasks (EV-4)")
     run.add_argument("--row", required=True, choices=ROWS)
-    run.add_argument("--split", required=True, choices=["dev", "test"])
+    run.add_argument(
+        "--split",
+        required=True,
+        choices=["dev", "test", "pilot"],
+        help="pilot: the difficulty pilot's 20 tasks (plan/difficulty-pilot.md), tuned on like dev",
+    )
     run.add_argument("--task", action="append", help="a task ID; repeat for more")
     run.add_argument("--limit", type=int, default=0, help="run only the first N tasks")
     run.add_argument("--run", type=int, default=0, help="repeat index (P and S run 3 times)")

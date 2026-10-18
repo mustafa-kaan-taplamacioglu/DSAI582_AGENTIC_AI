@@ -19,7 +19,7 @@ from medivade.domain import ProductType
 from medivade.domain.base import Frozen
 from medivade.llm.types import JsonObject, ToolCall
 from medivade.patient import Slot
-from medivade.session import Session
+from medivade.session import ArmGaveUp, Session
 from medivade.solver import PreferenceName
 from medivade.stats.tr_smoke import tr_lower
 from medivade.tools.toolbox import STANDARD
@@ -154,6 +154,9 @@ class RuleAgent:
         content = json.loads(result.content)
         if not isinstance(content, dict):
             raise TypeError(f"{name} returned {content!r}")
+        if result.is_error:
+            # R has no move for a refused call: the case is its failure, not the batch's.
+            raise ArmGaveUp(f"{name}: {content.get('error')}: {content.get('message')}")
         return content
 
     def _slots(self, case: CaseInput, session: Session) -> Slots:

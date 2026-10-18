@@ -13,6 +13,7 @@ from medivade.domain import ProductType
 from medivade.evaluation.scoring import score
 from medivade.groundtruth import load_tasks
 from medivade.runner import gold_slots, run_task
+from medivade.trace import End
 from medivade.world import load_world
 
 DATA = Path(__file__).resolve().parents[2] / "data"
@@ -74,3 +75,14 @@ def test_r_reads_and_asks_for_what_is_missing() -> None:
     result = score(events, task, WORLD)
     assert 1 <= result.questions <= 3
     assert result.action == task.expected.action
+
+
+def test_a_tool_error_r_cannot_handle_ends_its_run_as_gave_up() -> None:
+    """As on test-009: R's lexicon read a rhythm and a technique into a medicine request, and
+    pathway_build refused the choices; the run must end as R's failure, not stop the batch."""
+    task = next(t for t in DEV if t.truth.template_ids[0].startswith("medicines"))
+    request = f"{task.case.request_tr} Haftalık gelebilirim, DHI yöntemini istiyorum."
+    odd = task.model_copy(update={"case": task.case.model_copy(update={"request_tr": request})})
+    end = run_task(RuleAgent(), odd, WORLD, None)[-1]
+    assert isinstance(end, End) and end.stop == "gave_up"
+    assert "pathway_build" in end.note and "INVALID_ARGUMENTS" in end.note

@@ -2,7 +2,8 @@
 
 The agent reads the whole case, health note included, and works only through the tools until it
 calls `submit`. It has the same tools, caps and tuning budget as P; the contrast with P measures
-the architecture.
+the architecture. Like P's action label (`eea2a70`), its rule for offer against counter-offer was
+tuned once on the difficulty pilot, where it submitted negotiated offers as counter-offers.
 """
 
 from medivade.case import CaseInput
@@ -35,7 +36,10 @@ Work like this:
 7. Check the plan with rules_check, then offer it with patient_ask (offer_plan_id). If the
    patient counters, revise and offer again.
 8. Submit: "offer" for a plan that keeps every preference, "counter_offer" (with the conflict)
-   for a plan that softens one, "decline" or "escalate". The explanation is in Turkish, plain
+   for a plan that softens one, "decline" or "escalate". Judge offer or counter-offer on the
+   final plan against everything the patient wants as you know it at the end: a plan the
+   patient accepted after counters, keeping every preference they stated, is an "offer".
+   The explanation is in Turkish, plain
    and factual: quote amounts exactly as the tools give them; no advertising words; for a
    decline give the reasons and say the patient may object to the decision (KVKK Art. 11).
 """

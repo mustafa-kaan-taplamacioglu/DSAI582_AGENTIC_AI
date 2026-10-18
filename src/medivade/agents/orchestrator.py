@@ -7,12 +7,11 @@ the error, and a second invalid graph ends the run (spec v2 §2.3).
 
 import json
 
-from pydantic import Field, ValidationError
+from pydantic import Field, JsonValue, ValidationError
 
 from medivade.agents.graph import TaskGraph
 from medivade.agents.system import AgentGaveUp, CaseRun, run_agent
 from medivade.domain.base import Frozen
-from medivade.llm.types import JsonObject
 
 ORCHESTRATOR = """\
 You are the Orchestrator of a Turkish clinic's payment planner. Plan the work for this case as
@@ -33,8 +32,40 @@ Conditions: credit_eligible, red_flag, slots_missing, violations, infeasible, re
 Keep the graph as small as the case allows, and say in `reason` why it fits this case."""
 
 
+STEP_TYPES: list[JsonValue] = [
+    "intake",
+    "ask",
+    "clinical",
+    "credit",
+    "plan",
+    "comply",
+    "explain",
+    "escalate",
+    "decline",
+]
+CONDITIONS: list[JsonValue] = [
+    "credit_eligible",
+    "red_flag",
+    "slots_missing",
+    "violations",
+    "infeasible",
+    "rejected",
+]
+
+
+class StepDraft(Frozen):
+    """A step as the model writes it. The allowed values show in the schema; they are checked
+    by TaskGraph afterwards, so a wrong value costs the one retry (AS-1)."""
+
+    id: str
+    type: str = Field(json_schema_extra={"enum": STEP_TYPES})
+    after: list[str] = Field(default_factory=list)
+    when: str | None = Field(default=None, json_schema_extra={"enum": [*CONDITIONS, None]})
+    unless: str | None = Field(default=None, json_schema_extra={"enum": [*CONDITIONS, None]})
+
+
 class GraphDraft(Frozen):
-    steps: list[JsonObject] = Field(description="Steps: id, type, after, when, unless.")
+    steps: list[StepDraft]
     reason: str = ""
 
 

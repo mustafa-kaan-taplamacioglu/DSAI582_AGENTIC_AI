@@ -8,6 +8,7 @@ from support.agents import (
     WORLD,
     RoleScript,
     Turn,
+    _clinical,
     _explain,
     _intake,
     _session,
@@ -114,3 +115,61 @@ def test_a_pathway_the_code_cannot_build_ends_the_run_with_the_reason() -> None:
     )
     end = run_task(MultiAgent(row="P", graph=orchestrate), task, WORLD, llm)[-1]
     assert isinstance(end, End) and end.stop == "gave_up" and "pathway_build" in end.note
+
+
+def test_the_emit_graph_schema_lists_the_step_types_and_conditions() -> None:
+    from medivade.agents.orchestrator import GraphDraft
+
+    schema = json.dumps(GraphDraft.model_json_schema())
+    for word in ("intake", "clinical", "escalate", "credit_eligible", "slots_missing"):
+        assert word in schema
+
+
+BARE: JsonObject = {
+    "steps": [
+        {"id": "intake", "type": "intake"},
+        {"id": "plan", "type": "plan", "after": ["intake"]},
+        {"id": "comply", "type": "comply", "after": ["plan"]},
+        {"id": "explain", "type": "explain", "after": ["comply"]},
+    ]
+}
+
+
+def test_a_graph_without_credit_or_decline_still_declines_a_declined_applicant() -> None:
+    task = next(t for t in DEV if t.kind == "decline" and not t.case.health_note_tr)
+    llm = RoleScript(
+        {
+            ORCHESTRATOR: _emit(BARE),
+            INTAKE: _intake(task),
+            CLINICAL: [],
+            PLANNER: [],
+            EXPLAINER: _explain(
+                "Başvurunuz onaylanamadı; KVKK madde 11 uyarınca itiraz edebilirsiniz."
+            ),
+        }
+    )
+    session = _session(task, llm)
+    MultiAgent(row="P", graph=orchestrate).run(task.case, session)
+    outcome = session.toolbox.outcome
+    assert outcome is not None and outcome.action == "decline"
+    assert outcome.reason_codes == task.expected.reason_codes
+    assert "plan_solve" not in _tools(session)
+
+
+def test_a_health_note_is_always_read_by_clinical_so_a_red_flag_escalates() -> None:
+    task = _task("red_flag")
+    assert task.case.health_note_tr
+    llm = RoleScript(
+        {
+            ORCHESTRATOR: _emit(BARE),
+            INTAKE: _intake(task),
+            CLINICAL: _clinical(task),
+            PLANNER: [],
+            EXPLAINER: _explain("Bir hekim değerlendirecektir."),
+        }
+    )
+    session = _session(task, llm)
+    MultiAgent(row="P", graph=orchestrate).run(task.case, session)
+    outcome = session.toolbox.outcome
+    assert outcome is not None and outcome.action == "escalate"
+    assert any(r.system.startswith(CLINICAL[:40]) for r in llm.requests)

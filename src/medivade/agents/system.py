@@ -299,9 +299,22 @@ class CaseRun:
         self.memory.write("credit", "envelope", self.tool("credit_assess"))
 
     def plan(self) -> None:
-        self.rounds += 1
+        """Guards first, whatever the graph says: a health note is read by Clinical, credit is
+        assessed, and a red flag or a decline ends the case before any plan."""
         if self._field("pathway") is None and self._field("escalation") is None:
-            self.build_without_clinical()
+            if self.case.health_note_tr:
+                self.clinical()
+            else:
+                self.build_without_clinical()
+        if self._field("envelope") is None:
+            self.credit()
+        if self.holds("red_flag"):
+            self.action = "escalate"
+            return
+        if not self.holds("credit_eligible"):
+            self.action = "decline"
+            return
+        self.rounds += 1
         report = run_agent(
             self.session,
             system=PLANNER,

@@ -152,8 +152,19 @@ A kind is kept for the test set if S succeeds on 4–8 of its 10 pilot tasks.
 - Test is now 40 easy, 70 medium and 90 hard (15 of each of six kinds). Dev gains `dev-020`
   (compound) and `dev-021` (negotiation). Spec §2.6 and EV-1 are amended (`8181f7f`).
 
-**Open:**
-- P was fixed after seeing the pilot. S's main pilot failure, labelling negotiated offers as
-  counter-offers, is a prompt-level behaviour that has not been tuned.
-- EV-4 asks for an equal tuning budget, so whether S gets one equivalent clarification
-  before prereg is Kaan's call.
+**Equal tuning (Kaan, 2026-10-19):** P's action label was fixed after the pilot, so S got one
+equivalent step. In `27169fb`, one prompt line says offer or counter-offer follows the final
+plan against everything known at the end. The rerun is `runs/pilot-s-2`:
+
+| Row | compound | negotiation | All |
+|---|---|---|---|
+| S, tuned | 8/10 | 7/10 | 15/20 |
+| P, after `eea2a70` | 10/10 | 10/10 | 20/20 |
+
+S's five remaining misses:
+- three submitted a plan the patient had just countered, instead of revising it (pilot-003,
+  pilot-007, pilot-011);
+- two still labelled an accepted plan that keeps every preference as a counter-offer
+  (pilot-014, pilot-015).
+
+Under the pre-set rule, tuned S's 7/10 on negotiation would now keep that kind too.

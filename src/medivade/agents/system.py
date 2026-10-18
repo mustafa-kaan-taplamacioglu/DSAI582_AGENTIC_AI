@@ -410,7 +410,7 @@ class MultiAgent:
     """P runs the orchestrator's graph; P-plan (the default, `FIXED`) the fixed pipeline."""
 
     def __init__(
-        self, row: str = "P - plan", graph: Callable[[_Run], TaskGraph] | None = None
+        self, row: str = "P-plan", graph: Callable[[_Run], TaskGraph] | None = None
     ) -> None:
         self.row = row
         self._graph = graph or (lambda run: FIXED)

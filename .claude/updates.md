@@ -47,8 +47,8 @@ _Where this project stands. CLAUDE.md holds how it works._
 - **The readings of the new rows (Claude's, 2026-10-18; Kaan may overrule):**
   - **P − feedback** cuts all three signals of spec §2.5, the core included: the Planner gets
     one `plan_solve` answer, and a conflict ends as an escalation. The narrower reading (keep
-    the core → relax step, cut only violations and counters) would differ from P on about 1
-    dev task, not 4.
+    the core → relax step, cut only violations and counters) would lose only the two counter
+    tasks on dev (dev-011, dev-016), not 4; an estimate from the traces, not a run.
   - **P − solver:** the LLM picks phase starts, products, down payments and months. The new
     `plan_propose` tool computes the Regulation schedule; `rules_check` verifies.
   - **NoTools:**

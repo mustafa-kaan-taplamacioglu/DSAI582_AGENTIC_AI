@@ -8,7 +8,9 @@ total cost of credit plus a duration penalty.
 The patient's hidden preferences (monthly budget, down-payment budget, an avoided product, a
 finish date) are assumption literals. When no plan honours them all, the solver returns the
 preferences in conflict (the infeasibility core), which is the second feedback signal of the
-loop (spec v2 §2.5). An empty core means the hard constraints alone fail.
+loop (spec v2 §2.5). An empty core means the hard constraints alone fail. A relaxed preference
+is softened, not dropped: the plan goes past it by as little as possible, then costs as little
+as possible. That plan is the counter-offer (decided by Kaan on 2026-10-18).
 
 The model stays linear because the annuity factor of every (option, term) pair is precomputed:
 the principal of an option is split into one variable per term, and at most one is non-zero.
@@ -23,7 +25,7 @@ from fractions import Fraction
 from typing import Literal
 
 from ortools.sat.python import cp_model
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from medivade.domain import FinancingOption, Pathway, ProductType
 from medivade.domain.base import Frozen
@@ -47,6 +49,16 @@ class Preferences(Frozen):
     avoid_product: ProductType | None = None
     finish_by_day: int | None = Field(default=None, ge=0)
     """The day by which every phase has ended."""
+    relaxed: tuple[PreferenceName, ...] = ()
+    """Softened preferences, in the order they were given up: the least important first. The
+    overshoot of the last one is minimised first, then the one before it, then the cost."""
+
+    @model_validator(mode="after")
+    def _relaxed_are_set_and_distinct(self) -> "Preferences":
+        unset = [name for name in self.relaxed if getattr(self, name) is None]
+        if unset or len(set(self.relaxed)) != len(self.relaxed):
+            raise ValueError(f"relaxed must name set preferences once each: {self.relaxed}")
+        return self
 
 
 class SolverSettings(Frozen):
@@ -210,46 +222,70 @@ def solve(
     model.add(monthly <= max_monthly_kurus * SCALE)
 
     assumptions: dict[PreferenceName, cp_model.IntVar] = {}
+    overshoot: dict[PreferenceName, cp_model.IntVar] = {}
 
-    def assume(name: PreferenceName) -> cp_model.IntVar:
-        assumptions[name] = model.new_bool_var(f"prefer[{name}]")
-        return assumptions[name]
+    def prefer(name: PreferenceName, value: cp_model.LinearExprT, bound: int, most: int) -> None:
+        """value <= bound: an assumption, or, once relaxed, an overshoot to minimise."""
+        if name in preferences.relaxed:
+            overshoot[name] = model.new_int_var(0, most, f"overshoot[{name}]")
+            model.add(overshoot[name] >= value - bound)
+        else:
+            assumptions[name] = model.new_bool_var(f"prefer[{name}]")
+            model.add(value <= bound).only_enforce_if(assumptions[name])
 
     if preferences.monthly_budget_kurus is not None:
         budget = preferences.monthly_budget_kurus * SCALE
-        model.add(monthly <= budget).only_enforce_if(assume("monthly_budget_kurus"))
+        prefer("monthly_budget_kurus", monthly, budget, max_monthly_kurus * SCALE)
     if preferences.down_budget_kurus is not None:
         down_total = cp_model.LinearExpr.sum(downs)
-        model.add(down_total <= preferences.down_budget_kurus).only_enforce_if(
-            assume("down_budget_kurus")
-        )
+        prefer("down_budget_kurus", down_total, preferences.down_budget_kurus, total)
     if preferences.avoid_product is not None:
-        avoid = assume("avoid_product")
-        for (_, j), literal in pays.items():
-            if options[j].product is preferences.avoid_product:
-                model.add_implication(avoid, ~literal)
+        phase_cost = {p.id: p.cost_kurus for p in phases}
+        avoided = [
+            (literal, phase_cost[pid])
+            for (pid, j), literal in pays.items()
+            if options[j].product is preferences.avoid_product
+        ]
+        financed_by_avoided = cp_model.LinearExpr.weighted_sum(
+            [literal for literal, _ in avoided], [cost for _, cost in avoided]
+        )
+        if "avoid_product" in preferences.relaxed:
+            prefer("avoid_product", financed_by_avoided, 0, total)
+        else:
+            assumptions["avoid_product"] = model.new_bool_var("prefer[avoid_product]")
+            for literal, _ in avoided:
+                model.add_implication(assumptions["avoid_product"], ~literal)
     if preferences.finish_by_day is not None:
-        model.add(makespan <= preferences.finish_by_day).only_enforce_if(assume("finish_by_day"))
+        prefer("finish_by_day", makespan, preferences.finish_by_day, horizon + longest)
     model.add_assumptions(assumptions.values())
     interest = cp_model.LinearExpr.weighted_sum(monthly_terms, interest_coefficients)
-    model.minimize(interest + settings.duration_weight_kurus_per_day * SCALE * makespan)
+    credit_cost = interest + settings.duration_weight_kurus_per_day * SCALE * makespan
 
     solver = cp_model.CpSolver()
     solver.parameters.num_workers = 1
     solver.parameters.random_seed = 0
     solver.parameters.max_deterministic_time = settings.max_deterministic_time
-    status = solver.solve(model)
-    if status == cp_model.INFEASIBLE:
-        first_wall_time = solver.wall_time
-        core, spent = _minimal_core(model, solver, assumptions)
-        reason = (
-            f"preferences {list(core)} cannot all hold"
-            if core
-            else "the hard constraints cannot all hold"
-        )
-        return Infeasible(reason=reason, core=core, wall_time_s=first_wall_time + spent)
-    if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-        raise SolverError(f"CP-SAT ended with status {solver.status_name(status)}")
+    stages = [overshoot[name] for name in reversed(preferences.relaxed)]
+    wall_time = deterministic_time = 0.0
+    proven = True
+    for stage, objective in enumerate([*stages, credit_cost]):
+        model.minimize(objective)
+        status = solver.solve(model)
+        wall_time += solver.wall_time
+        deterministic_time += solver.deterministic_time
+        if status == cp_model.INFEASIBLE:
+            core, spent = _minimal_core(model, solver, assumptions)
+            reason = (
+                f"preferences {list(core)} cannot all hold"
+                if core
+                else "the hard constraints cannot all hold"
+            )
+            return Infeasible(reason=reason, core=core, wall_time_s=wall_time + spent)
+        if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            raise SolverError(f"CP-SAT ended with status {solver.status_name(status)}")
+        proven = proven and status == cp_model.OPTIMAL
+        if stage < len(stages):
+            model.add(stages[stage] <= solver.value(stages[stage]))
 
     segments = []
     for j, option in enumerate(options):
@@ -277,11 +313,11 @@ def solve(
             )
         )
     return Solution(
-        status="optimal" if status == cp_model.OPTIMAL else "feasible",
+        status="optimal" if proven else "feasible",
         phase_starts={p.id: solver.value(start[p.id]) for p in phases},
         segments=tuple(segments),
         approx_peak_monthly_kurus=math.ceil(solver.value(monthly) / SCALE),
         objective=round(solver.objective_value),
-        wall_time_s=solver.wall_time,
-        deterministic_time=solver.deterministic_time,
+        wall_time_s=wall_time,
+        deterministic_time=deterministic_time,
     )

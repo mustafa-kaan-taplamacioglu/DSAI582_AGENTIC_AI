@@ -4,52 +4,58 @@ _Where this project stands. CLAUDE.md holds how it works._
 ## Now
 - **Medivade v2, rubric-first since 2026-10-18.** `intent/` (A2), `spec/` v2 and `plan/` v2 are
   the source of truth. W1 = 2026-10-19; W10 ends 2026-12-27. Work is weeks ahead of the plan.
-- **The W1–W4 core is built** (last commit `5086705`; 425 tests, mypy strict and ruff green,
-  working tree clean). Nothing is half-done.
-- **Rows that run:**
-  - **P:** the orchestrator emits a graph per case;
-  - **P-plan:** P's fixed pipeline;
-  - **S:** one ReAct agent;
-  - **R and R-gold:** rule-based, no LLM.
+- **All eight rows of spec §2.7 run** (last commit `73a8a70`; 458 tests, mypy strict and ruff
+  green). Nothing is half-done.
+- **Dev results** (20 dev tasks, Haiku 5.5, 2026-10-18, all under the current code):
 
-  Every row goes through `medivade run`, and `medivade score` judges it with the independent
-  checker.
-- **Dev results** (20 dev tasks, Haiku 5.5, 2026-10-18):
+  | Row | Success | Faithful | Dev cost | Run |
+  |---|---|---|---|---|
+  | P | 20/20 | 20/20 | $0.077 | `dev-p-5` |
+  | P − plan | 20/20 | 20/20 | $0.072 | `dev-pplan-2` |
+  | P − feedback | 16/20 | 20/20 | $0.059 | `dev-pfeedback-2` |
+  | P − solver | 11/20 | 19/19 | $0.164 | `dev-psolver-1` |
+  | S | 19/20 | 16/20 | $0.099 | `dev-s-2` |
+  | NoTools | 7/20 | 1/20 | $0.079 | `dev-notools-1` |
+  | R | 18/20 | 20/20 | $0 | `dev-r-2` |
+  | R-gold | 20/20 | 20/20 | $0 | `dev-r-gold-2` |
 
-  | Row | Success | Faithful | Dev cost |
-  |---|---|---|---|
-  | P | 20/20 | 20/20 | $0.078 |
-  | P-plan | 20/20 | 20/20 | $0.072 |
-  | S | 19/20 | 16/20 | $0.099 |
-  | R | 18/20 | 20/20 | $0 |
-  | R-gold | 20/20 | 20/20 | $0 |
-
-- **Spend:** $0.66 of the $15 dev budget (`runs/spend/dev-w3-w5.jsonl`).
-- **The tasks sit near Haiku's ceiling.** P against S is one task apart on dev, which may be
-  noise. Kaan's call: revisit difficulty at W5 with every row side by side.
+  NoTools' faithfulness is low by construction: its numbers come from no tool.
+- **Spend:** $1.13 of the $15 dev budget (`runs/spend/dev-w3-w5.jsonl`).
+- **The ablations separate; P against S does not yet.** P − feedback fails exactly the conflict
+  and counter tasks, P − solver fails on cost, NoTools on arithmetic. P against S is one task
+  apart, which may be noise.
 - **Waiting on Kaan:**
   - the clinical and Turkish wording review (`data/catalog/*.toml`, `data/tasks/phrases.toml`);
   - `/security-review` on `8e827fc` and `fcd33f2`, to confirm they fix what the commit reviews
-    flagged (only the titles reached the session).
+    flagged (only the titles reached the session);
+  - a yes or no on the three readings of the new rows (Open questions).
 
 ## Next (W5)
-- [ ] **Start with the remaining rows,** which are evaluation evidence:
-  - **NoTools:** one LLM with the catalog slice, rules table and envelope in its prompt, and no
-    tools;
-  - **P − feedback:** a single pass, no revision;
-  - **P − solver:** the LLM proposes the plan and `rules_check` verifies it.
-
-  Then run each on dev.
 - [ ] **The Streamlit replay** of a trace (AS-7): the graph, the steps, the feedback and the
   final plan. Live mode and the human review queue come after.
-- [ ] **Difficulty decision** with all rows on dev. The strongest lever offered: multi-round
-  negotiation, where the patient reveals hidden flexibility only in a counter.
+  - The trace holds the graph only as the orchestrator's `emit_graph` call (P − plan's is
+    `FIXED`).
+  - Revisions show as `rules_check` results and offer replies.
+- [ ] **Difficulty decision,** now with all eight rows on dev. The strongest lever offered:
+  multi-round negotiation, where the patient reveals hidden flexibility only in a counter.
 - [ ] **Before any test run:** `prereg.md`, the git tag `eval-v1`, and Kaan's approval of the
   test budget. `medivade run --split test` refuses without the first two.
 - [ ] **Optional (spec says "may"):** re-planning after feedback. It needs continuation graphs
   that do not start from intake.
 
 ## Open questions
+- **The readings of the new rows (Claude's, 2026-10-18; Kaan may overrule):**
+  - **P − feedback** cuts all three signals of spec §2.5, the core included: the Planner gets
+    one `plan_solve` answer, and a conflict ends as an escalation. The narrower reading (keep
+    the core → relax step, cut only violations and counters) would differ from P on about 1
+    dev task, not 4.
+  - **P − solver:** the LLM picks phase starts, products, down payments and months. The new
+    `plan_propose` tool computes the Regulation schedule; `rules_check` verifies.
+  - **NoTools:**
+    - no `patient_ask` either;
+    - the whole catalog is the "slice";
+    - the harness rebuilds the pathway object from the templates, choices and flags the
+      model names, so the checker's pathway constraint measures identification.
 - **For the instructor (Kaan asks):** the demo date; the IEEE page limit; is a self-built
   synthetic task set acceptable?
 - **Spec v2 §2.10:** a plain-Python dispatcher instead of LangGraph (built that way). Kaan may
@@ -65,7 +71,7 @@ _Where this project stands. CLAUDE.md holds how it works._
 - **Checks:** `uv run pytest`, `uv run mypy --strict src tests`, `uv run ruff check .`.
 - **Tasks:** `uv run medivade tasks generate` (writes `data/tasks/`).
 - **Runs:**
-  - `uv run --env-file .env medivade run --row P|P-plan|S --split dev --budget budget.approved.toml --out runs/<name>`;
+  - `uv run --env-file .env medivade run --row P|P-plan|P-feedback|P-solver|S|NoTools --split dev --budget budget.approved.toml --out runs/<name>`;
   - `--row R` and `--row R-gold` need no budget or key;
   - then `uv run medivade score runs/<name>`.
 - **Rules:** `uv run medivade rules validate`.
@@ -73,6 +79,46 @@ _Where this project stands. CLAUDE.md holds how it works._
 ---
 
 ## Log
+
+### 2026-10-18 — W5: the rows NoTools, P − feedback and P − solver
+**Did**
+- **New rows:**
+  - **NoTools** (`baselines/notools.py`): one LLM call with the catalog, rule values and
+    envelope in the prompt (`tables.py`), no tool;
+  - **P − feedback** and **P − solver** (`MultiAgent(feedback=False | solver=False)`);
+  - the tool `plan_propose`.
+- **Wiring:**
+  - `medivade run --row` takes all eight rows;
+  - each arm declares its tools, and the runner builds its toolbox with them.
+- **Every row is on dev**, with P rerun under the current code.
+
+**Bugs found and fixed:**
+- **`Toolbox.specs(())` returned every tool** (`d9b3e24`). Every P run before it showed the
+  orchestrator the nine tool schemas. The old P traces `dev-p-1` to `dev-p-4` no longer
+  replay at HEAD; `dev-p-5` is current.
+- **The checker crashed on a choice the treatment lacks** (`f698042`), which NoTools'
+  first smoke run hit.
+- **Scoring counted two different `plan_propose` offers as a repeat** (`ffac9ad`).
+- **The fresh-context verifier's findings:**
+  - P − feedback re-planned when the graph repeated a plan step (`c64e7cf`). It also had a
+    self-contradicting prompt: on dev it asked about priority after a core.
+  - `plan_propose` had unbounded months: an Overflow stopped the batch, or the schedule
+    loop hung (`002b013`).
+  - Row S could call `plan_propose`, which it was never shown (`157fc7b`).
+
+**Didn't work** A mutant test with 10⁹ months hung pytest instead of failing. The test now
+proposes the bound + 1.
+
+**Follow-ups, not done:**
+- The import contract scans packages only. Top-level modules that arms import (`session`,
+  `plans`, `products`, `tables`) are not scanned.
+- `PlanReport.conflict` still says "the core plan_solve reported", which P − solver also sees.
+- The core → relax step inside the Planner is not logged as a `Revision`. The W6 figure
+  "revisions by trigger" needs it.
+- The plan step's round limit now also caps P at 4 rounds when a graph repeats plan steps.
+  This only changes behaviour beyond round 4.
+
+**Stopped at** All rows done and on dev; the Streamlit replay is next.
 
 ### 2026-10-18 — W4: P (fixed pipeline, then orchestrator), hardened by live dev runs
 **Did**

@@ -1,5 +1,6 @@
 """EV-2: on small random cases with no down payment, CP-SAT finds the same optimum as plain
-enumeration of every phase-to-option assignment and every term.
+enumeration of every phase-to-option assignment and every term, also under a monthly budget
+and an avoided product.
 
 Both sides use the same instalment arithmetic (rounded-up factors and rounding margins, checked
 against the amortisation schedule in tests/solver/test_rounding.py), so this checks the search:
@@ -79,10 +80,16 @@ def _cap(option: FinancingOption, term: int) -> int | None:
 
 
 def _cheapest(
-    pathway: Pathway, options: tuple[FinancingOption, ...], monthly_cap: int
+    pathway: Pathway,
+    options: tuple[FinancingOption, ...],
+    monthly_cap: int,
+    avoid: ProductType | None = None,
 ) -> int | None:
     """Least interest (scaled like the solver's objective) over every assignment and term."""
-    payers = [[j for j, o in enumerate(options) if p.id in o.phase_ids] for p in pathway.phases]
+    payers = [
+        [j for j, o in enumerate(options) if p.id in o.phase_ids and o.product is not avoid]
+        for p in pathway.phases
+    ]
     best: int | None = None
     for assignment in itertools.product(*payers):
         financed = {j: 0 for j in set(assignment)}
@@ -112,17 +119,23 @@ def _cheapest(
 
 def test_the_solver_matches_enumeration_on_small_cases() -> None:
     rng = random.Random(20261018)
+    draws = random.Random(7)
     outcomes = {"feasible": 0, "infeasible": 0}
-    for _ in range(150):
+    for _ in range(200):
         pathway, options, monthly_cap = _random_case(rng)
+        budget = draws.choice([None, draws.randrange(50_000, 2_000_000, 1_000)])
+        avoid = draws.choice([None, None, *(o.product for o in options)])
         result = solve(
             pathway,
             options,
             max_monthly_kurus=monthly_cap,
-            preferences=Preferences(down_budget_kurus=0),
+            preferences=Preferences(
+                down_budget_kurus=0, monthly_budget_kurus=budget, avoid_product=avoid
+            ),
             settings=SolverSettings(),
         )
-        best = _cheapest(pathway, options, monthly_cap)
+        cap = monthly_cap if budget is None else min(monthly_cap, budget)
+        best = _cheapest(pathway, options, cap, avoid)
         if best is None:
             assert isinstance(result, Infeasible)
             outcomes["infeasible"] += 1
@@ -131,4 +144,4 @@ def test_the_solver_matches_enumeration_on_small_cases() -> None:
             assert result.status == "optimal"
             assert result.objective == best
             outcomes["feasible"] += 1
-    assert min(outcomes.values()) >= 30, outcomes
+    assert min(outcomes.values()) >= 40, outcomes

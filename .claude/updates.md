@@ -4,23 +4,25 @@ _Where this project stands. CLAUDE.md holds how it works._
 ## Now
 - **Medivade v2, rubric-first since 2026-10-18.** `intent/` (A2), `spec/` v2 and `plan/` v2 are
   the source of truth. W1 = 2026-10-19; W10 ends 2026-12-27. Work is weeks ahead of the plan.
-- **All eight rows of spec §2.7 run, and the replay viewer works** (last commit `2d88b48`; 471
+- **All eight rows of spec §2.7 run, and the replay viewer works** (last commit `00b5a2e`; 476
   tests, mypy strict and ruff green). Nothing is half-done.
-- **Dev results** (20 dev tasks, Haiku 5.5, 2026-10-18, all under the current code):
+- **Dev results** (20 dev tasks, Haiku 5.5, 2026-10-18). The four P rows ran on the latest
+  code, with step records:
 
   | Row | Success | Faithful | Dev cost | Run |
   |---|---|---|---|---|
-  | P | 20/20 | 20/20 | $0.077 | `dev-p-5` |
-  | P − plan | 20/20 | 20/20 | $0.072 | `dev-pplan-2` |
-  | P − feedback | 16/20 | 20/20 | $0.059 | `dev-pfeedback-2` |
-  | P − solver | 11/20 | 19/19 | $0.164 | `dev-psolver-1` |
+  | P | 19/20 | 19/19 | $0.072 | `dev-p-6` (`dev-p-5`: 20/20) |
+  | P − plan | 20/20 | 20/20 | $0.073 | `dev-pplan-3` |
+  | P − feedback | 16/20 | 20/20 | $0.061 | `dev-pfeedback-3` |
+  | P − solver | 10/20 | 19/19 | $0.151 | `dev-psolver-2` |
   | S | 19/20 | 16/20 | $0.099 | `dev-s-2` |
   | NoTools | 7/20 | 1/20 | $0.079 | `dev-notools-1` |
   | R | 18/20 | 20/20 | $0 | `dev-r-2` |
   | R-gold | 20/20 | 20/20 | $0 | `dev-r-gold-2` |
 
-  NoTools' faithfulness is low by construction: its numbers come from no tool.
-- **Spend:** $1.13 of the $15 dev budget (`runs/spend/dev-w3-w5.jsonl`).
+  NoTools' faithfulness is low by construction: its numbers come from no tool. P lost dev-011
+  in `dev-p-6` to Intake writing a preference into `choices` twice: run-to-run variance.
+- **Spend:** $1.49 of the $15 dev budget (`runs/spend/dev-w3-w5.jsonl`).
 - **The ablations separate; P against S does not yet.** P − feedback fails exactly the conflict
   and counter tasks, P − solver fails on cost, NoTools on arithmetic. P against S is one task
   apart, which may be noise.
@@ -29,7 +31,6 @@ _Where this project stands. CLAUDE.md holds how it works._
   - `/security-review` on `8e827fc` and `fcd33f2`, to confirm they fix what the commit reviews
     flagged (only the titles reached the session);
   - a look at the replay viewer (`uv run medivade app`): the look is his to judge;
-  - which graph steps ran: record it in the trace, or keep inferring it (Open questions).
 
 ## Next (W5)
 - [ ] **Difficulty decision,** now with all eight rows on dev. The strongest lever offered:
@@ -42,13 +43,6 @@ _Where this project stands. CLAUDE.md holds how it works._
   that do not start from intake.
 
 ## Open questions
-- **Which graph steps ran** is inferred from agent and tool types (`replay._ran`), because the
-  trace does not record it. On dev this colours 3 steps that ran grey (an ask step whose
-  Intake did not ask). It could also colour a skipped step green (escalate after no plan; a
-  repeated step type).
-  - Fix that removes the class: the dispatcher writes one trace event per step, ran or
-    skipped. This is additive to the AS-6 format, but needs Kaan's yes.
-  - Patch: detect the ask step by its prompt, and colour escalate only on a red flag.
 - **For the instructor (Kaan asks):** the demo date; the IEEE page limit; is a self-built
   synthetic task set acceptable?
 - **Spec v2 §2.10:** a plain-Python dispatcher instead of LangGraph (built that way). Kaan may
@@ -74,6 +68,22 @@ _Where this project stands. CLAUDE.md holds how it works._
 ---
 
 ## Log
+
+### 2026-10-18 — W5: step records in the trace (Kaan's choice A)
+**Did**
+- **The trace records each graph step:** the dispatcher writes `{"kind": "step", "id",
+  "type", "ran"}` when it reaches a step. A step that runs gets its line before it runs.
+  Older traces still read; the viewer then labels its colours as an inference.
+- **The four P rows ran again on dev** (`dev-p-6`, `dev-pplan-3`, `dev-pfeedback-3`,
+  `dev-psolver-2`, $0.36). All 80 traces hold step records.
+
+**Why** The inference painted an ask step that ran grey (3 dev cases). It could also paint a
+skipped step green: an escalation after no plan, or a repeated step type. Kaan chose the fix
+that removes the class over a patch.
+
+**Didn't work** A scan for unconditional decline or escalate steps first seemed to find one.
+The print had shown `when` but not `unless`; all orchestrator graphs on disk carry the
+condition.
 
 ### 2026-10-18 — W5: the replay viewer (AS-7, first half)
 **Did**

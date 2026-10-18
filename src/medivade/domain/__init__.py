@@ -2,9 +2,17 @@
 
 from medivade.domain.base import Frozen
 from medivade.domain.financing import FinancingOption, ProductType, TermBand
-from medivade.domain.pathway import Pathway, PathwayPhase, ServiceClass
+from medivade.domain.pathway import (
+    CarePathway,
+    CarePhase,
+    Pathway,
+    PathwayPhase,
+    ServiceClass,
+)
 
 __all__ = [
+    "CarePathway",
+    "CarePhase",
     "FinancingOption",
     "Frozen",
     "Pathway",

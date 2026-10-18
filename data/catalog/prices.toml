@@ -1,0 +1,216 @@
+# Price list for the treatment catalog (spec v2 §2.6). Money is kuruş; 100 kuruş = 1 TL.
+#
+# Dental items come from the TDB 2026 tariff, KDV-inclusive column (KDV %10). The PDF calls
+# itself a "rehber tarife"; whether it is a binding minimum is unverified (FACTCHECK.md).
+# Every other item is synthetic: a round figure chosen to look plausible for a private clinic
+# in Turkey in 2026, not a market survey. Kaan judges plausibility at the end of W2.
+# An item ID starts with "tdb-" exactly when its source is the TDB tariff.
+
+tdb_url = "https://cdn.tdb.org.tr/tdborg/legislation/2026-yili-rehber-tarife-kitapcigi-2e4986c4-22e4-4172-b18c-442926e7475a.pdf"
+tdb_column = "KDV Dahil %10"
+
+# --- TDB 2026, parsed from the tariff text ---
+
+[[items]]
+id = "tdb-1-1"
+name_tr = "Dişhekimi Muayenesi"
+price_kurus = 165_000
+source = "tdb_2026"
+
+[[items]]
+id = "tdb-1-2"
+name_tr = "Uzman Dişhekimi Muayenesi"
+price_kurus = 203_500
+source = "tdb_2026"
+
+[[items]]
+id = "tdb-1-14"
+name_tr = "Diş Röntgen Filmi (Periapikal)"
+price_kurus = 83_000
+source = "tdb_2026"
+
+[[items]]
+id = "tdb-1-24"
+name_tr = "Tomografi (Bölgesel)"
+price_kurus = 275_000
+source = "tdb_2026"
+
+[[items]]
+id = "tdb-2-6"
+name_tr = "Kompozit Dolgu (Üç Yüzlü)"
+price_kurus = 530_000
+source = "tdb_2026"
+
+[[items]]
+id = "tdb-2-29"
+name_tr = "Kanal Tedavisi - Üç Kanal (Dolgu Hariç)"
+price_kurus = 1_035_000
+source = "tdb_2026"
+
+[[items]]
+id = "tdb-2-36"
+name_tr = "Kanal Pansumanı (Seans Başı)"
+price_kurus = 120_500
+source = "tdb_2026"
+
+[[items]]
+id = "tdb-4-22"
+name_tr = "Veneer Kuron (Seramik)"
+price_kurus = 1_210_000
+source = "tdb_2026"
+note = "Metal-ceramic crown; the tariff excludes precious metal and zirconia (**)."
+
+[[items]]
+id = "tdb-4-23"
+name_tr = "İmplant Üstü Veneer Kuron (Seramik) (Abutment Ücreti Hariç)"
+price_kurus = 1_368_000
+source = "tdb_2026"
+
+[[items]]
+id = "tdb-4-34"
+name_tr = "Geçici Kuron (Tek Diş İçin)"
+price_kurus = 224_500
+source = "tdb_2026"
+
+[[items]]
+id = "tdb-4-51"
+name_tr = "Zirkonyum Kron"
+price_kurus = 1_375_000
+source = "tdb_2026"
+
+[[items]]
+id = "tdb-5-20"
+name_tr = "Sert Doku Greftleme (Greft Ücreti Hariç)"
+price_kurus = 1_595_000
+source = "tdb_2026"
+
+[[items]]
+id = "tdb-5-34"
+name_tr = "Kemik İçi İmplant (Tek Silindirik İmplant Ücreti Hariç)"
+price_kurus = 2_244_000
+source = "tdb_2026"
+
+# --- Synthetic ---
+
+[[items]]
+id = "syn-implant-fixture"
+name_tr = "İmplant malzemesi (tek silindirik)"
+price_kurus = 1_500_000
+source = "synthetic"
+note = "TDB 5-34 excludes the implant itself."
+
+[[items]]
+id = "syn-abutment"
+name_tr = "Abutment"
+price_kurus = 600_000
+source = "synthetic"
+note = "TDB 4-23 excludes the abutment."
+
+[[items]]
+id = "syn-bone-graft-material"
+name_tr = "Greft materyali"
+price_kurus = 800_000
+source = "synthetic"
+note = "TDB 5-20 excludes the graft material."
+
+[[items]]
+id = "syn-ftr-exam"
+name_tr = "Fiziksel tıp ve rehabilitasyon uzmanı muayenesi"
+price_kurus = 300_000
+source = "synthetic"
+
+[[items]]
+id = "syn-physio-session"
+name_tr = "Fizyoterapi seansı"
+price_kurus = 200_000
+source = "synthetic"
+
+[[items]]
+id = "syn-functional-test"
+name_tr = "Fonksiyonel test (spora dönüş değerlendirmesi)"
+price_kurus = 350_000
+source = "synthetic"
+
+[[items]]
+id = "syn-psych-intake"
+name_tr = "Psikolojik değerlendirme görüşmesi"
+price_kurus = 350_000
+source = "synthetic"
+
+[[items]]
+id = "syn-therapy-session"
+name_tr = "Bireysel terapi seansı (bilişsel davranışçı terapi)"
+price_kurus = 300_000
+source = "synthetic"
+
+[[items]]
+id = "syn-psychiatry-exam"
+name_tr = "Psikiyatri muayenesi"
+price_kurus = 450_000
+source = "synthetic"
+
+[[items]]
+id = "syn-psychiatry-control"
+name_tr = "Psikiyatri kontrol muayenesi"
+price_kurus = 300_000
+source = "synthetic"
+
+[[items]]
+id = "syn-aesthetic-consult"
+name_tr = "Estetik cerrahi muayenesi"
+price_kurus = 250_000
+source = "synthetic"
+
+[[items]]
+id = "syn-preop-tests"
+name_tr = "Ameliyat öncesi tetkikler"
+price_kurus = 400_000
+source = "synthetic"
+
+[[items]]
+id = "syn-rhinoplasty"
+name_tr = "Rinoplasti (ameliyat, hastane ve anestezi dahil)"
+price_kurus = 18_000_000
+source = "synthetic"
+
+[[items]]
+id = "syn-postop-control"
+name_tr = "Ameliyat sonrası kontrol"
+price_kurus = 150_000
+source = "synthetic"
+
+[[items]]
+id = "syn-hematology-consult"
+name_tr = "Hematoloji konsültasyonu"
+price_kurus = 300_000
+source = "synthetic"
+
+[[items]]
+id = "syn-hair-consult"
+name_tr = "Saç ekimi ön görüşmesi ve saç analizi"
+price_kurus = 150_000
+source = "synthetic"
+
+[[items]]
+id = "syn-hair-fue"
+name_tr = "Saç ekimi (FUE)"
+price_kurus = 7_500_000
+source = "synthetic"
+
+[[items]]
+id = "syn-hair-dhi-difference"
+name_tr = "DHI tekniği farkı"
+price_kurus = 2_000_000
+source = "synthetic"
+
+[[items]]
+id = "syn-glp1-month"
+name_tr = "GLP-1 analoğu, bir aylık kalem"
+price_kurus = 750_000
+source = "synthetic"
+
+[[items]]
+id = "syn-cgrp-month"
+name_tr = "CGRP antikoru, bir aylık enjeksiyon"
+price_kurus = 900_000
+source = "synthetic"

@@ -7,11 +7,13 @@ from medivade.groundtruth.task import (
     CaseInput,
     Difficulty,
     Expected,
+    Kind,
     Phrasing,
     Slot,
     Split,
     Task,
     Truth,
+    load_tasks,
 )
 
 __all__ = [
@@ -21,6 +23,7 @@ __all__ = [
     "CaseInput",
     "Difficulty",
     "Expected",
+    "Kind",
     "OracleError",
     "Phrasing",
     "Slot",
@@ -28,6 +31,7 @@ __all__ = [
     "Task",
     "Truth",
     "World",
+    "load_tasks",
     "load_world",
     "oracle",
 ]

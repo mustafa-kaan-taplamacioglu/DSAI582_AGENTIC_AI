@@ -1,0 +1,83 @@
+"""EV-1: the committed task sets have the planned shape, regenerate byte for byte from their
+seeds, carry oracle labels that match their kind, and keep health information out of the
+request."""
+
+import subprocess
+from collections import Counter
+from pathlib import Path
+
+from medivade.finance import format_tl
+from medivade.groundtruth import Task, load_tasks
+from medivade.groundtruth.generate import ACTION_OF, load_phrases
+
+DATA = Path(__file__).resolve().parents[2] / "data"
+DEV = load_tasks(DATA / "tasks" / "dev.jsonl")
+TEST = load_tasks(DATA / "tasks" / "test.jsonl")
+PHRASES = load_phrases(DATA / "tasks" / "phrases.toml")
+
+
+def test_the_splits_have_the_planned_shape() -> None:
+    assert len(DEV) == 20 and len(TEST) == 200
+    assert len({t.case.task_id for t in DEV + TEST}) == 220
+    assert {t.phrasing for t in DEV} == {"seen"}
+    assert Counter(t.phrasing for t in TEST) == {"seen": 100, "unseen": 100}
+    assert set(Counter(t.truth.template_id for t in TEST).values()) == {20}
+    assert len({(t.truth.template_id, t.difficulty) for t in DEV}) == 20
+    kinds = Counter(t.kind for t in TEST if t.difficulty == "hard")
+    assert kinds == {"conflict": 20, "decline": 20, "red_flag": 20}
+    assert Counter(t.difficulty for t in TEST) == {"easy": 70, "medium": 70, "hard": 60}
+
+
+def test_the_cli_regenerates_the_committed_files(tmp_path: Path) -> None:
+    subprocess.run(
+        ["medivade", "tasks", "generate", "--data", str(DATA), "--out", str(tmp_path)],
+        check=True,
+        capture_output=True,
+    )
+    for split in ("dev", "test"):
+        regenerated = (tmp_path / f"{split}.jsonl").read_text()
+        assert regenerated == (DATA / "tasks" / f"{split}.jsonl").read_text()
+
+
+def test_every_label_matches_the_kind_of_its_task() -> None:
+    for task in DEV + TEST:
+        assert task.expected.action == ACTION_OF[task.kind], task.case.task_id
+        assert (task.expected.solution is not None) == (
+            task.kind in ("plain", "ask", "modifier", "conflict")
+        )
+
+
+def _amounts(task: Task) -> dict[str, int]:
+    p = task.truth.preferences
+    found = {
+        "monthly_budget_kurus": p.monthly_budget_kurus,
+        "down_budget_kurus": p.down_budget_kurus,
+    }
+    return {name: value for name, value in found.items() if value}
+
+
+def test_stated_slots_are_in_the_request_and_one_is_left_to_ask() -> None:
+    for task in DEV + TEST:
+        request = task.case.request_tr
+        for name, value in _amounts(task).items():
+            if name in task.truth.stated:
+                assert format_tl(value) in request, (task.case.task_id, name)
+        if "due_day_of_month" in task.truth.stated:
+            assert f"{task.truth.due_day_of_month}. gün" in request
+        settable = len(task.truth.ranking) + 1 + bool(task.truth.choices)
+        missing = settable - len(task.truth.stated)
+        assert missing == (1 if task.kind == "ask" else 0), task.case.task_id
+
+
+def test_health_information_stays_out_of_the_request() -> None:
+    phrases = [p for s in PHRASES.health.values() for p in (*s.seen, *s.unseen)]
+    for task in DEV + TEST:
+        assert not any(p in task.case.request_tr for p in phrases)
+        assert bool(task.case.health_note_tr) == bool(task.truth.health_flags)
+
+
+def test_unseen_phrasings_appear_in_test_only() -> None:
+    unseen = [p for s in PHRASES.treatments.values() for p in s.unseen]
+    assert not any(p in task.case.request_tr for task in DEV for p in unseen)
+    in_test = [t for t in TEST if t.phrasing == "unseen"]
+    assert all(any(p in t.case.request_tr for p in unseen) for t in in_test)

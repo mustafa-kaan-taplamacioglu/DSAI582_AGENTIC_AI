@@ -1,0 +1,370 @@
+"""The seeded task generator (EV-1, spec v2 §2.6): 20 dev tasks and 200 test tasks.
+
+Each task sits in a cell: a template, a difficulty and a phrasing set. Dev covers 20 distinct
+(template, difficulty) pairs in seen phrasings. Test gives each template 20 tasks spread over
+the difficulties, half in seen and half in unseen phrasings; unseen phrasings appear in test
+only. The kind of a task follows its difficulty:
+
+- easy: `plain`, every preference is in the request, no health flag, a plan exists;
+- medium: `ask`, one binding preference is left out of the request, so a question is needed;
+  or `modifier`, a health flag changes the pathway; a plan exists;
+- hard: in turn `conflict` (the preferences cannot all hold: a counter-offer), `decline` (the
+  credit envelope, or a minor) and `red_flag` (a human must review).
+
+Every value comes from a generator seeded by the task ID. The oracle labels each draw, and a
+draw whose label does not match its kind is drawn again, up to a limit.
+"""
+
+import math
+import random
+import tomllib
+from pathlib import Path
+
+from pydantic import Field
+
+from medivade.catalog import HealthFlag, Template, build_pathway, quote
+from medivade.credit import assess
+from medivade.domain import CarePathway, FinancingOption, Pathway, ProductType
+from medivade.domain.base import Frozen
+from medivade.domain.credit import CreditEnvelope, FinancialProfile
+from medivade.finance import format_tl
+from medivade.groundtruth.oracle import SETTINGS, World, oracle
+from medivade.groundtruth.task import (
+    PREFERENCE_NAMES,
+    Action,
+    CaseInput,
+    Difficulty,
+    Kind,
+    Phrasing,
+    Slot,
+    Split,
+    Task,
+    Truth,
+)
+from medivade.products import eligible
+from medivade.solver import PreferenceName, Preferences, Solution, solve
+
+SIZES: dict[Split, int] = {"dev": 20, "test": 200}
+DIFFICULTIES: tuple[Difficulty, ...] = ("easy", "medium", "hard")
+HARD_KINDS: tuple[Kind, ...] = ("conflict", "decline", "red_flag")
+ACTION_OF: dict[Kind, Action] = {
+    "plain": "offer",
+    "ask": "offer",
+    "modifier": "offer",
+    "conflict": "counter_offer",
+    "decline": "decline",
+    "red_flag": "escalate",
+}
+MAX_DRAWS = 200
+STEP = 25_000
+"""Budgets are round amounts: multiples of 250 TL."""
+
+
+class PhraseSet(Frozen):
+    seen: tuple[str, ...] = Field(min_length=1)
+    unseen: tuple[str, ...] = Field(min_length=1)
+
+    def pick(self, rng: random.Random, phrasing: Phrasing) -> str:
+        return rng.choice(self.seen if phrasing == "seen" else self.unseen)
+
+
+class Phrases(Frozen):
+    openers: PhraseSet
+    treatments: dict[str, PhraseSet]
+    slots: dict[str, PhraseSet]
+    avoid: dict[ProductType, PhraseSet]
+    options: dict[str, PhraseSet]
+    health: dict[HealthFlag, PhraseSet]
+
+
+class GeneratorError(RuntimeError):
+    """No draw fitted the task's cell within MAX_DRAWS."""
+
+
+def load_phrases(path: Path) -> Phrases:
+    with path.open("rb") as handle:
+        return Phrases.model_validate(tomllib.load(handle))
+
+
+def cells(
+    split: Split, templates: list[str]
+) -> list[tuple[str, Difficulty, Kind | None, Phrasing]]:
+    """(template, difficulty, hard kind or None, phrasing) for each task of the split."""
+    found: list[tuple[str, Difficulty, Kind | None, Phrasing]] = []
+    for i in range(SIZES[split]):
+        phrasing: Phrasing = "seen"
+        if split == "dev":
+            block, difficulty = i, DIFFICULTIES[i % 3]
+        else:
+            block = i // len(templates)
+            difficulty = DIFFICULTIES[block % 3]
+            phrasing = "seen" if block % 2 == 0 else "unseen"
+        hard = HARD_KINDS[(block // 3) % 3] if difficulty == "hard" else None
+        found.append((templates[i % len(templates)], difficulty, hard, phrasing))
+    return found
+
+
+def _up(value: float, step: int) -> int:
+    return math.ceil(value / step) * step
+
+
+def _down(value: float, step: int) -> int:
+    return math.floor(value / step) * step
+
+
+def _strong_profile(rng: random.Random) -> FinancialProfile:
+    income = rng.randrange(3_000_000, 15_000_001, 50_000)
+    return FinancialProfile(
+        monthly_net_income_kurus=income,
+        monthly_debt_payments_kurus=_down(rng.uniform(0, 0.2) * income, 10_000),
+        bureau_score=rng.randint(1400, 1890),
+        delinquencies_24m=0,
+        credit_history_months=rng.randint(24, 240),
+        revolving_utilisation_pct=rng.randint(5, 60),
+    )
+
+
+def _weak_profile(rng: random.Random) -> FinancialProfile:
+    income = rng.randrange(2_000_000, 8_000_001, 50_000)
+    return FinancialProfile(
+        monthly_net_income_kurus=income,
+        monthly_debt_payments_kurus=_down(rng.uniform(0.4, 0.6) * income, 10_000),
+        bureau_score=rng.randint(800, 1200),
+        delinquencies_24m=rng.randint(1, 3),
+        credit_history_months=rng.randint(0, 24),
+        revolving_utilisation_pct=rng.randint(75, 100),
+    )
+
+
+def earliest_end(pathway: Pathway) -> int:
+    """The day the last phase ends when every phase starts as early as it may."""
+    ends: dict[str, int] = {}
+    for phase in pathway.phases:
+        start = max((ends[d] + phase.min_gap_days for d in phase.depends_on), default=0)
+        ends[phase.id] = start + phase.duration_days
+    return max(ends.values())
+
+
+def _solve(
+    pathway: Pathway,
+    options: tuple[FinancingOption, ...],
+    envelope: CreditEnvelope,
+    preferences: Preferences,
+) -> Solution | None:
+    result = solve(
+        pathway,
+        options,
+        max_monthly_kurus=envelope.monthly_cap_kurus,
+        preferences=preferences,
+        settings=SETTINGS,
+    )
+    return result if isinstance(result, Solution) else None
+
+
+def _binding(
+    name: Slot,
+    truth: Truth,
+    pathway: Pathway,
+    options: tuple[FinancingOption, ...],
+    envelope: CreditEnvelope,
+    template: Template,
+) -> bool:
+    """Whether the cheapest plan that ignores this slot breaks it, so it must be asked."""
+    if name == "due_day_of_month":
+        return True
+    if name == "choice":
+        return any(template.choices[c].default != o for c, o in truth.choices.items())
+    if name == "finish_by_day":
+        return False
+    p = truth.preferences
+    without = _solve(pathway, options, envelope, p.model_copy(update={name: None}))
+    if without is None:
+        return False
+    if name == "monthly_budget_kurus":
+        return p.monthly_budget_kurus is not None and (
+            without.approx_peak_monthly_kurus > p.monthly_budget_kurus
+        )
+    if name == "down_budget_kurus":
+        down = sum(s.down_payment_kurus for s in without.segments)
+        return p.down_budget_kurus is not None and down > p.down_budget_kurus
+    return p.avoid_product in {s.product for s in without.segments if s.principal_kurus > 0}
+
+
+def _draw(
+    rng: random.Random, template: Template, kind: Kind, world: World
+) -> tuple[Truth, bool, FinancialProfile, tuple[Slot, ...]] | None:
+    """One candidate: the truth, age, profile and stated slots; None when the draw misses."""
+    flags: list[HealthFlag] = []
+    if kind == "modifier":
+        flags.append(rng.choice(sorted(template.modifiers)))
+    if kind == "red_flag":
+        flags.append(rng.choice(template.red_flags))
+        if template.modifiers and rng.random() < 0.5:
+            flags.append(rng.choice(sorted(template.modifiers)))
+    choices = {
+        name: rng.choice(sorted(choice.options))
+        for name, choice in template.choices.items()
+        if rng.random() < 0.6
+    }
+    is_adult = not (kind == "decline" and rng.random() < 0.3)
+    profile = _weak_profile(rng) if kind == "decline" and is_adult else _strong_profile(rng)
+    envelope = assess(is_adult, profile, world.scorecard, world.rules)
+    if envelope.eligible == (kind == "decline"):
+        return None
+    care = build_pathway(template, {f for f in flags if f not in template.red_flags}, choices)
+    if not isinstance(care, CarePathway):
+        raise GeneratorError(f"{template.id}: escalated with the red flags removed")
+    pathway = quote(care, world.catalog.prices).pathway
+    total = pathway.total_cost_kurus
+    options = eligible(envelope, world.rules, pathway)
+    down = 0 if rng.random() < 0.3 else _up(rng.uniform(0.05, 0.3) * total, 50_000)
+    payers = [o.product for o in options if o.product is not ProductType.ZERO_PCT]
+    avoid = rng.choice(payers) if len(payers) >= 2 and rng.random() < 0.35 else None
+    end = earliest_end(pathway)
+    finish = _up(end + rng.randint(15, 120), 30) if rng.random() < 0.35 else None
+    conflict = None
+    if kind == "conflict":
+        conflict = rng.choice(
+            ["budget", "deadline"] + (["avoid"] if template.vertical == "medicines" else [])
+        )
+        if conflict == "deadline":
+            finish = max(30, _down(end - rng.randint(10, 60), 30))
+    if kind in ("decline", "red_flag"):
+        monthly = _up(total * rng.uniform(0.05, 0.2), STEP)
+    else:
+        relaxed_monthly = Preferences(
+            monthly_budget_kurus=0,
+            down_budget_kurus=down,
+            avoid_product=avoid,
+            finish_by_day=None if conflict == "deadline" else finish,
+            relaxed=("monthly_budget_kurus",),
+        )
+        least = _solve(pathway, options, envelope, relaxed_monthly)
+        if least is None:
+            return None
+        peak = least.approx_peak_monthly_kurus
+        if conflict == "budget":
+            monthly = max(STEP, _down(peak * rng.uniform(0.5, 0.85), STEP))
+        else:
+            monthly = _up(peak * rng.uniform(1.15, 1.8), STEP)
+    if conflict == "avoid":
+        avoid = ProductType.CARD
+    preferences = Preferences(
+        monthly_budget_kurus=monthly,
+        down_budget_kurus=down,
+        avoid_product=avoid,
+        finish_by_day=finish,
+    )
+    present: list[PreferenceName] = [
+        n for n in PREFERENCE_NAMES if getattr(preferences, n) is not None
+    ]
+    ranking = tuple(rng.sample(present, len(present)))
+    truth = Truth(
+        template_id=template.id,
+        health_flags=tuple(flags),
+        choices=choices,
+        preferences=preferences,
+        ranking=ranking,
+        due_day_of_month=rng.randint(1, 28),
+        stated=(),
+    )
+    slots: list[Slot] = [*present, "due_day_of_month"]
+    if choices:
+        slots.append("choice")
+    if kind == "ask":
+        askable = [s for s in slots if _binding(s, truth, pathway, options, envelope, template)]
+        if not askable:
+            return None
+        slots.remove(rng.choice(askable))
+    rng.shuffle(slots)
+    return truth.model_copy(update={"stated": tuple(slots)}), is_adult, profile, tuple(slots)
+
+
+def _sentence(
+    slot: Slot, truth: Truth, phrases: Phrases, rng: random.Random, phrasing: Phrasing
+) -> str:
+    p = truth.preferences
+    if slot == "monthly_budget_kurus" and p.monthly_budget_kurus is not None:
+        return (
+            phrases.slots[slot].pick(rng, phrasing).format(amount=format_tl(p.monthly_budget_kurus))
+        )
+    if slot == "down_budget_kurus" and p.down_budget_kurus is not None:
+        if p.down_budget_kurus == 0:
+            return phrases.slots["no_down_payment"].pick(rng, phrasing)
+        return phrases.slots[slot].pick(rng, phrasing).format(amount=format_tl(p.down_budget_kurus))
+    if slot == "avoid_product" and p.avoid_product is not None:
+        return phrases.avoid[p.avoid_product].pick(rng, phrasing)
+    if slot == "finish_by_day" and p.finish_by_day is not None:
+        return phrases.slots[slot].pick(rng, phrasing).format(span=f"{p.finish_by_day // 30} ay")
+    if slot == "due_day_of_month":
+        return phrases.slots[slot].pick(rng, phrasing).format(day=truth.due_day_of_month)
+    if slot == "choice":
+        return " ".join(phrases.options[o].pick(rng, phrasing) for o in truth.choices.values())
+    raise ValueError(f"{slot} is stated but not set")
+
+
+def make_task(
+    task_id: str,
+    split: Split,
+    template: Template,
+    difficulty: Difficulty,
+    kind: Kind,
+    phrasing: Phrasing,
+    world: World,
+    phrases: Phrases,
+) -> Task:
+    rng = random.Random(task_id)
+    for _ in range(MAX_DRAWS):
+        drawn = _draw(rng, template, kind, world)
+        if drawn is None:
+            continue
+        truth, is_adult, profile, stated = drawn
+        sentences = [_sentence(slot, truth, phrases, rng, phrasing) for slot in stated]
+        request = " ".join(
+            [
+                phrases.openers.pick(rng, phrasing),
+                phrases.treatments[template.id].pick(rng, phrasing),
+                *sentences,
+            ]
+        )
+        note = " ".join(phrases.health[f].pick(rng, phrasing) for f in truth.health_flags)
+        case = CaseInput(
+            task_id=task_id,
+            request_tr=request,
+            health_note_tr=note,
+            is_adult=is_adult,
+            profile=profile,
+        )
+        expected = oracle(case, truth, world)
+        if expected.action == ACTION_OF[kind]:
+            return Task(
+                case=case,
+                truth=truth,
+                expected=expected,
+                split=split,
+                vertical=template.vertical,
+                difficulty=difficulty,
+                kind=kind,
+                phrasing=phrasing,
+            )
+    raise GeneratorError(f"{task_id}: no draw fitted {template.id}, {kind} in {MAX_DRAWS}")
+
+
+def generate(split: Split, world: World, phrases: Phrases) -> list[Task]:
+    templates = list(world.catalog.by_id)
+    tasks: list[Task] = []
+    for i, (template_id, difficulty, hard, phrasing) in enumerate(cells(split, templates)):
+        template = world.catalog.by_id[template_id]
+        rng = random.Random(f"{split}-{i:03d}-kind")
+        if hard is not None:
+            kind: Kind = hard
+        elif difficulty == "easy":
+            kind = "plain"
+        else:
+            kind = "modifier" if template.modifiers and rng.random() < 0.5 else "ask"
+        tasks.append(
+            make_task(
+                f"{split}-{i:03d}", split, template, difficulty, kind, phrasing, world, phrases
+            )
+        )
+    return tasks

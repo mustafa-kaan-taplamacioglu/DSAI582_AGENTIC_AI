@@ -53,6 +53,28 @@ def _rules_validate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _tasks_generate(args: argparse.Namespace) -> int:
+    from collections import Counter
+
+    from medivade.groundtruth import load_world
+    from medivade.groundtruth.generate import generate, load_phrases
+
+    data = Path(args.data)
+    world = load_world(data)
+    phrases = load_phrases(data / "tasks" / "phrases.toml")
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    for split in ("dev", "test"):
+        tasks = generate(split, world, phrases)
+        (out / f"{split}.jsonl").write_text("".join(t.model_dump_json() + "\n" for t in tasks))
+        actions = Counter(t.expected.action for t in tasks)
+        print(
+            f"{split}: {len(tasks)} tasks; "
+            + ", ".join(f"{a} {n}" for a, n in sorted(actions.items()))
+        )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="medivade", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -78,6 +100,14 @@ def build_parser() -> argparse.ArgumentParser:
         "--strict", action="store_true", help="also demand primary-text checks (freeze-v1)"
     )
     validate.set_defaults(handler=_rules_validate)
+    tasks = commands.add_parser("tasks", help="generated evaluation tasks (EV-1)")
+    tasks_commands = tasks.add_subparsers(dest="tasks_command", required=True)
+    generate = tasks_commands.add_parser(
+        "generate", help="write dev.jsonl and test.jsonl, labelled by the oracle"
+    )
+    generate.add_argument("--data", default="data")
+    generate.add_argument("--out", default="data/tasks")
+    generate.set_defaults(handler=_tasks_generate)
     return parser
 
 

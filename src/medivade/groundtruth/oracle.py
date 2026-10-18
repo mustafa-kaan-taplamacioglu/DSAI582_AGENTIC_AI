@@ -66,6 +66,9 @@ def oracle(case: CaseInput, truth: Truth, world: World) -> Expected:
             settings=SETTINGS,
         )
         if isinstance(result, Solution):
+            if result.status != "optimal":
+                raise OracleError(f"{case.task_id}: the solver stopped before proving the optimum")
+            result = result.model_copy(update={"wall_time_s": 0.0, "deterministic_time": 0.0})
             break
         if not result.core:
             raise OracleError(f"{case.task_id}: {result.reason}")

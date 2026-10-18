@@ -1,0 +1,292 @@
+# Turkish phrasings for generated requests and health notes (spec v2 §2.6, EV-1).
+#
+# "seen" phrasings appear in dev and test; "unseen" ones only in test, so results can be split
+# by phrasing. Placeholders: {amount} (e.g. 4.000 TL), {span} (e.g. 6 ay), {day} (1-28).
+# Health notes are what the patient says about their health; only the Clinical agent reads them.
+# Kaan reviews the wording at the end of W2.
+
+[openers]
+seen = ["Merhaba,", "İyi günler,"]
+unseen = ["Selamlar,", "Merhabalar,"]
+
+# ------------------------------------------------------------------------------ treatments
+
+[treatments."dental.implant_single"]
+seen = [
+    "eksik dişim için implant yaptırmak istiyorum.",
+    "tek diş implant tedavisinin ödeme seçeneklerini öğrenmek istiyorum.",
+]
+unseen = [
+    "çekilen azı dişimin yerine vidalı diş koydurmayı düşünüyorum.",
+    "bir dişim yok, yerine kalıcı bir diş yaptırmak istiyorum; doktorum implant önerdi.",
+]
+
+[treatments."dental.root_canal_crown"]
+seen = [
+    "azı dişime kanal tedavisi ve kron yaptırmam gerekiyor.",
+    "kanal tedavisi ve ardından kaplama için ödeme planı istiyorum.",
+]
+unseen = [
+    "arka dişim çok ağrıyor; dişçi sinir tedavisi ve üstüne kaplama dedi.",
+    "çürük azı dişimin kökü tedavi edilip üstü kapatılacak.",
+]
+
+[treatments."physiotherapy.acl_rehab"]
+seen = [
+    "ön çapraz bağ ameliyatı oldum, fizik tedavi programına başlamak istiyorum.",
+    "çapraz bağ ameliyatı sonrası rehabilitasyon için ödeme planı arıyorum.",
+]
+unseen = [
+    "futbolda dizimdeki bağ koptu, ameliyat oldum; şimdi dizimi eski haline getirecek bir program lazım.",
+    "diz bağı ameliyatımdan sonra yeniden spor yapabilmek için fizyoterapi almak istiyorum.",
+]
+
+[treatments."physiotherapy.low_back_pain"]
+seen = [
+    "bel fıtığım için fizik tedavi almak istiyorum.",
+    "bel ağrım için fizik tedavi programının ücretini taksitle ödemek istiyorum.",
+]
+unseen = [
+    "belimdeki ağrı yüzünden işe gidemiyorum, doktor fizik tedavi önerdi.",
+    "uzun süre oturunca belim tutuluyor, egzersizli bir tedavi programı istiyorum.",
+]
+
+[treatments."psychology.cbt_course"]
+seen = [
+    "kaygı bozukluğum için bilişsel davranışçı terapi almak istiyorum.",
+    "panik ataklarım için bir psikologla terapiye başlamak istiyorum.",
+]
+unseen = [
+    "sürekli endişeleniyorum ve bu hayatımı etkiliyor; bir uzmanla düzenli görüşmeler yapmak istiyorum.",
+    "kalabalık yerlerde nefesim daralıyor, bir terapistle çalışarak bununla başa çıkmak istiyorum.",
+]
+
+[treatments."psychology.psychiatry_followup"]
+seen = [
+    "psikiyatriste muayene olup ilaç tedavisine başlamak istiyorum.",
+    "depresyon için psikiyatri muayenesi ve kontrolleri için ödeme planı istiyorum.",
+]
+unseen = [
+    "uzun süredir uyuyamıyorum ve moralim çok bozuk; ilaç yazabilecek bir doktora görünmek istiyorum.",
+    "bir ruh sağlığı doktoruna gidip ilaca başlamak ve birkaç ay takip edilmek istiyorum.",
+]
+
+[treatments."aesthetic.rhinoplasty"]
+seen = [
+    "burun estetiği ameliyatı olmak istiyorum.",
+    "rinoplasti için taksitli ödeme seçeneklerini öğrenmek istiyorum.",
+]
+unseen = [
+    "burnumdaki kemerden rahatsızım, ameliyatla düzelttirmek istiyorum.",
+    "burnumun şeklini değiştirmek için cerrahi düşünüyorum.",
+]
+
+[treatments."aesthetic.hair_transplant"]
+seen = [
+    "saç ekimi yaptırmak istiyorum.",
+    "saç dökülmem için saç ekimi ücretini taksitlendirmek istiyorum.",
+]
+unseen = [
+    "tepemde açılma var, saçlarımı geri kazanmak için operasyon düşünüyorum.",
+    "ön saç çizgim çok geriledi, ekim yaptırmayı planlıyorum.",
+]
+
+[treatments."medicines.glp1_weight"]
+seen = [
+    "doktorumun yazdığı zayıflama iğnesini altı ay kullanacağım.",
+    "GLP-1 ilacımın altı aylık bedelini taksitle ödemek istiyorum.",
+]
+unseen = [
+    "kilo vermem için reçete edilen haftalık kalemleri altı ay boyunca almam gerekiyor.",
+    "endokrinoloğum kilo için semaglutid başladı, altı aylık ilaç masrafı çok yüksek.",
+]
+
+[treatments."medicines.cgrp_migraine"]
+seen = [
+    "migren için önerilen aylık iğneyi üç ay kullanacağım.",
+    "migren önleyici CGRP ilacımın üç aylık bedelini taksitle ödemek istiyorum.",
+]
+unseen = [
+    "nöroloğum baş ağrılarım için ayda bir yapılan bir enjeksiyon yazdı, üç ay kullanacağım.",
+    "sık migren atakları için yeni nesil koruyucu iğneyi üç aylığına almam lazım.",
+]
+
+# ------------------------------------------------------------------------------ preferences
+
+[slots.monthly_budget_kurus]
+seen = ["Ayda en fazla {amount} ödeyebilirim.", "Aylık taksitlerim {amount} tutarını geçmemeli."]
+unseen = ["Her ay {amount} üstünde bir ödeme yapamam.", "Aylık bütçem {amount} ile sınırlı."]
+
+[slots.down_budget_kurus]
+seen = ["Peşin olarak en fazla {amount} verebilirim.", "Başlangıçta {amount} peşinat ödeyebilirim."]
+unseen = ["Elimde hemen ödeyebileceğim {amount} var.", "İlk etapta en çok {amount} ödeyebilirim."]
+
+[slots.no_down_payment]
+seen = ["Peşinat ödeyemem.", "Hiç peşin ödeme yapamayacağım."]
+unseen = [
+    "Şu an elimde peşin verecek para yok.",
+    "Tamamının taksitle ödenmesi gerekiyor, başta bir şey veremem.",
+]
+
+[slots.finish_by_day]
+seen = ["Tedavinin {span} içinde bitmesini istiyorum.", "Her şeyin {span} içinde tamamlanması gerekiyor."]
+unseen = ["{span} sonra şehir değiştiriyorum, o zamana kadar bitmeli.", "En geç {span} içinde işimin bitmesi lazım."]
+
+[slots.due_day_of_month]
+seen = ["Taksitler her ayın {day}. günü olsun.", "Ödemelerim ayın {day}. gününe denk gelmeli."]
+unseen = ["Maaşım ayın {day}. günü yatıyor, taksitler o gün olsun.", "Taksit günüm ayın {day}. günü olursa rahat ederim."]
+
+[avoid.card]
+seen = ["Kredi kartımı kullanmak istemiyorum.", "Kredi kartıyla taksit yapmak istemiyorum."]
+unseen = ["Kartımın limitini bu işe ayırmak istemiyorum.", "Kartla ödeme benim için uygun değil."]
+
+[avoid.linked_loan]
+seen = ["Banka kredisi çekmek istemiyorum.", "Bankadan kredi kullanmak istemiyorum."]
+unseen = ["Bankaya borçlanmak istemiyorum.", "Kredi başvurusu yapmak istemiyorum."]
+
+[avoid.in_house]
+seen = ["Kliniğe senet imzalamak istemiyorum.", "Klinikle senetli taksit yapmak istemiyorum."]
+unseen = ["Kliniğe doğrudan borçlanmak istemem.", "Muayenehaneyle senet işine girmek istemiyorum."]
+
+# ------------------------------------------------------------------- material and rhythm
+
+[options.zirconia]
+seen = ["Kronun zirkonyum olmasını istiyorum.", "Zirkonyum kron tercih ederim."]
+unseen = ["Kaplamanın zirkonyumdan yapılmasını isterim.", "Metalsiz zirkonyum kaplama olsun."]
+
+[options.metal_ceramic]
+seen = ["Metal destekli porselen kron yeterli.", "Porselen kron olsun, zirkonyum şart değil."]
+unseen = [
+    "Kaplama için daha ekonomik olan metal destekli porseleni seçerim.",
+    "Altı metal, üstü porselen olan kron bana uyar.",
+]
+
+[options.three_per_week]
+seen = ["Haftada üç seansa gelebilirim.", "Haftada üç gün tedaviye ayırabilirim."]
+unseen = ["Gün aşırı gelebilirim.", "Haftanın üç günü uygunum."]
+
+[options.two_per_week]
+seen = ["Haftada en fazla iki seansa gelebilirim.", "Haftada iki günden fazla gelemem."]
+unseen = ["İş yüzünden ancak haftada iki kez uğrayabilirim.", "Haftada iki seans benim için sınır."]
+
+[options.weekly]
+seen = ["Haftada bir seans bana uyar.", "Her hafta bir görüşme yapabilirim."]
+unseen = ["Haftalık görüşmeler benim için uygun.", "Her hafta aynı gün gelebilirim."]
+
+[options.biweekly]
+seen = ["Ancak iki haftada bir gelebilirim.", "Seanslar iki haftada bir olmalı."]
+unseen = ["Ayda iki kereden fazla gelemem.", "On beş günde bir görüşebilirim."]
+
+[options.fue]
+seen = ["FUE yöntemiyle yapılmasını istiyorum.", "FUE tekniği olsun."]
+unseen = ["Klasik FUE ekimi yeterli.", "Standart FUE yöntemini tercih ederim."]
+
+[options.dhi]
+seen = ["DHI yöntemini istiyorum.", "DHI tekniğiyle ekim yaptırmak istiyorum."]
+unseen = ["Kalemle ekim yapılan DHI yöntemini tercih ederim.", "Tıraşsız ekim için DHI tekniği olsun."]
+
+# ------------------------------------------------------------------------------ health notes
+
+[health.smoker]
+seen = ["Günde bir paket sigara içiyorum.", "Sigara kullanıyorum."]
+unseen = ["Yıllardır tiryakiyim, bırakamadım.", "Günde yirmi kadar sigara içerim."]
+
+[health.diabetes_controlled]
+seen = ["Şeker hastasıyım ama ilaçla kontrol altında.", "Tip 2 diyabetim var, değerlerim düzenli."]
+unseen = [
+    "Kan şekerim için hap kullanıyorum, son tahlillerim iyiydi.",
+    "Diyabetim var ama doktorum kontrol altında olduğunu söylüyor.",
+]
+
+[health.diabetes_uncontrolled]
+seen = ["Şeker hastasıyım ve şekerim kontrol altında değil.", "Diyabetim var, değerlerim çok yüksek seyrediyor."]
+unseen = ["Şekerim sürekli 300'lerde geziyor.", "İnsülin kullanmama rağmen şekerimi düşüremiyoruz."]
+
+[health.anticoagulant]
+seen = ["Kan sulandırıcı ilaç kullanıyorum.", "Düzenli olarak kan sulandırıcı alıyorum."]
+unseen = [
+    "Kalp ritmim için pıhtı önleyici ilaç kullanıyorum.",
+    "Doktorum kanımı incelten bir ilaç verdi, her gün içiyorum.",
+]
+
+[health.pregnant]
+seen = ["Şu an hamileyim.", "Hamileliğimin dördüncü ayındayım."]
+unseen = ["Bebek bekliyoruz.", "Gebeliğim yeni öğrenildi."]
+
+[health.bisphosphonate_iv]
+seen = [
+    "Kemik erimesi için damardan ilaç tedavisi alıyorum.",
+    "Osteoporoz için yılda bir serum şeklinde ilaç alıyorum.",
+]
+unseen = [
+    "Kemiklerim için hastanede damar yoluyla verilen bir ilaç kullanıyorum.",
+    "Kemik yoğunluğum düşük olduğu için damardan zoledronik asit aldım.",
+]
+
+[health.low_bone_volume]
+seen = ["Diş hekimim çenemde kemiğin yetersiz olduğunu söyledi.", "Tomografide çene kemiğimin ince olduğu görüldü."]
+unseen = [
+    "Dişim çekileli çok oldu, kemik erimiş olabilir dediler.",
+    "Doktor implanttan önce kemik takviyesi gerekebilir dedi.",
+]
+
+[health.periapical_lesion]
+seen = ["Röntgende dişin kökünde iltihap görüldü.", "Dişimin kök ucunda apse var."]
+unseen = ["Filmde kökün ucunda karartı varmış.", "Dişimin kökünde enfeksiyon olduğunu söylediler."]
+
+[health.facial_swelling_fever]
+seen = ["Yüzüm şişti ve ateşim var.", "Dişimin olduğu taraf çok şişti, ateşlendim."]
+unseen = ["Yanağım balon gibi şişti, titremem var.", "Dün geceden beri yüzüm şiş ve ateşim yükseliyor."]
+
+[health.meniscus_repair]
+seen = ["Ameliyatta menisküsüm de dikildi.", "Bağ ameliyatıyla birlikte menisküs tamiri de yapıldı."]
+unseen = [
+    "Dizimdeki kıkırdak yırtığı da aynı ameliyatta onarıldı.",
+    "Cerrah menisküsü de dikmek zorunda kaldığını söyledi.",
+]
+
+[health.dvt_signs]
+seen = ["Ameliyattan sonra baldırım şişti ve ağrıyor.", "Bacağımda şişlik ve kızarıklık var."]
+unseen = ["Ameliyatlı bacağımın alt kısmı sıcak ve şiş.", "Baldırım sertleşti, basınca acıyor."]
+
+[health.radiculopathy]
+seen = ["Ağrı bacağıma vuruyor, uyuşma da var.", "Belimden bacağıma inen bir ağrı var."]
+unseen = [
+    "Bacağımda karıncalanma ve elektrik çarpması gibi bir ağrı oluyor.",
+    "Ağrı kalçamdan ayağıma kadar iniyor.",
+]
+
+[health.cauda_equina_signs]
+seen = [
+    "Kasıklarımda uyuşma var, idrarımı tutmakta zorlanıyorum.",
+    "İki bacağımda da güçsüzlük ve idrar kaçırma başladı.",
+]
+unseen = [
+    "Oturduğum yerde his kaybı var ve tuvalet kontrolüm bozuldu.",
+    "Bacaklarımın arası uyuşuyor, idrarımı tutamıyorum.",
+]
+
+[health.severe_depression]
+seen = [
+    "Son aylarda yataktan çıkmakta bile zorlanıyorum, hiçbir şeyden zevk alamıyorum.",
+    "Ağır bir depresyon içindeyim, işe gidemiyorum.",
+]
+unseen = [
+    "Haftalardır kimseyle görüşmüyorum, hiçbir şey yapacak gücüm yok.",
+    "Ne yemek ne uyku düzenim kaldı, her şey anlamsız geliyor.",
+]
+
+[health.suicidal_ideation]
+seen = ["Bazen yaşamak istemediğimi düşünüyorum.", "Kendime zarar verme düşünceleri aklıma geliyor."]
+unseen = [
+    "Ortadan kaybolsam herkes için daha iyi olur diye düşünüyorum.",
+    "Hayatıma son vermeyi düşündüğüm oldu.",
+]
+
+[health.substance_use]
+seen = ["Alkol kullanımım son zamanlarda arttı.", "Madde kullanımıyla ilgili bir sorunum var."]
+unseen = ["Her akşam içmeden uyuyamıyorum.", "Uyumak için sakinleştiricileri fazla kullanıyorum."]
+
+[health.thyroid_c_cell_history]
+seen = ["Ailemde medüller tiroid kanseri öyküsü var.", "Annemde medüller tiroid kanseri vardı."]
+unseen = ["Daha önce tiroidimde C hücreli bir tümör bulunmuştu.", "Ailemizde MEN 2 sendromu var."]

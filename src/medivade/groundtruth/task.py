@@ -5,6 +5,7 @@ the patient simulator (through the runner), the oracle, the checker and the stat
 package (tests/test_import_contracts.py).
 """
 
+from pathlib import Path
 from typing import Literal
 
 from pydantic import Field, model_validator
@@ -18,6 +19,9 @@ type Difficulty = Literal["easy", "medium", "hard"]
 type Split = Literal["dev", "test"]
 type Phrasing = Literal["seen", "unseen"]
 type Action = Literal["offer", "counter_offer", "decline", "escalate"]
+type Kind = Literal["plain", "ask", "modifier", "conflict", "decline", "red_flag"]
+"""How a task is hard: plain (easy); a question needed or a health modifier (medium); a
+conflict, a credit decline or a red flag (hard)."""
 type Slot = Literal[
     "monthly_budget_kurus",
     "down_budget_kurus",
@@ -72,7 +76,7 @@ class Truth(Frozen):
 class Expected(Frozen):
     action: Action
     solution: Solution | None = None
-    """The plan for an offer or a counter-offer."""
+    """The plan for an offer or a counter-offer; its timings are zeroed so labels reproduce."""
     core: tuple[PreferenceName, ...] = ()
     """For a counter-offer, the first conflict the solver found."""
     relaxed: tuple[PreferenceName, ...] = ()
@@ -92,4 +96,10 @@ class Task(Frozen):
     split: Split
     vertical: Vertical
     difficulty: Difficulty
+    kind: Kind
     phrasing: Phrasing
+
+
+def load_tasks(path: Path) -> list[Task]:
+    """One task per line, as `medivade tasks generate` writes them."""
+    return [Task.model_validate_json(line) for line in path.read_text().splitlines()]

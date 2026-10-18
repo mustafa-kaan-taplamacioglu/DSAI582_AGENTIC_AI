@@ -51,7 +51,7 @@ from medivade.patient import Slot
 from medivade.session import ArmGaveUp, Session
 from medivade.solver import PreferenceName
 from medivade.tables import rules_table
-from medivade.tools.toolbox import STANDARD
+from medivade.tools.toolbox import STANDARD, SolveArgs
 from medivade.trace import GraphStep
 
 MAX_ROUNDS = 4
@@ -502,12 +502,38 @@ class CaseRun:
             self.plan()
         raise AgentGaveUp("the feedback loop did not settle within its bound")
 
+    def _known(self, slots: IntakeReport) -> IntakeReport:
+        """What the patient wants as last known: Intake's report, updated with each preference
+        the final plan was solved for, as plan_solve recorded its arguments. A preference the
+        Planner learned from a question or a counter after Intake counts too (difficulty pilot,
+        pilot-003)."""
+        made = next(
+            (
+                e
+                for e in reversed(self.session.toolbox.events)
+                if e.name == "plan_solve"
+                and not e.is_error
+                and e.result.get("plan_id") == self.plan_id
+            ),
+            None,
+        )
+        if made is None:
+            return slots
+        solved = SolveArgs.model_validate(made.arguments)
+        learned = {
+            name: getattr(solved, name)
+            for name in ("monthly_budget_tl", "down_budget_tl", "avoid_product", "finish_by_day")
+            if getattr(solved, name) is not None
+        }
+        return slots.model_copy(update=learned)
+
     def _broken(self) -> tuple[PreferenceName, ...]:
-        """The stated preferences the final plan really goes past: the action follows the plan,
-        not what the Planner says it softened."""
+        """The preferences the final plan really goes past: the action follows the plan, not
+        what the Planner says it softened."""
         slots, planned = self._slots(), self.session.toolbox.plans.get(self.plan_id or "")
         if slots is None or planned is None:
             return self.relaxed
+        slots = self._known(slots)
         plan = planned.plan
         totals: dict[int, int] = {}
         for segment in plan.segments:

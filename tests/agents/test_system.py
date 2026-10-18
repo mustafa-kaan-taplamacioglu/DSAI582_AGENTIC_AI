@@ -582,3 +582,24 @@ def test_without_the_solver_the_planner_proposes_and_compliance_verifies() -> No
     assert json.loads(explainer.messages[0].text)["plan"]["plan_id"] == "plan-4"
     result = score(events, task, WORLD)
     assert result.action == "offer" and result.success, result
+
+
+def test_a_preference_learned_after_intake_still_makes_a_counter_offer() -> None:
+    """As on the pilot (pilot-003): the plan softens a preference Intake never recorded but the
+    Planner solved with, so the case is a counter-offer, not an offer."""
+    task = _task("conflict")
+    assert task.expected.relaxed == ("monthly_budget_kurus",)
+    intake = _intake(task)
+    unaware: Turn = [("report_intake", intake[1][0][1] | {"monthly_budget_tl": None})]
+    llm = RoleScript(
+        {
+            INTAKE: [intake[0], unaware],
+            CLINICAL: _clinical(task),
+            PLANNER: _solve(task, "plan-3", relaxed=list(task.expected.relaxed)),
+            EXPLAINER: _explain("Planınız hazırdır."),
+        }
+    )
+    session = _session(task, llm)
+    MultiAgent().run(task.case, session)
+    outcome = session.toolbox.outcome
+    assert outcome is not None and outcome.action == "counter_offer"

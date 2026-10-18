@@ -12,26 +12,34 @@ _Where this project stands. CLAUDE.md holds how it works._
   - rows S (ReAct, Haiku), R and R-gold (rules, no LLM);
   - the independent checker (EV-3) and the scoring rule (EV-5);
   - `medivade run` / `medivade score`.
-- **Dev results (2026-10-18), before and after the harder tasks (`18a38ca`):**
+- **W4 has started.** P's fixed pipeline is row P-plan:
+  - memory with per-agent access;
+  - six agents;
+  - a dispatcher with Clinical and Credit in parallel;
+  - the feedback loop with a revision log and stop rules;
+  - the Explainer's number check;
+  - a guard against offers before Compliance.
+- **Dev results** (harder tasks, 2026-10-18):
 
-  | Row | Before | After |
-  |---|---|---|
-  | S | 19/20 | 19/20 |
-  | R | 18/20 | 18/20 |
-  | R-gold | 20/20 | 20/20 |
+  | Row | Success | Faithful | Dev cost |
+  |---|---|---|---|
+  | S | 19/20 | 16/20 | $0.0994 |
+  | **P-plan** | **20/20** | **20/20** | **$0.0719** |
+  | R | 18/20 | 20/20 | $0 |
+  | R-gold | 20/20 | 20/20 | $0 |
 
-  - **Spend:** $0.19 of the $15 dev budget so far.
-  - **S asks for the priority** in every conflict and resolves it. The dev tasks sit near the
-    ceiling for Haiku 5.5.
-  - **Kaan's decision:** go to W4 and look at difficulty again at W5, with every row side by side.
+  Spent so far: $0.34 of the $15 dev budget.
+- **Kaan's decision:** the tasks are near the ceiling; difficulty is revisited at W5 with every
+  row side by side.
 - **Waiting on Kaan:**
   - the clinical and Turkish wording review (`data/catalog/*.toml`, `data/tasks/phrases.toml`);
   - `/security-review` on `8e827fc`, to confirm it fixes what the review of `023e895` meant
     (only its title reached the session).
 
 ## Next
-- [ ] **W4, P:** the fixed pipeline first (= P − plan), then the orchestrator's task graph, the
-  three feedback triggers and the explainer (AS-1, AS-2, AS-4, AS-5).
+- [x] **W4, P's fixed pipeline** (P-plan), with the feedback triggers and the explainer.
+- [ ] **W4, P's orchestrator:** an LLM that emits the task graph per case and may re-plan
+  after feedback (AS-1). Count the distinct graphs on dev.
 - [ ] **NoTools and the ablations** (W5), Streamlit replay (W5).
 - [ ] **W5: difficulty again.** If P and S still tie near the ceiling, the strongest lever
   offered is multi-round negotiation: the patient reveals hidden flexibility only in a counter.
@@ -65,6 +73,28 @@ _Where this project stands. CLAUDE.md holds how it works._
 ---
 
 ## Log
+
+### 2026-10-18 — W4 started: P's fixed pipeline (P-plan)
+**Did**
+- **Memory:** `agents/memory.py`, with per-agent read and write rules (AS-2). Only Clinical
+  reads the health note; Credit reads nothing.
+- **Graph:** `agents/graph.py`, a schema-checked task graph (AS-1), plus `FIXED`.
+- **System:** `agents/system.py`:
+  - LLM agents (Intake, Clinical, Planner, Explainer), each with a tool allow-list and a report
+    tool;
+  - code agents (Credit, Compliance);
+  - Clinical and Credit run in parallel;
+  - the feedback loop is code, with a revision log, 4 rounds and a futility stop;
+  - the Explainer's numbers are checked and rewritten once (AS-5);
+  - an agent that gives up ends its run as `gave_up` instead of crashing the batch.
+- **Moved out of groundtruth/evaluation so arms can import them:** `patient.py`, `world.py`,
+  `case.py`, `faithfulness.py`.
+
+**Bug seen live** dev-014: the Planner offered its plan itself, before Compliance, and ran out
+of turns. Fixed by refusing Planner offers (the dispatcher offers after `rules.check`) and
+raising agent turns to 8.
+
+**Stopped at** P's orchestrator is next.
 
 ### 2026-10-18 — W3 core: tools, runner, S/R/R-gold, checker, scoring; bundles kept
 **Did**

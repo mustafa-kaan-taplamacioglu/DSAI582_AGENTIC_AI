@@ -43,7 +43,7 @@ class Answer(Frozen):
 class Offer(Frozen):
     """What the patient weighs in an offer; the tool layer builds it from the plan."""
 
-    template_id: str
+    template_ids: tuple[str, ...]
     choices: dict[str, str]
     peak_monthly_kurus: int
     down_payment_kurus: int
@@ -102,7 +102,7 @@ def ask(slot: Slot, truth: Truth) -> Answer:
 
 
 def judge(offer: Offer, truth: Truth, expected: Expected) -> Verdict:
-    if offer.template_id != truth.template_id:
+    if sorted(offer.template_ids) != sorted(truth.template_ids):
         return Verdict(
             decision="reject",
             broken=(),

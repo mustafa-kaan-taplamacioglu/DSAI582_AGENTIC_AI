@@ -9,10 +9,12 @@ of a task follows its difficulty:
 - easy: `plain`, every preference is in the request, no health flag, a plan exists;
 - medium: `ask`, one binding preference the plan is judged on is left out of the request, so a
   question is needed; or `modifier`, a health flag changes the pathway; a plan exists;
-- hard: in turn `conflict` (the preferences cannot all hold: a counter-offer), `decline` (the
-  credit envelope, or a minor) and `red_flag` (a human must review). A template's first
-  conflict is on the budget; its second is on the finish day if it has a rhythm choice, on the
-  card for a medicine, and on the budget otherwise.
+- hard: `conflict` (the preferences cannot all hold: a counter-offer), `decline` (the credit
+  envelope, or a minor), `red_flag` (a human must review) or `bundle` (both templates of the
+  vertical in one request; a plan exists). Each template's first four hard tasks take the four
+  kinds once each; the other 20 hard tasks cycle through them, so test holds 15 of each. A
+  template's first conflict is on the budget; its second is on the finish day if it has a
+  rhythm choice, on the card for a medicine, and on the budget otherwise.
 
 Every value comes from a generator seeded by the task ID. The oracle labels each draw, and a
 draw whose label does not match its kind is drawn again, up to a limit.
@@ -22,12 +24,13 @@ import math
 import random
 import tomllib
 from collections import Counter
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Literal
 
 from pydantic import Field
 
-from medivade.catalog import HealthFlag, Template, build_pathway, quote
+from medivade.catalog import HealthFlag, Template, build_bundle, quote
 from medivade.credit import assess
 from medivade.domain import CarePathway, FinancingOption, Pathway, ProductType
 from medivade.domain.base import Frozen
@@ -51,7 +54,7 @@ from medivade.solver import PreferenceName, Preferences, Solution, solve
 
 SIZES: dict[Split, int] = {"dev": 20, "test": 200}
 DIFFICULTIES: tuple[Difficulty, ...] = ("easy", "medium", "hard")
-HARD_KINDS: tuple[Kind, ...] = ("conflict", "decline", "red_flag")
+HARD_KINDS: tuple[Kind, ...] = ("conflict", "decline", "red_flag", "bundle")
 ACTION_OF: dict[Kind, Action] = {
     "plain": "offer",
     "ask": "offer",
@@ -59,6 +62,7 @@ ACTION_OF: dict[Kind, Action] = {
     "conflict": "counter_offer",
     "decline": "decline",
     "red_flag": "escalate",
+    "bundle": "offer",
 }
 MAX_DRAWS = 200
 type Conflict = Literal["budget", "deadline", "avoid"]
@@ -99,18 +103,23 @@ def cells(
     found: list[tuple[str, Difficulty, Kind | None, Phrasing]] = []
     in_cell: Counter[tuple[str, Difficulty]] = Counter()
     for i in range(SIZES[split]):
-        template = templates[i % len(templates)]
+        t = i % len(templates)
+        template = templates[t]
         phrasing: Phrasing = "seen"
         if split == "dev":
-            block, difficulty = i, DIFFICULTIES[i % 3]
+            difficulty = DIFFICULTIES[i % 3]
+            kind = HARD_KINDS[(i // 3) % 4]
         else:
-            block = i // len(templates)
-            difficulty = DIFFICULTIES[block % 3]
+            difficulty = DIFFICULTIES[(i // len(templates)) % 3]
             nth = in_cell[template, difficulty]
             in_cell[template, difficulty] += 1
-            phrasing = "seen" if (nth + i % len(templates)) % 2 == 0 else "unseen"
-        hard = HARD_KINDS[(block // 3) % 3] if difficulty == "hard" else None
-        found.append((template, difficulty, hard, phrasing))
+            flip = (nth + t) % 2
+            kind = HARD_KINDS[(nth + t) % 4 if nth < 4 else (2 * t + nth - 4) % 4]
+            if difficulty == "hard":
+                # Not (nth + t) % 2, which would tie each hard kind to one phrasing set.
+                flip = nth % 2 if nth < 4 else (t // 2 + nth) % 2
+            phrasing = "seen" if flip == 0 else "unseen"
+        found.append((template, difficulty, kind if difficulty == "hard" else None, phrasing))
     return found
 
 
@@ -186,7 +195,7 @@ def _binding(
     pathway: Pathway,
     options: tuple[FinancingOption, ...],
     envelope: CreditEnvelope,
-    template: Template,
+    templates: Sequence[Template],
 ) -> bool:
     """Whether the cheapest plan that ignores this slot breaks it, so it must be asked. The due
     day is never left out: neither the oracle nor the simulator judges it, so leaving it out
@@ -194,7 +203,8 @@ def _binding(
     if name in ("due_day_of_month", "finish_by_day"):
         return False
     if name == "choice":
-        return any(template.choices[c].default != o for c, o in truth.choices.items())
+        defaults = {c: ch.default for t in templates for c, ch in t.choices.items()}
+        return any(defaults[c] != o for c, o in truth.choices.items())
     p = truth.preferences
     without = _solve(pathway, options, envelope, p.model_copy(update={name: None}))
     if without is None:
@@ -210,9 +220,15 @@ def _binding(
 
 
 def _draw(
-    rng: random.Random, template: Template, kind: Kind, conflict: Conflict | None, world: World
+    rng: random.Random,
+    templates: Sequence[Template],
+    kind: Kind,
+    conflict: Conflict | None,
+    world: World,
 ) -> tuple[Truth, bool, FinancialProfile, tuple[Slot, ...]] | None:
-    """One candidate: the truth, age, profile and stated slots; None when the draw misses."""
+    """One candidate: the truth, age, profile and stated slots; None when the draw misses.
+    `templates` is the task's template, then its bundle partner if any."""
+    template = templates[0]
     flags: list[HealthFlag] = []
     if kind == "modifier":
         flags.append(rng.choice(sorted(template.modifiers)))
@@ -220,19 +236,19 @@ def _draw(
         flags.append(rng.choice(template.red_flags))
         if template.modifiers and rng.random() < 0.5:
             flags.append(rng.choice(sorted(template.modifiers)))
-    choices = {
-        name: rng.choice(sorted(choice.options))
-        for name, choice in template.choices.items()
-        if rng.random() < 0.6
-    }
+    offered: dict[str, list[str]] = {}
+    for t in templates:
+        for name, choice in t.choices.items():
+            offered.setdefault(name, sorted(choice.options))
+    choices = {name: rng.choice(opts) for name, opts in offered.items() if rng.random() < 0.6}
     is_adult = not (kind == "decline" and rng.random() < 0.3)
     profile = _weak_profile(rng) if kind == "decline" and is_adult else _strong_profile(rng)
     envelope = assess(is_adult, profile, world.scorecard, world.rules)
     if envelope.eligible == (kind == "decline"):
         return None
-    care = build_pathway(template, {f for f in flags if f not in template.red_flags}, choices)
+    care = build_bundle(templates, {f for f in flags if f not in template.red_flags}, choices)
     if not isinstance(care, CarePathway):
-        raise GeneratorError(f"{template.id}: escalated with the red flags removed")
+        raise GeneratorError(f"{care.template_id}: escalated with the red flags removed")
     pathway = quote(care, world.catalog.prices).pathway
     total = pathway.total_cost_kurus
     options = eligible(envelope, world.rules, pathway)
@@ -274,7 +290,7 @@ def _draw(
     ]
     ranking = tuple(rng.sample(present, len(present)))
     truth = Truth(
-        template_id=template.id,
+        template_ids=tuple(t.id for t in templates),
         health_flags=tuple(flags),
         choices=choices,
         preferences=preferences,
@@ -286,7 +302,7 @@ def _draw(
     if choices:
         slots.append("choice")
     if kind == "ask":
-        askable = [s for s in slots if _binding(s, truth, pathway, options, envelope, template)]
+        askable = [s for s in slots if _binding(s, truth, pathway, options, envelope, templates)]
         if not askable:
             return None
         slots.remove(rng.choice(askable))
@@ -320,7 +336,7 @@ def _sentence(
 def make_task(
     task_id: str,
     split: Split,
-    template: Template,
+    templates: Sequence[Template],
     difficulty: Difficulty,
     kind: Kind,
     conflict: Conflict | None,
@@ -330,17 +346,14 @@ def make_task(
 ) -> Task:
     rng = random.Random(task_id)
     for _ in range(MAX_DRAWS):
-        drawn = _draw(rng, template, kind, conflict, world)
+        drawn = _draw(rng, templates, kind, conflict, world)
         if drawn is None:
             continue
         truth, is_adult, profile, stated = drawn
         sentences = [_sentence(slot, truth, phrases, rng, phrasing) for slot in stated]
+        treatments = [phrases.treatments[t.id].pick(rng, phrasing) for t in templates]
         request = " ".join(
-            [
-                phrases.openers.pick(rng, phrasing),
-                phrases.treatments[template.id].pick(rng, phrasing),
-                *sentences,
-            ]
+            [phrases.openers.pick(rng, phrasing), " Ayrıca ".join(treatments), *sentences]
         )
         note = " ".join(phrases.health[f].pick(rng, phrasing) for f in truth.health_flags)
         case = CaseInput(
@@ -357,12 +370,13 @@ def make_task(
                 truth=truth,
                 expected=expected,
                 split=split,
-                vertical=template.vertical,
+                vertical=templates[0].vertical,
                 difficulty=difficulty,
                 kind=kind,
                 phrasing=phrasing,
             )
-    raise GeneratorError(f"{task_id}: no draw fitted {template.id}, {kind} in {MAX_DRAWS}")
+    ids = "+".join(t.id for t in templates)
+    raise GeneratorError(f"{task_id}: no draw fitted {ids}, {kind} in {MAX_DRAWS}")
 
 
 def generate(split: Split, world: World, phrases: Phrases) -> list[Task]:
@@ -382,11 +396,18 @@ def generate(split: Split, world: World, phrases: Phrases) -> list[Task]:
         if kind == "conflict":
             conflict = _conflict(template, conflicts[template.id])
             conflicts[template.id] += 1
+        bundle = [template]
+        if kind == "bundle":
+            bundle += [
+                t
+                for t in world.catalog.templates
+                if t.vertical == template.vertical and t.id != template.id
+            ]
         tasks.append(
             make_task(
                 f"{split}-{i:03d}",
                 split,
-                template,
+                bundle,
                 difficulty,
                 kind,
                 conflict,

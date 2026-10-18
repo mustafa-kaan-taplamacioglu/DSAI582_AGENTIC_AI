@@ -13,6 +13,7 @@ from medivade.catalog import (
     Catalog,
     Escalation,
     HealthFlag,
+    build_bundle,
     build_pathway,
     load_catalog,
     quote,
@@ -242,3 +243,56 @@ def test_the_loader_refuses_a_broken_catalog(corrupt: Callable[[Document], None]
     corrupt(raw)
     with pytest.raises(ValidationError):
         Catalog.model_validate(raw)
+
+
+DENTAL = [TEMPLATES["dental.implant_single"], TEMPLATES["dental.root_canal_crown"]]
+
+
+def test_a_bundle_runs_both_pathways_side_by_side_with_a_shared_choice() -> None:
+    bundle = build_bundle(DENTAL, set(), {"crown_material": "zirconia"})
+    assert isinstance(bundle, CarePathway)
+    assert bundle.template_id == "dental.implant_single+dental.root_canal_crown"
+    ids = [p.id for p in bundle.phases]
+    assert ids == [
+        "implant_single.consult",
+        "implant_single.surgery",
+        "implant_single.prosthetic",
+        "root_canal_crown.consult",
+        "root_canal_crown.root_canal",
+        "root_canal_crown.crown",
+    ]
+    assert bundle.phases[4].depends_on == ("root_canal_crown.consult",)
+    crowns = [p.items for p in bundle.phases if p.id.endswith(("prosthetic", "crown"))]
+    assert all("tdb-4-51" in items for items in crowns)
+    alone = [
+        quote(_build(t.id, crown_material="zirconia"), CATALOG.prices).pathway.total_cost_kurus
+        for t in DENTAL
+    ]
+    assert quote(bundle, CATALOG.prices).pathway.total_cost_kurus == sum(alone)
+
+
+def test_a_red_flag_in_either_treatment_escalates_the_bundle() -> None:
+    result = build_bundle(DENTAL, {"facial_swelling_fever", "smoker"}, {})
+    assert result == Escalation(
+        template_id="dental.implant_single+dental.root_canal_crown",
+        red_flags=("facial_swelling_fever",),
+    )
+
+
+def test_a_choice_applies_only_to_the_treatments_that_have_it() -> None:
+    psychology = [TEMPLATES["psychology.cbt_course"], TEMPLATES["psychology.psychiatry_followup"]]
+    bundle = build_bundle(psychology, set(), {"rhythm": "biweekly"})
+    assert isinstance(bundle, CarePathway)
+    assert next(p for p in bundle.phases if p.id == "cbt_course.therapy").duration_days == 168
+
+
+def test_a_bundle_refuses_a_choice_no_treatment_has() -> None:
+    with pytest.raises(ValueError, match="rhythm"):
+        build_bundle(DENTAL, set(), {"rhythm": "weekly"})
+
+
+def test_a_bundle_of_one_is_the_plain_pathway() -> None:
+    template = TEMPLATES["aesthetic.hair_transplant"]
+    assert build_bundle([template], {"smoker"}, {"technique": "dhi"}) == build_pathway(
+        template, {"smoker"}, {"technique": "dhi"}
+    )

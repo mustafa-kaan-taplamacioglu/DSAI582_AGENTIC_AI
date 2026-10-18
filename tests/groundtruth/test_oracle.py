@@ -31,7 +31,7 @@ WEAK = STRONG.model_copy(
 
 
 def _run(
-    template_id: str,
+    template_id: str | tuple[str, ...],
     preferences: Preferences,
     ranking: tuple[PreferenceName, ...],
     *,
@@ -44,7 +44,7 @@ def _run(
         task_id="hand", request_tr="", health_note_tr="", is_adult=is_adult, profile=profile
     )
     truth = Truth(
-        template_id=template_id,
+        template_ids=(template_id,) if isinstance(template_id, str) else template_id,
         health_flags=flags,
         choices=choices or {},
         preferences=preferences,
@@ -199,3 +199,26 @@ def test_10_a_health_modifier_changes_the_planned_pathway() -> None:
     assert expected.action == "offer"
     assert list(starts) == ["consult", "graft", "surgery", "prosthetic"]
     assert starts["surgery"] >= starts["graft"] + 1 + 120
+
+
+def test_11_a_bundle_plans_both_treatments_side_by_side() -> None:
+    expected = _run(
+        ("dental.implant_single", "dental.root_canal_crown"),
+        AFFORDABLE.model_copy(update={"monthly_budget_kurus": 900_000}),
+        ("monthly_budget_kurus", "down_budget_kurus"),
+        choices={"crown_material": "zirconia"},
+    )
+    plan = _plan(expected)
+    assert expected.action == "offer"
+    assert set(plan.phase_starts) == {
+        "implant_single.consult",
+        "implant_single.surgery",
+        "implant_single.prosthetic",
+        "root_canal_crown.consult",
+        "root_canal_crown.root_canal",
+        "root_canal_crown.crown",
+    }
+    # Both crowns are zirconia: 61,905 TL with 13,750 TL instead of 13,680 TL, plus 32,475 TL
+    # with 13,750 TL instead of 12,100 TL.
+    paid = sum(s.principal_kurus + s.down_payment_kurus for s in plan.segments)
+    assert paid == 6_190_500 + 7_000 + 3_247_500 + 165_000

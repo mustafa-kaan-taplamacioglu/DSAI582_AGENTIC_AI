@@ -21,13 +21,18 @@ def test_the_splits_have_the_planned_shape() -> None:
     assert len({t.case.task_id for t in DEV + TEST}) == 220
     assert {t.phrasing for t in DEV} == {"seen"}
     assert Counter(t.phrasing for t in TEST) == {"seen": 100, "unseen": 100}
-    assert set(Counter(t.truth.template_id for t in TEST).values()) == {20}
-    assert len({(t.truth.template_id, t.difficulty) for t in DEV}) == 20
-    kinds = Counter((t.kind, t.phrasing) for t in TEST if t.difficulty == "hard")
-    assert set(kinds) == {
-        (k, p) for k in ("conflict", "decline", "red_flag") for p in ("seen", "unseen")
+    assert set(Counter(t.truth.template_ids[0] for t in TEST).values()) == {20}
+    assert len({(t.truth.template_ids[0], t.difficulty) for t in DEV}) == 20
+    hard = [t for t in TEST if t.difficulty == "hard"]
+    assert Counter(t.kind for t in hard) == {
+        "conflict": 15,
+        "decline": 15,
+        "red_flag": 15,
+        "bundle": 15,
     }
-    assert set(kinds.values()) == {10}
+    assert set(Counter((t.kind, t.phrasing) for t in hard).values()) == {7, 8}
+    for template_id in {t.truth.template_ids[0] for t in TEST}:
+        assert len({t.kind for t in hard if t.truth.template_ids[0] == template_id}) == 4
     by_difficulty = Counter((t.difficulty, t.phrasing) for t in TEST)
     assert by_difficulty == {
         ("easy", "seen"): 35,
@@ -41,9 +46,22 @@ def test_the_splits_have_the_planned_shape() -> None:
 
 def test_conflicts_are_mostly_on_the_budget() -> None:
     cores = [t.expected.core for t in TEST if t.kind == "conflict"]
-    assert sum("monthly_budget_kurus" in core for core in cores) == 15
-    assert cores.count(("finish_by_day",)) == 3
-    assert cores.count(("avoid_product",)) == 2
+    assert sum("monthly_budget_kurus" in core for core in cores) == 12
+    assert cores.count(("finish_by_day",)) == 2
+    assert cores.count(("avoid_product",)) == 1
+
+
+def test_a_bundle_asks_for_both_treatments_of_one_vertical() -> None:
+    for task in DEV + TEST:
+        ids = task.truth.template_ids
+        assert len(ids) == (2 if task.kind == "bundle" else 1)
+        if task.kind == "bundle":
+            assert ids[0].split(".")[0] == ids[1].split(".")[0] == task.vertical
+            assert " Ayrıca " in task.case.request_tr
+            assert task.expected.solution is not None
+            assert {pid.split(".")[0] for pid in task.expected.solution.phase_starts} == {
+                i.split(".")[1] for i in ids
+            }
 
 
 def test_the_cli_regenerates_the_committed_files(tmp_path: Path) -> None:
@@ -61,7 +79,7 @@ def test_every_label_matches_the_kind_of_its_task() -> None:
     for task in DEV + TEST:
         assert task.expected.action == ACTION_OF[task.kind], task.case.task_id
         assert (task.expected.solution is not None) == (
-            task.kind in ("plain", "ask", "modifier", "conflict")
+            task.kind in ("plain", "ask", "modifier", "conflict", "bundle")
         )
 
 

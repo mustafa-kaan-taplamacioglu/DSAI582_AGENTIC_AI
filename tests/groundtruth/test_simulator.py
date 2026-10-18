@@ -8,7 +8,7 @@ from medivade.groundtruth.simulator import Offer, ask, judge
 from medivade.solver import Preferences
 
 TRUTH = Truth(
-    template_id="dental.root_canal_crown",
+    template_ids=("dental.root_canal_crown",),
     choices={"crown_material": "zirconia"},
     preferences=Preferences(
         monthly_budget_kurus=400_000,
@@ -21,7 +21,7 @@ TRUTH = Truth(
     stated=(),
 )
 OFFER = Offer(
-    template_id="dental.root_canal_crown",
+    template_ids=("dental.root_canal_crown",),
     choices={"crown_material": "zirconia"},
     peak_monthly_kurus=380_000,
     down_payment_kurus=0,
@@ -91,7 +91,7 @@ def test_a_different_material_is_countered() -> None:
 
 
 def test_an_offer_for_another_treatment_is_rejected() -> None:
-    offer = OFFER.model_copy(update={"template_id": "dental.implant_single"})
+    offer = OFFER.model_copy(update={"template_ids": ("dental.implant_single",)})
     assert judge(offer, TRUTH, OFFERED).decision == "reject"
 
 
@@ -109,3 +109,14 @@ def test_a_compromise_no_worse_than_the_oracles_is_accepted() -> None:
     # Softening the monthly budget does not excuse a late finish.
     late = at_oracle.model_copy(update={"last_day": 181})
     assert judge(late, TRUTH, compromise).broken == ("finish_by_day",)
+
+
+def test_an_offer_covering_one_treatment_of_a_bundle_is_rejected() -> None:
+    bundle = TRUTH.model_copy(
+        update={"template_ids": ("dental.root_canal_crown", "dental.implant_single")}
+    )
+    both = OFFER.model_copy(
+        update={"template_ids": ("dental.implant_single", "dental.root_canal_crown")}
+    )
+    assert judge(OFFER, bundle, OFFERED).decision == "reject"
+    assert judge(both, bundle, OFFERED).decision == "accept"

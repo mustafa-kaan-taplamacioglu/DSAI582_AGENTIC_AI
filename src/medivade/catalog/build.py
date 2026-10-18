@@ -7,7 +7,7 @@ that a gap moved by another effect is moved on top of the gap the added phase se
 do not concern the template change nothing.
 """
 
-from collections.abc import Collection, Mapping
+from collections.abc import Collection, Mapping, Sequence
 
 from medivade.catalog.model import (
     AddDays,
@@ -93,3 +93,42 @@ def build_pathway(
     return CarePathway.model_validate(
         {"template_id": template.id, "phases": [p.model_dump() for p in phases]}
     )
+
+
+def build_bundle(
+    templates: Sequence[Template], flags: Collection[HealthFlag], choices: Mapping[str, str]
+) -> CarePathway | Escalation:
+    """One or more treatments in one request (a bundle: spec v2 §2.6).
+
+    Each template builds with the choices it knows, so a shared choice such as the crown
+    material applies to every treatment that has it; a choice no template knows is refused. A
+    red flag in any template escalates. With several templates, every phase ID is prefixed with
+    its template's name, and the pathways run side by side.
+    """
+    known = {name for template in templates for name in template.choices}
+    unknown = sorted(set(choices) - known)
+    if unknown:
+        raise ValueError(f"no template here has the choices {unknown}")
+    bundle_id = "+".join(template.id for template in templates)
+    built = [
+        build_pathway(t, flags, {k: v for k, v in choices.items() if k in t.choices})
+        for t in templates
+    ]
+    red = [flag for b in built if isinstance(b, Escalation) for flag in b.red_flags]
+    if red:
+        return Escalation(template_id=bundle_id, red_flags=tuple(dict.fromkeys(red)))
+    cares = [b for b in built if isinstance(b, CarePathway)]
+    if len(cares) == 1:
+        return cares[0]
+    phases = []
+    for template, care in zip(templates, cares, strict=True):
+        prefix = template.id.split(".", 1)[1]
+        for phase in care.phases:
+            phases.append(
+                phase.model_dump()
+                | {
+                    "id": f"{prefix}.{phase.id}",
+                    "depends_on": tuple(f"{prefix}.{d}" for d in phase.depends_on),
+                }
+            )
+    return CarePathway.model_validate({"template_id": bundle_id, "phases": phases})

@@ -10,7 +10,7 @@ exists: that plan is the counter-offer (spec v2 §2.1).
 
 from pathlib import Path
 
-from medivade.catalog import Catalog, Escalation, build_pathway, load_catalog, quote
+from medivade.catalog import Catalog, Escalation, build_bundle, load_catalog, quote
 from medivade.credit import Scorecard, assess, load_scorecard
 from medivade.domain import Pathway
 from medivade.domain.base import Frozen
@@ -42,9 +42,8 @@ def load_world(data: Path) -> World:
 
 
 def oracle(case: CaseInput, truth: Truth, world: World) -> Expected:
-    care = build_pathway(
-        world.catalog.by_id[truth.template_id], set(truth.health_flags), truth.choices
-    )
+    templates = [world.catalog.by_id[t] for t in truth.template_ids]
+    care = build_bundle(templates, set(truth.health_flags), truth.choices)
     if isinstance(care, Escalation):
         return Expected(action="escalate", red_flags=care.red_flags)
     envelope = assess(case.is_adult, case.profile, world.scorecard, world.rules)

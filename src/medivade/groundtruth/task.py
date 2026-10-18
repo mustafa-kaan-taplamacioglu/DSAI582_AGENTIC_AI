@@ -19,9 +19,9 @@ type Difficulty = Literal["easy", "medium", "hard"]
 type Split = Literal["dev", "test"]
 type Phrasing = Literal["seen", "unseen"]
 type Action = Literal["offer", "counter_offer", "decline", "escalate"]
-type Kind = Literal["plain", "ask", "modifier", "conflict", "decline", "red_flag"]
+type Kind = Literal["plain", "ask", "modifier", "conflict", "decline", "red_flag", "bundle"]
 """How a task is hard: plain (easy); a question needed or a health modifier (medium); a
-conflict, a credit decline or a red flag (hard)."""
+conflict, a credit decline, a red flag or a bundle of two treatments (hard)."""
 type Slot = Literal[
     "monthly_budget_kurus",
     "down_budget_kurus",
@@ -52,10 +52,12 @@ class CaseInput(Frozen):
 
 
 class Truth(Frozen):
-    template_id: str
+    template_ids: tuple[str, ...] = Field(min_length=1, max_length=2)
+    """The treatment asked for, or two for a bundle (both from one vertical)."""
     health_flags: tuple[HealthFlag, ...] = ()
     choices: dict[str, str] = Field(default_factory=dict)
-    """The patient's material or rhythm choice; a choice left out means no preference."""
+    """The patient's material or rhythm choice; a choice left out means no preference. In a
+    bundle a choice applies to every treatment that has it."""
     preferences: Preferences
     ranking: tuple[PreferenceName, ...]
     """Every set preference, most important first; the oracle relaxes from the end."""

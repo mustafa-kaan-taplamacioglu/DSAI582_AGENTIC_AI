@@ -1,6 +1,6 @@
 """The treatment catalog: templates, `pathway.build` and `price.quote` (spec v2 §2.6)."""
 
-from medivade.catalog.build import Escalation, build_pathway
+from medivade.catalog.build import Escalation, build_bundle, build_pathway
 from medivade.catalog.model import (
     VERTICALS,
     Catalog,
@@ -22,6 +22,7 @@ __all__ = [
     "Quote",
     "Template",
     "Vertical",
+    "build_bundle",
     "build_pathway",
     "load_catalog",
     "quote",

@@ -12,7 +12,7 @@ PREFERENCES = Preferences(monthly_budget_kurus=500_000, down_budget_kurus=0)
 
 def _truth(preferences: Preferences, ranking: tuple[PreferenceName, ...]) -> Truth:
     return Truth(
-        template_id="dental.implant_single",
+        template_ids=("dental.implant_single",),
         preferences=preferences,
         ranking=ranking,
         due_day_of_month=1,

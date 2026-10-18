@@ -459,3 +459,24 @@ def test_an_agent_reporting_a_pathway_it_never_built_gives_up_in_the_trace() -> 
     llm = RoleScript({INTAKE: _intake(task), CLINICAL: clinical, PLANNER: [], EXPLAINER: []})
     end = run_task(MultiAgent(), task, WORLD, llm)[-1]
     assert isinstance(end, End) and end.stop == "gave_up" and "pathway-99" in end.note
+
+
+def test_the_planner_cannot_offer_before_compliance() -> None:
+    task = _task("plain")
+    planner = _solve(task, "plan-3")
+    early_offer: Turn = [("patient_ask", {"question_tr": "Uygun mu?", "offer_plan_id": "plan-3"})]
+    llm = RoleScript(
+        {
+            INTAKE: _intake(task),
+            CLINICAL: _clinical(task),
+            PLANNER: [planner[0], early_offer, planner[1]],
+            EXPLAINER: _explain("Planınız hazırdır."),
+        }
+    )
+    session = _session(task, llm)
+    MultiAgent().run(task.case, session)
+    planner_turns = [r for r in llm.requests if r.system.startswith(PLANNER[:40])]
+    refused = planner_turns[2].messages[-1].tool_results[0]
+    assert refused.is_error and "compliance" in refused.content
+    tools = _tools(session)
+    assert tools.index("rules_check") < tools.index("patient_ask")

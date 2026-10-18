@@ -44,7 +44,7 @@ from medivade.session import ArmGaveUp, Session
 from medivade.solver import PreferenceName
 
 MAX_ROUNDS = 4
-MAX_AGENT_TURNS = 6
+MAX_AGENT_TURNS = 8
 MAX_OUTPUT_TOKENS = 1_536
 NUDGE = "Use your tools; finish by calling your report tool."
 
@@ -97,8 +97,10 @@ def run_agent[Report: BaseModel](
     user: str,
     tools: tuple[str, ...],
     report: tuple[str, str, type[Report]],
+    refuse: Callable[[ToolCall], str | None] = lambda call: None,
 ) -> Report:
-    """One agent's loop: its allowed tools, then its report tool, within MAX_AGENT_TURNS."""
+    """One agent's loop: its allowed tools, then its report tool, within MAX_AGENT_TURNS. A call
+    `refuse` objects to is refused with its message, as a call outside the list is."""
     name, description, model = report
     specs = (*session.toolbox.specs(tools), _spec(name, description, model))
     messages: list[Message] = [Message(role="user", text=user)]
@@ -124,6 +126,9 @@ def run_agent[Report: BaseModel](
                     results.append(ToolResult(call_id=call.id, content='{"ok": true}'))
                 except ValidationError as error:
                     results.append(ToolResult(call_id=call.id, content=str(error), is_error=True))
+            elif call.name in tools and (objection := refuse(call)) is not None:
+                content = json.dumps({"error": "NOT_ALLOWED", "message": objection})
+                results.append(ToolResult(call_id=call.id, content=content, is_error=True))
             elif call.name in tools:
                 results.append(session.call(call))
             else:
@@ -175,6 +180,13 @@ part's product, months and instalment, the due day and the annual cost rate (fin
 a counter-offer: which wish could not be met and what the plan does instead. For a decline: the
 reasons, and that the patient may object under KVKK Art. 11. For an escalation: that a
 physician will review the case. No advertising words (kampanya, indirim, fırsat...)."""
+
+
+def _no_offers(call: ToolCall) -> str | None:
+    """The Planner asks questions; offers go out only after Compliance has checked the plan."""
+    if call.name == "patient_ask" and call.arguments.get("offer_plan_id") is not None:
+        return "offers are made after the compliance check; report your plan with report_plan"
+    return None
 
 
 class _Run:
@@ -293,6 +305,7 @@ class _Run:
             user=json.dumps(self.memory.view("planner"), ensure_ascii=False, default=str),
             tools=("price_quote", "plan_solve", "finance_ymo", "patient_ask"),
             report=("report_plan", "Report the plan you propose.", PlanReport),
+            refuse=_no_offers,
         )
         if report.plan_id is not None and report.plan_id not in self.session.toolbox.plans:
             report = report.model_copy(update={"plan_id": None})

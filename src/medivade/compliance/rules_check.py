@@ -5,15 +5,24 @@ codes, each naming the rule it rests on, so the Planner can revise. This is the 
 signal of the loop. The independent evaluation checker (EV-3) is separate code.
 """
 
+from decimal import Decimal
+
 from medivade.domain.base import Frozen
 from medivade.domain.credit import CreditEnvelope
 from medivade.domain.financing import ProductType
 from medivade.domain.pathway import Pathway
 from medivade.domain.plan import Plan, PlanSegment
+from medivade.finance import amortisation_schedule
 from medivade.rules import FinancingRules, citations
 
 IN_HOUSE_TIMING_RULE = (
     "design: a clinic's own instalments fall due only once the care they pay for has started"
+)
+
+
+PHASE_TIMING_RULE = "the treatment pathway: phase order and minimum and maximum gaps"
+ARITHMETIC_RULE = (
+    "Regulation 29363 Ek-1 annuity arithmetic, as computed by finance.amortisation_schedule"
 )
 
 
@@ -45,6 +54,56 @@ def _band_cap(rules: FinancingRules, term: int) -> int | None:
     if not allowing or any(b.max_principal_kurus is None for b in allowing):
         return None if allowing else 0
     return max(b.max_principal_kurus for b in allowing if b.max_principal_kurus is not None)
+
+
+def _taxes(product: ProductType, rules: FinancingRules) -> tuple[Decimal, ...]:
+    if product is ProductType.LINKED_LOAN:
+        return (rules.linked_loan.kkdf_rate.value, rules.linked_loan.bsmv_rate.value)
+    return ()
+
+
+def _phase_timing(plan: Plan, pathway: Pathway) -> list[Violation]:
+    ids = {p.id for p in pathway.phases}
+    missing = sorted(ids - set(plan.phase_starts))
+    extra = sorted(set(plan.phase_starts) - ids)
+    found: list[Violation] = []
+    if missing or extra:
+        found.append(
+            Violation(
+                code="PHASE_DATES",
+                rule=PHASE_TIMING_RULE,
+                detail=f"no start date for {missing}; unknown phases {extra}",
+            )
+        )
+    by_id = {p.id: p for p in pathway.phases}
+    for phase in pathway.phases:
+        start = plan.phase_starts.get(phase.id)
+        if start is None:
+            continue
+        if start < 0:
+            found.append(
+                Violation(
+                    code="PHASE_ORDER",
+                    rule=PHASE_TIMING_RULE,
+                    detail=f"{phase.id} starts on day {start}",
+                )
+            )
+        for dependency in phase.depends_on:
+            before = plan.phase_starts.get(dependency)
+            if before is None:
+                continue
+            gap = start - (before + by_id[dependency].duration_days)
+            too_late = phase.max_gap_days is not None and gap > phase.max_gap_days
+            if gap < phase.min_gap_days or too_late:
+                found.append(
+                    Violation(
+                        code="PHASE_ORDER",
+                        rule=PHASE_TIMING_RULE,
+                        detail=f"{phase.id} starts {gap} days after {dependency} ends; "
+                        f"allowed {phase.min_gap_days}..{phase.max_gap_days}",
+                    )
+                )
+    return found
 
 
 def _segment_rules(
@@ -104,6 +163,22 @@ def _segment_rules(
                 detail=f"{product.value}: {principal} > {limit} kuruş",
             )
         )
+    expected = amortisation_schedule(
+        principal, Decimal(segment.monthly_rate_bp) / 10_000, term, _taxes(product, rules)
+    )
+    wrong = [
+        i.month
+        for i, row in zip(segment.instalments, expected, strict=True)
+        if i.amount_kurus != row.payment
+    ]
+    if wrong:
+        found.append(
+            Violation(
+                code="INSTALMENT_MISMATCH",
+                rule=ARITHMETIC_RULE,
+                detail=f"{product.value}: instalments in months {wrong} differ from the schedule",
+            )
+        )
     rate = envelope.rates_bp.get(product)
     if rate is None or segment.monthly_rate_bp != rate:
         found.append(
@@ -128,7 +203,7 @@ def check(
                 detail="no plan may be offered after a decline",
             )
         ]
-    found: list[Violation] = []
+    found = _phase_timing(plan, pathway)
     costs = {p.id: p.cost_kurus for p in pathway.phases}
     paid = [pid for s in plan.segments for pid in s.phase_ids]
     missing = sorted(set(costs) - set(paid))
@@ -160,7 +235,7 @@ def check(
         if (
             segment.product is ProductType.IN_HOUSE
             and starts
-            and segment.instalments[0].due_day < min(starts)
+            and min(i.due_day for i in segment.instalments) < min(starts)
         ):
             found.append(
                 Violation(

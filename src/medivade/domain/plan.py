@@ -5,6 +5,7 @@ Every segment names the tool call that produced its numbers (`provenance`, AS-3)
 """
 
 from collections import defaultdict
+from itertools import pairwise
 
 from pydantic import Field, model_validator
 
@@ -30,11 +31,15 @@ class PlanSegment(Frozen):
 
     @model_validator(mode="after")
     def _one_instalment_per_month(self) -> "PlanSegment":
-        if len(self.instalments) != self.term_months:
-            count = len(self.instalments)
+        months = [i.month for i in self.instalments]
+        if months != list(range(1, self.term_months + 1)):
             raise ValueError(
-                f"{self.product}: {count} instalments for a {self.term_months}-month term"
+                f"{self.product}: instalments must cover months 1..{self.term_months} in order, "
+                f"got {months}"
             )
+        days = [i.due_day for i in self.instalments]
+        if any(later <= earlier for earlier, later in pairwise(days)):
+            raise ValueError(f"{self.product}: due days must strictly increase, got {days}")
         return self
 
 

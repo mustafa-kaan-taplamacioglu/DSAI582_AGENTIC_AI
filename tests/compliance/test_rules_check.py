@@ -233,3 +233,40 @@ def test_a_segment_needs_one_instalment_per_month() -> None:
     good = segment(ProductType.CARD, ("prosthetic",), 2_500_000, 9)
     with pytest.raises(ValueError, match="instalments"):
         PlanSegment.model_validate(good.model_dump() | {"term_months": 6})
+
+
+# Fail-closed checks (security review of 5432410): a plan proposed by an LLM (P - solver) must
+# not pass by omitting dates, misordering instalments or understating amounts.
+
+
+def test_a_phase_without_a_start_date_is_a_violation() -> None:
+    plan = compliant().model_copy(update={"phase_starts": {"consult": 0, "surgery": 7}})
+    assert "PHASE_DATES" in [v.code for v in check(plan, PATHWAY, ENVELOPE, RULES)]
+
+
+def test_a_phase_before_its_dependency_ends_is_a_violation() -> None:
+    plan = compliant().model_copy(
+        update={"phase_starts": {"consult": 0, "surgery": 0, "prosthetic": 98}}
+    )
+    assert "PHASE_ORDER" in [v.code for v in check(plan, PATHWAY, ENVELOPE, RULES)]
+
+
+def test_understated_instalments_are_a_violation() -> None:
+    honest = segment(ProductType.LINKED_LOAN, ("surgery",), 3_000_000, 24, down=500_000)
+    halved = honest.model_copy(
+        update={
+            "instalments": tuple(
+                i.model_copy(update={"amount_kurus": i.amount_kurus // 2})
+                for i in honest.instalments
+            )
+        }
+    )
+    codes = [v.code for v in check(with_segment(1, halved), PATHWAY, ENVELOPE, RULES)]
+    assert "INSTALMENT_MISMATCH" in codes
+
+
+def test_instalments_out_of_month_order_are_rejected() -> None:
+    good = segment(ProductType.CARD, ("prosthetic",), 2_500_000, 9)
+    shuffled = (good.instalments[1], good.instalments[0], *good.instalments[2:])
+    with pytest.raises(ValueError, match="months 1"):
+        PlanSegment.model_validate(good.model_dump() | {"instalments": shuffled})

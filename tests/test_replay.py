@@ -126,7 +126,7 @@ def test_a_row_without_a_graph_or_a_model_still_replays() -> None:
     assert seen.end.outcome is not None and seen.end.outcome.action == "offer"
 
 
-def test_the_graph_drawing_escapes_what_the_model_named() -> None:
+def test_the_graph_drawing_carries_no_escape_from_what_the_model_named() -> None:
     graph = TaskGraph(
         steps=(
             Step(id='say "hi"\\', type="intake"),
@@ -134,9 +134,34 @@ def test_the_graph_drawing_escapes_what_the_model_named() -> None:
         )
     )
     dot = graph_dot(graph, frozenset({"intake"}))
-    assert '"say \\"hi\\"\\\\" [label="say \\"hi\\"\\\\\\n(intake)", fillcolor="#cfe8d5"];' in dot
+    assert '"say \'hi\'/" [label="say \'hi\'/\\n(intake)", fillcolor="#cfe8d5"];' in dot
     assert '"explain" [label="explain\\n(explain)\\nwhen red_flag", fillcolor="#eeeeee"];' in dot
-    assert '"say \\"hi\\"\\\\" -> "explain";' in dot
+    assert '"say \'hi\'/" -> "explain";' in dot
+    inside = [part for n, part in enumerate(dot.split('"')) if n % 2]
+    assert not any("\\" in part.replace("\\n", "") for part in inside)
+
+
+def test_a_call_that_failed_is_not_part_of_the_story() -> None:
+    """As on dev: the Planner first passes the pathway's ID as the quote's."""
+    task = _task("plain")
+    solve = _solve(task, "plan-3")
+    wrong = solve[0][1][1] | {"quote_id": "pathway-1"}
+    llm = RoleScript(
+        {
+            INTAKE: _intake(task),
+            CLINICAL: _clinical(task),
+            PLANNER: [[solve[0][0], ("plan_solve", wrong)], [solve[0][1]], solve[1]],
+            EXPLAINER: _explain("Planınız hazırdır."),
+        }
+    )
+    seen = replay(run_task(MultiAgent(), task, WORLD, llm))
+    failed = [t for t in seen.turns if t.is_error]
+    assert [t.tool for t in failed] == ["plan_solve"]
+    assert [(s.kind, s.plan_id) for s in seen.signals] == [
+        ("plan", "plan-3"),
+        ("compliant", "plan-3"),
+        ("accept", "plan-3"),
+    ]
 
 
 def test_a_violation_and_the_revision_after_it_are_part_of_the_story() -> None:

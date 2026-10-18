@@ -1,6 +1,7 @@
 """ENG-4: the `medivade` command. Grows to all 12 subcommands; W1 has `proxy`."""
 
 import subprocess
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -9,7 +10,15 @@ from medivade.agents.orchestrator import orchestrate
 from medivade.agents.system import MultiAgent
 from medivade.baselines.notools import NoTools
 from medivade.baselines.react import ReactAgent
-from medivade.cli import LLM_ROWS, ROWS, build_parser, make_arm, refuse_test_run
+from medivade.cli import (
+    LLM_ROWS,
+    ROWS,
+    VIEWER_OPTIONS,
+    build_parser,
+    make_arm,
+    refuse_test_run,
+    viewer_command,
+)
 from medivade.groundtruth import load_tasks
 from medivade.tools.toolbox import STANDARD
 
@@ -85,3 +94,19 @@ def test_an_llm_row_without_a_budget_is_refused() -> None:
             text=True,
         )
         assert result.returncode == 2 and "needs --budget" in result.stderr, row
+
+
+def test_the_viewer_starts_on_this_machine_with_no_usage_statistics() -> None:
+    """`medivade app` passes the settings itself, so they hold from any folder; they equal the
+    repo's .streamlit/config.toml, which covers a plain `streamlit run` from the root."""
+    command = viewer_command()
+    assert command[1:4] == ["-m", "streamlit", "run"] and command[4].endswith("ui/app.py")
+    assert set(command[5:]) == {f"--{name}={value}" for name, value in VIEWER_OPTIONS.items()}
+    config = tomllib.loads(Path(".streamlit/config.toml").read_text())
+    in_file = {
+        f"{section}.{name}": str(value).lower() if isinstance(value, bool) else str(value)
+        for section, values in config.items()
+        for name, value in values.items()
+    }
+    assert in_file == VIEWER_OPTIONS
+    assert build_parser().parse_args(["app"]).handler.__name__ == "_app"

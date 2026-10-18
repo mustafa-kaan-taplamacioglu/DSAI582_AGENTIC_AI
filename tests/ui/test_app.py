@@ -4,10 +4,13 @@ decision (Streamlit AppTest, on a scripted run written to a temporary runs folde
 from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
-from support.agents import WORLD, RoleScript, _clinical, _explain, _intake, _solve, _task
+from support.agents import DEV, WORLD, RoleScript, _clinical, _explain, _intake, _solve, _task
+from support.outcomes import report_of
 
 from medivade.agents.orchestrator import ORCHESTRATOR, orchestrate
 from medivade.agents.system import CLINICAL, EXPLAINER, INTAKE, PLANNER, MultiAgent
+from medivade.baselines.notools import SYSTEM as NOTOOLS
+from medivade.baselines.notools import NoTools
 from medivade.evaluation.scoring import Score, score
 from medivade.llm.types import JsonObject
 from medivade.replay import replay
@@ -80,3 +83,19 @@ def test_a_run_whose_orchestrator_gave_no_valid_graph_says_so(tmp_path: Path) ->
     assert [w.value for w in app.warning] == [
         "A graph the schema refused: Value error, a graph ends with its one explain step"
     ] * 2
+
+
+def test_a_plan_made_without_tools_is_not_called_no_plan(tmp_path: Path) -> None:
+    task = next(t for t in DEV if t.kind == "plain" and t.expected.solution is not None)
+    report = report_of(task, WORLD) | {"explanation_tr": "Plan ![x](http://example.com/a.png)"}
+    llm = RoleScript({NOTOOLS: [[("submit_case", report)]]})
+    events = run_task(NoTools(), task, WORLD, llm)
+    write_trace(tmp_path / "dev-notools" / "traces" / f"{task.case.task_id}-r0.jsonl", events)
+    app = _app(tmp_path)
+    assert not app.exception
+    assert [i.value for i in app.info] == [
+        "Row NoTools has no task graph: one agent, or fixed code, runs the case.",
+        "Row NoTools made its plan without a plan tool, so the trace holds no feedback loop. "
+        "The plan is under Decision.",
+        "Plan !\\[x](http://example.com/a.png)",
+    ]

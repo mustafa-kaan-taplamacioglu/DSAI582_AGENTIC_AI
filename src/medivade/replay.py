@@ -312,9 +312,10 @@ def load_scores(run_dir: Path) -> dict[tuple[str, int], Score]:
     return {(s.task_id, s.run): s for s in scores}
 
 
-def _quoted(text: str) -> str:
-    """A DOT string: step IDs come from the model, so quotes and backslashes are escaped."""
-    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+def _quoted(*lines: str) -> str:
+    """A DOT string of model-written lines. A backslash or a double quote is replaced, not
+    escaped, so no escape reaches Graphviz's parser; lines join with DOT's line break."""
+    return '"' + "\\n".join(line.replace("\\", "/").replace('"', "'") for line in lines) + '"'
 
 
 def graph_dot(graph: TaskGraph, ran: frozenset[StepType]) -> str:
@@ -326,10 +327,10 @@ def graph_dot(graph: TaskGraph, ran: frozenset[StepType]) -> str:
     ]
     for step in graph.steps:
         condition = (
-            f"\nwhen {step.when}" if step.when else f"\nunless {step.unless}" if step.unless else ""
+            [f"when {step.when}"] if step.when else [f"unless {step.unless}"] if step.unless else []
         )
         fill = "#cfe8d5" if step.type in ran else "#eeeeee"
-        label = _quoted(f"{step.id}\n({step.type}){condition}").replace("\n", "\\n")
+        label = _quoted(step.id, f"({step.type})", *condition)
         lines.append(f'  {_quoted(step.id)} [label={label}, fillcolor="{fill}"];')
         lines.extend(f"  {_quoted(before)} -> {_quoted(step.id)};" for before in step.after)
     lines.append("}")

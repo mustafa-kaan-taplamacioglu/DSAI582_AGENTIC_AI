@@ -179,6 +179,30 @@ def _run(args: argparse.Namespace) -> int:
     return 0
 
 
+VIEWER_OPTIONS = {
+    "browser.gatherUsageStats": "false",
+    "browser.serverAddress": "localhost",
+    "server.address": "localhost",
+    "server.headless": "true",
+    "client.toolbarMode": "viewer",
+}
+"""The replay viewer stays on this machine: no usage statistics, localhost only, no Deploy
+button. `.streamlit/config.toml` holds the same values for a plain `streamlit run` from the
+repo root; a test keeps the two equal."""
+
+
+def viewer_command() -> list[str]:
+    app = Path(__file__).resolve().parent / "ui" / "app.py"
+    options = [f"--{name}={value}" for name, value in VIEWER_OPTIONS.items()]
+    return [sys.executable, "-m", "streamlit", "run", str(app), *options]
+
+
+def _app(args: argparse.Namespace) -> int:
+    import subprocess
+
+    return subprocess.call(viewer_command())
+
+
 def _score(args: argparse.Namespace) -> int:
     from collections import defaultdict
 
@@ -275,6 +299,10 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--data", default="data")
     run.add_argument("--out", required=True, help="run directory, e.g. runs/dev-s-1")
     run.set_defaults(handler=_run)
+    viewer = commands.add_parser(
+        "app", help="the replay viewer (AS-7), on localhost and with no usage statistics"
+    )
+    viewer.set_defaults(handler=_app)
     scored = commands.add_parser("score", help="score a run directory's traces (EV-5)")
     scored.add_argument("run_dir")
     scored.add_argument("--data", default="data")

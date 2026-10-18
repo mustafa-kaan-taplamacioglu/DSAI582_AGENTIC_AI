@@ -29,6 +29,12 @@ SIGNALS: dict[SignalKind, tuple[str, str]] = {
 }
 
 
+def _plain(text: str) -> str:
+    """Model-written text for markdown: an image would make the browser fetch its address, so
+    image syntax is shown as text (raw HTML is off in Streamlit already)."""
+    return text.replace("![", "!\\[")
+
+
 def _tl(kurus: int | None) -> str:
     return "-" if kurus is None else format_tl(kurus)
 
@@ -53,7 +59,7 @@ def _header(replay: Replay, score: Score | None) -> None:
     columns[1].metric("Expected", score.expected_action if score else "-")
     columns[2].metric("Result", ("success" if score.success else "failed") if score else "-")
     if replay.end.stop != "submitted":
-        st.error(f"The run ended without a decision: {replay.end.stop}. {replay.end.note}")
+        st.error(_plain(f"The run ended without a decision: {replay.end.stop}. {replay.end.note}"))
 
 
 def _graph_tab(replay: Replay) -> None:
@@ -62,7 +68,7 @@ def _graph_tab(replay: Replay) -> None:
     elif replay.graph is None:
         st.info(f"Row {replay.row} has no task graph: one agent, or fixed code, runs the case.")
     for error in replay.rejected_graphs:
-        st.warning(f"A graph the schema refused: {error}")
+        st.warning(_plain(f"A graph the schema refused: {error}"))
     if replay.graph is None:
         return
     source = "emitted by the orchestrator" if replay.graph_source == "orchestrator" else "fixed"
@@ -72,7 +78,7 @@ def _graph_tab(replay: Replay) -> None:
     )
     st.graphviz_chart(graph_dot(replay.graph, replay.ran))
     if replay.graph.reason:
-        st.markdown(f"**Why this graph:** {replay.graph.reason}")
+        st.markdown(f"**Why this graph:** {_plain(replay.graph.reason)}")
 
 
 def _turn_title(turn: Turn) -> str:
@@ -87,10 +93,10 @@ def _turn_title(turn: Turn) -> str:
 def _steps_tab(replay: Replay) -> None:
     st.caption("Every model reply and tool call, in order, as the trace recorded it.")
     for turn in replay.turns:
-        with st.expander(_turn_title(turn)):
+        with st.expander(_plain(_turn_title(turn))):
             if turn.kind == "llm":
                 if turn.text:
-                    st.markdown(turn.text)
+                    st.markdown(_plain(turn.text))
                 for call in turn.calls:
                     st.markdown(f"`{call.name}`")
                     st.json(call.arguments)
@@ -104,7 +110,14 @@ def _steps_tab(replay: Replay) -> None:
 
 def _feedback_tab(replay: Replay) -> None:
     if not replay.signals:
-        st.info("No plan was made: the case ended before planning.")
+        outcome = replay.end.outcome
+        if outcome is not None and outcome.plan is not None:
+            st.info(
+                f"Row {replay.row} made its plan without a plan tool, so the trace holds no "
+                "feedback loop. The plan is under Decision."
+            )
+        else:
+            st.info("No plan was made: the case ended before planning.")
         return
     st.caption(
         "The feedback loop in order: questions to the patient, the solver's conflict core, "
@@ -113,7 +126,7 @@ def _feedback_tab(replay: Replay) -> None:
     for signal in replay.signals:
         color, label = SIGNALS[signal.kind]
         plan = f" `{signal.plan_id}`" if signal.plan_id else ""
-        st.markdown(f":{color}[**{label}**]{plan} — {signal.detail}")
+        st.markdown(f":{color}[**{label}**]{plan} — {_plain(signal.detail)}")
     if replay.plans:
         st.markdown("**Plans made**")
         rows = [
@@ -171,7 +184,7 @@ def _decision_tab(replay: Replay, score: Score | None) -> None:
     if outcome.plan is not None:
         _plan_view(outcome.plan)
     st.markdown("**Explanation to the patient**")
-    st.info(outcome.explanation_tr)
+    st.info(_plain(outcome.explanation_tr))
     if score is not None:
         st.markdown("**Score** (`medivade score`, against the oracle)")
         missed = [name for name, met in score.preferences.items() if not met]

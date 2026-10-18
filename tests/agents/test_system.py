@@ -8,140 +8,30 @@ same violations come back. AS-5: an explanation with a number no tool gave is re
 
 import json
 import time
-from decimal import Decimal
-from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
+from support.agents import (
+    WORLD,
+    RoleScript,
+    Turn,
+    _clinical,
+    _explain,
+    _intake,
+    _session,
+    _solve,
+    _task,
+    _tools,
+)
 
 from medivade.agents.graph import Step, TaskGraph
 from medivade.agents.memory import READS, AccessDenied, Memory
 from medivade.agents.system import CLINICAL, EXPLAINER, INTAKE, PLANNER, MultiAgent
-from medivade.groundtruth import Task, load_tasks
-from medivade.llm.adapters import ADAPTERS
-from medivade.llm.engines import load_engines
-from medivade.llm.types import JsonObject, LLMRequest, LLMResponse, Message, ToolCall, Usage
+from medivade.groundtruth import Task
+from medivade.llm.types import JsonObject, LLMRequest, LLMResponse
 from medivade.runner import SimulatedPatient, run_task
-from medivade.session import Session
 from medivade.tools.toolbox import CaseFile, PlanArgs, Toolbox
 from medivade.trace import End, ToolStep
-from medivade.world import load_world
-
-REPO = Path(__file__).resolve().parents[2]
-WORLD = load_world(REPO / "data")
-ENGINE = load_engines(REPO / "engines.toml")["haiku-5-5"]
-DEV = load_tasks(REPO / "data" / "tasks" / "dev.jsonl")
-
-type Turn = list[tuple[str, JsonObject]]
-
-
-class RoleScript:
-    """Answers each agent from its own queue, picked by the agent's system prompt."""
-
-    def __init__(self, turns: dict[str, list[Turn]], delay: dict[str, float] | None = None) -> None:
-        self._turns = {role: list(queue) for role, queue in turns.items()}
-        self._delay = delay or {}
-        self.requests: list[LLMRequest] = []
-
-    def complete(self, request: LLMRequest) -> LLMResponse:
-        self.requests.append(request)
-        role = next(r for r in self._turns if request.system.startswith(r[:40]))
-        time.sleep(self._delay.get(role, 0.0))
-        turn = self._turns[role].pop(0)
-        calls = tuple(
-            ToolCall(id=f"{role[:8]}-{len(self.requests)}-{i}", name=name, arguments=args)
-            for i, (name, args) in enumerate(turn)
-        )
-        return LLMResponse(
-            engine=ENGINE.name,
-            provider=ENGINE.provider,
-            model_id=ENGINE.model_id,
-            served_by=None,
-            message=Message(role="assistant", tool_calls=calls),
-            stop_reason="tool_use",
-            raw_stop_reason="scripted",
-            usage=Usage(input_tokens=10, output_tokens=5),
-            cost_usd=Decimal("0"),
-            reported_cost_usd=None,
-            estimated_input_tokens=10,
-            latency_s=0.0,
-            attempts=1,
-            request=ADAPTERS[ENGINE.adapter].build_request(ENGINE, request),
-            raw_response={},
-        )
-
-
-def _task(kind: str) -> Task:
-    return next(t for t in DEV if t.kind == kind)
-
-
-def _intake(task: Task) -> list[Turn]:
-    p = task.truth.preferences
-    report: JsonObject = {
-        "template_ids": list(task.truth.template_ids),
-        "choices": dict(task.truth.choices),
-        "monthly_budget_tl": None
-        if p.monthly_budget_kurus is None
-        else p.monthly_budget_kurus / 100,
-        "down_budget_tl": None if p.down_budget_kurus is None else p.down_budget_kurus / 100,
-        "avoid_product": p.avoid_product,
-        "finish_by_day": p.finish_by_day,
-        "due_day_of_month": task.truth.due_day_of_month,
-    }
-    return [
-        [("catalog_search", {"text_tr": "x"})],
-        [("report_intake", json.loads(json.dumps(report)))],
-    ]
-
-
-def _clinical(task: Task) -> list[Turn]:
-    build: JsonObject = {
-        "template_ids": list(task.truth.template_ids),
-        "health_flags": list(task.truth.health_flags),
-        "choices": dict(task.truth.choices),
-    }
-    return [[("pathway_build", build)], [("report_clinical", {"pathway_id": "pathway-1"})]]
-
-
-def _solve(task: Task, plan_id: str, quote: bool = True, **extra: object) -> list[Turn]:
-    p = task.truth.preferences
-    args = json.loads(
-        json.dumps(
-            {
-                "quote_id": "quote-2",
-                "due_day_of_month": task.truth.due_day_of_month,
-                "monthly_budget_tl": None
-                if p.monthly_budget_kurus is None
-                else p.monthly_budget_kurus / 100,
-                "down_budget_tl": None
-                if p.down_budget_kurus is None
-                else p.down_budget_kurus / 100,
-                "avoid_product": p.avoid_product,
-                "finish_by_day": p.finish_by_day,
-            }
-            | extra
-        )
-    )
-    first: Turn = [("price_quote", {"pathway_id": "pathway-1"})] if quote else []
-    return [[*first, ("plan_solve", args)], [("report_plan", {"plan_id": plan_id})]]
-
-
-def _explain(*texts: str) -> list[Turn]:
-    return [[("report_explanation", {"explanation_tr": text})] for text in texts]
-
-
-def _session(task: Task, llm: RoleScript, toolbox: Toolbox | None = None) -> Session:
-    box = toolbox or Toolbox(
-        WORLD,
-        CaseFile(is_adult=task.case.is_adult, profile=task.case.profile),
-        SimulatedPatient(task),
-    )
-    return Session(box, llm)
-
-
-def _tools(session: Session) -> list[str]:
-    return [e.event.name for e in session.events if isinstance(e, ToolStep)]
-
 
 # ----------------------------------------------------------------------------- AS-1, AS-2
 

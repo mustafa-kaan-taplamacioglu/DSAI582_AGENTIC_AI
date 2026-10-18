@@ -189,7 +189,7 @@ def _no_offers(call: ToolCall) -> str | None:
     return None
 
 
-class _Run:
+class CaseRun:
     """One case: the memory, the graph and what the loop has found so far."""
 
     def __init__(self, case: CaseInput, session: Session) -> None:
@@ -205,6 +205,7 @@ class _Run:
         self.conflict: tuple[PreferenceName, ...] = ()
         self.accepted = False
         self.rounds = 0
+        self.graphs: list[TaskGraph] = []
         self._calls = 0
 
     def tool(self, name: str, **arguments: object) -> JsonObject:
@@ -423,13 +424,13 @@ class MultiAgent:
     """P runs the orchestrator's graph; P-plan (the default, `FIXED`) the fixed pipeline."""
 
     def __init__(
-        self, row: str = "P-plan", graph: Callable[[_Run], TaskGraph] | None = None
+        self, row: str = "P-plan", graph: Callable[[CaseRun], TaskGraph] | None = None
     ) -> None:
         self.row = row
         self._graph = graph or (lambda run: FIXED)
 
     def run(self, case: CaseInput, session: Session) -> None:
-        state = _Run(case, session)
+        state = CaseRun(case, session)
         graph = self._graph(state)
         finished: set[str] = set()
         steps = list(graph.steps)
@@ -461,7 +462,7 @@ class MultiAgent:
                     self._run_step(s, state)
 
     @staticmethod
-    def _should_run(step: Step, state: _Run) -> bool:
+    def _should_run(step: Step, state: CaseRun) -> bool:
         if state.action is not None and step.type != "explain":
             return False
         if step.when is not None and not state.holds(step.when):
@@ -469,7 +470,7 @@ class MultiAgent:
         return step.unless is None or not state.holds(step.unless)
 
     @staticmethod
-    def _run_step(step: Step, state: _Run) -> None:
+    def _run_step(step: Step, state: CaseRun) -> None:
         if step.type in ("escalate", "decline"):
             state.action = step.type
             return

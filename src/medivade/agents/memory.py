@@ -41,7 +41,16 @@ type FieldName = Literal[
 
 READS: dict[Agent, frozenset[FieldName]] = {
     "orchestrator": frozenset(
-        {"has_health_note", "slots", "escalation", "envelope", "violations", "verdict", "revisions"}
+        {
+            "request_tr",
+            "has_health_note",
+            "slots",
+            "escalation",
+            "envelope",
+            "violations",
+            "verdict",
+            "revisions",
+        }
     ),
     "intake": frozenset({"request_tr", "slots"}),
     "clinical": frozenset({"health_note_tr", "slots"}),

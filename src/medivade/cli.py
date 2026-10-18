@@ -98,6 +98,7 @@ def refuse_test_run(repo: Path) -> str | None:
 
 
 def _run(args: argparse.Namespace) -> int:
+    from medivade.agents.orchestrator import orchestrate
     from medivade.agents.system import MultiAgent
     from medivade.baselines.react import ReactAgent
     from medivade.baselines.rules import RuleAgent
@@ -121,7 +122,7 @@ def _run(args: argparse.Namespace) -> int:
     engine = load_engines(Path(args.engines))[args.engine]
     client: LLM | None = None
     budget: BudgetGuard | None = None
-    if args.row in ("S", "P-plan"):
+    if args.row in ("S", "P", "P-plan"):
         if args.budget is None:
             print("refused: an LLM row needs --budget", file=sys.stderr)
             return 2
@@ -133,6 +134,8 @@ def _run(args: argparse.Namespace) -> int:
         arm: Arm
         if args.row == "S":
             arm = ReactAgent()
+        elif args.row == "P":
+            arm = MultiAgent(row="P", graph=orchestrate)
         elif args.row == "P-plan":
             arm = MultiAgent()
         elif args.row == "R":
@@ -243,7 +246,7 @@ def build_parser() -> argparse.ArgumentParser:
     generate.add_argument("--out", default="data/tasks")
     generate.set_defaults(handler=_tasks_generate)
     run = commands.add_parser("run", help="run one row on dev or test tasks (EV-4)")
-    run.add_argument("--row", required=True, choices=["S", "P-plan", "R", "R-gold"])
+    run.add_argument("--row", required=True, choices=["P", "P-plan", "S", "R", "R-gold"])
     run.add_argument("--split", required=True, choices=["dev", "test"])
     run.add_argument("--task", action="append", help="a task ID; repeat for more")
     run.add_argument("--limit", type=int, default=0, help="run only the first N tasks")

@@ -1,0 +1,99 @@
+"""AS-1: P's orchestrator emits a graph that fits the case, gets one retry with the error when
+the graph is invalid, and ends the run after a second invalid graph."""
+
+import json
+
+from support.agents import (
+    DEV,
+    WORLD,
+    RoleScript,
+    Turn,
+    _explain,
+    _intake,
+    _session,
+    _solve,
+    _task,
+    _tools,
+)
+
+from medivade.agents.orchestrator import ORCHESTRATOR, orchestrate
+from medivade.agents.system import CLINICAL, EXPLAINER, INTAKE, PLANNER, MultiAgent
+from medivade.llm.types import JsonObject
+from medivade.runner import run_task
+from medivade.trace import End
+
+LEAN: JsonObject = {
+    "reason": "no health note: the pathway comes from the treatment alone",
+    "steps": [
+        {"id": "intake", "type": "intake"},
+        {"id": "credit", "type": "credit", "after": ["intake"]},
+        {"id": "decline", "type": "decline", "after": ["credit"], "unless": "credit_eligible"},
+        {"id": "plan", "type": "plan", "after": ["decline"]},
+        {"id": "comply", "type": "comply", "after": ["plan"]},
+        {"id": "explain", "type": "explain", "after": ["comply"]},
+    ],
+}
+BROKEN: JsonObject = {"steps": [{"id": "intake", "type": "intake"}, {"id": "plan", "type": "plan"}]}
+
+
+def _emit(*graphs: JsonObject) -> list[Turn]:
+    return [[("emit_graph", graph)] for graph in graphs]
+
+
+def test_a_case_without_a_health_note_skips_clinical() -> None:
+    task = next(t for t in DEV if t.kind == "plain" and not t.case.health_note_tr)
+    llm = RoleScript(
+        {
+            ORCHESTRATOR: _emit(LEAN),
+            INTAKE: _intake(task),
+            CLINICAL: [],
+            PLANNER: _solve(task, "plan-3"),
+            EXPLAINER: _explain("Planınız hazırdır."),
+        }
+    )
+    session = _session(task, llm)
+    MultiAgent(row="P", graph=orchestrate).run(task.case, session)
+    assert session.toolbox.outcome is not None and session.toolbox.outcome.action == "offer"
+    assert not any(r.system.startswith(CLINICAL[:40]) for r in llm.requests)
+    assert "pathway_build" in _tools(session)
+    view = json.loads(llm.requests[0].messages[0].text)
+    assert set(view) == {"request_tr", "has_health_note"} and view["has_health_note"] is False
+
+
+def test_an_invalid_graph_gets_one_retry_with_its_error() -> None:
+    task = next(t for t in DEV if t.kind == "plain" and not t.case.health_note_tr)
+    llm = RoleScript(
+        {
+            ORCHESTRATOR: _emit(BROKEN, LEAN),
+            INTAKE: _intake(task),
+            CLINICAL: [],
+            PLANNER: _solve(task, "plan-3"),
+            EXPLAINER: _explain("Planınız hazırdır."),
+        }
+    )
+    session = _session(task, llm)
+    MultiAgent(row="P", graph=orchestrate).run(task.case, session)
+    retry = [r for r in llm.requests if r.system.startswith(ORCHESTRATOR[:40])][1]
+    assert "invalid" in retry.messages[0].text
+    assert session.toolbox.outcome is not None
+
+
+def test_two_invalid_graphs_end_the_run() -> None:
+    task = _task("plain")
+    llm = RoleScript(
+        {ORCHESTRATOR: _emit(BROKEN, BROKEN), INTAKE: [], CLINICAL: [], PLANNER: [], EXPLAINER: []}
+    )
+    end = run_task(MultiAgent(row="P", graph=orchestrate), task, WORLD, llm)[-1]
+    assert isinstance(end, End) and end.stop == "gave_up" and "invalid" in end.note
+
+
+def test_the_orchestrator_never_sees_the_health_note() -> None:
+    task = _task("modifier")
+    assert task.case.health_note_tr
+    llm = RoleScript(
+        {ORCHESTRATOR: _emit(BROKEN, BROKEN), INTAKE: [], CLINICAL: [], PLANNER: [], EXPLAINER: []}
+    )
+    run_task(MultiAgent(row="P", graph=orchestrate), task, WORLD, llm)
+    view = json.loads(llm.requests[0].messages[0].text)
+    assert view["has_health_note"] is True
+    assert task.case.health_note_tr not in llm.requests[0].messages[0].text

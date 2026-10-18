@@ -224,3 +224,14 @@ def test_credit_assess_reads_the_form_on_file_and_takes_no_arguments() -> None:
     assert box.specs(("credit_assess",))[0].parameters.get("properties") == {}
     assert set(CaseFile.model_fields) == {"is_adult", "profile"}
     assert "health" not in json.dumps(FinancialProfile.model_json_schema())
+
+
+def test_a_zero_interest_part_has_a_ymo_of_zero_without_a_sign() -> None:
+    task = next(t for t in DEV if t.case.task_id == "dev-001")
+    box, quote_id = _prepared(task)
+    _call(box, "credit_assess")
+    planned = _call(box, "plan_solve", quote_id=quote_id, due_day_of_month=1, down_budget_tl=0)
+    rates = _call(box, "finance_ymo", plan_id=planned["plan_id"])["segments"]
+    assert isinstance(rates, list)
+    by_product = {r["product"]: r["ymo_percent"] for r in rates if isinstance(r, dict)}
+    assert by_product.get("card") == "0.00"

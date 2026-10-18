@@ -515,11 +515,12 @@ class Toolbox:
             first = segment.instalments[0].month
             flows = [(i.month - first + 1, i.amount_kurus) for i in segment.instalments]
             rate = annual_cost_rate(segment.principal_kurus, flows)
+            percent = (rate * 100).quantize(Decimal("0.01"))
             rates.append(
                 {
                     "product": segment.product.value,
                     "phases": list(segment.phase_ids),
-                    "ymo_percent": str((rate * 100).quantize(Decimal("0.01"))),
+                    "ymo_percent": str(abs(percent) if percent == 0 else percent),
                 }
             )
         return _json({"plan_id": args.plan_id, "segments": rates})

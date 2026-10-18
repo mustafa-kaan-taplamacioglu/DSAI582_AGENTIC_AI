@@ -9,6 +9,7 @@ from medivade.domain import ProductType
 from medivade.evaluation.scoring import score
 from medivade.faithfulness import faithful
 from medivade.groundtruth import Task, load_tasks
+from medivade.llm.types import JsonObject
 from medivade.outcome import Outcome
 from medivade.plans import to_plan
 from medivade.products import eligible
@@ -229,3 +230,29 @@ def test_restating_the_patients_own_budget_in_digits_is_faithful() -> None:
         update={"explanation_tr": f"Aylık bütçeniz {format_tl(budget)} olarak dikkate alındı."}
     )
     assert score(_events(task, outcome), task, WORLD).faithful is True
+
+
+def test_offers_of_two_proposed_plans_are_not_a_repeat() -> None:
+    """P - solver makes its plans with plan_propose; two different ones are two offers."""
+    task = _task("plain")
+
+    def step(call_id: str, name: str, arguments: JsonObject, result: JsonObject) -> ToolStep:
+        return ToolStep(
+            event=ToolEvent(
+                call_id=call_id,
+                name=name,
+                arguments=arguments,
+                result=result,
+                is_error=False,
+                seconds=0.0,
+            )
+        )
+
+    tools = (
+        step("a", "plan_propose", {}, {"plan_id": "plan-3", "segments": [1]}),
+        step("b", "patient_ask", {"offer_plan_id": "plan-3"}, {}),
+        step("c", "plan_propose", {}, {"plan_id": "plan-4", "segments": [2]}),
+        step("d", "patient_ask", {"offer_plan_id": "plan-4"}, {}),
+    )
+    result = score(_events(task, outcome_of(task, WORLD), tools=tools), task, WORLD)
+    assert (result.offers, result.repeated_offers) == (2, 0)

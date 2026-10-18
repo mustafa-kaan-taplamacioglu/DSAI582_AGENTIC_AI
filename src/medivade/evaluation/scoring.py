@@ -134,7 +134,7 @@ def score(events: list[Event], task: Task, world: World) -> Score:
     plans = {
         str(t.result.get("plan_id")): json.dumps(t.result.get("segments"))
         for t in tools
-        if t.name == "plan_solve" and "plan_id" in t.result
+        if t.name in ("plan_solve", "plan_propose") and "plan_id" in t.result
     }
     offered = [plans.get(str(t.arguments.get("offer_plan_id")), "") for t in offers]
     repeated = sum(1 for n, plan in enumerate(offered) if plan in offered[:n])

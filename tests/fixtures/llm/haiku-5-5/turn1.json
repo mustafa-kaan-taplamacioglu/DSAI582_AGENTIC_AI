@@ -1,0 +1,92 @@
+{
+  "request": {
+    "model": "claude-haiku-5-5",
+    "max_tokens": 512,
+    "system": "Sen bir sağlık hizmeti ödeme planı asistanısın. Sayıları asla kendin hesaplama; her hesap için aracı çağır. Yanıtı Türkçe ve tek cümle ver.",
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "10.000 TL kredi, 50 TL dosya masrafı peşin kesiliyor, 12 ay boyunca aylık 888,49 TL taksit. Yıllık maliyet oranı nedir?"
+          }
+        ]
+      }
+    ],
+    "thinking": {
+      "type": "disabled"
+    },
+    "tools": [
+      {
+        "name": "finance_apr",
+        "description": "Yıllık maliyet oranını (YMO) hesaplar. Girdi: kullandırılan net tutar (kuruş) ve aylık taksit tutarı (kuruş) ile taksit sayısı.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "net_disbursed_kurus": {
+              "type": "integer"
+            },
+            "instalment_kurus": {
+              "type": "integer"
+            },
+            "months": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "net_disbursed_kurus",
+            "instalment_kurus",
+            "months"
+          ]
+        }
+      }
+    ]
+  },
+  "response": {
+    "model": "claude-haiku-5-5",
+    "id": "msg_011Cg8n8Vkh5WqtvNhBAQwQR",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "text",
+        "text": "Net kullandırılan tutar: 10.000 TL − 50 TL = 9.950 TL = 995.000 kuruş. Taksit: 888,49 TL = 88.849 kuruş. Vade: 12 ay."
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01DuWMVFHgNMRdsC7DaVjad4",
+        "name": "finance_apr",
+        "input": {
+          "net_disbursed_kurus": 995000,
+          "instalment_kurus": 88849,
+          "months": 12
+        },
+        "caller": {
+          "type": "direct"
+        }
+      }
+    ],
+    "container": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 638,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 186,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "diagnostics": null
+  }
+}

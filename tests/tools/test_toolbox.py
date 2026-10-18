@@ -275,6 +275,11 @@ def _priced(task: Task) -> tuple[Toolbox, str]:
     return box, quote_id
 
 
+def test_an_empty_allow_list_offers_no_tools() -> None:
+    box, _ = _box(DEV[0])
+    assert box.specs(()) == ()
+
+
 def test_plan_propose_is_p_minus_solvers_alone() -> None:
     box, _ = _box(DEV[0])
     assert "plan_propose" not in [s.name for s in box.specs()]

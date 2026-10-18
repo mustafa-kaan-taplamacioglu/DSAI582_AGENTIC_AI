@@ -299,7 +299,7 @@ class Toolbox:
         self.outcome: Outcome | None = None
 
     def specs(self, allowed: tuple[str, ...] | None = None) -> tuple[ToolSpec, ...]:
-        names = allowed or STANDARD
+        names = STANDARD if allowed is None else allowed
         return tuple(
             ToolSpec(
                 name=name,

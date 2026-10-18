@@ -1,6 +1,6 @@
 """Financing options offered to one person, as the solver sees them.
 
-`products.eligible` (W2) derives the options from the rules file and the credit envelope: which
+`products.eligible` derives the options from the rules file and the credit envelope: which
 terms are allowed, the effective monthly rate, the limit, the amount bands, and which phases
 each product may pay for.
 """

@@ -11,7 +11,7 @@ from medivade.llm.types import LLMResponse
 from medivade.outcome import Outcome
 from medivade.tools.toolbox import ToolEvent
 
-type Stop = Literal["submitted", "no_submit", "call_cap"]
+type Stop = Literal["submitted", "no_submit", "call_cap", "gave_up"]
 
 
 class Start(Frozen):
@@ -37,6 +37,8 @@ class End(Frozen):
     stop: Stop
     outcome: Outcome | None
     questions: int
+    note: str = ""
+    """Why the run gave up, when it did."""
 
 
 type Event = Annotated[Start | LLMStep | ToolStep | End, Field(discriminator="kind")]

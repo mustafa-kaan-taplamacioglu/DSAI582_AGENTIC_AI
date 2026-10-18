@@ -5,6 +5,7 @@ run can be rerun offline; a request that differs from the recorded one means the
 and replay stops there.
 """
 
+import threading
 from typing import Protocol
 
 from medivade.llm.adapters import ADAPTERS
@@ -23,6 +24,11 @@ class LLM(Protocol):
 
 class CallCapReached(Exception):
     """The run used up its LLM or tool calls before submitting."""
+
+
+class ArmGaveUp(Exception):
+    """An arm could not go on, such as an agent that never gave a valid report: a failure of
+    the arm, recorded in its trace, not a reason to stop the batch."""
 
 
 class ReplayDiverged(Exception):
@@ -44,22 +50,27 @@ class Session:
         self._max_tool_calls = max_tool_calls
         self.llm_calls = 0
         self.events: list[Event] = []
+        self._lock = threading.Lock()
 
     def complete(self, request: LLMRequest) -> LLMResponse:
         if self._llm is None:
             raise RuntimeError("this arm runs without an LLM")
-        if self.llm_calls >= self._max_llm_calls:
-            raise CallCapReached(f"{self._max_llm_calls} LLM calls")
-        self.llm_calls += 1
+        with self._lock:
+            if self.llm_calls >= self._max_llm_calls:
+                raise CallCapReached(f"{self._max_llm_calls} LLM calls")
+            self.llm_calls += 1
         response = self._llm.complete(request)
-        self.events.append(LLMStep(response=response))
+        with self._lock:
+            self.events.append(LLMStep(response=response))
         return response
 
     def call(self, call: ToolCall) -> ToolResult:
-        if len(self.toolbox.events) >= self._max_tool_calls:
-            raise CallCapReached(f"{self._max_tool_calls} tool calls")
-        result = self.toolbox.call(call)
-        self.events.append(ToolStep(event=self.toolbox.events[-1]))
+        """Tools run one at a time, so two agents in parallel never interleave tool state."""
+        with self._lock:
+            if len(self.toolbox.events) >= self._max_tool_calls:
+                raise CallCapReached(f"{self._max_tool_calls} tool calls")
+            result = self.toolbox.call(call)
+            self.events.append(ToolStep(event=self.toolbox.events[-1]))
         return result
 
 

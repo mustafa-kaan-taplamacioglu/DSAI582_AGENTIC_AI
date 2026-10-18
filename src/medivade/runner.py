@@ -2,8 +2,9 @@
 
 The runner is the only place that joins an arm with the hidden truth: it hands the arm the case
 and a toolbox whose patient is the rule-based simulator for that task, and keeps the truth
-itself out of the arm's reach (DAT-5). Running out of calls ends the run as `call_cap`; any
-other failure, such as an exhausted budget, stops the batch loudly.
+itself out of the arm's reach (DAT-5). Running out of calls ends the run as `call_cap`, an
+arm that gives up as `gave_up`, with the reason; any other failure, such as an exhausted
+budget, stops the batch loudly.
 """
 
 from typing import Protocol
@@ -13,7 +14,7 @@ from medivade.case import CaseInput
 from medivade.groundtruth import Task
 from medivade.groundtruth.simulator import ask, judge
 from medivade.patient import Answer, Offer, Slot, Verdict
-from medivade.session import LLM, CallCapReached, Session
+from medivade.session import LLM, ArmGaveUp, CallCapReached, Session
 from medivade.tools.toolbox import CaseFile, Toolbox
 from medivade.trace import End, Event, Start, Stop
 from medivade.world import World
@@ -53,13 +54,16 @@ def run_task(
     )
     session = Session(toolbox, llm)
     stop: Stop
+    note = ""
     try:
         arm.run(case, session)
         stop = "submitted" if toolbox.outcome is not None else "no_submit"
-    except CallCapReached:
-        stop = "call_cap"
+    except CallCapReached as reached:
+        stop, note = "call_cap", str(reached)
+    except ArmGaveUp as gave_up:
+        stop, note = "gave_up", str(gave_up)
     start = Start(row=arm.row, task_id=case.task_id, run=run, engine=engine)
-    end = End(stop=stop, outcome=toolbox.outcome, questions=toolbox.questions)
+    end = End(stop=stop, outcome=toolbox.outcome, questions=toolbox.questions, note=note)
     return [start, *session.events, end]
 
 

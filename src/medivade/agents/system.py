@@ -16,8 +16,9 @@ violations come back twice. What memory holds comes from the tools' own state, n
 an agent says it did.
 
 Two ablations of spec v2 §2.7 run the same system with one part taken out:
-- P - feedback (`feedback=False`): a single pass. The Planner gets one answer from plan_solve,
-  core included, and no violation, core or rejection starts a revision;
+- P - feedback (`feedback=False`): a single pass, one plan round and one check whatever the
+  graph repeats. The Planner gets one answer from plan_solve, core included, and no violation,
+  core or rejection starts a revision;
 - P - solver (`solver=False`): the Planner chooses the plan itself and makes it with
   plan_propose, seeing the phases and the financing rules; rules_check verifies it, and the
   feedback loop runs as in P.
@@ -182,10 +183,11 @@ reply and the violations in your view: keep what the patient insists on, soften 
 or change the plan, and never offer the same plan again. Report the plan_id, what you relaxed
 and the first conflict you met."""
 
-SINGLE_PASS = """
-
-This is a single pass: plan_solve answers once, and you report what it gives, a conflict
-included. There is no revision."""
+PLANNER_SINGLE = """\
+You are the Planner agent. Turn the pathway, the credit envelope and the patient's preferences
+into a payment plan, in a single pass. Price the pathway with price_quote once, then call
+plan_solve once with the preferences (lira amounts, due day). Report what it gives: its plan_id,
+or no plan and the conflict (the core) it reported. There is no revision."""
 
 PLANNER_PROPOSE = """\
 You are the Planner agent, working without a solver: you choose the payment plan yourself. Turn
@@ -241,6 +243,7 @@ class CaseRun:
         self.feedback = feedback
         self.solver = solver
         self.max_rounds = MAX_ROUNDS if feedback else 1
+        self.checked = False
         self.memory = Memory()
         self.memory.write("dispatcher", "request_tr", case.request_tr)
         self.memory.write("dispatcher", "has_health_note", bool(case.health_note_tr))
@@ -377,10 +380,13 @@ class CaseRun:
         if not self.holds("credit_eligible"):
             self.action = "decline"
             return
+        if self.rounds >= self.max_rounds:
+            # The round limit holds whatever the graph repeats: a single pass plans once.
+            return
         self.rounds += 1
         view = self.memory.view("planner")
         if self.solver:
-            system = PLANNER if self.feedback else PLANNER + SINGLE_PASS
+            system = PLANNER if self.feedback else PLANNER_SINGLE
             tools: tuple[str, ...] = ("price_quote", "plan_solve", "finance_ymo", "patient_ask")
         else:
             system = PLANNER_PROPOSE + rules_table(self.session.toolbox.world)
@@ -432,6 +438,9 @@ class CaseRun:
         """The feedback loop: check, offer, revise, until a stop rule. Each pass either returns
         or calls plan(), which either ends the case or starts a new round, so the passes are
         bounded; the bound is enforced, not assumed (security review of the guards commit)."""
+        if self.checked and not self.feedback:
+            return  # a single pass checks and offers once, whatever the graph repeats
+        self.checked = True
         previous: list[str] | None = None
         for _ in range(MAX_ROUNDS + 2):
             if self.action is not None:

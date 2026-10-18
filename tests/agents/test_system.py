@@ -25,7 +25,7 @@ from support.agents import (
 )
 from support.outcomes import proposal_of
 
-from medivade.agents.graph import Step, TaskGraph
+from medivade.agents.graph import Condition, Step, TaskGraph
 from medivade.agents.memory import READS, AccessDenied, Memory
 from medivade.agents.system import (
     CLINICAL,
@@ -33,7 +33,7 @@ from medivade.agents.system import (
     INTAKE,
     PLANNER,
     PLANNER_PROPOSE,
-    SINGLE_PASS,
+    PLANNER_SINGLE,
     MultiAgent,
 )
 from medivade.evaluation.scoring import score
@@ -451,7 +451,8 @@ def test_without_feedback_a_counter_ends_the_case() -> None:
     assert outcome is not None and outcome.plan is not None
     assert {s.provenance for s in outcome.plan.segments} == {"plan-3"}
     planner = [r for r in llm.requests if r.system.startswith(PLANNER[:40])]
-    assert all(r.system.endswith(SINGLE_PASS) for r in planner)
+    assert planner and all(r.system == PLANNER_SINGLE for r in planner)
+    assert "priority" not in PLANNER_SINGLE and "plan_solve once" in PLANNER_SINGLE
 
 
 def test_without_feedback_a_second_plan_is_refused() -> None:
@@ -493,6 +494,60 @@ def test_without_feedback_a_call_that_failed_is_not_the_one_plan() -> None:
     MultiAgent(feedback=False).run(task.case, session)
     assert _tools(session).count("plan_solve") == 2
     assert _offers(session) == ["plan-3"]
+
+
+def _repeating(condition: Condition) -> TaskGraph:
+    """A graph that plans and checks again after feedback, as the orchestrator wrote on dev."""
+    return TaskGraph(
+        steps=(
+            Step(id="intake", type="intake"),
+            Step(id="clinical", type="clinical", after=("intake",)),
+            Step(id="credit", type="credit", after=("intake",)),
+            Step(id="plan", type="plan", after=("clinical", "credit")),
+            Step(id="comply", type="comply", after=("plan",)),
+            Step(id="replan", type="plan", after=("comply",), when=condition),
+            Step(id="recheck", type="comply", after=("replan",)),
+            Step(id="explain", type="explain", after=("recheck",)),
+        )
+    )
+
+
+def test_without_feedback_a_graph_that_plans_again_does_not_revise_a_violation() -> None:
+    task = _task("plain")
+    llm = RoleScript(
+        {
+            INTAKE: _intake(task),
+            CLINICAL: _clinical(task),
+            PLANNER: _solve(task, "plan-3") + _solve(task, "plan-4", quote=False),
+            EXPLAINER: _explain("Bir danışmanımız sizinle iletişime geçecektir."),
+        }
+    )
+    session = _session(task, llm, _violating(task, {"plan-3"}))
+    MultiAgent(graph=lambda run: _repeating("violations"), feedback=False).run(task.case, session)
+    assert len([r for r in llm.requests if r.system.startswith(PLANNER[:40])]) == 2
+    assert _offers(session) == []
+    assert session.toolbox.outcome is not None and session.toolbox.outcome.action == "escalate"
+
+
+def test_without_feedback_a_graph_that_plans_again_does_not_answer_a_counter() -> None:
+    task = _task("conflict")
+    first = _solve(task, "plan-3", down_budget_tl=None)
+    second = _solve(task, "plan-4", quote=False, relaxed=list(task.expected.relaxed))
+    llm = RoleScript(
+        {
+            INTAKE: _intake(task),
+            CLINICAL: _clinical(task),
+            PLANNER: first + second,
+            EXPLAINER: _explain("Planınız hazırdır."),
+        }
+    )
+    session = _session(task, llm)
+    MultiAgent(graph=lambda run: _repeating("rejected"), feedback=False).run(task.case, session)
+    assert len([r for r in llm.requests if r.system.startswith(PLANNER[:40])]) == 2
+    assert _offers(session) == ["plan-3"]
+    outcome = session.toolbox.outcome
+    assert outcome is not None and outcome.plan is not None
+    assert {s.provenance for s in outcome.plan.segments} == {"plan-3"}
 
 
 def test_without_feedback_violations_end_the_case() -> None:

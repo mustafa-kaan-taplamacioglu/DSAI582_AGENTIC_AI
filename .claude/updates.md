@@ -4,8 +4,8 @@ _Where this project stands. CLAUDE.md holds how it works._
 ## Now
 - **Medivade v2, rubric-first since 2026-10-18.** `intent/` (A2), `spec/` v2 and `plan/` v2 are
   the source of truth. W1 = 2026-10-19; W10 ends 2026-12-27. Work is weeks ahead of the plan.
-- **All eight rows of spec §2.7 run** (last commit `73a8a70`; 458 tests, mypy strict and ruff
-  green). Nothing is half-done.
+- **All eight rows of spec §2.7 run, and the replay viewer works** (last commit `49db53f`; 468
+  tests, mypy strict and ruff green). Nothing is half-done.
 - **Dev results** (20 dev tasks, Haiku 5.5, 2026-10-18, all under the current code):
 
   | Row | Success | Faithful | Dev cost | Run |
@@ -28,34 +28,20 @@ _Where this project stands. CLAUDE.md holds how it works._
   - the clinical and Turkish wording review (`data/catalog/*.toml`, `data/tasks/phrases.toml`);
   - `/security-review` on `8e827fc` and `fcd33f2`, to confirm they fix what the commit reviews
     flagged (only the titles reached the session);
-  - a yes or no on the three readings of the new rows (Open questions).
+  - a look at the replay viewer (`uv run streamlit run src/medivade/ui/app.py`): the look is
+    his to judge.
 
 ## Next (W5)
-- [ ] **The Streamlit replay** of a trace (AS-7): the graph, the steps, the feedback and the
-  final plan. Live mode and the human review queue come after.
-  - The trace holds the graph only as the orchestrator's `emit_graph` call (P − plan's is
-    `FIXED`).
-  - Revisions show as `rules_check` results and offer replies.
 - [ ] **Difficulty decision,** now with all eight rows on dev. The strongest lever offered:
   multi-round negotiation, where the patient reveals hidden flexibility only in a counter.
+- [ ] **AS-7, second half:** live mode (run a case from the viewer) and the human review queue
+  for escalations; a toggle lets a human answer the patient's questions.
 - [ ] **Before any test run:** `prereg.md`, the git tag `eval-v1`, and Kaan's approval of the
   test budget. `medivade run --split test` refuses without the first two.
 - [ ] **Optional (spec says "may"):** re-planning after feedback. It needs continuation graphs
   that do not start from intake.
 
 ## Open questions
-- **The readings of the new rows (Claude's, 2026-10-18; Kaan may overrule):**
-  - **P − feedback** cuts all three signals of spec §2.5, the core included: the Planner gets
-    one `plan_solve` answer, and a conflict ends as an escalation. The narrower reading (keep
-    the core → relax step, cut only violations and counters) would lose only the two counter
-    tasks on dev (dev-011, dev-016), not 4; an estimate from the traces, not a run.
-  - **P − solver:** the LLM picks phase starts, products, down payments and months. The new
-    `plan_propose` tool computes the Regulation schedule; `rules_check` verifies.
-  - **NoTools:**
-    - no `patient_ask` either;
-    - the whole catalog is the "slice";
-    - the harness rebuilds the pathway object from the templates, choices and flags the
-      model names, so the checker's pathway constraint measures identification.
 - **For the instructor (Kaan asks):** the demo date; the IEEE page limit; is a self-built
   synthetic task set acceptable?
 - **Spec v2 §2.10:** a plain-Python dispatcher instead of LangGraph (built that way). Kaan may
@@ -75,10 +61,39 @@ _Where this project stands. CLAUDE.md holds how it works._
   - `--row R` and `--row R-gold` need no budget or key;
   - then `uv run medivade score runs/<name>`.
 - **Rules:** `uv run medivade rules validate`.
+- **Replay viewer:** `uv run streamlit run src/medivade/ui/app.py`, from the repo root so
+  `.streamlit/config.toml` applies (localhost only, no usage statistics).
 
 ---
 
 ## Log
+
+### 2026-10-18 — W5: the replay viewer (AS-7, first half)
+**Did**
+- **`replay.py`** turns a trace into a view: who made each step, the graph, the steps that ran,
+  the feedback loop and the plans made.
+- **`ui/app.py`** shows it in four tabs: plan graph, steps, feedback loop, decision.
+- **Tests:** AppTest covers the page; scripted runs cover the model; all 320 traces on disk read
+  without error.
+
+**Decisions**
+- **Kaan accepted the three readings of the new rows (2026-10-18):**
+  - P − feedback cuts all three signals;
+  - P − solver uses `plan_propose`;
+  - NoTools has no tool at all and gets the whole catalog; the harness rebuilds its pathway
+    object.
+- **No usage statistics:** Streamlit sends them by default. `.streamlit/config.toml` turns them
+  off, keeps the server on localhost and hides "Deploy".
+  - A headless Chrome check (DevTools protocol, `websockets` already installed) saw all
+    ~138 requests of the page go to localhost.
+  - The Claude-in-Chrome extension was not connected.
+
+**Didn't work**
+- **Chrome's `--screenshot` flag** captured only the loading skeleton: virtual time does not
+  wait for the websocket. The DevTools protocol works.
+- **Streamlit 1.66's DOM:** a tab is `[data-testid="stTab"]`; JS `.click()` does not switch it,
+  but a real mouse event does.
+- **Restarts:** the server keeps imported modules, so a change to `replay.py` needs one.
 
 ### 2026-10-18 — W5: the rows NoTools, P − feedback and P − solver
 **Did**

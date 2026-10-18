@@ -13,7 +13,7 @@ from medivade.groundtruth import Task, load_tasks
 from medivade.groundtruth.simulator import ask, judge
 from medivade.llm.types import JsonObject, ToolCall
 from medivade.patient import Answer, Offer, Slot, Verdict
-from medivade.tools.toolbox import MAX_PROPOSED_MONTHS, CaseFile, Toolbox
+from medivade.tools.toolbox import MAX_PROPOSED_MONTHS, STANDARD, CaseFile, Toolbox
 from medivade.world import load_world
 
 DATA = Path(__file__).resolve().parents[2] / "data"
@@ -39,7 +39,7 @@ class Simulated:
 def _box(task: Task) -> tuple[Toolbox, Simulated]:
     patient = Simulated(task)
     case = CaseFile(is_adult=task.case.is_adult, profile=task.case.profile)
-    return Toolbox(WORLD, case, patient), patient
+    return Toolbox(WORLD, case, patient, tools=(*STANDARD, "plan_propose")), patient
 
 
 def _call(box: Toolbox, name: str, **arguments: object) -> JsonObject:
@@ -68,6 +68,7 @@ def test_every_tool_has_a_wire_safe_name_and_a_schema() -> None:
         "finance_ymo",
         "rules_check",
         "submit",
+        "plan_propose",
     ]
     assert all(re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", s.name) for s in specs)
     assert all(s.parameters.get("type") == "object" for s in specs)
@@ -257,10 +258,15 @@ def test_an_empty_allow_list_offers_no_tools() -> None:
     assert box.specs(()) == ()
 
 
-def test_plan_propose_is_p_minus_solvers_alone() -> None:
-    box, _ = _box(DEV[0])
+def test_a_toolbox_runs_only_the_tools_it_was_given() -> None:
+    """plan_propose is P - solver's alone: the standard toolbox does not know it."""
+    task = DEV[0]
+    box = Toolbox(WORLD, CaseFile(is_adult=True, profile=task.case.profile), Simulated(task))
     assert "plan_propose" not in [s.name for s in box.specs()]
-    assert [s.name for s in box.specs(("plan_propose",))] == ["plan_propose"]
+    result = box.call(ToolCall(id="x", name="plan_propose", arguments={}))
+    assert json.loads(result.content)["error"] == "UNKNOWN_TOOL"
+    given, _ = _box(task)
+    assert "plan_propose" in [s.name for s in given.specs()]
 
 
 def test_a_proposal_of_the_oracles_choices_is_the_oracles_plan_and_complies() -> None:

@@ -286,9 +286,15 @@ class Toolbox:
         case: CaseFile,
         patient: Patient,
         *,
+        tools: tuple[str, ...] = STANDARD,
         settings: SolverSettings | None = None,
         clock: Callable[[], float] = time.perf_counter,
     ) -> None:
+        unknown = [name for name in tools if name not in DESCRIPTIONS]
+        if unknown:
+            raise ValueError(f"no tools named {unknown}")
+        self.tools = tools
+        """The tools this case's arm may run; any other name is UNKNOWN_TOOL."""
         self.world = world
         self.case = case
         self.patient = patient
@@ -304,7 +310,10 @@ class Toolbox:
         self.outcome: Outcome | None = None
 
     def specs(self, allowed: tuple[str, ...] | None = None) -> tuple[ToolSpec, ...]:
-        names = STANDARD if allowed is None else allowed
+        names = self.tools if allowed is None else allowed
+        missing = [name for name in names if name not in self.tools]
+        if missing:
+            raise ValueError(f"this case's toolbox has no {missing}")
         return tuple(
             ToolSpec(
                 name=name,
@@ -321,7 +330,7 @@ class Toolbox:
     def call(self, call: ToolCall) -> ToolResult:
         started = self._clock()
         try:
-            if call.name not in DESCRIPTIONS:
+            if call.name not in self.tools:
                 raise ToolError("UNKNOWN_TOOL", f"no tool named {call.name}")
             try:
                 args = DESCRIPTIONS[call.name][1].model_validate(call.arguments)

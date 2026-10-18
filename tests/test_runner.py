@@ -23,6 +23,7 @@ from medivade.llm.types import (
 )
 from medivade.runner import run_task
 from medivade.session import MAX_LLM_CALLS, ReplayDiverged, ReplayLLM, Session
+from medivade.tools.toolbox import STANDARD
 from medivade.trace import End, LLMStep, Start, ToolStep, read_trace, write_trace
 from medivade.world import load_world
 
@@ -153,6 +154,7 @@ def test_a_model_that_never_submits_ends_at_the_call_cap() -> None:
 
 class Quitter:
     row = "X"
+    tools = STANDARD
 
     def run(self, case: CaseInput, session: Session) -> None:
         return None
@@ -161,3 +163,20 @@ class Quitter:
 def test_an_arm_that_returns_without_submitting_is_recorded_as_such() -> None:
     end = run_task(Quitter(), TASK, WORLD, None)[-1]
     assert isinstance(end, End) and (end.stop, end.outcome) == ("no_submit", None)
+
+
+class Narrow:
+    row = "X"
+    tools: tuple[str, ...] = ("credit_assess",)
+
+    def run(self, case: CaseInput, session: Session) -> None:
+        session.call(ToolCall(id="a", name="credit_assess", arguments={}))
+        session.call(ToolCall(id="b", name="catalog_search", arguments={"text_tr": "implant"}))
+
+
+def test_an_arm_reaches_only_the_tools_it_declares() -> None:
+    events = run_task(Narrow(), TASK, WORLD, None)
+    called = [
+        (e.event.name, e.event.result.get("error")) for e in events if isinstance(e, ToolStep)
+    ]
+    assert called == [("credit_assess", None), ("catalog_search", "UNKNOWN_TOOL")]

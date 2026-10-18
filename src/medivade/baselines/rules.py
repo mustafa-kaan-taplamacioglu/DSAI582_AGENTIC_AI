@@ -22,6 +22,7 @@ from medivade.patient import Slot
 from medivade.session import Session
 from medivade.solver import PreferenceName
 from medivade.stats.tr_smoke import tr_lower
+from medivade.tools.toolbox import STANDARD
 
 AMOUNT = r"(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?\s*(?:tl|lira)"
 THOUSANDS = r"(\d+) bin(?: (\d{1,3}))?\s*(?:tl|lira)"
@@ -139,6 +140,8 @@ QUESTIONS: tuple[tuple[Slot, str], ...] = (
 
 
 class RuleAgent:
+    tools = STANDARD
+
     def __init__(self, gold: Slots | None = None) -> None:
         self._gold = gold
         self.row = "R-gold" if gold is not None else "R"

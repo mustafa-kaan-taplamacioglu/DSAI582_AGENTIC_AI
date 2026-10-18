@@ -188,6 +188,8 @@ def render_case(case: CaseInput, envelope: str) -> str:
 
 class NoTools:
     row = "NoTools"
+    tools: tuple[str, ...] = ("credit_assess",)
+    """The harness runs credit.assess for the envelope; the model reaches no tool."""
 
     def run(self, case: CaseInput, session: Session) -> None:
         world = session.toolbox.world

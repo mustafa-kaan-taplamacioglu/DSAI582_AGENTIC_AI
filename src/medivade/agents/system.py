@@ -51,6 +51,7 @@ from medivade.patient import Slot
 from medivade.session import ArmGaveUp, Session
 from medivade.solver import PreferenceName
 from medivade.tables import rules_table
+from medivade.tools.toolbox import STANDARD
 
 MAX_ROUNDS = 4
 MAX_AGENT_TURNS = 8
@@ -598,6 +599,11 @@ class MultiAgent:
         self.graph = graph or (lambda run: FIXED)
         self.feedback = feedback
         self.solver = solver
+        self.tools = (
+            STANDARD
+            if solver
+            else tuple("plan_propose" if name == "plan_solve" else name for name in STANDARD)
+        )
 
     def run(self, case: CaseInput, session: Session) -> None:
         state = CaseRun(case, session, feedback=self.feedback, solver=self.solver)

@@ -22,6 +22,8 @@ from medivade.world import World
 
 class Arm(Protocol):
     row: str
+    tools: tuple[str, ...]
+    """The tools the arm's toolbox runs (spec v2 §2.7: what the row may use)."""
 
     def run(self, case: CaseInput, session: Session) -> None: ...
 
@@ -50,7 +52,10 @@ def run_task(
 ) -> list[Event]:
     case = task.case
     toolbox = Toolbox(
-        world, CaseFile(is_adult=case.is_adult, profile=case.profile), SimulatedPatient(task)
+        world,
+        CaseFile(is_adult=case.is_adult, profile=case.profile),
+        SimulatedPatient(task),
+        tools=arm.tools,
     )
     session = Session(toolbox, llm)
     stop: Stop

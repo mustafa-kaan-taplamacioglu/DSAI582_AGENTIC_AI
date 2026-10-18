@@ -8,6 +8,7 @@ the architecture.
 from medivade.case import CaseInput
 from medivade.llm.types import LLMRequest, Message
 from medivade.session import Session
+from medivade.tools.toolbox import STANDARD
 
 MAX_OUTPUT_TOKENS = 2_048
 NUDGE = "Continue with the tools. End the case by calling submit."
@@ -47,6 +48,7 @@ def render_case(case: CaseInput) -> str:
 
 class ReactAgent:
     row = "S"
+    tools = STANDARD
 
     def run(self, case: CaseInput, session: Session) -> None:
         messages: list[Message] = [Message(role="user", text=render_case(case))]

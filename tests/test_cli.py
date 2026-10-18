@@ -11,6 +11,7 @@ from medivade.baselines.notools import NoTools
 from medivade.baselines.react import ReactAgent
 from medivade.cli import LLM_ROWS, ROWS, build_parser, make_arm, refuse_test_run
 from medivade.groundtruth import load_tasks
+from medivade.tools.toolbox import STANDARD
 
 
 def test_installed_command_lists_its_subcommands() -> None:
@@ -65,6 +66,15 @@ def test_every_row_of_the_spec_runs_its_own_arm() -> None:
     }
     assert isinstance(arms["NoTools"], NoTools) and isinstance(arms["S"], ReactAgent)
     assert set(LLM_ROWS) == set(ROWS) - {"R", "R-gold"}
+    without_solver = tuple("plan_propose" if t == "plan_solve" else t for t in STANDARD)
+    assert {row: arm.tools for row, arm in arms.items()} == {
+        row: without_solver
+        if row == "P-solver"
+        else ("credit_assess",)
+        if row == "NoTools"
+        else STANDARD
+        for row in ROWS
+    }
 
 
 def test_an_llm_row_without_a_budget_is_refused() -> None:

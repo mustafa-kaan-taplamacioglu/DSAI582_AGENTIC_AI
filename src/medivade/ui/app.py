@@ -72,10 +72,13 @@ def _graph_tab(replay: Replay) -> None:
     if replay.graph is None:
         return
     source = "emitted by the orchestrator" if replay.graph_source == "orchestrator" else "fixed"
-    st.caption(
-        f"Task graph, {source}. Green: the trace shows this step at work; grey: skipped or "
-        "not reached."
-    )
+    if replay.ran_source == "recorded":
+        st.caption(f"Task graph, {source}. Green: the step ran; grey: skipped or not reached.")
+    else:
+        st.caption(
+            f"Task graph, {source}. This trace predates step records, so green marks the step "
+            "types its agents and tools show at work: an inference, which can be wrong."
+        )
     st.graphviz_chart(graph_dot(replay.graph, replay.ran))
     if replay.graph.reason:
         st.markdown(f"**Why this graph:** {_plain(replay.graph.reason)}")

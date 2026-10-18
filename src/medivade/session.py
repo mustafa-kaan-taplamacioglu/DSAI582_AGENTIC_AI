@@ -12,7 +12,7 @@ from medivade.llm.adapters import ADAPTERS
 from medivade.llm.engines import EngineConfig
 from medivade.llm.types import LLMRequest, LLMResponse, ToolCall, ToolResult
 from medivade.tools.toolbox import Toolbox
-from medivade.trace import Event, LLMStep, ToolStep
+from medivade.trace import Event, GraphStep, LLMStep, ToolStep
 
 MAX_LLM_CALLS = 30
 MAX_TOOL_CALLS = 60
@@ -72,6 +72,11 @@ class Session:
             result = self.toolbox.call(call)
             self.events.append(ToolStep(event=self.toolbox.events[-1]))
         return result
+
+    def record_step(self, step: GraphStep) -> None:
+        """The dispatcher's record of a graph step, in order with the calls."""
+        with self._lock:
+            self.events.append(step)
 
 
 class ReplayLLM:

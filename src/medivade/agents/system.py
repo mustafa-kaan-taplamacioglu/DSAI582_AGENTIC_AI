@@ -52,6 +52,7 @@ from medivade.session import ArmGaveUp, Session
 from medivade.solver import PreferenceName
 from medivade.tables import rules_table
 from medivade.tools.toolbox import STANDARD
+from medivade.trace import GraphStep
 
 MAX_ROUNDS = 4
 MAX_AGENT_TURNS = 8
@@ -629,6 +630,7 @@ class MultiAgent:
             runnable = [s for s in group if self._should_run(s, state)]
             for s in group:
                 finished.add(s.id)
+                session.record_step(GraphStep(id=s.id, type=s.type, ran=s in runnable))
             if len(runnable) == 2:
                 with ThreadPoolExecutor(max_workers=2) as pool:
                     for future in [pool.submit(self._run_step, s, state) for s in runnable]:

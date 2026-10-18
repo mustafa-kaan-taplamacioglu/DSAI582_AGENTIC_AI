@@ -15,7 +15,7 @@ from medivade.evaluation.scoring import Score, score
 from medivade.llm.types import JsonObject
 from medivade.replay import replay
 from medivade.runner import run_task
-from medivade.trace import write_trace
+from medivade.trace import GraphStep, read_trace, write_trace
 
 APP = Path(__file__).resolve().parents[2] / "src" / "medivade" / "ui" / "app.py"
 
@@ -53,6 +53,7 @@ def test_the_viewer_shows_a_cases_graph_steps_loop_and_decision(tmp_path: Path) 
     assert app.title[0].value == f"{scored.task_id} · row P-plan"
     assert [tab.label for tab in app.tabs] == ["Plan graph", "Steps", "Feedback loop", "Decision"]
     assert len(app.get("graphviz_chart")) == 1
+    assert app.caption[1].value.endswith("Green: the step ran; grey: skipped or not reached.")
     assert len(app.expander) == turns
     loop = [m.value for m in app.markdown if m.value.startswith(":")]
     assert loop[2].startswith(":orange[**Patient counters**] `plan-3`")
@@ -99,3 +100,12 @@ def test_a_plan_made_without_tools_is_not_called_no_plan(tmp_path: Path) -> None
         "The plan is under Decision.",
         "Plan !\\[x](http://example.com/a.png)",
     ]
+
+
+def test_a_trace_without_step_records_says_its_colours_are_inferred(tmp_path: Path) -> None:
+    root, scored, _ = _runs(tmp_path)
+    path = root / "dev-scripted" / "traces" / f"{scored.task_id}-r0.jsonl"
+    write_trace(path, [e for e in read_trace(path) if not isinstance(e, GraphStep)])
+    app = _app(root)
+    assert not app.exception
+    assert "an inference, which can be wrong" in app.caption[1].value

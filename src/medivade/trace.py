@@ -1,11 +1,13 @@
 """The JSONL trace of one run (AS-6): a start line, every LLM call with its raw response, every
-tool call with its result, and an end line with the outcome. A trace replays offline."""
+tool call with its result, each step of P's task graph as the dispatcher took it, and an end
+line with the outcome. A trace replays offline."""
 
 from pathlib import Path
 from typing import Annotated, Literal
 
 from pydantic import Field, TypeAdapter
 
+from medivade.agents.graph import StepType
 from medivade.domain.base import Frozen
 from medivade.llm.types import LLMResponse
 from medivade.outcome import Outcome
@@ -32,6 +34,17 @@ class ToolStep(Frozen):
     event: ToolEvent
 
 
+class GraphStep(Frozen):
+    """A step of the task graph as the dispatcher reached it: run, or skipped because its
+    condition did not hold or the case was already decided. A run step is written before it
+    runs, so the lines after it are its work."""
+
+    kind: Literal["step"] = "step"
+    id: str
+    type: StepType
+    ran: bool
+
+
 class End(Frozen):
     kind: Literal["end"] = "end"
     stop: Stop
@@ -41,7 +54,7 @@ class End(Frozen):
     """Why the run gave up, when it did."""
 
 
-type Event = Annotated[Start | LLMStep | ToolStep | End, Field(discriminator="kind")]
+type Event = Annotated[Start | LLMStep | ToolStep | GraphStep | End, Field(discriminator="kind")]
 EVENT: TypeAdapter[Event] = TypeAdapter(Event)
 
 

@@ -4,6 +4,8 @@ The viewer's model names who acted, recovers the task graph, and tells the feedb
 order: a counter, a revision and an acceptance; a conflict core; a refused graph.
 """
 
+from pathlib import Path
+
 from support.agents import (
     WORLD,
     RoleScript,
@@ -18,13 +20,13 @@ from support.agents import (
 
 from medivade.agents.graph import FIXED, Step, TaskGraph
 from medivade.agents.orchestrator import ORCHESTRATOR, orchestrate
-from medivade.agents.system import CLINICAL, EXPLAINER, INTAKE, PLANNER, MultiAgent
+from medivade.agents.system import ASK, CLINICAL, EXPLAINER, INTAKE, PLANNER, MultiAgent
 from medivade.baselines.rules import RuleAgent
 from medivade.llm.types import JsonObject
 from medivade.replay import graph_dot, replay
 from medivade.runner import gold_slots, run_task
 from medivade.session import Session
-from medivade.trace import End, Start
+from medivade.trace import End, GraphStep, Start, read_trace, write_trace
 
 
 def test_the_loop_reads_as_plan_check_counter_revision_acceptance() -> None:
@@ -133,7 +135,7 @@ def test_the_graph_drawing_carries_no_escape_from_what_the_model_named() -> None
             Step(id="explain", type="explain", after=('say "hi"\\',), when="red_flag"),
         )
     )
-    dot = graph_dot(graph, frozenset({"intake"}))
+    dot = graph_dot(graph, frozenset({'say "hi"\\'}))
     assert '"say \'hi\'/" [label="say \'hi\'/\\n(intake)", fillcolor="#cfe8d5"];' in dot
     assert '"explain" [label="explain\\n(explain)\\nwhen red_flag", fillcolor="#eeeeee"];' in dot
     assert '"say \'hi\'/" -> "explain";' in dot
@@ -191,3 +193,86 @@ def test_a_violation_and_the_revision_after_it_are_part_of_the_story() -> None:
         ("plan-3", ("MONTHLY_CAP",), None),
         ("plan-4", (), "accept"),
     ]
+
+
+def test_the_dispatcher_records_every_step_once_in_order() -> None:
+    task = _task("plain")
+    llm = RoleScript(
+        {
+            INTAKE: _intake(task),
+            CLINICAL: _clinical(task),
+            PLANNER: _solve(task, "plan-3"),
+            EXPLAINER: _explain("Planınız hazırdır."),
+        }
+    )
+    events = run_task(MultiAgent(), task, WORLD, llm)
+    records = [(e.id, e.ran) for e in events if isinstance(e, GraphStep)]
+    assert records == [
+        ("intake", True),
+        ("ask", False),
+        ("clinical", True),
+        ("credit", True),
+        ("escalate", False),
+        ("decline", False),
+        ("plan", True),
+        ("comply", True),
+        ("explain", True),
+    ]
+    seen = replay(events)
+    assert seen.ran_source == "recorded"
+    assert seen.ran == {"intake", "clinical", "credit", "plan", "comply", "explain"}
+
+
+def test_an_ask_step_that_asked_nothing_still_ran(tmp_path: Path) -> None:
+    """As on dev (dev-p-5 dev-008): Intake found a slot missing, the ask step ran, and Intake
+    reported without a question."""
+    task = _task("plain")
+    intake = _intake(task)
+    reported = intake[1][0][1]
+    missing: Turn = [("report_intake", reported | {"missing": ["due_day_of_month"]})]
+    llm = RoleScript(
+        {
+            INTAKE: [intake[0], missing],
+            ASK: [[("report_intake", reported)]],
+            CLINICAL: _clinical(task),
+            PLANNER: _solve(task, "plan-3"),
+            EXPLAINER: _explain("Planınız hazırdır."),
+        }
+    )
+    events = run_task(MultiAgent(), task, WORLD, llm)
+    assert "ask" in replay(events).ran
+    path = tmp_path / "trace.jsonl"
+    write_trace(path, events)
+    assert read_trace(path) == events
+
+
+def test_an_escalation_with_no_plan_leaves_the_red_flag_step_unrun() -> None:
+    task = _task("conflict")
+    report: Turn = [("report_plan", {"plan_id": None, "conflict": list(task.expected.core)})]
+    llm = RoleScript(
+        {
+            INTAKE: _intake(task),
+            CLINICAL: _clinical(task),
+            PLANNER: [_solve(task, "unused")[0], report],
+            EXPLAINER: _explain("Bir danışmanımız sizinle iletişime geçecektir."),
+        }
+    )
+    seen = replay(run_task(MultiAgent(feedback=False), task, WORLD, llm))
+    assert seen.end.outcome is not None and seen.end.outcome.action == "escalate"
+    assert "escalate" not in seen.ran and "plan" in seen.ran
+
+
+def test_a_trace_without_step_records_is_marked_as_inferred() -> None:
+    task = _task("plain")
+    llm = RoleScript(
+        {
+            INTAKE: _intake(task),
+            CLINICAL: _clinical(task),
+            PLANNER: _solve(task, "plan-3"),
+            EXPLAINER: _explain("Planınız hazırdır."),
+        }
+    )
+    events = run_task(MultiAgent(), task, WORLD, llm)
+    older = replay([e for e in events if not isinstance(e, GraphStep)])
+    assert older.ran_source == "inferred"
+    assert older.ran == {"intake", "clinical", "credit", "plan", "comply", "explain"}

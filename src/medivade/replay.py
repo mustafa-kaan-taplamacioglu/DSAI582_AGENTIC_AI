@@ -5,7 +5,9 @@ An LLM step belongs to the agent its system prompt names ("You are the Planner a
 S and NoTools that is the one agent of the row. A tool call belongs to the agent whose reply
 made it, and a call no reply made was made by code: Credit, Compliance, or the dispatcher.
 The graph is the one the orchestrator emitted that passed the schema (it stops at the first);
-P - plan always runs `FIXED`.
+P - plan always runs `FIXED`. Which of its steps ran is what the dispatcher recorded; a trace
+written before those records existed only lets it be inferred from the agents and tools at
+work, and says so.
 """
 
 import json
@@ -20,7 +22,7 @@ from medivade.agents.graph import FIXED, StepType, TaskGraph
 from medivade.domain.base import Frozen
 from medivade.evaluation.scoring import Score
 from medivade.llm.types import JsonObject
-from medivade.trace import End, Event, LLMStep, Start, ToolStep, read_trace
+from medivade.trace import End, Event, GraphStep, LLMStep, Start, ToolStep, read_trace
 
 AGENTS = ("Orchestrator", "Intake", "Clinical", "Planner", "Explainer")
 CODE = {"credit_assess": "Credit", "rules_check": "Compliance"}
@@ -83,8 +85,10 @@ class Replay(Frozen):
     graph: TaskGraph | None
     graph_source: Literal["orchestrator", "fixed", "none"]
     rejected_graphs: tuple[str, ...]
-    ran: frozenset[StepType]
-    """The step types the trace shows at work."""
+    ran: frozenset[str]
+    """The IDs of the graph's steps that ran."""
+    ran_source: Literal["recorded", "inferred", "none"]
+    """Recorded by the dispatcher, or inferred from an older trace; none without a graph."""
     turns: tuple[Turn, ...]
     signals: tuple[Signal, ...]
     plans: tuple[Candidate, ...]
@@ -139,7 +143,8 @@ def _graph(steps: list[tuple[str, LLMStep]], row: str) -> tuple[TaskGraph | None
     return accepted, rejected
 
 
-def _ran(turns: list[Turn], end: End) -> frozenset[StepType]:
+def _inferred(turns: list[Turn], end: End) -> frozenset[StepType]:
+    """For a trace without step records: the step types its agents and tools show at work."""
     ran: set[StepType] = set()
     agents: dict[str, StepType] = {
         "Intake": "intake",
@@ -280,6 +285,16 @@ def replay(events: list[Event]) -> Replay:
     source: Literal["orchestrator", "fixed", "none"] = (
         "none" if graph is None else "fixed" if graph is FIXED else "orchestrator"
     )
+    records = [e for e in events if isinstance(e, GraphStep)]
+    ran_source: Literal["recorded", "inferred", "none"]
+    if graph is None:
+        ran, ran_source = frozenset[str](), "none"
+    elif records:
+        ran, ran_source = frozenset(r.id for r in records if r.ran), "recorded"
+    else:
+        types = _inferred(turns, end)
+        ran = frozenset(step.id for step in graph.steps if step.type in types)
+        ran_source = "inferred"
     cost = sum((step.response.cost_usd for _, step in replies), start=Decimal(0))
     return Replay(
         row=start.row,
@@ -288,7 +303,8 @@ def replay(events: list[Event]) -> Replay:
         graph=graph,
         graph_source=source,
         rejected_graphs=tuple(rejected),
-        ran=_ran(turns, end),
+        ran=ran,
+        ran_source=ran_source,
         turns=tuple(turns),
         signals=tuple(_signals(turns)),
         plans=tuple(_plans(turns)),
@@ -318,8 +334,8 @@ def _quoted(*lines: str) -> str:
     return '"' + "\\n".join(line.replace("\\", "/").replace('"', "'") for line in lines) + '"'
 
 
-def graph_dot(graph: TaskGraph, ran: frozenset[StepType]) -> str:
-    """The graph in Graphviz DOT: a step the trace shows at work is filled."""
+def graph_dot(graph: TaskGraph, ran: frozenset[str]) -> str:
+    """The graph in Graphviz DOT: a step that ran, by its ID, is filled."""
     lines = [
         "digraph G {",
         "  rankdir=LR;",
@@ -329,7 +345,7 @@ def graph_dot(graph: TaskGraph, ran: frozenset[StepType]) -> str:
         condition = (
             [f"when {step.when}"] if step.when else [f"unless {step.unless}"] if step.unless else []
         )
-        fill = "#cfe8d5" if step.type in ran else "#eeeeee"
+        fill = "#cfe8d5" if step.id in ran else "#eeeeee"
         label = _quoted(step.id, f"({step.type})", *condition)
         lines.append(f'  {_quoted(step.id)} [label={label}, fillcolor="{fill}"];')
         lines.extend(f"  {_quoted(before)} -> {_quoted(step.id)};" for before in step.after)

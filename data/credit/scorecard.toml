@@ -1,0 +1,68 @@
+# Credit points scorecard used by credit.assess (spec v2 §2.4). Synthetic design, 2026-10-18.
+# Inputs are financial only: no health data and no requested amount (health-blind credit).
+#
+# Scaling (standard scorecard convention): `base_points` corresponds to good:bad odds of
+# `base_odds`, and every `points_to_double_odds` points doubles the odds. So
+#   odds = base_odds * 2 ** ((points - base_points) / points_to_double_odds),  PD = 1 / (1 + odds).
+# The tier is the first tier in data/rules/financing.toml whose max_pd covers the PD.
+#
+# Each attribute is a list of bins: `upper` is exclusive (none on the last bin). The reason
+# code of an attribute is reported when its points are below the attribute's best bin; the
+# three largest shortfalls are the decline or pricing reasons shown to the patient.
+
+base_points = 600
+base_odds = 50
+points_to_double_odds = 20
+
+[[attributes]]
+name = "bureau_score"
+reason_code = "BUREAU_SCORE_LOW"
+reason_tr = "Kredi kayıt bürosu (Findeks) puanı düşük"
+bins = [
+    { upper = 1100, points = -40 },
+    { upper = 1300, points = -15 },
+    { upper = 1500, points = 0 },
+    { upper = 1700, points = 20 },
+    { points = 35 },
+]
+
+[[attributes]]
+name = "debt_to_income_pct"
+reason_code = "DEBT_TO_INCOME_HIGH"
+reason_tr = "Mevcut borç ödemelerinin gelire oranı yüksek"
+bins = [
+    { upper = 20, points = 15 },
+    { upper = 35, points = 0 },
+    { upper = 50, points = -20 },
+    { points = -40 },
+]
+
+[[attributes]]
+name = "delinquencies_24m"
+reason_code = "RECENT_DELINQUENCY"
+reason_tr = "Son 24 ayda gecikmiş ödeme kaydı var"
+bins = [
+    { upper = 1, points = 10 },
+    { upper = 2, points = -20 },
+    { points = -50 },
+]
+
+[[attributes]]
+name = "credit_history_months"
+reason_code = "SHORT_CREDIT_HISTORY"
+reason_tr = "Kredi geçmişi kısa"
+bins = [
+    { upper = 12, points = -20 },
+    { upper = 48, points = 0 },
+    { points = 15 },
+]
+
+[[attributes]]
+name = "revolving_utilisation_pct"
+reason_code = "HIGH_CARD_UTILISATION"
+reason_tr = "Kart limitlerinin kullanım oranı yüksek"
+bins = [
+    { upper = 60, points = 5 },
+    { upper = 90, points = -10 },
+    { points = -25 },
+]

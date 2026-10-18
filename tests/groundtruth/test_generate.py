@@ -23,9 +23,27 @@ def test_the_splits_have_the_planned_shape() -> None:
     assert Counter(t.phrasing for t in TEST) == {"seen": 100, "unseen": 100}
     assert set(Counter(t.truth.template_id for t in TEST).values()) == {20}
     assert len({(t.truth.template_id, t.difficulty) for t in DEV}) == 20
-    kinds = Counter(t.kind for t in TEST if t.difficulty == "hard")
-    assert kinds == {"conflict": 20, "decline": 20, "red_flag": 20}
-    assert Counter(t.difficulty for t in TEST) == {"easy": 70, "medium": 70, "hard": 60}
+    kinds = Counter((t.kind, t.phrasing) for t in TEST if t.difficulty == "hard")
+    assert set(kinds) == {
+        (k, p) for k in ("conflict", "decline", "red_flag") for p in ("seen", "unseen")
+    }
+    assert set(kinds.values()) == {10}
+    by_difficulty = Counter((t.difficulty, t.phrasing) for t in TEST)
+    assert by_difficulty == {
+        ("easy", "seen"): 35,
+        ("easy", "unseen"): 35,
+        ("medium", "seen"): 35,
+        ("medium", "unseen"): 35,
+        ("hard", "seen"): 30,
+        ("hard", "unseen"): 30,
+    }
+
+
+def test_conflicts_are_mostly_on_the_budget() -> None:
+    cores = [t.expected.core for t in TEST if t.kind == "conflict"]
+    assert sum("monthly_budget_kurus" in core for core in cores) == 15
+    assert cores.count(("finish_by_day",)) == 3
+    assert cores.count(("avoid_product",)) == 2
 
 
 def test_the_cli_regenerates_the_committed_files(tmp_path: Path) -> None:
@@ -67,6 +85,8 @@ def test_stated_slots_are_in_the_request_and_one_is_left_to_ask() -> None:
         settable = len(task.truth.ranking) + 1 + bool(task.truth.choices)
         missing = settable - len(task.truth.stated)
         assert missing == (1 if task.kind == "ask" else 0), task.case.task_id
+        # Only what the plan is judged on is left to ask; the due day is always stated.
+        assert "due_day_of_month" in task.truth.stated
 
 
 def test_health_information_stays_out_of_the_request() -> None:

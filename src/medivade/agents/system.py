@@ -184,6 +184,10 @@ reasons, and that the patient may object under KVKK Art. 11. For an escalation a
 advertising words (kampanya, indirim, fırsat...)."""
 
 
+def _kurus(lira: Decimal | None) -> int | None:
+    return None if lira is None else int(lira * 100)
+
+
 def _no_offers(call: ToolCall) -> str | None:
     """The Planner asks questions; offers go out only after Compliance has checked the plan."""
     if call.name == "patient_ask" and call.arguments.get("offer_plan_id") is not None:
@@ -419,6 +423,38 @@ class CaseRun:
             self.plan()
         raise AgentGaveUp("the feedback loop did not settle within its bound")
 
+    def _broken(self) -> tuple[PreferenceName, ...]:
+        """The stated preferences the final plan really goes past: the action follows the plan,
+        not what the Planner says it softened."""
+        slots, planned = self._slots(), self.session.toolbox.plans.get(self.plan_id or "")
+        if slots is None or planned is None:
+            return self.relaxed
+        plan = planned.plan
+        totals: dict[int, int] = {}
+        for segment in plan.segments:
+            for instalment in segment.instalments:
+                totals[instalment.month] = totals.get(instalment.month, 0) + instalment.amount_kurus
+        durations = {p.id: p.duration_days for p in planned.pathway.phases}
+        landed: dict[PreferenceName, int] = {
+            "monthly_budget_kurus": max(totals.values(), default=0),
+            "down_budget_kurus": sum(s.down_payment_kurus for s in plan.segments),
+            "avoid_product": sum(
+                s.principal_kurus + s.down_payment_kurus
+                for s in plan.segments
+                if s.product is slots.avoid_product
+            ),
+            "finish_by_day": max(start + durations[p] for p, start in plan.phase_starts.items()),
+        }
+        stated: dict[PreferenceName, int | None] = {
+            "monthly_budget_kurus": _kurus(slots.monthly_budget_tl),
+            "down_budget_kurus": _kurus(slots.down_budget_tl),
+            "avoid_product": None if slots.avoid_product is None else 0,
+            "finish_by_day": slots.finish_by_day,
+        }
+        return tuple(
+            name for name, limit in stated.items() if limit is not None and landed[name] > limit
+        )
+
     def explain_and_submit(self) -> None:
         if self.action is None and self.rounds == 0:
             # Every case that did not end early gets planned, whatever the graph left out.
@@ -426,11 +462,11 @@ class CaseRun:
             if self.action is None:
                 self.comply()
         if self.action is None:
-            self.action = (
-                "escalate"
-                if self.plan_id is None
-                else ("counter_offer" if self.relaxed else "offer")
-            )
+            if self.plan_id is None:
+                self.action = "escalate"
+            else:
+                self.relaxed = self._broken()
+                self.action = "counter_offer" if self.relaxed else "offer"
         why = (
             "red_flag"
             if self.action == "escalate" and self._field("escalation") is not None

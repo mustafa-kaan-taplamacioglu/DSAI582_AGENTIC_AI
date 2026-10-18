@@ -370,3 +370,37 @@ def test_the_planner_cannot_offer_before_compliance() -> None:
     assert refused.is_error and "compliance" in refused.content
     tools = _tools(session)
     assert tools.index("rules_check") < tools.index("patient_ask")
+
+
+def test_a_plan_that_breaks_nothing_is_an_offer_whatever_the_planner_says() -> None:
+    task = _task("plain")
+    planner = _solve(task, "plan-3")
+    planner[1] = [("report_plan", {"plan_id": "plan-3", "relaxed": ["monthly_budget_kurus"]})]
+    llm = RoleScript(
+        {
+            INTAKE: _intake(task),
+            CLINICAL: _clinical(task),
+            PLANNER: planner,
+            EXPLAINER: _explain("Planınız hazırdır."),
+        }
+    )
+    session = _session(task, llm)
+    MultiAgent().run(task.case, session)
+    assert session.toolbox.outcome is not None and session.toolbox.outcome.action == "offer"
+
+
+def test_a_plan_that_breaks_a_preference_is_a_counter_offer() -> None:
+    task = _task("conflict")
+    planner = _solve(task, "plan-3", relaxed=list(task.expected.relaxed))
+    llm = RoleScript(
+        {
+            INTAKE: _intake(task),
+            CLINICAL: _clinical(task),
+            PLANNER: planner,
+            EXPLAINER: _explain("Planınız hazırdır."),
+        }
+    )
+    session = _session(task, llm)
+    MultiAgent().run(task.case, session)
+    assert session.toolbox.outcome is not None
+    assert session.toolbox.outcome.action == "counter_offer"

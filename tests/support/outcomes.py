@@ -61,3 +61,37 @@ def proposal_of(task: Task, quote_id: str) -> JsonObject:
             for s in solution.segments
         ],
     }
+
+
+def report_of(task: Task, world: World) -> JsonObject:
+    """The oracle's decision as NoTools would submit it, every amount in lira."""
+    expected = task.expected
+    report: JsonObject = {
+        "action": expected.action,
+        "template_ids": list(task.truth.template_ids),
+        "choices": dict(task.truth.choices),
+        "health_flags": list(task.truth.health_flags),
+        "red_flags": list(expected.red_flags),
+        "due_day_of_month": task.truth.due_day_of_month,
+        "conflict": list(expected.core),
+        "explanation_tr": "-",
+    }
+    if expected.solution is None:
+        return report
+    plan = outcome_of(task, world).plan
+    assert plan is not None
+    report["phase_starts_day"] = dict(plan.phase_starts)
+    report["segments"] = [
+        {
+            "product": s.product.value,
+            "phase_ids": list(s.phase_ids),
+            "principal_tl": lira(s.principal_kurus),
+            "down_payment_tl": lira(s.down_payment_kurus),
+            "months": s.term_months,
+            "monthly_rate_percent": f"{s.monthly_rate_bp / 100:.2f}",
+            "first_month": s.instalments[0].month if s.instalments else 1,
+            "instalments_tl": [lira(i.amount_kurus) for i in s.instalments],
+        }
+        for s in plan.segments
+    ]
+    return report

@@ -107,6 +107,7 @@ def run_agent[Report: BaseModel](
     tools: tuple[str, ...],
     report: tuple[str, str, type[Report]],
     refuse: Callable[[ToolCall], str | None] = lambda call: None,
+    max_output_tokens: int = MAX_OUTPUT_TOKENS,
 ) -> Report:
     """One agent's loop: its allowed tools, then its report tool, within MAX_AGENT_TURNS. A call
     `refuse` objects to is refused with its message, as a call outside the list is."""
@@ -119,7 +120,7 @@ def run_agent[Report: BaseModel](
                 system=system,
                 messages=tuple(messages),
                 tools=specs,
-                max_output_tokens=MAX_OUTPUT_TOKENS,
+                max_output_tokens=max_output_tokens,
             )
         )
         messages.append(response.message)

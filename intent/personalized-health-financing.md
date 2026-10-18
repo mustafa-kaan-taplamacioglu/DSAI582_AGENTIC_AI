@@ -1,6 +1,6 @@
 # Medivade — personalised healthcare financing: a multi-agent payment planner (DSAI 582 final project)
 
-Status: approved 2026-10-17 · amendment A1 (models and harness): approved 2026-10-17
+Status: approved 2026-10-17 · amendment A1 (models and harness): approved 2026-10-17 · amendment A2 (rubric-first scope): approved 2026-10-18, overrides A1 and the scope below where they differ
 
 Project name: **Medivade**, adopted 2026-10-17.
 
@@ -10,6 +10,57 @@ design, after Kaan's decisions of 2026-10-17 (plan file
 `~/.claude/plans/imdi-benim-yle-bir-eventual-clover.md`):
 - personalised plans for any healthcare purchase;
 - personalisation is the primary research question.
+
+## Amendment A2: rubric-first scope (Kaan, 2026-10-18)
+
+Kaan's direction: implement the course instructions so that the grader can see each one, and
+aim for full marks. Do not go deep on detail that earns no points.
+
+**What A2 overrides.** Where the text below differs, A2 wins.
+
+**Goal.** Full marks on the three rubric parts. Each deliverable names the rubric line it serves
+and the evidence a grader sees:
+- **Agent system:** a reasoning/planning pipeline, tool integration, and an execution and
+  feedback loop.
+- **Evaluation:** quantitative, against baselines.
+- **IEEE paper:** problem formulation, methodology, results and discussion.
+
+**Kept from above:**
+- the problem and the Medivade domain;
+- health data shapes only the care pathway and the timing, never credit;
+- money and law come from code;
+- the CP-SAT solver, synthetic data only, and the research question P > S.
+
+**Changed:**
+
+| Item | Now |
+|---|---|
+| Arms | P, S, R, R-gold, NoTools, plus the ablations P − plan, P − feedback and P − solver, all on Claude Haiku 5.5. P and S are run 3 times. |
+| Task set | 200 test + 20 dev tasks: 5 verticals × 2 templates × 3 difficulty levels. Request phrasings come in a seen set and an unseen set. |
+| Personas | Our own generator. No Synthea, LendingClub or paraphrase model. |
+| Credit | A transparent points scorecard with reason codes, replacing the PD model. |
+| Course topics shown explicitly | Memory (a revision log), parallel steps (Clinical and Credit), human-in-the-loop (a review queue for escalations) |
+| Statistics | Wilson CIs, paired differences with CIs, exact McNemar with Holm |
+| Freeze | A git tag plus a one-page pre-registration |
+
+**Moved to stretch, done only after the core is finished:**
+- a second engine on P and S;
+- the 7-engine study (SC7);
+- the Pi harness arm (S-Pi). Its code is frozen, not extended.
+
+**Dropped:**
+- the Hao et al. re-implementation;
+- hash freezes;
+- MAST coding;
+- primary-text checks of every legal parameter. The cited rules file is used as of 2026-10-18,
+  for illustration.
+
+**Success criteria after A2.**
+- SC1, SC2, SC4, SC5 and SC6 stand, with the arms and task set above.
+- SC3 becomes a 20-case health-blind check on P, S and NoTools, with a mutant control.
+- SC7 is stretch.
+
+The spec (v2) and plan (v2) of 2026-10-18 carry the details.
 
 ## Problem
 

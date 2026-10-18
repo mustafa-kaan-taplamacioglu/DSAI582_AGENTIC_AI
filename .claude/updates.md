@@ -9,12 +9,13 @@ _Where this project stands. CLAUDE.md holds how it works._
   grader sees.
   - `intent/` (A2), `spec/` v2 and `plan/` v2 are the source of truth.
   - W1 = 2026-10-19; W10 ends 2026-12-27.
-- **Built and green** (147 tests, mypy strict, ruff):
+- **Built and green** (174 tests, mypy strict, ruff):
   - finance, which reproduces Regulation 29363 Ek-1;
   - the CP-SAT solver gate;
   - `LLMClient` with its budget guard and key masking;
   - the cited rules file and `medivade rules validate`;
   - the Turkish smoke scorer;
+  - `credit.assess` and `rules.check`;
   - spike scripts that wait for keys.
 - **Frozen, not extended:** the Pi proxy, MCP server and Pi install, and `engines.toml` with 7
   engines.
@@ -22,7 +23,9 @@ _Where this project stands. CLAUDE.md holds how it works._
   Hao baseline and hash freezes. Disk and Kaggle are no longer needed.
 
 ## Next
-- [ ] **Rest of W1 (code):** the credit points scorecard (`credit.assess`) and `rules.check`.
+- [x] **Rest of W1 (code), done 2026-10-18:**
+  - `credit.assess`, a points scorecard (`data/credit/scorecard.toml`), in `2256db4`;
+  - `rules.check` with the `Plan` record, in `5432410`.
 - [ ] **When `.env` has the Anthropic key:**
   - `uv run --env-file .env python spikes/engines.py haiku-5-5`, for cost per call;
   - `uv run --env-file .env python spikes/tr_smoke.py haiku-5-5`;

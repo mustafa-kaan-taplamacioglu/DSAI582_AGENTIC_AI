@@ -77,8 +77,9 @@ Every requirement names the rubric line it serves and its proof. The rubric give
 - the credit envelope;
 - the monthly cap.
 
-**Objective.** Minimise the cost of credit, plus weighted penalties for soft preferences, plus
-a duration penalty.
+**Objective.** Minimise the cost of credit plus a duration penalty. When preferences are
+softened for a counter-offer, their overshoots are minimised first, one at a time, before the
+cost (see counter-offer below).
 
 **Question budget.** At most 3 questions to the patient.
 

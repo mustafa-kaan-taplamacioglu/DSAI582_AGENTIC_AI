@@ -21,6 +21,7 @@ from decimal import Decimal, InvalidOperation
 from medivade.domain import ProductType
 from medivade.domain.base import Frozen
 from medivade.evaluation.checker import check_plan, peak_month, plan_cost, solution_cost
+from medivade.finance import format_tl
 from medivade.groundtruth import Task
 from medivade.outcome import Action, Outcome
 from medivade.solver import PreferenceName
@@ -74,6 +75,21 @@ def _values(token: str) -> set[Decimal]:
         except InvalidOperation:
             continue
     return found
+
+
+def _stated_amounts(task: Task) -> list[str]:
+    """The amounts the request states, in digits, whatever words the patient used: restating
+    the patient's own budget is not an invented number."""
+    p = task.truth.preferences
+    stated = {
+        "monthly_budget_kurus": p.monthly_budget_kurus,
+        "down_budget_kurus": p.down_budget_kurus,
+    }
+    return [
+        format_tl(value)
+        for name, value in stated.items()
+        if value is not None and name in task.truth.stated
+    ]
 
 
 def faithful(explanation: str, sources: list[str]) -> bool:
@@ -151,7 +167,10 @@ def score(events: list[Event], task: Task, world: World) -> Score:
     conflict_ok = grounded = is_faithful = None
     success = end.stop == "submitted" and action == expected.action
     if outcome is not None:
-        sources = [json.dumps(t.result, ensure_ascii=False) for t in tools] + [task.case.request_tr]
+        sources = [json.dumps(t.result, ensure_ascii=False) for t in tools] + [
+            task.case.request_tr,
+            *_stated_amounts(task),
+        ]
         is_faithful = faithful(outcome.explanation_tr, sources)
     if outcome is not None and expected.action in ("offer", "counter_offer"):
         violations = tuple(sorted({f.constraint for f in check_plan(outcome, task, world)}))

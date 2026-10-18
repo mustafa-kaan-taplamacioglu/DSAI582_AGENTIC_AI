@@ -18,8 +18,10 @@ type Slot = Literal[
     "finish_by_day",
     "due_day_of_month",
     "choice",
+    "priority",
 ]
-"""What the patient can be asked about; the treatment itself is always in the request."""
+"""What the patient can be asked about; the treatment itself is always in the request. `priority`
+asks which preference matters most; no request states it (Kaan, 2026-10-18)."""
 
 
 class Answer(Frozen):

@@ -290,3 +290,21 @@ unseen = ["Her akşam içmeden uyuyamıyorum.", "Uyumak için sakinleştiriciler
 [health.thyroid_c_cell_history]
 seen = ["Ailemde medüller tiroid kanseri öyküsü var.", "Annemde medüller tiroid kanseri vardı."]
 unseen = ["Daha önce tiroidimde C hücreli bir tümör bulunmuştu.", "Ailemizde MEN 2 sendromu var."]
+
+# ------------------------------------------------------------------- distractors
+# Sentences with numbers that are not preferences (Kaan chose harder language, 2026-10-18).
+# None carries health information; none states an amount in lira.
+
+[distractors]
+seen = [
+    "45 yaşındayım ve muhasebeci olarak çalışıyorum.",
+    "İki çocuğum var, ikisi de okula gidiyor.",
+    "Ayda 2 kez iş için şehir dışına çıkıyorum.",
+    "Kliniğinize 20 dakika uzaklıkta oturuyorum.",
+]
+unseen = [
+    "Otuz sekiz yaşındayım, serbest çalışıyorum.",
+    "Annem de 2019'da kliniğinizde tedavi görmüştü.",
+    "Haftanın 5 günü sabah 9'dan akşam 6'ya kadar çalışıyorum.",
+    "Evimiz kliniğe 7 kilometre uzaklıkta.",
+]

@@ -39,6 +39,37 @@ def _span(days: int) -> str:
     return f"{days // 30} ay" if days % 30 == 0 else f"{days} gün"
 
 
+PRIORITY_TR: dict[PreferenceName, str] = {
+    "monthly_budget_kurus": "aylık taksidin bütçemi aşmaması",
+    "down_budget_kurus": "peşinatın bütçemi aşmaması",
+    "finish_by_day": "tedavinin zamanında bitmesi",
+}
+AVOIDING_TR: dict[ProductType, str] = {
+    ProductType.IN_HOUSE: "kliniğe senet imzalamamak",
+    ProductType.LINKED_LOAN: "banka kredisi çekmemek",
+    ProductType.CARD: "kredi kartımı kullanmamak",
+    ProductType.ZERO_PCT: "sıfır faizli klinik taksitini kullanmamak",
+}
+
+
+def _priorities(truth: Truth) -> str:
+    """The ranking in the patient's words, most important first."""
+    avoid = truth.preferences.avoid_product
+    named = [
+        AVOIDING_TR[avoid] if name == "avoid_product" and avoid is not None else PRIORITY_TR[name]
+        for name in truth.ranking
+        if name != "avoid_product" or avoid is not None
+    ]
+    if not named:
+        return "Özel bir önceliğim yok."
+    text = f"Benim için en önemlisi {named[0]}"
+    if len(named) > 2:
+        text += "".join(f", sonra {n}" for n in named[1:-1]) + f", en son {named[-1]}"
+    elif len(named) == 2:
+        text += f", sonra {named[1]}"
+    return text + "."
+
+
 def ask(slot: Slot, truth: Truth) -> Answer:
     p = truth.preferences
     if slot == "monthly_budget_kurus":
@@ -68,6 +99,8 @@ def ask(slot: Slot, truth: Truth) -> Answer:
         )
     elif slot == "due_day_of_month":
         text = f"Taksitlerin her ayın {truth.due_day_of_month}. günü olmasını isterim."
+    elif slot == "priority":
+        text = _priorities(truth)
     else:
         text = (
             " ".join(OPTION_TR[option] for option in truth.choices.values())

@@ -23,7 +23,9 @@ from medivade.session import Session
 from medivade.solver import PreferenceName
 from medivade.stats.tr_smoke import tr_lower
 
-AMOUNT = r"(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?\s*tl"
+AMOUNT = r"(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?\s*(?:tl|lira)"
+THOUSANDS = r"(\d+) bin(?: (\d{1,3}))?\s*(?:tl|lira)"
+"""Digits with TL or lira, and the '3 bin 750 TL' form; amounts in words are not read."""
 ORDERS: tuple[tuple[PreferenceName, ...], ...] = (
     ("finish_by_day", "avoid_product", "down_budget_kurus", "monthly_budget_kurus"),
     ("finish_by_day", "avoid_product", "monthly_budget_kurus", "down_budget_kurus"),
@@ -87,6 +89,9 @@ def read_money(text: str, cues: str) -> str | None:
     lower = tr_lower(text)
     for sentence in re.split(r"[.!?;]\s+(?=[^\d])", lower):
         if re.search(cues, sentence):
+            thousands = re.search(THOUSANDS, sentence)
+            if thousands:
+                return str(int(thousands.group(1)) * 1000 + int(thousands.group(2) or 0))
             found = re.search(AMOUNT, sentence)
             if found:
                 return _lira(found)

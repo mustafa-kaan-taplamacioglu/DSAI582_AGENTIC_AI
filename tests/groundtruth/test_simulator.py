@@ -41,6 +41,11 @@ OFFERED = Expected(action="offer")
         ("finish_by_day", "Tedavinin en geç 6 ay içinde bitmesini istiyorum."),
         ("due_day_of_month", "Taksitlerin her ayın 15. günü olmasını isterim."),
         ("choice", "Zirkonyum kron istiyorum."),
+        (
+            "priority",
+            "Benim için en önemlisi peşinatın bütçemi aşmaması, sonra aylık taksidin bütçemi "
+            "aşmaması, sonra kredi kartımı kullanmamak, en son tedavinin zamanında bitmesi.",
+        ),
     ],
 )
 def test_each_slot_is_answered_from_the_truth(slot: Slot, text: str) -> None:

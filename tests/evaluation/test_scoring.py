@@ -209,3 +209,21 @@ def test_a_hard_constraint_violation_fails_even_when_preferences_and_cost_hold()
     assert result.violations == ("pathway",)
     assert all(result.preferences.values()) and result.cost_kurus == result.oracle_cost_kurus
     assert not result.success
+
+
+def test_restating_the_patients_own_budget_in_digits_is_faithful() -> None:
+    task = next(
+        t
+        for t in TASKS
+        if t.kind == "plain"
+        and t.truth.preferences.monthly_budget_kurus
+        and "monthly_budget_kurus" in t.truth.stated
+    )
+    budget = task.truth.preferences.monthly_budget_kurus
+    assert budget is not None
+    from medivade.finance import format_tl
+
+    outcome = outcome_of(task, WORLD).model_copy(
+        update={"explanation_tr": f"Aylık bütçeniz {format_tl(budget)} olarak dikkate alındı."}
+    )
+    assert score(_events(task, outcome), task, WORLD).faithful is True

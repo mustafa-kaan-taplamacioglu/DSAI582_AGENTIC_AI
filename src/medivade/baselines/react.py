@@ -28,8 +28,9 @@ Work like this:
    due day of the month. Amounts are Turkish lira.
 5. If something you need is missing from the request, ask the patient with patient_ask (about
    one thing at a time, at most 3 questions in all).
-6. If plan_solve reports a conflict, soften the preference you judge least important (relaxed)
-   and solve again; the plan you then offer is a counter-offer.
+6. If plan_solve reports a conflict, soften the preference that matters least to the patient
+   (relaxed) and solve again; you may ask the patient what matters most (about: priority). The
+   plan you then offer is a counter-offer.
 7. Check the plan with rules_check, then offer it with patient_ask (offer_plan_id). If the
    patient counters, revise and offer again.
 8. Submit: "offer" for a plan that keeps every preference, "counter_offer" (with the conflict)

@@ -27,6 +27,10 @@ DEV = load_tasks(DATA / "tasks" / "dev.jsonl")
         ("Peşin olarak en fazla 2.500,50 TL verebilirim.", r"peşin", "2500.50"),
         ("Aylık bütçem 750 TL ile sınırlı. Peşin 10.000 TL veririm.", r"aylık", "750"),
         ("Aylık bütçem 750 TL ile sınırlı. Peşin 10.000 TL veririm.", r"peşin", "10000"),
+        ("Ayda en fazla 3 bin 750 TL ödeyebilirim.", r"ayda", "3750"),
+        ("Aylık bütçem 4 bin TL ile sınırlı.", r"aylık", "4000"),
+        ("Her ay 2500 lira üstünde ödeyemem.", r"her ay", "2500"),
+        ("Ayda en fazla dört bin lira ödeyebilirim.", r"ayda", None),
         ("Bir şey diyemem.", r"ayda", None),
     ],
 )

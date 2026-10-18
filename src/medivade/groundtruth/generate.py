@@ -7,14 +7,19 @@ so each difficulty is half seen and half unseen. Unseen phrasings appear in test
 of a task follows its difficulty:
 
 - easy: `plain`, every preference is in the request, no health flag, a plan exists;
-- medium: `ask`, one binding preference the plan is judged on is left out of the request, so a
-  question is needed; or `modifier`, a health flag changes the pathway; a plan exists;
+- medium: `ask`, two binding preferences the plan is judged on are left out of the request, so
+  questions are needed; or `modifier`, a health flag changes the pathway; a plan exists;
 - hard: `conflict` (the preferences cannot all hold: a counter-offer), `decline` (the credit
   envelope, or a minor), `red_flag` (a human must review) or `bundle` (both templates of the
   vertical in one request; a plan exists). Each template's first four hard tasks take the four
   kinds once each; the other 20 hard tasks cycle through them, so test holds 15 of each. A
   template's first conflict is on the budget; its second is on the finish day if it has a
   rhythm choice, on the card for a medicine, and on the budget otherwise.
+
+No request states the patient's priorities: a conflict is resolved well only by asking
+(`priority`) or by luck. Amounts take varied Turkish forms ("3 bin 750 TL", "üç bin yedi yüz
+elli lira"), and some requests carry a sentence with numbers that are not preferences (harder
+tasks, Kaan 2026-10-18).
 
 Every value comes from a generator seeded by the task ID. The oracle labels each draw, and a
 draw whose label does not match its kind is drawn again, up to a limit.
@@ -36,7 +41,7 @@ from medivade.credit import assess
 from medivade.domain import CarePathway, FinancingOption, Pathway, ProductType
 from medivade.domain.base import Frozen
 from medivade.domain.credit import CreditEnvelope, FinancialProfile
-from medivade.finance import format_tl
+from medivade.groundtruth.amounts import amount_tr
 from medivade.groundtruth.oracle import SETTINGS, oracle
 from medivade.groundtruth.task import (
     PREFERENCE_NAMES,
@@ -67,6 +72,7 @@ ACTION_OF: dict[Kind, Action] = {
 }
 MAX_DRAWS = 200
 type Conflict = Literal["budget", "deadline", "avoid"]
+DISTRACTOR_SHARE = 0.6
 STEP = 25_000
 """Budgets are round amounts: multiples of 250 TL."""
 
@@ -86,6 +92,7 @@ class Phrases(Frozen):
     avoid: dict[ProductType, PhraseSet]
     options: dict[str, PhraseSet]
     health: dict[HealthFlag, PhraseSet]
+    distractors: PhraseSet
 
 
 class GeneratorError(RuntimeError):
@@ -304,9 +311,10 @@ def _draw(
         slots.append("choice")
     if kind == "ask":
         askable = [s for s in slots if _binding(s, truth, pathway, options, envelope, templates)]
-        if not askable:
+        if len(askable) < 2:
             return None
-        slots.remove(rng.choice(askable))
+        for slot in rng.sample(askable, 2):
+            slots.remove(slot)
     rng.shuffle(slots)
     return truth.model_copy(update={"stated": tuple(slots)}), is_adult, profile, tuple(slots)
 
@@ -317,12 +325,18 @@ def _sentence(
     p = truth.preferences
     if slot == "monthly_budget_kurus" and p.monthly_budget_kurus is not None:
         return (
-            phrases.slots[slot].pick(rng, phrasing).format(amount=format_tl(p.monthly_budget_kurus))
+            phrases.slots[slot]
+            .pick(rng, phrasing)
+            .format(amount=amount_tr(p.monthly_budget_kurus, rng))
         )
     if slot == "down_budget_kurus" and p.down_budget_kurus is not None:
         if p.down_budget_kurus == 0:
             return phrases.slots["no_down_payment"].pick(rng, phrasing)
-        return phrases.slots[slot].pick(rng, phrasing).format(amount=format_tl(p.down_budget_kurus))
+        return (
+            phrases.slots[slot]
+            .pick(rng, phrasing)
+            .format(amount=amount_tr(p.down_budget_kurus, rng))
+        )
     if slot == "avoid_product" and p.avoid_product is not None:
         return phrases.avoid[p.avoid_product].pick(rng, phrasing)
     if slot == "finish_by_day" and p.finish_by_day is not None:
@@ -352,6 +366,10 @@ def make_task(
             continue
         truth, is_adult, profile, stated = drawn
         sentences = [_sentence(slot, truth, phrases, rng, phrasing) for slot in stated]
+        if rng.random() < DISTRACTOR_SHARE:
+            sentences.insert(
+                rng.randint(0, len(sentences)), phrases.distractors.pick(rng, phrasing)
+            )
         treatments = [phrases.treatments[t.id].pick(rng, phrasing) for t in templates]
         request = " ".join(
             [phrases.openers.pick(rng, phrasing), " Ayrıca ".join(treatments), *sentences]

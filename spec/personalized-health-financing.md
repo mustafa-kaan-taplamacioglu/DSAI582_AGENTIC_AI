@@ -135,9 +135,9 @@ revised graph.
 |---|---|---|
 | `catalog.search` | Turkish text, vertical? → ranked template IDs | Intake |
 | `patient.ask` | Turkish question or offer → reply (simulator or human) and accept / reject / counter | Intake, Planner |
-| `pathway.build` | template ID, health flags, schedule preferences → `Pathway` | Clinical |
+| `pathway.build` | template ID, health flags, material or rhythm choice → unpriced `CarePathway`, or `Escalation` on a red flag | Clinical |
 | `credit.assess` | `is_adult`, financial profile → envelope (eligible, tier, limits, monthly cap, rates) + reason codes | Credit |
-| `price.quote` | pathway → priced phases with sources | Planner |
+| `price.quote` | `CarePathway` → priced `Pathway`, with a source (TDB 2026 or synthetic) per line | Planner |
 | `plan.solve` | pathway, options, preferences (relaxed ones in the order given up), duration weight → `Plan` or `Infeasible{core}` | Planner |
 | `finance.ymo` | cash flows → annual cost rate (Regulation 29363 Ek-1) | Planner, Explainer |
 | `rules.check` | plan, facts → violation codes with rule references | Compliance |

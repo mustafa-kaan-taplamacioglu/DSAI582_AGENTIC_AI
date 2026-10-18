@@ -57,6 +57,22 @@ _Where this project stands. CLAUDE.md holds how it works._
 
 ## Log
 
+### 2026-10-18 (late night) — rules.check made fail-closed after a security review
+**Did** `d2a7307` adds four checks so that a plan proposed by an LLM (the P − solver row) cannot
+slip through. The checks catch:
+- a missing phase date;
+- the wrong phase order or gaps;
+- understated instalments;
+- unordered instalments.
+
+**Why** The background security review flagged business-logic and fail-open issues in
+`rules.check`. Only the titles reached this session.
+
+**Didn't work** One mutant has the same length as the code it replaces, and it was restored
+within the same second. The stale `.pyc` then kept the mutant running, so a real test went red.
+This can cause a false red, never a false green. The scratch mutation script now deletes
+`__pycache__` after each restore.
+
 ### 2026-10-18 (night) — Re-scoped to a rubric-first v2
 **Did** Kaan redirected the project: "proje instructionlarını explainable bir şekilde implement
 edip projeden tam puan almaya odaklanmalıyız". The three artifacts were rewritten as intent A2,

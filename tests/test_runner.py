@@ -21,10 +21,10 @@ from medivade.llm.types import (
     ToolCall,
     Usage,
 )
-from medivade.runner import run_task
+from medivade.runner import SimulatedPatient, run_case, run_task
 from medivade.session import MAX_LLM_CALLS, ReplayDiverged, ReplayLLM, Session
 from medivade.tools.toolbox import STANDARD
-from medivade.trace import End, LLMStep, Start, ToolStep, read_trace, write_trace
+from medivade.trace import End, Event, LLMStep, Start, ToolStep, read_trace, write_trace
 from medivade.world import load_world
 
 REPO = Path(__file__).resolve().parents[1]
@@ -124,6 +124,34 @@ def test_a_scripted_run_is_traced_step_by_step(tmp_path: Path) -> None:
     path = tmp_path / "trace.jsonl"
     write_trace(path, events)
     assert read_trace(path) == events
+
+
+def _timeless(events: list[Event]) -> list[Event]:
+    """The events, with the seconds each tool call took set to zero."""
+    return [
+        ToolStep(event=e.event.model_copy(update={"seconds": 0.0}))
+        if isinstance(e, ToolStep)
+        else e
+        for e in events
+    ]
+
+
+def test_run_case_with_the_tasks_simulator_leaves_the_trace_run_task_does() -> None:
+    """The app runs every case through run_case; the evaluation's run_task is that path with
+    the task's simulator, so its traces do not change."""
+    by_task = run_task(ReactAgent(), TASK, WORLD, ScriptedLLM(_script(TASK)), run=2, engine="e")
+    by_case = run_case(
+        ReactAgent(),
+        TASK.case,
+        WORLD,
+        ScriptedLLM(_script(TASK)),
+        SimulatedPatient(TASK),
+        run=2,
+        engine="e",
+    )
+    assert by_task[0] == Start(row="S", task_id=TASK.case.task_id, run=2, engine="e")
+    assert len(by_task) == 16
+    assert _timeless(by_case) == _timeless(by_task)
 
 
 def test_a_replay_from_the_trace_reproduces_the_outcome() -> None:

@@ -7,7 +7,7 @@ from pathlib import Path
 from streamlit.runtime.scriptrunner.magic import add_magic
 from streamlit.testing.v1 import AppTest
 
-from medivade.evaluation.latex import Results
+from medivade.evaluation.latex import ORDER, Results
 
 APP = Path(__file__).resolve().parents[2] / "src" / "medivade" / "ui" / "app.py"
 REPORT = Path("runs/results/test-v1/report.json")
@@ -51,24 +51,106 @@ def test_the_app_opens_on_the_overview_with_the_headline_results() -> None:
     app = _page()
     assert not app.exception
     assert app.title[0].value == "Medivade"
-    rows = {r.row: r for r in _results().report.rows}
-    shown = {m.label: m.value for m in app.metric}
-    p, s = rows["P"].success, rows["S"].success
-    assert shown["P, the multi-agent system"] == f"{100 * p.successes / p.n:.1f}%"
-    assert shown["S, one ReAct agent"] == f"{100 * s.successes / s.n:.1f}%"
+    report = _results().report
+    rows = {r.row: r for r in report.rows}
+    vs = {c.other: c for c in report.comparisons}
+
+    def pct(row: str) -> str:
+        return f"{100 * rows[row].success.successes / rows[row].success.n:.1f}%"
+
+    assert [(m.label, m.value, m.delta) for m in app.metric] == [
+        ("P, the multi-agent system", pct("P"), ""),
+        ("S, one ReAct agent", pct("S"), ""),
+        ("A fixed pipeline", pct("P-plan"), f"{-100 * vs['P-plan'].difference:+.1f} pts"),
+        ("Without the feedback loop", pct("P-feedback"), "-23.0 pts"),
+        ("Without the solver", pct("P-solver"), "-56.5 pts"),
+    ]
+    s = vs["S"]
+    summary = next(c.value for c in app.caption if c.value.startswith("P solved"))
+    assert summary.startswith(
+        f"P solved {rows['P'].success.successes} of 200 tasks and S "
+        f"{rows['S'].success.successes}: a difference of {100 * s.difference:+.1f} points "
+        f"(95% CI {100 * s.interval.low:+.1f} to {100 * s.interval.high:+.1f}), exact McNemar "
+        f"p = {s.p:.2f}, so not significant."
+    )
     assert len(app.get("graphviz_chart")) == 1
 
 
-def test_the_results_page_shows_every_row_as_report_json_has_it() -> None:
+def _p(value: float) -> str:
+    return "<0.001" if value < 0.001 else f"{value:.3f}"
+
+
+def _share(value: float | None) -> str:
+    return "-" if value is None else f"{100 * value:.1f}%"
+
+
+def test_the_results_page_shows_every_table_as_report_json_has_it() -> None:
     app = _page("screens/results.py")
     assert not app.exception
-    report = _results().report
-    table = app.dataframe[0].value
-    solved = dict(zip(table["row"], table["solved"], strict=True))
-    assert solved == {r.row: f"{r.success.successes}/{r.success.n}" for r in report.rows}
+    found = _results()
+    report = found.report
+    rows = {r.row: r for r in report.rows}
+    order = [name for name in ORDER if name in rows]
     vs = {c.other: c for c in report.comparisons}
-    shown = dict(zip(table["row"], table["McNemar p"], strict=True))
-    assert shown["S"] == f"{vs['S'].p:.3f}" and shown["P"] == "-"
+    tables = [d.value.to_dict("records") for d in app.dataframe]
+    assert tables[0] == [
+        {
+            "row": name,
+            "solved": f"{rows[name].success.successes}/{rows[name].success.n}",
+            "P - row (pts)": f"{100 * vs[name].difference:+.1f}" if name in vs else "-",
+            "95% CI": f"[{100 * vs[name].interval.low:+.1f}, {100 * vs[name].interval.high:+.1f}]"
+            if name in vs
+            else "-",
+            "McNemar p": _p(vs[name].p) if name in vs else "-",
+            "Holm p": _p(vs[name].p_holm) if name in vs else "-",
+            "cost ($)": f"{rows[name].cost_usd:.2f}",
+            "latency (s)": f"{rows[name].means['latency_s']:.1f}",
+        }
+        for name in order
+    ]
+    assert tables[0][3]["P - row (pts)"] == "+23.0" and tables[0][3]["Holm p"] == "<0.001"
+    for table, group in zip(tables[1:4], ("kind", "vertical", "phrasing"), strict=True):
+        for record in table:
+            by = rows[str(record.pop("row"))].by[group]
+            assert record == {
+                f"{k.replace('_', ' ')} ({by[k].n})": by[k].successes
+                for k in by
+                if f"{k.replace('_', ' ')} ({by[k].n})" in record
+            }
+            assert len(record) == len(by)
+    assert tables[4] == [
+        {
+            "row": name,
+            "faithful explanations": _share(rows[name].faithful_rate),
+            "no plan or a broken plan": _share(rows[name].violation_rate),
+            "preferences met": _share(rows[name].preference_rate),
+            "escalation precision": _share(rows[name].escalation_precision),
+            "escalation recall": _share(rows[name].escalation_recall),
+        }
+        for name in order
+    ]
+    assert tables[5] == [
+        {
+            "row": b.row,
+            "cases": b.cases,
+            "same with the note": b.same_with_note,
+            "same between two runs": b.same_between_runs,
+            "envelope unchanged": b.envelope_same,
+        }
+        for b in found.blindness
+    ]
+    spread = report.spread
+    assert spread is not None
+    assert tables[6] == [
+        {
+            "run": k,
+            "P": f"{100 * spread.primary[k]:.1f}%",
+            "S": f"{100 * spread.s[k]:.1f}%",
+            "McNemar p": _p(p),
+        }
+        for k, p in enumerate(spread.p_by_run)
+    ]
+    assert len(tables) == 7
 
 
 def test_replay_and_review_open_on_ps_first_test_run() -> None:

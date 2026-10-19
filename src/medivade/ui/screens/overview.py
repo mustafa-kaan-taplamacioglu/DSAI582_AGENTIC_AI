@@ -5,6 +5,13 @@ import streamlit as st
 
 from medivade.ui.views import results, runs_root
 
+ABLATIONS = {
+    "P-plan": "A fixed pipeline",
+    "P-feedback": "Without the feedback loop",
+    "P-solver": "Without the solver",
+}
+ALPHA = 0.05  # the primary test's level, as prereg.md fixes it
+
 ARCHITECTURE = """
 digraph {
   rankdir=TB; nodesep=0.4; ranksep=0.35;
@@ -75,26 +82,23 @@ def main() -> None:
     rows = {r.row: r for r in found.report.rows}
     vs = {c.other: c for c in found.report.comparisons}
     st.subheader("What the evaluation found (200 test tasks, pre-registered)")
-    cards = st.columns(4)
+    cards = st.columns(2 + len(ABLATIONS))
     p, s = rows["P"].success, rows["S"].success
     cards[0].metric("P, the multi-agent system", _pct(p.successes, p.n))
     cards[1].metric("S, one ReAct agent", _pct(s.successes, s.n))
-    cards[2].metric(
-        "Without the feedback loop",
-        _pct(rows["P-feedback"].success.successes, rows["P-feedback"].success.n),
-        f"{-100 * vs['P-feedback'].difference:+.1f} pts",
-    )
-    cards[3].metric(
-        "Without the solver",
-        _pct(rows["P-solver"].success.successes, rows["P-solver"].success.n),
-        f"{-100 * vs['P-solver'].difference:+.1f} pts",
-    )
+    for card, (row, label) in zip(cards[2:], ABLATIONS.items(), strict=True):
+        card.metric(
+            label,
+            _pct(rows[row].success.successes, rows[row].success.n),
+            f"{-100 * vs[row].difference:+.1f} pts",
+        )
     c = vs["S"]
+    significant = "significant" if c.p < ALPHA else "not significant"
     st.caption(
         f"P solved {p.successes} of {p.n} tasks and S {s.successes}: a difference of "
         f"{100 * c.difference:+.1f} points (95% CI {100 * c.interval.low:+.1f} to "
-        f"{100 * c.interval.high:+.1f}), exact McNemar p = {c.p:.2f}, so not significant. The "
-        "two cards on the right show what removing one part of P costs."
+        f"{100 * c.interval.high:+.1f}), exact McNemar p = {c.p:.2f}, so {significant}. The "
+        "cards on the right show what removing one part of P costs."
     )
     faithful_p, faithful_s = rows["P"].faithful_rate, rows["S"].faithful_rate
     if faithful_p is not None and faithful_s is not None:

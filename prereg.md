@@ -1,6 +1,7 @@
 # Pre-registration — Medivade test evaluation (v2)
 
-Status: draft 2026-10-19 · Binding from the commit tagged `eval-v2`.
+Status: approved by Kaan 2026-10-19 · Binding from the commit tagged `eval-v2`.
+Kaan's decision on the likely ceiling (2026-10-19): run the same design.
 `medivade run --split test` and `--split healthblind` refuse to run without this file and that
 tag.
 
@@ -87,8 +88,8 @@ tag. The design is unchanged:
   | NoTools | 5 |
 
 - **A ceiling is likely for P and S.** Both are above 95% on dev; on v1's test they solved
-  92.5% and 94%. The plan stops here for Kaan's decision before any test run; it is recorded
-  below the status line once given.
+  92.5% and 94%. The plan stopped here for Kaan's decision before any test run: run the same
+  design (recorded below the status line).
 
 ## Hypotheses and tests
 
@@ -146,8 +147,8 @@ tag. The design is unchanged:
 
 ## Budget and stop rule
 
-- **Cap:** $18 for all test runs, on a separate ledger (`runs/spend/test-v2.jsonl`,
-  `budget.test-v2.toml`), approved by Kaan.
+- **Cap:** $15 for all test runs, on a separate ledger (`runs/spend/test-v2.jsonl`,
+  `budget.test-v2.toml`), approved by Kaan on 2026-10-19.
 - **The estimate it rests on:** v1's test runs, the same design, cost $11.24.
 - **When the cap is reached:** the runs stop and the results are reported on the tasks done,
   as a deviation.

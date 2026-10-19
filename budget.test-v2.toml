@@ -1,0 +1,12 @@
+# Test-run budget of the English evaluation (prereg.md v2, EV-9), approved by Kaan on 2026-10-19.
+# Anthropic only: any other provider has no ceiling and is refused (GRD-3, default deny).
+# Covers every test run of prereg.md: run 0 of all rows, runs 1-2 of P and S, and the
+# health-blind check. Spend is appended to the ledger below by every paid call.
+name = "test-v2"
+approved_by = "Kaan"
+approved_on = 2026-10-19
+total_usd = "15.00"
+ledger = "runs/spend/test-v2.jsonl"
+
+[providers]
+anthropic = "15.00"

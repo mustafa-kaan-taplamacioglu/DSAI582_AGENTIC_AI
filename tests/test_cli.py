@@ -44,8 +44,8 @@ def test_a_test_run_needs_the_preregistration_and_the_tag(tmp_path: Path) -> Non
     (tmp_path / "prereg.md").write_text("rows, n, metrics, tests\n")
     git("add", "prereg.md")
     git("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "prereg")
-    assert refuse_test_run(tmp_path) == "git tag eval-v1 is missing"
-    git("tag", "eval-v1")
+    assert refuse_test_run(tmp_path) == "git tag eval-v2 is missing"
+    git("tag", "eval-v2")
     assert refuse_test_run(tmp_path) is None
 
 

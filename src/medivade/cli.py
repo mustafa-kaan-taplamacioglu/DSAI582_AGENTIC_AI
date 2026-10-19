@@ -87,7 +87,7 @@ def _tasks_generate(args: argparse.Namespace) -> int:
 
 
 PREREG = Path("prereg.md")
-EVAL_TAG = "eval-v1"
+EVAL_TAG = "eval-v2"
 
 
 def refuse_test_run(repo: Path) -> str | None:

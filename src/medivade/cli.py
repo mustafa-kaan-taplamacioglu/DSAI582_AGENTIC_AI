@@ -202,10 +202,14 @@ def viewer_command() -> list[str]:
     return [sys.executable, "-m", "streamlit", "run", str(app), *options]
 
 
+REPO = Path(__file__).resolve().parents[2]
+"""The repo root: the app reads data/, runs/ and the live budget relative to it."""
+
+
 def _app(args: argparse.Namespace) -> int:
     import subprocess
 
-    return subprocess.call(viewer_command())
+    return subprocess.call(viewer_command(), cwd=REPO)
 
 
 SLUGS = {

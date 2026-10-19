@@ -40,20 +40,24 @@ def _runs(tmp_path: Path) -> tuple[Path, Score, int]:
     return tmp_path, scored, len(replay(events).turns)
 
 
-def _app(root: Path) -> AppTest:
+def _app(root: Path, page: str = "pages/replay.py") -> AppTest:
     app = AppTest.from_file(str(APP), default_timeout=60)
     app.session_state["runs_folder"] = str(root)
-    return app.run()
+    app.run()
+    return app.switch_page(page).run()
 
 
 def test_the_viewer_shows_a_cases_graph_steps_loop_and_decision(tmp_path: Path) -> None:
     root, scored, turns = _runs(tmp_path)
     app = _app(root)
     assert not app.exception
-    assert app.title[0].value == f"{scored.task_id} · row P-plan"
+    assert app.title[0].value == "Replay"
+    assert app.subheader[0].value == f"{scored.task_id} · row P-plan"
     assert [tab.label for tab in app.tabs] == ["Plan graph", "Steps", "Feedback loop", "Decision"]
     assert len(app.get("graphviz_chart")) == 1
-    assert app.caption[1].value.endswith("Green: the step ran; grey: skipped or not reached.")
+    assert any(
+        c.value.endswith("Green: the step ran; grey: skipped or not reached.") for c in app.caption
+    )
     assert len(app.expander) == turns
     loop = [m.value for m in app.markdown if m.value.startswith(":")]
     assert loop[2].startswith(":orange[**Patient counters**] `plan-3`")
@@ -108,7 +112,7 @@ def test_a_trace_without_step_records_says_its_colours_are_inferred(tmp_path: Pa
     write_trace(path, [e for e in read_trace(path) if not isinstance(e, GraphStep)])
     app = _app(root)
     assert not app.exception
-    assert "an inference, which can be wrong" in app.caption[1].value
+    assert any("an inference, which can be wrong" in c.value for c in app.caption)
 
 
 def _escalated(root: Path) -> None:
@@ -129,10 +133,7 @@ def _escalated(root: Path) -> None:
 
 def test_the_review_queue_records_an_override_only_with_a_note(tmp_path: Path) -> None:
     _escalated(tmp_path)
-    app = AppTest.from_file(str(APP), default_timeout=60)
-    app.session_state["runs_folder"] = str(tmp_path)
-    app.session_state["mode"] = "Review"
-    app.run()
+    app = _app(tmp_path, "pages/review.py")
     assert not app.exception
     assert app.title[0].value == "Review queue"
     assert app.selectbox(key="review_case").options == [

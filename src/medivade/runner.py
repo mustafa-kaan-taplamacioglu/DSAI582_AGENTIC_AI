@@ -51,13 +51,29 @@ def run_task(
     engine: str | None = None,
     patient: Patient | None = None,
 ) -> list[Event]:
-    """One case of one arm, traced. The patient is the task's simulator unless a person takes
+    """One task of one arm, traced. The patient is the task's simulator unless a person takes
     its place (`medivade.human`)."""
-    case = task.case
+    return run_case(
+        arm, task.case, world, llm, patient or SimulatedPatient(task), run=run, engine=engine
+    )
+
+
+def run_case(
+    arm: Arm,
+    case: CaseInput,
+    world: World,
+    llm: LLM | None,
+    patient: Patient,
+    *,
+    run: int = 0,
+    engine: str | None = None,
+) -> list[Event]:
+    """One case of one arm, traced: a task's case, or one a person writes in the app, which has
+    no hidden truth and so needs a person as the patient."""
     toolbox = Toolbox(
         world,
         CaseFile(is_adult=case.is_adult, profile=case.profile),
-        patient or SimulatedPatient(task),
+        patient,
         tools=arm.tools,
     )
     session = Session(toolbox, llm)

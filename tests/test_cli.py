@@ -173,3 +173,23 @@ def test_paper_writes_the_generated_files_from_report_json(tmp_path: Path) -> No
     assert main(["paper", "--results", "runs/results/test-v1", "--out", str(out)]) == 0
     written = sorted(p.name for p in out.iterdir())
     assert written == sorted(p.name for p in Path("paper/generated").iterdir())
+
+
+def test_the_app_starts_from_the_repo_root_whatever_the_folder(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    import subprocess
+
+    from medivade import cli
+
+    seen: dict[str, object] = {}
+
+    def call(command: list[str], cwd: Path) -> int:
+        seen["cwd"] = cwd
+        return 0
+
+    monkeypatch.setattr(subprocess, "call", call)
+    monkeypatch.chdir(tmp_path)
+    assert cli.main(["app"]) == 0
+    assert seen["cwd"] == Path(__file__).resolve().parents[1]
+    assert (Path(str(seen["cwd"])) / "data" / "tasks").is_dir()

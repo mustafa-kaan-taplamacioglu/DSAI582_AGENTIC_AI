@@ -4,7 +4,19 @@ _Where this project stands. CLAUDE.md holds how it works._
 ## Now
 - **The evaluation is frozen:** `prereg.md`, approved by Kaan on 2026-10-19, at the commit
   tagged `eval-v1` (`8ee93e2`). The test budget is $18 (`budget.test.toml`, ledger
-  `runs/spend/test-v1.jsonl`). Test runs wait for Kaan's "start".
+  `runs/spend/test-v1.jsonl`).
+- **Test runs are in progress** (started 2026-10-19 02:55):
+  - **Where they run:** frozen git worktrees under the job's tmp folder (`eval-v1`; `4ad1e41` for
+    R; `43a2da1` for the health-blind runs).
+  - **Driven by:** `tmp/run_test3.py`, then `tmp/run_hb.sh`.
+  - **Not read yet:** the logs are not read until the analysis code is done, and it is now done.
+  - **Deviations in prereg.md:** R's crash and fix (`4ad1e41`); the HTTP 429 stop and resume
+    of three run-0 batches.
+- **Analysis code, written before any test result was read:**
+  - `stats/inference.py` (EV-6);
+  - `evaluation/taxonomy.py` (EV-7);
+  - `groundtruth/healthblind.py` (EV-8);
+  - `evaluation/report.py` with `medivade report` (writes report.json and report.md).
 - **Medivade v2, rubric-first since 2026-10-18.** `intent/` (A2), `spec/` v2 and `plan/` v2 are
   the source of truth. W1 = 2026-10-19; W10 ends 2026-12-27. Work is weeks ahead of the plan.
 - **All eight rows of spec §2.7 run, the replay viewer works, and the task set has two new hard
@@ -52,16 +64,12 @@ _Where this project stands. CLAUDE.md holds how it works._
   - a look at the replay viewer (`uv run medivade app`): the look is his to judge;
 
 ## Next (W6)
-- [ ] **Test runs, on Kaan's "start":**
-  1. run 0 of all eight rows;
-  2. runs 1–2 of P and S;
-  3. the health-blind check (prereg.md).
-
-  Each uses `--split test --budget budget.test.toml`.
-- [ ] **Analysis code, written and tested on dev and pilot before reading test results:**
-  - Wilson intervals, Newcombe paired intervals, exact McNemar and Holm (EV-6);
-  - the error-stage rule (EV-7, stages fixed in prereg.md);
-  - the health-blind case builder (EV-8).
+- [ ] **When the runs finish** (`grep "health-blind done" tmp/testlogs/status.txt`):
+  - `uv run medivade report --prefix test --out runs/results/test-v1`;
+  - commit the scores and results;
+  - remove the three tmp worktrees (`git worktree remove`).
+- [ ] **The paper's results section** from `runs/results/test-v1/report.md` (PA-2: tables from
+  result files).
 - [ ] **AS-7, second half:** live mode and the human review queue.
 - [ ] **Paper §III–V draft** (plan v2, W5).
 
@@ -91,6 +99,24 @@ _Where this project stands. CLAUDE.md holds how it works._
 ---
 
 ## Log
+
+### 2026-10-19 — Test runs started; the analysis code written first
+**Did**
+- **Runs:** the prereg test runs from frozen worktrees; R and R-gold finished.
+- **Analysis code**, all checked on dev and pilot before any test result was read:
+  - the statistics (Newcombe checked by coverage simulation; its 1998 worked example is
+    unchecked);
+  - the error-stage rule: 18 of 18 hand diagnoses agree, three of my labels corrected from
+    the traces;
+  - the health-blind cases (each template's first two easy test tasks, plus a note the
+    treatment does not depend on);
+  - `medivade report`: it reproduces the dev counts.
+
+**Didn't work**
+- **Six LLM rows in parallel** hit the provider's 500k input-tokens-a-minute limit (HTTP 429).
+  At most three rows at once, one of them S, stays under it.
+- **R crashed on an unseen-phrasing bundle:** a refused tool call it read as a pathway. Fixed
+  as a deviation.
 
 ### 2026-10-19 — Pre-registration and the `eval-v1` freeze
 **Did**

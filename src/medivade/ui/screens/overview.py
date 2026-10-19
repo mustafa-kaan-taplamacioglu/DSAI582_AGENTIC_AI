@@ -87,10 +87,13 @@ def main() -> None:
     cards[0].metric("P, the multi-agent system", _pct(p.successes, p.n))
     cards[1].metric("S, one ReAct agent", _pct(s.successes, s.n))
     for card, (row, label) in zip(cards[2:], ABLATIONS.items(), strict=True):
+        significant_row = vs[row].p_holm < ALPHA
         card.metric(
             label,
             _pct(rows[row].success.successes, rows[row].success.n),
-            f"{-100 * vs[row].difference:+.1f} pts",
+            f"{-100 * vs[row].difference:+.1f} pts"
+            + ("" if significant_row else ", not significant"),
+            delta_color="normal" if significant_row else "off",
         )
     c = vs["S"]
     significant = "significant" if c.p < ALPHA else "not significant"

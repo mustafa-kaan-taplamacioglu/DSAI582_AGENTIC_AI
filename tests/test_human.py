@@ -56,8 +56,11 @@ def test_a_question_waits_for_the_persons_answer() -> None:
 
 
 def test_a_person_who_never_replies_ends_the_case_as_given_up() -> None:
+    patient = HumanPatient(timeout_s=0.05)
+    assert not patient.gave_up
     with pytest.raises(PatientTimedOut):
-        HumanPatient(timeout_s=0.05).ask("monthly_budget_kurus", "?")
+        patient.ask("monthly_budget_kurus", "?")
+    assert patient.gave_up
     assert issubclass(PatientTimedOut, ArmGaveUp)
     events = run_task(
         MultiAgent(), _task("plain"), WORLD, _script(), patient=HumanPatient(timeout_s=0.05)

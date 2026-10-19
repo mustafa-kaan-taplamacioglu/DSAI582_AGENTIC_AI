@@ -209,6 +209,8 @@ def test_live_runs_take_dev_and_pilot_tasks_and_written_cases_only(tmp_path: Pat
         live.LiveRun(test_task.case, WORLD, _script(), HumanPatient(), tmp_path, test_task)
     with pytest.raises(live.NotLive, match="not a written case"):
         live.LiveRun(test_task.case, WORLD, _script(), HumanPatient(), tmp_path)
+    with pytest.raises(live.NotLive, match="not the case of"):
+        live.LiveRun(test_task.case, WORLD, _script(), HumanPatient(), tmp_path, TASK)
     assert not list(tmp_path.glob("live-*"))
 
 

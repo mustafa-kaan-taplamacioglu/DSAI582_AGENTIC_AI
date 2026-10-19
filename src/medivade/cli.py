@@ -398,9 +398,8 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--data", default="data")
     run.add_argument("--out", required=True, help="run directory, e.g. runs/dev-s-1")
     run.set_defaults(handler=_run)
-    viewer = commands.add_parser(
-        "app", help="the Medivade app (AS-7), on localhost and with no usage statistics"
-    )
+    about = "the Medivade app (AS-7), on localhost and with no usage statistics"
+    viewer = commands.add_parser("app", help=about, description=about)
     viewer.set_defaults(handler=_app)
     reported = commands.add_parser(
         "report", help="the tables of prereg.md from runs/<prefix>-<row>-r<k> (EV-6, EV-7, EV-8)"

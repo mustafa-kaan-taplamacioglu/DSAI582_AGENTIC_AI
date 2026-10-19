@@ -40,6 +40,8 @@ class PatientTimedOut(ArmGaveUp):
 class HumanPatient:
     def __init__(self, timeout_s: float = 600.0) -> None:
         self.timeout_s = timeout_s
+        self.gave_up = False
+        """Set when P stops waiting, so the app stops taking replies at once."""
         self.pending: queue.Queue[Pending] = queue.Queue()
         self.replies: queue.Queue[Reply] = queue.Queue()
 
@@ -58,4 +60,5 @@ class HumanPatient:
         try:
             return self.replies.get(timeout=self.timeout_s)
         except queue.Empty:
+            self.gave_up = True
             raise PatientTimedOut(f"no reply from the patient in {self.timeout_s:.0f} s") from None

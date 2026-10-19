@@ -61,7 +61,7 @@ def test_the_app_opens_on_the_overview_with_the_headline_results() -> None:
     assert [(m.label, m.value, m.delta) for m in app.metric] == [
         ("P, the multi-agent system", pct("P"), ""),
         ("S, one ReAct agent", pct("S"), ""),
-        ("A fixed pipeline", pct("P-plan"), f"{-100 * vs['P-plan'].difference:+.1f} pts"),
+        ("A fixed pipeline", pct("P-plan"), "-4.0 pts, not significant"),
         ("Without the feedback loop", pct("P-feedback"), "-23.0 pts"),
         ("Without the solver", pct("P-solver"), "-56.5 pts"),
     ]

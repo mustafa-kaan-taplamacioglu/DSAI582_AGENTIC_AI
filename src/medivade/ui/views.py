@@ -320,7 +320,8 @@ def conversation(key: str) -> None:
     for role, text in talk.chat:
         with st.chat_message(role):
             st.markdown(text)
-    if talk.pending is not None and talk.run.done:
+    stopped = talk.run.done or (talk.human is not None and talk.human.gave_up)
+    if talk.pending is not None and stopped:
         talk.pending = None  # P stopped waiting; a reply now would reach no one
     if talk.pending is not None:
         _reply(key, talk)

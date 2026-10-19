@@ -83,6 +83,8 @@ class LiveRun:
     ) -> None:
         if task is not None and task.split not in LIVE_SPLITS:
             raise NotLive(f"{case.task_id} is a {task.split} task; live mode runs dev and pilot")
+        if task is not None and case != task.case:
+            raise NotLive(f"{case.task_id} is not the case of {task.case.task_id}")
         if task is None and not case.task_id.startswith(CUSTOM):
             raise NotLive(f"{case.task_id} is not a written case; run tasks with of_task")
         self.case = case

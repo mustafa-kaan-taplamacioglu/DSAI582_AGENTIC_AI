@@ -110,6 +110,10 @@ def test_the_viewer_starts_on_this_machine_with_no_usage_statistics() -> None:
     }
     assert in_file == VIEWER_OPTIONS
     assert build_parser().parse_args(["app"]).handler.__name__ == "_app"
+    shown = subprocess.run(
+        ["medivade", "app", "--help"], capture_output=True, text=True, check=True
+    )
+    assert "the Medivade app" in shown.stdout
 
 
 def test_score_knows_the_pilot_tasks(tmp_path: Path) -> None:

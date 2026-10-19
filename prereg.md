@@ -190,14 +190,15 @@ Any change after the tag is listed here with its date and reason before results 
 
 ## Corrections after the runs (2026-10-20)
 
-A fresh verifier read this page against the repository after the results were in. These
+Two fresh verifiers (9 and 10) read this page against the repository after the results were in. These
 corrections change no run, score or test; the paper discloses the ones that bear on the
 results (the prompts, the unseen phrasings, v1's results and kurus).
 
 - **"The prompts are v1's, translated into English"** is not the whole story. The translation
   (`184e5e3`, before the dev runs and the tag) added an example of the "3.75k TL" amount form to
   P's Intake prompt only, and "(TL)" to S's prompt.
-- **"The catalog's names and search words, which were not tuned on test"** is not accurate. The
+- **"The catalog's names and search words, which were not tuned on test"** is not accurate, and
+  neither is "phrasings never used for tuning" under Tasks, which holds for the prompts only. The
   search words were written together with the phrase list, unseen phrasings included; some
   occur in unseen phrasings word for word ("screw-in tooth", "bump on my nose"), and catalog
   misses on the unseen test phrasings were counted before the freeze (`d17534f`: 33, against 42
@@ -205,15 +206,22 @@ results (the prompts, the unseen phrasings, v1's results and kurus).
   split is not a held-out test for catalog search or for R. The prompts were not tuned on
   unseen phrasings.
 - **v1's results on the same 200 tasks had been read** before this page was frozen.
-- **The 22:00 UTC deviation's "in this page's order"** holds for the order in which batches
-  started, not for every run's end. As before the stops, up to three runs went at once: the
-  health-blind P and NoTools runs ran from 21:08 UTC beside S's run 2 (21:08–21:56 UTC), and the
-  health-blind S run and NoTools' second run followed.
+- **The 22:00 UTC deviation's "in this page's order"** is not exact. As before the stops, up to
+  three runs went at once: once P's runs 1 and 2 had ended, S's run 2 and the health-blind P and
+  NoTools runs started together at 21:08 UTC, so S's run 2 (21:08–21:56 UTC) ran beside the
+  health-blind runs; the health-blind S run and NoTools' second run followed at 21:56 UTC.
+- **"Not started" in the 17:57 and 18:40 UTC entries** is not exact. The run script launched the
+  later runs, and its one automatic resume relaunched the stopped ones; each stopped within
+  seconds on the provider's refusal, with no trace and no spend in the ledger.
 - **After the tag, only result paths changed** (`75df5ea`, after the runs): the default
   `--results` path of `medivade paper`, a help text and the app's result path point at
   `runs/results/test-v2`. No logic changed.
 - **P sometimes asks the patient for an amount in kurus,** written by the model with its
-  Turkish letter: in 75 of the 2,480 test and health-blind runs, all in P and its ablations,
-  because Intake's prompt names the budgets by their field names (`monthly_budget_kurus`,
-  `down_budget_kurus`). The simulated patient answers in lira either way. Kaan decided on
-  2026-10-20 to leave the frozen system as it is and disclose this in the paper.
+  Turkish letter: in 74 of the 2,480 test and health-blind runs a patient question has it, all
+  in P and its ablations. A likely cause, not a tested one, is that Intake's prompt names the
+  budgets by their field names (`monthly_budget_kurus`, `down_budget_kurus`); S sees the same
+  names in the patient tool and never asked so. Two explanations (P − solver `test-060`, NoTools
+  `test-124`) also write the word with its Turkish letter, and one P explanation (`test-137`)
+  uses the Turkish word for a promissory note. The simulated patient answers in lira either way;
+  P's runs with such a question succeeded 30 times in 33. Kaan decided on 2026-10-20 to leave
+  the frozen system as it is and disclose this in the paper.

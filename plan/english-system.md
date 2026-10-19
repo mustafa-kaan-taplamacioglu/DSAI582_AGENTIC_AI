@@ -223,10 +223,11 @@ The test runs need a separate yes at step 7, for a new `budget.test-v2.toml` wit
   limit) and resumed as `prereg.md` provides; $10.82 of the $15 cap was spent.
 - **The only Turkish-letter word in the English traces is "kurus" with its cedilla**, written by
   the model as the name of the TL's subunit; the traces are raw data and stay as recorded. It
-  reaches the patient: in 75 of the 2,480 test and health-blind runs, a question from P or one
-  of its ablations asks for an amount in kurus, because Intake's prompt names the budgets by
-  their field names. One P explanation also uses the Turkish word for a promissory note. Kaan
-  decided on 2026-10-20 to leave the frozen system as it is and disclose this in the paper.
+  reaches the patient: in 74 of the 2,480 test and health-blind runs, a question from P or one
+  of its ablations asks for an amount in kurus, likely because Intake's prompt names the budgets
+  by their field names (S sees the same names and never did). Two explanations also write it,
+  and one P explanation uses the Turkish word for a promissory note. Kaan decided on 2026-10-20
+  to leave the frozen system as it is and disclose this in the paper.
 - **The test cap is $15, not $18** (Money above): Kaan approved $15 on 2026-10-19.
 - **R-gold solved 21 of the 22 dev tasks, not all** (step 3): on `dev-020`, a compound task,
   R's fixed order softens the avoided product where the oracle softens the patient's least

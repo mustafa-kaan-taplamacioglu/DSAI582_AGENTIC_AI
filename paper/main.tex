@@ -27,10 +27,10 @@ feedback loop revises plans after rule violations, infeasibility and the patient
 On 200 synthetic test tasks, evaluated under a pre-registration against seven other systems,
 Medivade solved \res{P.success} of the tasks against \res{S.success} for a single ReAct agent
 with the same tools; the difference is not significant. Removing the feedback loop, together with the Planner's re-solve within a round, cost \res{P-feedback.diffabs} percentage points, and removing the solver \res{P-solver.diffabs}, while a fixed
-pipeline in place of per-case task graphs did not differ significantly. Both fail at the
-treatment pathway about equally often; beyond that, the single agent most often puts a correct
-plan under the wrong action, which Medivade sets in code, while Medivade most often ends a run
-without a plan.
+pipeline in place of per-case task graphs did not differ significantly. In the first run, both
+fail at the treatment pathway about equally often; beyond that, the single agent's commonest
+failure is a correct plan under the wrong action, which Medivade sets in code, and Medivade's
+is a run that ends without a plan.
 \end{abstract}
 
 \begin{IEEEkeywords}

@@ -4,8 +4,8 @@ Status: approved 2026-10-17 · amendment A1 (models and harness): approved 2026-
 
 Project name: **Medivade**, adopted 2026-10-17.
 
-This supersedes the system design in `medivade_fizibilite_raporu.pdf` (approved 2026-10-16). The
-report's verdict still holds: a research prototype, not a real lender. What changed is the
+This supersedes the system design of the early feasibility report (approved 2026-10-16; removed
+from the tree on 2026-10-19 and kept in git history). The report's verdict still holds: a research prototype, not a real lender. What changed is the
 design, after Kaan's decisions of 2026-10-17 (plan file
 `~/.claude/plans/imdi-benim-yle-bir-eventual-clover.md`):
 - personalised plans for any healthcare purchase;

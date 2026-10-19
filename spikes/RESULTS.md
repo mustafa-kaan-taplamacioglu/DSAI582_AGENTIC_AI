@@ -18,15 +18,11 @@ result goes back → the model gives a Turkish answer. The raw exchanges are rec
 | Tokens | 1,482 in and 243 out, over 2 calls |
 | Cost | $0.00027 |
 
-## Turkish smoke test (`spikes/tr_smoke.py haiku-5-5`)
+## Language smoke test
 
-The test had 5 hand-written items (3 intake, 2 explanation), scored by
-`medivade.stats.tr_smoke`.
-
-**5 of 5 passed:**
-- the intake slots were extracted as JSON, including the allergy, the due day, the session
-  count and the avoided product;
-- the explanations kept every fact verbatim and used no promotional words.
+A W1 smoke test of 5 hand-written items (3 intake, 2 explanation) passed 5 of 5. Its script was
+removed on 2026-10-19, when the project moved to English (`plan/english-system.md`); it is in git
+history.
 
 ## Spend
 

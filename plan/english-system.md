@@ -1,15 +1,17 @@
-# Medivade in English, and no Cherry
+# Medivade in English, and no earlier working name
 
 Spec: spec/personalized-health-financing.md (amended by this plan) · Large change · Status: approved 2026-10-19
 
 ## Goal
 
-On 2026-10-19 Kaan asked to remove every mention of Cherry and anything Turkish from the whole
-project: "everything will be English, and nothing about Cherry will remain" (translated). Asked
+On 2026-10-19 Kaan asked to remove every mention of the project's earlier working name (a US company's
+brand) and anything Turkish from the whole project: "everything will be English, and nothing
+about that name will remain" (translated). Asked
 how far "everything English" goes, he chose **the system too**.
 
 Done when:
-1. No tracked file mentions Cherry. Check: `git grep -i cherry` prints nothing.
+1. No tracked file mentions the earlier working name. Check: `git grep -i 'ch[e]rry'` prints
+   nothing (the brackets keep this file from matching itself).
 2. No tracked text file holds Turkish-language text. This covers requests, phrasings, prompts,
    patient replies, reason codes, UI, tests and docs. Check: a new test scans every tracked text
    file for Turkish letters (c and s with cedilla, g with breve, dotted and dotless i, o and u with umlaut) and for a list of common Turkish words written
@@ -50,7 +52,7 @@ Done when:
 
   They stay in git history and under the tag `eval-v1`. Spend ledgers stay, because they are the
   money record and hold no Turkish.
-- **Early project-selection files are deleted.** They carry Cherry, or Turkish, or both, and no
+- **Early project-selection files are deleted.** They carry the earlier name, or Turkish, or both, and no
   rubric line uses them:
   - `proposals/`;
   - `medivade_fizibilite_raporu.pdf`, `proje_onerileri.pdf`, `quant_project_ideas.pdf`;
@@ -122,8 +124,8 @@ Done when:
 
 Each step ends in a check and a commit.
 
-1. **Cherry and the early files out.**
-   - Check: `git grep -i cherry` prints nothing; the gate is green.
+1. **The earlier name and the early files out.**
+   - Check: `git grep -i 'ch[e]rry'` prints nothing; the gate is green.
 2. **Renames** (`_tr`, `ymo`). Mechanical; behaviour is unchanged.
    - Check: the gate is green.
 3. **English data, generator and simulator; tasks regenerated.**
@@ -180,7 +182,7 @@ Each step ends in a check and a commit.
 
 | Goal | Proof |
 |---|---|
-| 1. No Cherry | `git grep -i cherry` prints nothing |
+| 1. No earlier name | `git grep -i 'ch[e]rry'` prints nothing |
 | 2. No Turkish | the new scan test, seen failing on a planted line |
 | 3. English end to end | AppTest chat; browser screenshots; one real English New case run |
 | 4. eval-v2 | `prereg.md` v2 and the tag before the test runs; runs audit; `report.json`; `test_latex.py`; the paper compiles; the proposal is two pages |
@@ -201,7 +203,7 @@ The test runs need a separate yes at step 7, for a new `budget.test-v2.toml` wit
    affiliation) and the abbreviation KVKK.
    - Recommendation: keep them as proper names, and make them the only exceptions of the scan.
 2. **Git history and GitHub:** old commits, the tag `eval-v1` and the release asset
-   `traces-2026-10-19` still hold Cherry (the commit `b1f8d4b` and the deleted files) and
+   `traces-2026-10-19` still hold the earlier name (the commit `b1f8d4b` and the deleted files) and
    Turkish.
    - Rewriting history needs a force push and cannot be undone.
    - Recommendation: leave the history; replace the release asset with a v2 one at step 9, and

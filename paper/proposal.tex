@@ -19,11 +19,10 @@
 \maketitle
 
 \begin{abstract}
-Clinics that let patients pay for treatment in instalments must turn a Turkish request into a
-payment plan that meets the patient's stated and unstated preferences and the consumer-credit
-rules, without health data reaching the credit decision. Medivade is a hierarchical multi-agent
-system for this task. Sections~\ref{sec:planning}--\ref{sec:results} answer the eight items of
-the project brief in its order.
+Medivade is a hierarchical multi-agent system that turns a patient's Turkish request into a
+payment plan meeting the patient's stated and unstated preferences and the consumer-credit
+rules, without health data reaching the credit decision. Sections~\ref{sec:planning}--\ref{sec:results}
+answer the eight items of the project brief in its order.
 \end{abstract}
 
 \section{Reasoning and Planning Pipeline}\label{sec:planning}
@@ -44,20 +43,19 @@ allowed fields of a shared memory and writes only its own.
 
 Each agent may call only its own typed tools: \texttt{catalog\_search}, \texttt{patient\_ask},
 \texttt{pathway\_build}, \texttt{credit\_assess}, \texttt{price\_quote}, \texttt{plan\_solve},
-\texttt{finance\_ymo}, \texttt{rules\_check} and \texttt{submit}. A bad call returns an error
-code the agent can act on. \texttt{plan\_solve} wraps a CP-SAT model
+\texttt{finance\_ymo}, \texttt{rules\_check} and \texttt{submit}. \texttt{plan\_solve} wraps a CP-SAT model
 (Section~\ref{sec:problem}) solved with OR-Tools~\cite{ortools} on one worker with a fixed time
 budget, so the same input gives the same plan; when no plan exists it returns the infeasibility
-core, the minimal set of conflicting preferences. \texttt{finance\_ymo} computes the annual cost
-rate by Annex~1 of Regulation~29363~\cite{reg29363}. No language model writes a number: each
-amount in a plan names the tool call that made it, and the Explainer's text is checked number by
-number against the tool outputs. Every LLM and tool call goes to a JSONL trace that replays
-offline.
+core, a minimal set of conflicting preferences. \texttt{finance\_ymo} computes the annual cost
+rate by Annex~1 of Regulation~29363~\cite{reg29363}. A plan's amounts, dates and rates come
+from tools, never from a language model, and each names the tool call that made it. Every number
+in the Explainer's text is checked against the tool outputs and the request; a draft that fails
+is rewritten once. Every LLM and tool call goes to a JSONL trace that replays offline.
 
 \section{Execution and Feedback Loop}\label{sec:loop}
 
 A round is one run of the Planner: it prices the pathway and calls the solver, and on a core
-asks the patient which preference matters least and solves again. Compliance checks the plan;
+its prompt tells it to ask the patient which preference matters least and solve again. Compliance checks the plan;
 violations send it back, and a compliant plan is offered to the patient, who accepts, rejects or
 counters. A rejection, a counter or a round with no plan starts a new round, with a log of past
 rounds so that it does not repeat an offer. The loop stops at acceptance, after four rounds, at the cap of
@@ -69,7 +67,7 @@ and can replay any run step by step.
 
 \begin{figure*}[t]
 \centering
-\resizebox{118mm}{!}{\input{figures/architecture.tex}}
+\resizebox{112mm}{!}{\input{figures/architecture.tex}}
 \caption{The architecture of P: white boxes are LLM agents and grey boxes code; dashed arrows are
 the feedback loop, and dotted boxes wait for a person.}
 \label{fig:architecture}
@@ -77,16 +75,16 @@ the feedback loop, and dotted boxes wait for a person.}
 
 \section{Quantitative and Task-Based Evaluation}\label{sec:eval}
 
-A seeded generator builds 200 test tasks from ten treatment templates in five verticals (dental,
-physiotherapy, psychology, aesthetic, medicines): 40 easy, 70 medium and 90 hard. Kinds range
-from plain requests to missing preferences, health modifiers, conflicts, declines, red flags,
-bundles, and negotiation with a patient who reveals preferences only by countering; half use
+A seeded generator builds 200 test tasks from ten treatment templates in five verticals: 40 easy, 70 medium and 90 hard. Kinds include
+missing preferences, health modifiers, conflicts, declines, red flags, bundles, and negotiation with a patient who reveals preferences only by countering; half use
 phrasings never used in tuning. Each task's hidden truth is out of the agents' reach: a
 rule-based patient answers from it, an oracle with full information gives the best action and
 plan, and an independent checker re-scores plans with exact arithmetic of its own. A task
-succeeds when the action is right and an offered plan passes every hard constraint, meets every
-preference and costs at most the oracle's plan plus two per cent and one lira; declines and
-escalations must give reasons among the oracle's. We also measure explanation faithfulness, missing or
+succeeds when the action is right and a plan passes every hard constraint, meets every
+preference (one the oracle itself had to soften counts as met up to where the oracle's plan
+lands) and costs at most the oracle's plus two per cent and one lira; a counter-offer must name
+a conflict that shares a preference with the oracle's core, and declines and escalations must
+give reasons among the oracle's. We also measure explanation faithfulness, missing or
 rule-breaking plans, escalation precision and recall, health-blindness, cost and latency, and
 assign every failure to one of seven stages.
 
@@ -144,36 +142,39 @@ Missing preferences must be asked for, with at most three questions per case.
 
 \section{Methodology}\label{sec:method}
 
-Language models do what needs language: reading Turkish, asking, choosing which preference to
-give up, and explaining. Code does what rules fix: the solver makes every plan, and code checks it,
-scores credit and sets the action. Data boundaries are enforced in code, not prompts: a write outside an agent's fields
-fails, and \texttt{credit\_assess} takes no health argument. The protocol: tune on a 22-task
-development set and a 20-task pilot; pre-register the analysis and freeze code, model and tasks
-at a git tag; run the test set within a cap of 18 US dollars; score with the independent
-checker; assign failures by a rule fixed on development traces; and generate every table and
-result number of the paper from the report file.
+Language models do what needs language (reading Turkish, asking, choosing which preference to
+give up, explaining); code does what rules fix (plans, checks, credit and the action). Data
+boundaries are enforced in code, not prompts: a write outside an agent's fields fails, and
+\texttt{credit\_assess} takes no health argument. The protocol: tune on a 22-task development set
+and a 20-task pilot; pre-register the analysis and freeze code, model and tasks at a git tag
+(three deviations are listed, among them R's and the health-blind runs from later commits); run
+the test set within a cap of 18 US dollars; score with the independent checker; assign failures
+by a rule fixed on development traces; and generate the paper's tables and numbers from the
+report file.
 
 \section{Results and Discussion}\label{sec:results}
 
 P solved \res{P.of} tasks (\res{P.success}, 95\% CI \res{P.ci}) and S \res{S.of}
 (\res{S.success}, \res{S.ci}); the difference, \res{S.diff} points (95\% CI \res{S.diffci},
-$p$ \res{S.p}), is not significant, nor is it in runs 1 and 2. Removing the feedback loop, with the
-re-solve within a round, cost \res{P-feedback.diffabs} points and the solver \res{P-solver.diffabs} (Holm $p$
-\res{P-feedback.holm}); a fixed pipeline did not differ significantly (Holm $p$
-\res{P-plan.holm}). R solved \res{R.of} and R-gold \res{R-gold.of}: for rules, reading Turkish
-is the hard part.
+$p$ \res{S.p}), is not significant, nor is it in runs 1 and 2. Removing the feedback loop, with
+the re-solve within a round, cost \res{P-feedback.diffabs} points and the solver
+\res{P-solver.diffabs} (Holm $p$ \res{P-feedback.holm}); a fixed pipeline did not differ
+significantly (Holm $p$ \res{P-plan.holm}). R solved \res{R.of} and R-gold, which also knows what
+the patient keeps back, \res{R-gold.of}: the gap bounds what reading Turkish costs a rule-based
+system.
 
 P and S fail differently: \res{S.stage.action_label} of S's \res{S.failures} failures put a
-correct plan under the wrong action, which code rules out in P; P's \res{P.failures} failures sit
-at the pathway, an intake slot or a run that gave up. Every number in P's explanations matched a
-tool output or the request (\res{P.faithful}, against \res{S.faithful} for S); P solved
+correct plan under the wrong action; P had none, since code sets its action from the final
+plan, and its \res{P.failures} failures sit at the pathway, an intake slot or a run that gave up.
+Every number in P's explanations matched a tool output or the request (\res{P.faithful},
+against \res{S.faithful} for S; P runs this same check itself); P solved
 \res{P.kind.negotiation} negotiation tasks against \res{S.kind.negotiation} and cost
-\res{P.cost} against \res{S.cost}, at \res{P.latency}\,s per task against \res{S.latency}\,s.
-With an unrelated health note added, both kept action and plan terms (\res{blind.P.same} and
-\res{blind.S.same}). The tasks and the patient are synthetic, one model runs every LLM row, and
-the oracle shares the solver that P and S call; re-planning the task graph after feedback was
-planned but not built. Under Turkish data protection law (KVKK), the health note reaches one
-agent, red flags go to a human, and no plan is financial advice.
+\res{P.cost} against \res{S.cost} for the 200 tasks, at \res{P.latency}\,s per task against
+\res{S.latency}\,s. With an unrelated health note added, both kept action and plan terms
+(\res{blind.P.same} and \res{blind.S.same}). The tasks and the patient are synthetic, one model
+runs every LLM row, and the oracle shares the solver that P and S call; re-planning the task
+graph after feedback was planned but not built. Under Turkish data protection law (KVKK), the
+health note reaches one agent, red flags go to a human, and no plan is financial advice.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

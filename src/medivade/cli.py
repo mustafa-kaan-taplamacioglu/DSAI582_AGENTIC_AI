@@ -62,7 +62,9 @@ def _rules_validate(args: argparse.Namespace) -> int:
 def _tasks_generate(args: argparse.Namespace) -> int:
     from collections import Counter
 
+    from medivade.groundtruth import Task
     from medivade.groundtruth.generate import generate, load_phrases
+    from medivade.groundtruth.healthblind import health_blind
     from medivade.world import load_world
 
     data = Path(args.data)
@@ -70,8 +72,11 @@ def _tasks_generate(args: argparse.Namespace) -> int:
     phrases = load_phrases(data / "tasks" / "phrases.toml")
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    for split in ("dev", "test", "pilot"):
-        tasks = generate(split, world, phrases)
+    made: dict[str, list[Task]] = {
+        split: generate(split, world, phrases) for split in ("dev", "test", "pilot")
+    }
+    made["healthblind"] = health_blind(made["test"], world, phrases)
+    for split, tasks in made.items():
         (out / f"{split}.jsonl").write_text("".join(t.model_dump_json() + "\n" for t in tasks))
         actions = Counter(t.expected.action for t in tasks)
         print(
@@ -136,7 +141,7 @@ def _run(args: argparse.Namespace) -> int:
     from medivade.trace import End, LLMStep, write_trace
     from medivade.world import load_world
 
-    if args.split == "test":
+    if args.split in ("test", "healthblind"):
         refusal = refuse_test_run(Path("."))
         if refusal is not None:
             print(f"refused: {refusal} (EV-9: prompts are tuned on dev only)", file=sys.stderr)
@@ -215,7 +220,7 @@ def _score(args: argparse.Namespace) -> int:
     world = load_world(data)
     tasks = {
         t.case.task_id: t
-        for split in ("dev", "test", "pilot")
+        for split in ("dev", "test", "pilot", "healthblind")
         for t in load_tasks(data / "tasks" / f"{split}.jsonl")
     }
     run_dir = Path(args.run_dir)
@@ -282,7 +287,7 @@ def build_parser() -> argparse.ArgumentParser:
     tasks = commands.add_parser("tasks", help="generated evaluation tasks (EV-1)")
     tasks_commands = tasks.add_subparsers(dest="tasks_command", required=True)
     generate = tasks_commands.add_parser(
-        "generate", help="write dev.jsonl, test.jsonl and pilot.jsonl, labelled by the oracle"
+        "generate", help="write the dev, test, pilot and healthblind task files, oracle-labelled"
     )
     generate.add_argument("--data", default="data")
     generate.add_argument("--out", default="data/tasks")
@@ -292,8 +297,11 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument(
         "--split",
         required=True,
-        choices=["dev", "test", "pilot"],
-        help="pilot: the difficulty pilot's 20 tasks (plan/difficulty-pilot.md), tuned on like dev",
+        choices=["dev", "test", "pilot", "healthblind"],
+        help=(
+            "pilot: the difficulty pilot's 20 tasks, tuned on like dev; healthblind: the 20 "
+            "health-blind cases of prereg.md (EV-8), gated like test"
+        ),
     )
     run.add_argument("--task", action="append", help="a task ID; repeat for more")
     run.add_argument("--limit", type=int, default=0, help="run only the first N tasks")

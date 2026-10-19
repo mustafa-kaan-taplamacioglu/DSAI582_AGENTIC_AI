@@ -4,7 +4,7 @@ _Where this project stands. CLAUDE.md holds how it works._
 ## Now
 - **Medivade runs in English** (Kaan, 2026-10-19; `plan/english-system.md`, all 9 steps done).
   `tests/test_english_only.py` keeps tracked text English; its exceptions are the university's
-  name and the scan's own word list.
+  name, one cited author's name and the scan's own file, which lists the Turkish it looks for.
 - **eval-v2 is complete and reported.** Tag `eval-v2`; `runs/results/test-v2/report.{json,md}`;
   P 176/200, S 182/200 (difference not significant). The paper (10 pages) and the proposal (2
   pages) read it through `\res` keys. `prereg.md` ends with dated corrections (2026-10-20).
@@ -15,6 +15,9 @@ _Where this project stands. CLAUDE.md holds how it works._
 - **Graph re-planning after feedback is not built** (Kaan, 2026-10-19); the paper says why.
 
 ## Next
+- [ ] **Stopped at (2026-10-20 02:00 local):** verifier 10 was checking the fixes of `3cfad9f`,
+  `ac54bca` and `c8ceb78` against the report and traces. If its report is lost, run it again
+  (read and run only, no paid calls), then fix what it finds.
 - [ ] **Kaan:** restart a running app server once; read the regenerated paper and proposal; a
   demo rehearsal following the README; the wording review of the English phrase list and
   catalog; `/security-review` on `8e827fc` and `fcd33f2`; instructor questions (demo date, page

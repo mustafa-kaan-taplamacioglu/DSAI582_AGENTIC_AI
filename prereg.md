@@ -187,3 +187,33 @@ Any change after the tag is listed here with its date and reason before results 
   of P and S, then the health-blind runs and NoTools' second run). Every run holds its full set
   of traces; $10.82 of the $15 cap was spent. This entry was written before any result was
   analysed.
+
+## Corrections after the runs (2026-10-20)
+
+A fresh verifier read this page against the repository after the results were in. These
+corrections change no run, score or test; the paper discloses the ones that bear on the
+results (the prompts, the unseen phrasings, v1's results and kurus).
+
+- **"The prompts are v1's, translated into English"** is not the whole story. The translation
+  (`184e5e3`, before the dev runs and the tag) added an example of the "3.75k TL" amount form to
+  P's Intake prompt only, and "(TL)" to S's prompt.
+- **"The catalog's names and search words, which were not tuned on test"** is not accurate. The
+  search words were written together with the phrase list, unseen phrasings included; some
+  occur in unseen phrasings word for word ("screw-in tooth", "bump on my nose"), and catalog
+  misses on the unseen test phrasings were counted before the freeze (`d17534f`: 33, against 42
+  in v1). With R's patterns, which cover the whole phrase list, this means the seen and unseen
+  split is not a held-out test for catalog search or for R. The prompts were not tuned on
+  unseen phrasings.
+- **v1's results on the same 200 tasks had been read** before this page was frozen.
+- **The 22:00 UTC deviation's "in this page's order"** holds for the order in which batches
+  started, not for every run's end. As before the stops, up to three runs went at once: the
+  health-blind P and NoTools runs ran from 21:08 UTC beside S's run 2 (21:08–21:56 UTC), and the
+  health-blind S run and NoTools' second run followed.
+- **After the tag, only result paths changed** (`75df5ea`, after the runs): the default
+  `--results` path of `medivade paper`, a help text and the app's result path point at
+  `runs/results/test-v2`. No logic changed.
+- **P sometimes asks the patient for an amount in kurus,** written by the model with its
+  Turkish letter: in 75 of the 2,480 test and health-blind runs, all in P and its ablations,
+  because Intake's prompt names the budgets by their field names (`monthly_budget_kurus`,
+  `down_budget_kurus`). The simulated patient answers in lira either way. Kaan decided on
+  2026-10-20 to leave the frozen system as it is and disclose this in the paper.

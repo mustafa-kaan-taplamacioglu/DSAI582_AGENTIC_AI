@@ -38,9 +38,9 @@ Done when:
   - `reply_tr` → `reply`;
   - `text_tr` → `text`.
 
-  The tool and module `finance_ymo` / `ymo.py` / `Ymo` / `ymo_percent` become `finance_apr` /
-  `apr.py` / `Apr` / `apr_percent`. "YMO" (the Turkish acronym) becomes "annual cost rate",
-  and "Ek-1" becomes "Annex 1".
+  The annual-cost-rate tool, module, class and field, named after the Turkish acronym, become
+  `finance_apr` / `apr.py` / `Apr` / `apr_percent`. The acronym becomes "annual cost rate", and
+  the regulation's annex is written "Annex 1".
 - **Money:** amounts stay integer kurus (1/100 TL) in code, spelled in ASCII, since the TL stays.
   Text writes "kurus" or "1/100 TL". Numbers are written the English way: 18,000 TL and 2.5%.
 - **Legal sources:** cited by their English title and Official Gazette number, with the quotes
@@ -55,7 +55,8 @@ Done when:
 - **Early project-selection files are deleted.** They carry the earlier name, or Turkish, or both, and no
   rubric line uses them:
   - `proposals/`;
-  - `medivade_fizibilite_raporu.pdf`, `proje_onerileri.pdf`, `quant_project_ideas.pdf`;
+  - three PDFs at the repo root: the feasibility report and the project proposals (both with
+    Turkish file names) and `quant_project_ideas.pdf`;
   - `plan/medivade-feasibility-report.md`, `plan/quant-project-proposals.md`;
   - `spikes/tr_smoke.py`, `src/medivade/stats/tr_smoke.py` and its test.
 
@@ -86,7 +87,7 @@ Done when:
    - field renames across `case.py`, `domain/`, `patient.py`, `human.py`, `tools/`, `trace.py`
      and `replay.py`;
    - `credit/scorecard.py`: English reason codes;
-   - `finance/ymo.py` → `finance/apr.py`;
+   - the annual-cost-rate module → `finance/apr.py`;
    - `rules/model.py`, `rules/validate.py`;
    - the faithfulness checker reads numbers the English way only;
    - kurus, in ASCII, in messages and docstrings.
@@ -126,7 +127,7 @@ Each step ends in a check and a commit.
 
 1. **The earlier name and the early files out.**
    - Check: `git grep -i 'ch[e]rry'` prints nothing; the gate is green.
-2. **Renames** (`_tr`, `ymo`). Mechanical; behaviour is unchanged.
+2. **Renames** (`_tr` fields, the annual-cost-rate module). Mechanical; behaviour is unchanged.
    - Check: the gate is green.
 3. **English data, generator and simulator; tasks regenerated.**
    - Check: the determinism and count tests pass.
@@ -221,5 +222,21 @@ The test runs need a separate yes at step 7, for a new `budget.test-v2.toml` wit
 - **The runs** were stopped twice by the provider (credit, then the account's monthly usage
   limit) and resumed as `prereg.md` provides; $10.82 of the $15 cap was spent.
 - **The only Turkish-letter word in the English traces is "kurus" with its cedilla**, written by
-  the model as the name of the TL's subunit; the traces are raw data and stay as recorded.
+  the model as the name of the TL's subunit; the traces are raw data and stay as recorded. It
+  reaches the patient: in 75 of the 2,480 test and health-blind runs, a question from P or one
+  of its ablations asks for an amount in kurus, because Intake's prompt names the budgets by
+  their field names. One P explanation also uses the Turkish word for a promissory note. Kaan
+  decided on 2026-10-20 to leave the frozen system as it is and disclose this in the paper.
+- **The test cap is $15, not $18** (Money above): Kaan approved $15 on 2026-10-19.
+- **R-gold solved 21 of the 22 dev tasks, not all** (step 3): on `dev-020`, a compound task,
+  R's fixed order softens the avoided product where the oracle softens the patient's least
+  important preference. v1's last R-gold dev run failed the same task the same way. R-gold
+  solved 200 of 200 test tasks.
+- **Corrections to `prereg.md`** (its last section, 2026-10-20): the prompts gained an amount
+  example beyond the translation, the catalog's search words were written with the unseen
+  phrasings in view, and v1's results had been read before the freeze. The paper says so.
+- **The notes in plan v2, `plan/app-final.md` and `plan/paper-rest.md`** (Files that change,
+  10) were added on 2026-10-20, after the verifier found them missing.
+- **The app's live runs made with v1** moved from the ignored `runs/live-20261019/` to the
+  archive's `live/` folder on 2026-10-20 (sha256 checked); the app could not load them.
 

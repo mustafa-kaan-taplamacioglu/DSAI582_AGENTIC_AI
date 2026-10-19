@@ -15,7 +15,8 @@ from medivade.agents.orchestrator import ORCHESTRATOR
 from medivade.agents.system import ASK, CLINICAL, EXPLAINER, INTAKE, PLANNER
 from medivade.groundtruth import Task, load_tasks
 from medivade.human import HumanPatient
-from medivade.llm.types import JsonObject
+from medivade.llm.errors import BudgetExceeded
+from medivade.llm.types import JsonObject, LLMRequest, LLMResponse
 from medivade.session import LLM
 from medivade.trace import ToolStep, read_trace
 from medivade.ui import live
@@ -150,6 +151,40 @@ def test_a_new_case_is_written_and_talked_through_with_p(
     assert not app.exception
     assert len(list(tmp_path.glob("live-*/traces/custom-*-r0.jsonl"))) == 1
     assert "not scored" in " ".join(_texts(app))
+
+
+class _Spent:
+    """A model whose live budget is spent: the guard refuses the first call."""
+
+    def complete(self, request: LLMRequest) -> LLMResponse:
+        raise BudgetExceeded("total would reach $2.0007651 > $2.00 (live)")
+
+
+def test_a_failed_run_shows_its_error_with_the_dollar_signs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(live, "make_llm", _Spent)
+    app = _until(_start(tmp_path, "Simulated patient"), "The live run failed")
+    assert app.error[0].value == (
+        r"The live run failed: BudgetExceeded: total would reach \$2.0007651 > \$2.00 (live)"
+    )
+
+
+def test_a_reply_after_p_stopped_waiting_is_not_taken_and_the_page_says_why(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    script: LLM = _asking_script()
+    monkeypatch.setattr(live, "make_llm", lambda: script)
+    monkeypatch.setattr(HumanPatient.__init__, "__defaults__", (1.0,))
+    app = _until(_start(tmp_path, "I answer as the patient"), "P asks:")
+    for _ in range(100):
+        if list(tmp_path.glob("live-*/traces/*.jsonl")):
+            break
+        time.sleep(0.1)
+    app.text_input(key="sample_talk-words").input("Ayda 2.000 TL.")
+    app = _click(app, "Send")
+    assert not any("Ayda 2.000 TL." in t for t in _texts(app))
+    assert any("no reply from the patient in 1 s" in e.value for e in app.error)
 
 
 def test_without_an_approved_budget_a_live_run_does_not_start(

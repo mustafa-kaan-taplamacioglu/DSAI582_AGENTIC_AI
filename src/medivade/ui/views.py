@@ -56,9 +56,10 @@ RESULTS = Path("results") / "test-v1" / "report.json"
 
 
 def plain(text: str) -> str:
-    """Model-written text for markdown: an image would make the browser fetch its address, so
-    image syntax is shown as text (raw HTML is off in Streamlit already)."""
-    return text.replace("![", "!\\[")
+    """Text that is not markdown, made safe for it: an image would make the browser fetch its
+    address, and a pair of dollar signs would be read as maths, so both are shown as text (raw
+    HTML is off in Streamlit already)."""
+    return text.replace("![", "!\\[").replace("$", "\\$")
 
 
 def tl(kurus: int | None) -> str:
@@ -319,6 +320,8 @@ def conversation(key: str) -> None:
     for role, text in talk.chat:
         with st.chat_message(role):
             st.markdown(text)
+    if talk.pending is not None and talk.run.done:
+        talk.pending = None  # P stopped waiting; a reply now would reach no one
     if talk.pending is not None:
         _reply(key, talk)
     elif not talk.run.done:
@@ -376,12 +379,13 @@ def _reply(key: str, talk: Talk) -> None:
 def _result(talk: Talk) -> None:
     run = talk.run
     if run.error is not None or run.events is None:
-        st.error(f"The live run failed: {run.error}")
+        st.error(plain(f"The live run failed: {run.error}"))
         return
     end = run.events[-1]
     outcome = end.outcome if isinstance(end, End) else None
     if outcome is None:
-        st.error("P ended without a decision. Open the run under Replay to see why.")
+        why = f" ({end.stop}). {end.note}" if isinstance(end, End) else "."
+        st.error(plain(f"P ended without a decision{why}".strip()))
     else:
         with st.chat_message("assistant"):
             st.markdown(f"**{ACTIONS[outcome.action]}**")

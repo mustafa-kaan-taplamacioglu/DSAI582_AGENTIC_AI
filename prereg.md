@@ -150,3 +150,9 @@ Any change after the tag is listed here with its date and reason before results 
   - **The resume:** as this page provides, the batches resume and only tasks with no trace run
     again. At most three rows run at once, at most one of them S.
   - **Unchanged:** no code, prompt or rule.
+- **2026-10-19, the health-blind runs:** they ran from commit `43a2da1`, where
+  `--split healthblind` exists (analysis tooling added after the tag, as this page allows).
+  - A diff of every arm, tool, solver, rule and scoring path against `eval-v1` shows only R's
+    fix, and R is not part of this check.
+  - This entry was written after the results were read; the setup was fixed at 03:20, before
+    any result was read.

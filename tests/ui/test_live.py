@@ -205,6 +205,11 @@ def test_live_runs_take_dev_and_pilot_tasks_and_written_cases_only(tmp_path: Pat
         live.LiveRun.of_task(test_task, WORLD, _script(), None, tmp_path)
     with pytest.raises(live.NotLive, match="not a written case"):
         live.LiveRun.of_case(test_task.case, WORLD, _script(), HumanPatient(), tmp_path)
+    with pytest.raises(live.NotLive, match="test task"):
+        live.LiveRun(test_task.case, WORLD, _script(), HumanPatient(), tmp_path, test_task)
+    with pytest.raises(live.NotLive, match="not a written case"):
+        live.LiveRun(test_task.case, WORLD, _script(), HumanPatient(), tmp_path)
+    assert not list(tmp_path.glob("live-*"))
 
 
 def test_two_live_runs_of_one_task_keep_two_traces(tmp_path: Path) -> None:

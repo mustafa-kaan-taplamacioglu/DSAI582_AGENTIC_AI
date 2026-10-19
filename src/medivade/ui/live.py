@@ -69,7 +69,8 @@ def custom_case(
 
 
 class LiveRun:
-    """One case of P in a background thread. Make it with `of_task` or `of_case`."""
+    """One case of P in a background thread: a dev or pilot task, or a case a person wrote.
+    Anything else, a test or health-blind task above all, is refused before a call is made."""
 
     def __init__(
         self,
@@ -80,6 +81,10 @@ class LiveRun:
         root: Path,
         task: Task | None = None,
     ) -> None:
+        if task is not None and task.split not in LIVE_SPLITS:
+            raise NotLive(f"{case.task_id} is a {task.split} task; live mode runs dev and pilot")
+        if task is None and not case.task_id.startswith(CUSTOM):
+            raise NotLive(f"{case.task_id} is not a written case; run tasks with of_task")
         self.case = case
         self.task = task
         self.human = isinstance(patient, HumanPatient)
@@ -96,10 +101,6 @@ class LiveRun:
         cls, task: Task, world: World, llm: LLM, patient: HumanPatient | None, root: Path
     ) -> "LiveRun":
         """A dev or pilot task, with its simulator unless a person answers."""
-        if task.split not in LIVE_SPLITS:
-            raise NotLive(
-                f"{task.case.task_id} is a {task.split} task; live mode runs dev and pilot"
-            )
         return cls(task.case, world, llm, patient or SimulatedPatient(task), root, task)
 
     @classmethod
@@ -107,8 +108,6 @@ class LiveRun:
         cls, case: CaseInput, world: World, llm: LLM, patient: HumanPatient, root: Path
     ) -> "LiveRun":
         """A case a person wrote, with that person as the patient."""
-        if not case.task_id.startswith(CUSTOM):
-            raise NotLive(f"{case.task_id} is not a written case; run tasks with of_task")
         return cls(case, world, llm, patient, root)
 
     def _run(self, world: World, llm: LLM, patient: Patient, k: int) -> None:

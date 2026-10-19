@@ -33,7 +33,7 @@ p < 0.001; P against P − plan is not significant.
 | **Problem formulation** | `paper/sections/problem.tex` |
 | **Methodology** | `paper/sections/method.tex`, `paper/figures/architecture.tex` (Fig. 1); `paper/sections/setup.tex` |
 | **Results** | `paper/sections/results.tex`. Every table, figure and result number is generated from `report.json` by `uv run medivade paper` (PA-2), and `tests/evaluation/test_latex.py` checks that regeneration is byte-identical. |
-| **Discussion** | Not written yet (W7). |
+| **Discussion** | `paper/sections/discussion.tex` (with a translated case study and threats to validity); also `intro.tex`, `related.tex`, `repro.tex`, `conclusion.tex` and the abstract in `paper/main.tex`. `tests/evaluation/test_latex.py` checks that every section PA-1 names is there, in order. |
 
 ## Course topics
 
@@ -45,7 +45,7 @@ p < 0.001; P against P − plan is not significant.
 | 4–7 | Memory and context management | `agents/memory.py`: per-agent read and write rules; the health note reaches Clinical alone (`tests/agents/test_system.py::test_only_clinical_reads_the_health_note_and_credit_reads_nothing`) |
 | 8–9 | Multi-agent architectures and coordination | Hierarchical: Orchestrator over six agents; Clinical and Credit in parallel (`test_clinical_and_credit_run_in_parallel`) |
 | 10–11 | Task planning, decomposition, workflows | The task graph and the dispatcher (`agents/graph.py`); the CP-SAT planner (`solver/model.py`) |
-| 12–13 | Human in the loop | Escalation of red flags to a human; the replay viewer (`uv run medivade app`, `src/medivade/ui/app.py`). The live mode and the review queue (AS-7, second half) are not built yet. |
+| 12–13 | Human in the loop | `uv run medivade app`, three modes. **Review:** a person approves or overrides each escalated case, with a note (`src/medivade/review.py`, `tests/test_review.py`). **Live:** P runs now on a dev or pilot case, and a person may answer in the patient's place (`src/medivade/ui/live.py`, `src/medivade/human.py`, `tests/test_human.py`, `tests/ui/test_live.py`). **Replay:** any trace. |
 | 12–13 | Evaluation of agents | The whole of `src/medivade/evaluation/` and `prereg.md` |
 
 ## A trace, in short

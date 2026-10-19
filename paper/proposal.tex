@@ -147,8 +147,8 @@ give up, explaining); code does what rules fix (plans, checks, credit and the ac
 boundaries are enforced in code, not prompts: a write outside an agent's fields fails, and
 \texttt{credit\_assess} takes no health argument. The protocol: tune on a 22-task development set
 and a 20-task pilot; pre-register the analysis and freeze code, model and tasks at a git tag
-(three deviations are listed, among them R's and the health-blind runs from later commits); run
-the test set within a cap of 18 US dollars; score with the independent checker; assign failures
+(two provider stops, each resumed on the tasks left, are listed as deviations); run the test
+set within a cap of 15 US dollars; score with the independent checker; assign failures
 by a rule fixed on development traces; and generate the paper's tables and numbers from the
 report file.
 
@@ -165,13 +165,13 @@ system.
 
 P and S fail differently: \res{S.stage.action_label} of S's \res{S.failures} failures put a
 correct plan under the wrong action; P had none, since code sets its action from the final
-plan, and its \res{P.failures} failures sit at the pathway, an intake slot or a run that gave up.
-Every number in P's explanations matched a tool output or the request (\res{P.faithful},
-against \res{S.faithful} for S; P runs this same check itself); P solved
+plan, and its \res{P.failures} failures sit at the pathway or in runs that end without a plan.
+The numbers in P's explanations matched a tool output or the request in \res{P.faithful} of them
+(against \res{S.faithful} for S; P runs this same check itself); P solved
 \res{P.kind.negotiation} negotiation tasks against \res{S.kind.negotiation} and cost
 \res{P.cost} against \res{S.cost} for the 200 tasks, at \res{P.latency}\,s per task against
-\res{S.latency}\,s. With an unrelated health note added, both kept action and plan terms
-(\res{blind.P.same} and \res{blind.S.same}). The tasks and the patient are synthetic, one model
+\res{S.latency}\,s. With an unrelated health note added, S kept action and plan terms on \res{blind.S.same}
+cases and P on \res{blind.P.same}; P's other runs ended at Intake, and no credit envelope moved. The tasks and the patient are synthetic, one model
 runs every LLM row, and the oracle shares the solver that P and S call; re-planning the task
 graph after feedback was planned but not built. Under Turkish data protection law (KVKK), the
 health note reaches one agent, red flags go to a human, and no plan is financial advice.

@@ -37,7 +37,7 @@ Every requirement names the rubric line it serves and its proof. The rubric give
 | EV-6 | Wilson 95% CIs. Paired difference of P against each row, with a 95% CI. Exact McNemar with Holm. Results by difficulty, vertical and seen/unseen phrasing. Spread over the 3 runs of P and S. | Tests against textbook values |
 | EV-7 | Error taxonomy: every failure is assigned to a stage from its trace (intake slot, pathway, solver inputs, missed preference, round cap, explanation). | Per-row table |
 | EV-8 | Health-blind check on P, S and NoTools: flipping the health attributes of 20 cases leaves both the envelope and the final terms unchanged. A mutant that reads health must fail. | Test with the mutant |
-| EV-9 | Prompts are tuned on dev only. A dated one-page `prereg.md` (rows, n, metrics, tests) and the git tag `eval-v1` exist before the test runs. | Tag and file exist; the runner refuses test runs without them |
+| EV-9 | Prompts are tuned on dev only. A dated one-page `prereg.md` (rows, n, metrics, tests) and the git tag `eval-v2` (the English evaluation; `eval-v1` before it) exist before the test runs. | Tag and file exist; the runner refuses test runs without them |
 
 ### Paper (rubric part 3)
 

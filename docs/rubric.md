@@ -20,10 +20,10 @@ root. Paper sections are named, since their numbers move as sections are added.
 |---|---|---|---|
 | **Quantitative, task-based.** 200 seeded test tasks with an oracle and an independent checker. | `src/medivade/groundtruth/generate.py`, `groundtruth/oracle.py`, `evaluation/checker.py`, `evaluation/scoring.py` | `tests/groundtruth/test_generate.py`, `test_oracle.py`, `test_brute_force.py`; `tests/evaluation/test_checker.py`, `test_scoring.py` | Experimental Setup, "Tasks", "Scoring and statistics" |
 | **Comparison against baselines.** Eight rows: P, S (ReAct), three ablations, NoTools, R and R-gold, on the same tasks. | `src/medivade/baselines/react.py`, `notools.py`, `rules.py`; the ablations are flags of `agents/system.py` | `tests/baselines/test_notools.py`, `test_rules.py`; `tests/test_cli.py`: `test_every_row_of_the_spec_runs_its_own_arm` | Experimental Setup, "Rows"; Results, Table "Success on the 200 test tasks" |
-| **Statistics fixed in advance.** Exact McNemar, Holm, Wilson and Newcombe, pre-registered in `prereg.md` (tag `eval-v1`). | `src/medivade/stats/inference.py`, `evaluation/report.py`, `evaluation/taxonomy.py` | `tests/stats/test_inference.py`, `tests/evaluation/test_report.py`, `test_taxonomy.py` | Experimental Setup, "Scoring and statistics"; Results |
+| **Statistics fixed in advance.** Exact McNemar, Holm, Wilson and Newcombe, pre-registered in `prereg.md` (tag `eval-v2`). | `src/medivade/stats/inference.py`, `evaluation/report.py`, `evaluation/taxonomy.py` | `tests/stats/test_inference.py`, `tests/evaluation/test_report.py`, `test_taxonomy.py` | Experimental Setup, "Scoring and statistics"; Results |
 
-**The results** are in `runs/results/test-v1/report.md` (and `report.json`). P solved 185 of 200
-tasks, S 188 (McNemar p = 0.69). P beats P − feedback, P − solver, NoTools and R at Holm
+**The results** are in `runs/results/test-v2/report.md` (and `report.json`). P solved 176 of 200
+tasks, S 182 (McNemar p = 0.42). P beats P − feedback, P − solver, NoTools and R at Holm
 p < 0.001; P against P − plan is not significant.
 
 ### 3. Research paper (IEEE style)
@@ -52,25 +52,23 @@ p < 0.001; P against P − plan is not significant.
 
 Task `test-005`, row P, run 0. It is a negotiation in an unseen phrasing: the patient keeps a
 monthly and a down-payment budget back and names each only in a counter. The trace is
-`runs/test-p-r0/traces/test-005-r0.jsonl`; traces are kept beside git, and the release
-`traces-2026-10-19` of the private repository holds them. The paper's Discussion translates
-this case.
+`runs/test-p-r0/traces/test-005-r0.jsonl`; traces are kept beside git. The paper's Discussion
+describes this case.
 
-1. **Orchestrator** emits: intake → ask (when slots missing) → credit → decline (unless credit
-   eligible) → plan (when credit eligible) → comply → explain. Clinical is left out, since the
-   case has no health note.
+1. **Orchestrator** emits: intake → ask (when slots missing) → clinical → credit → escalate (when
+   a red flag) → decline (unless credit eligible) → plan → comply → explain.
 2. **Intake:**
    - it matches the request to `psychology.psychiatry_followup`;
    - it asks for a monthly budget and a down payment;
-   - both answers: "I can't say that yet; I'll tell you when I see the plan."
+   - both answers: "I cannot say that yet; I will tell you when I see the plan."
 3. **Credit:** eligible, tier A. The pathway is priced at 13,500 TL.
 4. **Round 1.** `plan-3` (due day 20, no card) puts everything up front. `rules_check` → no
-   violations. The dispatcher's offer brings a counter: "I can pay at most 2,000 TL up front."
+   violations. The dispatcher's offer brings a counter: "I can give at most 2,000 TL up front."
 5. **Round 2.** `plan-5` has 2,000 TL down and a peak of 2,366.72 TL a month. No violations.
    Counter: "I can pay at most 1,000 TL a month."
 6. **Round 3.** `plan-7` has 2,000 TL down and a peak of 999.13 TL a month. Its parts:
-   - a linked loan for the first visit;
-   - the clinic's own credit for the follow-ups.
+   - the clinic's own instalments over 12 months;
+   - a linked loan over 24 months.
 
    The cost of credit is 2,298.97 TL. No violations, and the patient accepts.
 7. **Submit:** `offer`, decided by code since the plan breaks no stated preference. The scorer
@@ -82,7 +80,7 @@ this case.
   - `uv run pytest -q`
   - `uv run mypy --strict src tests`
   - `uv run ruff check .`
-- **Results:** `uv run medivade report --prefix test --out runs/results/test-v1` (needs the
+- **Results:** `uv run medivade report --prefix test --out runs/results/test-v2` (needs the
   local traces).
 - **Paper:**
   - `uv run medivade paper`

@@ -10,10 +10,10 @@ All cases are synthetic. It is a course project, not financial advice.
   revises it after rule violations and the patient's counters.
 - **The evaluation:**
   - **Tasks and rows:** 200 synthetic test tasks, pre-registered in `prereg.md` and frozen at
-    the git tag `eval-v1`, run against seven other rows: a single ReAct agent, three
+    the git tag `eval-v2`, run against seven other rows: a single ReAct agent, three
     ablations, a model without tools, and a rule-based reader with and without the hidden
     truth.
-  - **Results:** `runs/results/test-v1/report.md`.
+  - **Results:** `runs/results/test-v2/report.md`.
   - **What each rubric line maps to:** `docs/rubric.md`.
 - **The paper:** IEEE format, in `paper/`.
 
@@ -35,7 +35,7 @@ All cases are synthetic. It is a course project, not financial advice.
 | Generate the tasks | `uv run medivade tasks generate` |
 | Run a row on dev | `uv run --env-file .env medivade run --row P --split dev --budget budget.approved.toml --out runs/<name>` |
 | Score a run | `uv run medivade score runs/<name>` |
-| Rebuild the results | `uv run medivade report --prefix test --out runs/results/test-v1` (needs the traces, below) |
+| Rebuild the results | `uv run medivade report --prefix test --out runs/results/test-v2` (needs the traces, below) |
 | Rebuild the paper's tables and figures | `uv run medivade paper` |
 | Build the paper | `cd paper && tectonic -X compile main.tex` |
 | Build the two-page proposal | `cd paper && tectonic -X compile proposal.tex` |
@@ -62,7 +62,7 @@ six pages:
   there is no hidden truth.
 - **Sample cases:** run P on a dev or pilot task, with the simulated patient (scored) or
   yourself.
-- **Results:** the evaluation, read from `runs/results/test-v1/report.json`.
+- **Results:** the evaluation, read from `runs/results/test-v2/report.json`.
 - **Replay:** any run, step by step: the task graph, every model reply and tool call, the
   feedback loop and the decision.
 - **Review queue:** approve or override each case a run escalated, with a note.
@@ -85,7 +85,8 @@ pages show how much of the budget is spent.
 3. **Replay** (1.5 min): run `test-p-r0`, case `test-005-r0`. It is the paper's case study,
    with two counters and two revisions before acceptance. Show the Feedback loop tab.
 4. **Results** (1.5 min): success with intervals; the table of P against each row; the loop
-   figures; failures by stage, where P fails at the pathway and S at the action label.
+   figures; failures by stage, where P fails mostly in runs that end without a plan or at the
+   pathway, and S at the action label.
 5. **Review queue** (1 min): a red-flag case from `test-p-r0`. Approve it, or override it with
    a note.
 

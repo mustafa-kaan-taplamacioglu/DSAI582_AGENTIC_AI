@@ -2,6 +2,15 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
+- **The paper's Results section is written and compiles** (`431062a`).
+  - Build: `uv run medivade paper` writes `paper/generated/` from `report.json`; then
+    `cd paper && tectonic -X compile main.tex`. tectonic 0.17.0 was installed via Homebrew,
+    with Kaan's yes.
+  - Every result number in the prose is a `\res{key}` macro; `test_latex.py` checks this and
+    that regeneration is byte-identical.
+  - The author block stays empty for now (Kaan, 2026-10-19).
+  - A second verifier pass on the fixes (`44e042d..431062a`) was running at the time of
+    writing.
 - **The evaluation is frozen:** `prereg.md`, approved by Kaan on 2026-10-19, at the commit
   tagged `eval-v1` (`8ee93e2`). The test budget is $18 (`budget.test.toml`, ledger
   `runs/spend/test-v1.jsonl`).
@@ -75,13 +84,20 @@ _Where this project stands. CLAUDE.md holds how it works._
   - a look at the replay viewer (`uv run medivade app`): the look is his to judge;
 
 ## Next (W7)
-- [ ] **The paper's results section** from `runs/results/test-v1/report.md` (PA-2).
-  - Every table comes from `report.json`.
-  - Two of its figures still need code: success by round (P against P − feedback) and
-    revisions by trigger; the step records make the second possible.
-- [ ] **Paper §III–V draft** (plan v2), then the discussion: error stages, a translated
-  case-study trace, threats to validity (`catalog_search` and unseen phrasings; tuning on
-  the pilot; the amended pilot rule).
+- [ ] **Paper §III–V** (`plan/paper-methods.md`, approved 2026-10-19). Done so far:
+  - drafts of all three sections in `$CLAUDE_JOB_DIR/tmp/draft/` (`problem.tex`,
+    `method.tex`, `setup.tex`), which a new session will not have;
+  - the claims list (34 claims, each with a file and line);
+  - the references, each checked at its source.
+
+  Next: Fig. 1 (the architecture, in TikZ), `refs.bib`, then the files into `paper/sections/`.
+- [ ] **Discussion:**
+  - error stages;
+  - P's action label is set by code (`system.py:569-574`), S's by the model, which fits S's 10
+    action-label failures;
+  - a translated case-study trace;
+  - threats to validity: `catalog_search` and unseen phrasings; tuning on the pilot; the
+    amended pilot rule; the descriptive loop statistics.
 - [ ] **AS-7, second half:** live mode and the human review queue.
 - [ ] **`docs/rubric.md`** (PA-3).
 
@@ -111,6 +127,33 @@ _Where this project stands. CLAUDE.md holds how it works._
 ---
 
 ## Log
+
+### 2026-10-19 — The paper's Results section
+**Did**
+- **Loop statistics from the traces** (`evaluation/loop.py`), now in `report.json`: rounds,
+  revisions by trigger, signals at a stop, and distinct emitted graphs. These are descriptive
+  and not in `prereg.md`.
+- **`medivade paper`** writes the tables, figures (pgfplots) and number macros.
+- **`paper/main.tex` and `sections/results.tex`.**
+- **Checks:**
+  - every value already in `report.json` is unchanged;
+  - mutants are killed;
+  - all 1,200 P-row test traces were replayed through the dispatcher: the reading equals its
+    revision log, less the entries for round 0 and second entries for a round.
+
+**Didn't work**
+- **My first reading of the loop** claimed plain equality with `memory.revisions`. A verifier
+  found five real traces where it fails (graphs that run comply before plan), plus two
+  reading bugs: a plan made and reported in one reply, and a graph that plans twice, which
+  crashed the report. Fixed in `44e042d`.
+- **"Viol."** (pre-registered) counts a task with no submitted plan as a violation. The prose
+  first said "plan breaks a constraint". Fixed in the wording; the numbers are unchanged.
+
+**Follow-up (not fixed: frozen code)**
+- `scoring.py:129` counts any `patient_ask` with an `offer_plan_id` key as an offer, even when
+  it is null.
+- One such call exists, in `test-p-r2/test-144`, and none in any run 0, so no reported number
+  is affected.
 
 ### 2026-10-19 — Test results
 **Did** Ran every run of prereg.md and wrote the results with `medivade report` (`0030d72`).

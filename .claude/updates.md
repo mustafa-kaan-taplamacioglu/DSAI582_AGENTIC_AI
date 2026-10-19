@@ -18,7 +18,12 @@ _Where this project stands. CLAUDE.md holds how it works._
     the env key: `uv run --env-file .env medivade app`.
   - **Review:** a person approves or overrides each escalation, with a note.
   - The live budget is $2 (`budget.live.toml`, approved 2026-10-19); one real run cost $0.0053.
-  - A fresh verifier on AS-7 was running at the time of writing.
+  - A fresh verifier's findings are fixed in `3d7080d`:
+    - an override could be saved as approved;
+    - repeats shared a decision;
+    - two live runs could share a trace;
+    - an offer was sent without a decision;
+    - human runs were scored.
   - The UI has not been looked at in a browser: the Chrome extension was not connected. Its
     look is Kaan's call.
 - **Graph re-planning by the Orchestrator is not built** (Kaan, 2026-10-19). Spec §2.3, plan v2
@@ -26,14 +31,19 @@ _Where this project stands. CLAUDE.md holds how it works._
 - **The evaluation is frozen** (`prereg.md`, tag `eval-v1`). The results are in
   `runs/results/test-v1/`; P 185/200 against S 188/200 (p = 0.69).
 - `docs/rubric.md` maps each rubric line to code, tests and paper (PA-3).
+- **Backup (2026-10-19, Kaan's yes):**
+  - the private repo https://github.com/mustafa-kaan-taplamacioglu/DSAI582_AGENTIC_AI holds
+    `main` and the tag `eval-v1`; `git push` keeps it current;
+  - every run's traces (gitignored, 309 MB) are the release asset `traces-2026-10-19`
+    (`medivade-traces-2026-10-19.tar.gz`, 26.8 MB, sha256 `d35b3902…`). The download was
+    checked against that checksum. Extract it at the repo root.
+  - `.env` is in neither.
 
 ## Next
-- [ ] **AS-7:** fix what the running verifier finds.
 - [ ] **W9–W10:**
   - rehearse 3 live cases in the app;
   - a final fresh verifier against plan v2 and `docs/rubric.md`.
 - [ ] **Waiting on Kaan:**
-  - repo backup: there is no remote;
   - the clinical and Turkish wording review;
   - `/security-review` on `8e827fc` and `fcd33f2`;
   - instructor questions: demo date, page limit, synthetic tasks;

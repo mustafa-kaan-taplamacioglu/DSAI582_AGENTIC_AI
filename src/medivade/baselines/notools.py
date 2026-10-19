@@ -180,10 +180,7 @@ def _pathway(report: CaseReport, world: World) -> Pathway | None:
 
 def render_case(case: CaseInput, envelope: str) -> str:
     note = case.health_note or "(none)"
-    return (
-        f"Patient request: {case.request}\nHealth note: {note}\n"
-        f"Credit envelope: {envelope}"
-    )
+    return f"Patient request: {case.request}\nHealth note: {note}\nCredit envelope: {envelope}"
 
 
 class NoTools:

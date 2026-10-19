@@ -2,6 +2,10 @@
 
 Spec: spec/personalized-health-financing.md (PA-1, §2.1–2.8) · Medium change · Status: approved 2026-10-19
 
+> **Note (2026-10-20):** Medivade has run in English since 2026-10-19 (`plan/english-system.md`).
+> The evaluation is `eval-v2` (`prereg.md`); `eval-v1` was withdrawn and moved to the private
+> repository `Medivade-v1-archive`.
+
 ## Goal
 
 Write §III (problem formulation), §IV (method) and §V (experimental setup) of the IEEE paper,

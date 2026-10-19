@@ -4,6 +4,8 @@ Spec: spec/personalized-health-financing.md (AS-7) · Medium change · Status: a
 
 > **Note (2026-10-20):** Medivade has run in English since 2026-10-19 (`plan/english-system.md`).
 > Where this plan says Turkish (requests, questions, explanations, the scorer), read English.
+> The evaluation is `eval-v2` (`prereg.md`); `eval-v1` was withdrawn and moved to the private
+> repository `Medivade-v1-archive`.
 
 ## Goal
 

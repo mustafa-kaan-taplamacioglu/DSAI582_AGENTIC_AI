@@ -3,6 +3,10 @@
 Spec: spec/personalized-health-financing.md (AS-7; plan v2 "Human-in-the-loop") · Medium change
 · Status: approved 2026-10-19
 
+> **Note (2026-10-20):** Medivade has run in English since 2026-10-19 (`plan/english-system.md`).
+> The evaluation is `eval-v2` (`prereg.md`); `eval-v1` was withdrawn and moved to the private
+> repository `Medivade-v1-archive`.
+
 ## Goal
 
 The replay viewer exists (AS-7, first half). This adds the human-in-the-loop part that plan v2

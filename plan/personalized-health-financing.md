@@ -29,7 +29,7 @@ After approval, this one document becomes three committed artifacts:
 
 | Rubric line (course topic) | What we build | Where the grader sees it |
 |---|---|---|
-| Reasoning and planning (task decomposition, hierarchical orchestration) | The orchestrator LLM emits a different task graph for each case. Medicines skip Clinical; a missing slot adds patient questions; a credit decline ends the run early; a red flag branches to a human. After feedback it can re-plan. | Demo: the plan graph. Figure: number of distinct graphs per vertical. Ablation: P − plan. |
+| Reasoning and planning (task decomposition, hierarchical orchestration) | The orchestrator LLM emits a different task graph for each case. Medicines skip Clinical; a missing slot adds patient questions; a credit decline ends the run early; a red flag branches to a human. After feedback it can re-plan. **Not built: Kaan decided on 2026-10-19 to leave graph re-planning out. It may be needed later; see spec §2.3 and the paper's Discussion.** | Demo: the plan graph. Figure: number of distinct graphs per vertical. Ablation: P − plan. |
 | Tool integration | 8 typed tools. Numbers never come from the LLM. | Demo: each call with its input and output. Ablations: P − solver; NoTools. |
 | Execution and feedback loop | Three signals trigger a revision: a rule violation, the solver's infeasibility core, or the patient's rejection. The Planner keeps a revision log of past offers, cores and rejections. | Figure: success by round, and revisions by trigger. Ablation: P − feedback. |
 | Memory and context (wk 7) | Shared working memory; per-agent access rules (context management); the revision log | Metric: repeated-offer rate |

@@ -129,6 +129,12 @@ optional condition.
 **Dispatch.** The dispatcher is plain Python. It runs steps whose dependencies are done, and
 runs `clinical` and `credit` in parallel. After a feedback event the orchestrator may emit a
 revised graph.
+- **Not built** (Kaan, 2026-10-19). The Orchestrator emits one graph per case, and revisions
+  are Planner rounds in the dispatcher's loop.
+- **It may be needed later:** when feedback calls for a different kind of step, such as a
+  question or a hand-off, rather than another plan.
+- **Building it** would need its own evaluation against the present design. The paper's
+  Discussion explains why it was left out.
 
 ### 2.4 Tools
 

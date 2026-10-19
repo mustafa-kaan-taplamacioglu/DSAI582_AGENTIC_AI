@@ -224,6 +224,7 @@
       "violations": 0,
       "rejected": 12
      },
+     "unprompted": 0,
      "graphs": {
       "aesthetic": 17,
       "dental": 21,
@@ -457,6 +458,7 @@
       "violations": 0,
       "rejected": 12
      },
+     "unprompted": 0,
      "graphs": null,
      "distinct_graphs": null
     }
@@ -684,6 +686,7 @@
       "violations": 0,
       "rejected": 38
      },
+     "unprompted": 0,
      "graphs": {
       "aesthetic": 18,
       "dental": 20,
@@ -917,6 +920,7 @@
       "violations": 9,
       "rejected": 25
      },
+     "unprompted": 0,
      "graphs": {
       "aesthetic": 21,
       "dental": 20,

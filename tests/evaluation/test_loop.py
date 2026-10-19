@@ -1,5 +1,6 @@
 """The loop statistics of plan/paper-results.md: on each scripted path of P's feedback loop
-(AS-4), the rounds and signals read from the trace equal P's own revision log."""
+(AS-4), the rounds and signals read from the trace equal P's own revision log, less the entries
+that start or end no Planner round (round 0, and a second entry for a round)."""
 
 from typing import NamedTuple
 
@@ -20,7 +21,8 @@ from support.agents import (
 from support.outcomes import proposal_of
 from support.scores import score_of
 
-from medivade.agents.graph import FIXED, TaskGraph
+from medivade.agents.graph import FIXED, Condition, Step, StepType, TaskGraph
+from medivade.agents.memory import Revision
 from medivade.agents.orchestrator import ORCHESTRATOR
 from medivade.agents.system import (
     CLINICAL,
@@ -38,16 +40,36 @@ from medivade.runner import SimulatedPatient
 from medivade.tools.toolbox import CaseFile, Toolbox, ToolEvent
 from medivade.trace import End, Event, LLMStep, Start, ToolStep
 
+type ChainStep = tuple[StepType, Condition | None, Condition | None]
+"""A step of `_chain`: its type, its `when` and its `unless`."""
+
 
 class LoopPath(NamedTuple):
     name: str
     task: Task
     planner: dict[str, list[Turn]]
-    signals: list[Signal]
+    signals: list[Signal | None]
     feedback: bool = True
     solver: bool = True
     bad: frozenset[str] = frozenset()
     """The plans rules_check finds violations on."""
+    graph: TaskGraph = FIXED
+
+
+def _chain(*steps: ChainStep) -> TaskGraph:
+    """A graph that runs intake, clinical and credit, then the given steps one after another,
+    then explain: the shapes the Orchestrator may emit (when, unless)."""
+    found: list[Step] = []
+    head: list[ChainStep] = [
+        ("intake", None, None),
+        ("clinical", None, None),
+        ("credit", None, None),
+    ]
+    tail: ChainStep = ("explain", None, None)
+    for i, (kind, when, unless) in enumerate([*head, *steps, tail]):
+        after = (found[-1].id,) if found else ()
+        found.append(Step(id=f"{kind}{i}", type=kind, after=after, when=when, unless=unless))
+    return TaskGraph(steps=tuple(found))
 
 
 def _counters(task: Task, rounds: int) -> list[Turn]:
@@ -76,6 +98,14 @@ def _paths() -> list[LoopPath]:
         [("report_plan", {"plan_id": "plan-4"})],
     ]
     one = frozenset({"plan-3"})
+    plan: ChainStep = ("plan", None, None)
+    comply: ChainStep = ("comply", None, None)
+    third = _solve(plain, "plan-5", quote=False)
+    solved = _solve(plain, "plan-3")
+    one_reply: list[Turn] = [solved[0][:1], [solved[0][1], *solved[1]]]
+    counters_then_settled = _counters(conflict, 4) + _solve(
+        conflict, "plan-7", quote=False, relaxed=list(conflict.expected.relaxed)
+    )
     question: list[Turn] = [
         [
             (
@@ -136,6 +166,37 @@ def _paths() -> list[LoopPath]:
             ["violations", "accepted"],
             solver=False,
         ),
+        # Graphs the Orchestrator may emit, as found in the test traces or allowed by the schema.
+        LoopPath(
+            "the graph skips its plan step, so comply plans",
+            plain,
+            {PLANNER: solved},
+            ["accepted"],
+            graph=_chain(("plan", None, "credit_eligible"), comply),
+        ),
+        LoopPath(
+            "the graph plans twice before comply",
+            plain,
+            {PLANNER: twice},
+            [None, "accepted"],
+            graph=_chain(plan, plan, comply),
+        ),
+        LoopPath(
+            "the graph checks again after the same violations twice",
+            plain,
+            {PLANNER: twice + third},
+            ["violations", "violations", "accepted"],
+            bad=frozenset({"plan-3", "plan-4"}),
+            graph=_chain(plan, comply, comply),
+        ),
+        LoopPath(
+            "the graph plans again after four counters",
+            conflict,
+            {PLANNER: counters_then_settled},
+            ["rejected"] * 4,
+            graph=_chain(plan, comply, ("plan", "rejected", None), comply),
+        ),
+        LoopPath("one reply makes and reports the plan", plain, {PLANNER: one_reply}, ["accepted"]),
     ]
 
 
@@ -145,7 +206,7 @@ def test_each_path_of_the_loop_reads_as_the_revision_log(path: LoopPath) -> None
 
     def graph(run: CaseRun) -> TaskGraph:
         states.append(run)
-        return FIXED
+        return path.graph
 
     agent = MultiAgent(graph=graph, feedback=path.feedback, solver=path.solver)
     llm = RoleScript(
@@ -153,7 +214,7 @@ def test_each_path_of_the_loop_reads_as_the_revision_log(path: LoopPath) -> None
             INTAKE: _intake(path.task),
             CLINICAL: _clinical(path.task),
             **path.planner,
-            EXPLAINER: _explain("Planınız hazırdır."),
+            EXPLAINER: _explain("Planınız hazırdır.", "Planınız hazırdır."),
         }
     )
     toolbox = (
@@ -177,9 +238,28 @@ def test_each_path_of_the_loop_reads_as_the_revision_log(path: LoopPath) -> None
     assert [r.signal for r in found.rounds] == path.signals
     assert [r.number for r in found.rounds] == list(range(1, len(path.signals) + 1))
     assert len(found.rounds) == state.rounds
-    assert [(r.number, r.signal) for r in found.rounds if r.signal in TRIGGERS] == [
-        (v.round, v.trigger) for v in state.memory.revisions
+    assert [(r.number, r.signal) for r in found.rounds if r.signal in TRIGGERS] == _answered(
+        state.memory.revisions
+    )
+
+
+def _answered(log: list[Revision]) -> list[tuple[int, str]]:
+    """The dispatcher's log less the entries that start or end no Planner round: those of round
+    0, and any after the first of a round."""
+    first: dict[int, str] = {}
+    for v in log:
+        if v.round > 0:
+            first.setdefault(v.round, v.trigger)
+    return sorted(first.items())
+
+
+def test_the_log_entries_left_out_are_the_ones_the_dispatcher_logs_without_a_round() -> None:
+    log = [
+        Revision(round=0, trigger="infeasible", detail="no plan"),
+        Revision(round=1, trigger="violations", detail="X"),
+        Revision(round=1, trigger="infeasible", detail="no plan"),
     ]
+    assert _answered(log) == [(1, "violations")]
 
 
 def _emitted(steps: list[JsonValue]) -> list[Event]:
@@ -273,13 +353,19 @@ def test_a_rows_loop_counts_revisions_and_unanswered_signals_apart() -> None:
     assert found.solved == {0: 1, 1: 1, 2: 0, 3: 1, 4: 0}
     assert found.revisions == {"infeasible": 1, "violations": 1, "rejected": 2}
     assert found.unanswered == {"infeasible": 0, "violations": 0, "rejected": 1}
+    assert found.unprompted == 0
     assert found.graphs is None and found.distinct_graphs is None
     assert loop_of(scores, [_loop() for _ in scores]) is None
 
 
-def test_a_round_after_an_acceptance_is_an_error_not_a_revision() -> None:
-    with pytest.raises(ValueError, match="accepted"):
-        loop_of([score_of("a")], [_loop("accepted", "accepted")])
+def test_a_round_with_no_signal_before_it_is_unprompted_not_a_revision() -> None:
+    found = loop_of(
+        [score_of("a"), score_of("b")], [_loop(None, "accepted"), _loop("accepted", "rejected")]
+    )
+    assert found is not None
+    assert found.unprompted == 2
+    assert found.revisions == {"infeasible": 0, "violations": 0, "rejected": 0}
+    assert found.unanswered == {"infeasible": 0, "violations": 0, "rejected": 1}
 
 
 def test_distinct_graphs_are_counted_per_vertical() -> None:

@@ -285,10 +285,12 @@ def render(found: Report) -> str:
             "## Feedback loop and graphs (run 0; descriptive, not in prereg.md)",
             "",
             "Tasks and successes by the rounds they used (0-4); revisions and unanswered signals "
-            "by trigger (" + ", ".join(TRIGGERS) + "); distinct emitted graphs.",
+            "by trigger (" + ", ".join(TRIGGERS) + "); rounds the graph started with no signal; "
+            "distinct emitted graphs.",
             "",
-            "| Row | Tasks by rounds | Successes by rounds | Revisions | Unanswered | Graphs |",
-            "|---|---|---|---|---|---|",
+            "| Row | Tasks by rounds | Successes by rounds | Revisions | Unanswered | Unprompted "
+            "| Graphs |",
+            "|---|---|---|---|---|---|---|",
         ]
     for r in found.rows:
         if r.loop is None:
@@ -299,7 +301,7 @@ def render(found: Report) -> str:
             f"| {r.row} | {'/'.join(str(n) for n in lp.rounds.values())} | "
             f"{'/'.join(str(n) for n in lp.solved.values())} | "
             f"{'/'.join(str(n) for n in lp.revisions.values())} | "
-            f"{'/'.join(str(n) for n in lp.unanswered.values())} | {graphs} |"
+            f"{'/'.join(str(n) for n in lp.unanswered.values())} | {lp.unprompted} | {graphs} |"
         )
     if found.spread is not None:
         sp = found.spread

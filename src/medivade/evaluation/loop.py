@@ -2,13 +2,21 @@
 (plan/paper-results.md). These statistics are descriptive; prereg.md does not fix them.
 
 A round is one run of the Planner; the next round starts at its first reply after it reported.
-What ended a round is the first thing the dispatcher's loop (AS-4) found after the report:
+What ended a round is the first thing the dispatcher's loop (AS-4) found once the report's own
+tool calls had run:
 - `infeasible`: the Planner reported no plan, or one it never made;
 - `violations`: rules_check found some on the plan;
 - `rejected`: the patient countered or rejected the offer;
 - `accepted`: the patient accepted it.
 A round the run ends inside has no signal. A signal followed by another round is a revision; a
-signal at the last round went unanswered, which is all P - feedback can do with one.
+signal at the round where a stop rule ended the loop (four rounds, or the same violations
+twice) went unanswered, which is all P - feedback can do with one. A round the graph started
+with no signal before it, by planning twice or planning after an acceptance, is unprompted.
+
+This equals the dispatcher's own revision log (`memory.revisions`) with two kinds of entry left
+out, since neither starts or ends a Planner round:
+- an entry at round 0, logged when a graph runs comply before any plan step has planned;
+- a second entry for a round, logged when a graph runs comply again on a round already ended.
 
 The graph is the one the Orchestrator emitted, as step types and edges: step IDs are the model's
 own names, so two graphs with the same steps under other names are the same graph.
@@ -60,11 +68,21 @@ def task_loop(events: list[Event]) -> TaskLoop:
     rounds: list[Round] = []
     made: set[str] = set()
     reported = False
+    pending: PlanReport | None = None
+    """The Planner's report, judged once the tool calls of the same reply have run."""
 
     def end(signal: Signal) -> None:
         rounds[-1] = rounds[-1].model_copy(update={"signal": signal})
 
+    def judge() -> None:
+        nonlocal pending
+        if pending is not None and pending.plan_id not in made:
+            end("infeasible")
+        pending = None
+
     for turn in found.turns:
+        if not (turn.kind == "tool" and turn.actor == "Planner" and not turn.by_code):
+            judge()
         if turn.kind == "llm" and turn.actor == "Planner":
             if not rounds or reported:
                 rounds.append(Round(number=len(rounds) + 1, signal=None))
@@ -77,9 +95,7 @@ def task_loop(events: list[Event]) -> TaskLoop:
                     except ValidationError:
                         continue
             if reports:
-                reported = True
-                if reports[-1].plan_id not in made:
-                    end("infeasible")
+                reported, pending = True, reports[-1]
             continue
         if turn.kind != "tool" or turn.is_error:
             continue
@@ -94,6 +110,7 @@ def task_loop(events: list[Event]) -> TaskLoop:
             end("violations")
         elif turn.tool == "patient_ask" and turn.arguments.get("offer_plan_id") is not None:
             end("accepted" if turn.result.get("decision") == "accept" else "rejected")
+    judge()
     graph = _shape(found.graph) if found.graph_source == "orchestrator" and found.graph else None
     return TaskLoop(rounds=tuple(rounds), graph=graph)
 
@@ -108,7 +125,9 @@ class Loop(Frozen):
     revisions: dict[Trigger, int]
     """Signals followed by another round."""
     unanswered: dict[Trigger, int]
-    """Signals at the last round."""
+    """Signals at the round where a stop rule ended the loop."""
+    unprompted: int
+    """Rounds the graph started with no signal before them."""
     graphs: dict[str, int] | None
     """Distinct emitted graphs per vertical; None when the row's graph is fixed."""
     distinct_graphs: int | None
@@ -121,11 +140,13 @@ def loop_of(scores: Sequence[Score], loops: Sequence[TaskLoop]) -> Loop | None:
     pairs = list(zip(scores, loops, strict=True))
     revisions: Counter[Trigger] = Counter()
     unanswered: Counter[Trigger] = Counter()
+    unprompted = 0
     for t in loops:
         for r in t.rounds[:-1]:
             if r.signal is None or r.signal == "accepted":
-                raise ValueError(f"round {r.number} ended in {r.signal} and another followed")
-            revisions[r.signal] += 1
+                unprompted += 1
+            else:
+                revisions[r.signal] += 1
         last = t.rounds[-1].signal if t.rounds else None
         if last is not None and last != "accepted":
             unanswered[last] += 1
@@ -141,6 +162,7 @@ def loop_of(scores: Sequence[Score], loops: Sequence[TaskLoop]) -> Loop | None:
         },
         revisions={g: revisions[g] for g in TRIGGERS},
         unanswered={g: unanswered[g] for g in TRIGGERS},
+        unprompted=unprompted,
         graphs={v: len(found) for v, found in sorted(shapes.items())} if shapes else None,
         distinct_graphs=len(set().union(*shapes.values())) if shapes else None,
     )

@@ -91,14 +91,14 @@
 
 ## Feedback loop and graphs (run 0; descriptive, not in prereg.md)
 
-Tasks and successes by the rounds they used (0-4); revisions and unanswered signals by trigger (infeasible, violations, rejected); distinct emitted graphs.
+Tasks and successes by the rounds they used (0-4); revisions and unanswered signals by trigger (infeasible, violations, rejected); rounds the graph started with no signal; distinct emitted graphs.
 
-| Row | Tasks by rounds | Successes by rounds | Revisions | Unanswered | Graphs |
-|---|---|---|---|---|---|
-| P | 30/128/12/17/13 | 29/128/10/17/1 | 8/0/77 | 0/0/12 | 48 |
-| P-plan | 34/131/6/15/14 | 27/129/6/15/0 | 5/0/73 | 0/0/12 | fixed |
-| P-feedback | 31/169/0/0/0 | 30/109/0/0/0 | 0/0/0 | 23/0/38 | 39 |
-| P-solver | 33/61/41/27/38 | 29/28/7/8/0 | 2/49/158 | 2/9/25 | 51 |
+| Row | Tasks by rounds | Successes by rounds | Revisions | Unanswered | Unprompted | Graphs |
+|---|---|---|---|---|---|---|
+| P | 30/128/12/17/13 | 29/128/10/17/1 | 8/0/77 | 0/0/12 | 0 | 48 |
+| P-plan | 34/131/6/15/14 | 27/129/6/15/0 | 5/0/73 | 0/0/12 | 0 | fixed |
+| P-feedback | 31/169/0/0/0 | 30/109/0/0/0 | 0/0/0 | 23/0/38 | 0 | 39 |
+| P-solver | 33/61/41/27/38 | 29/28/7/8/0 | 2/49/158 | 2/9/25 | 0 | 51 |
 
 ## P and S over runs
 

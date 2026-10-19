@@ -165,6 +165,7 @@ def numbers(results: Results) -> dict[str, str]:
         if c is not None:
             found |= {
                 f"{key}.diff": points(c.difference),
+                f"{key}.diffabs": f"{abs(100 * c.difference):.1f}",
                 f"{key}.diffci": _ci(c.interval.low, c.interval.high, points),
                 f"{key}.p": pvalue(c.p),
                 f"{key}.holm": pvalue(c.p_holm),

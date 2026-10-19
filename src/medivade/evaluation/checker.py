@@ -1,7 +1,7 @@
 """The independent checker (EV-3): hard constraints with their own arithmetic.
 
 It does not call `rules.check` or `medivade.finance`: instalments are recomputed here with exact
-fractions under the Regulation 29363 Ek-1 procedure, and the true pathway is rebuilt from the
+fractions under the Regulation 29363, Annex 1 procedure, and the true pathway is rebuilt from the
 hidden truth with the arm's own material or rhythm choice (a wrong choice is a preference miss,
 scored apart; wrong health flags or a wrong treatment are a pathway violation). Each constraint
 has a name, so failures can be counted by kind.
@@ -45,7 +45,7 @@ class Finding(Frozen):
 
 
 def _round(value: Fraction) -> int:
-    """Half up to the kuruş, as the regulation's worked example rounds."""
+    """Half up to the kurus, as the regulation's worked example rounds."""
     return math.floor(value + Fraction(1, 2))
 
 

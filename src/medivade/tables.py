@@ -2,7 +2,7 @@
 without the tool that would (spec v2 §2.7): NoTools, and P - solver's Planner.
 
 The rules drop their citations and keep their values; the catalog keeps everything, prices
-included, in kuruş.
+included, in kurus.
 """
 
 import json

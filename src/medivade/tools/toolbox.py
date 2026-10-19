@@ -4,8 +4,8 @@ replaces `plan_solve` in the ablation P - solver.
 A `Toolbox` holds one case's state: what the tools built, keyed by IDs such as `pathway-2` or
 `plan-5`, so a later call refers to an earlier result and every amount in a plan names the
 call that produced it (AS-3). Arguments are validated; a bad call returns a typed error, never a
-guess. Amounts the model reads are Turkish lira text ("4.000 TL"), so an explanation can quote
-them exactly; budgets go in as lira.
+guess. Amounts the model reads are lira text ("4,000 TL"), so an explanation can quote them
+exactly; budgets go in as lira.
 
 Wire names use `_` because function names may not contain dots.
 """
@@ -88,7 +88,7 @@ class SearchArgs(Frozen):
 
 
 class AskArgs(Frozen):
-    question: str = Field(min_length=1, description="What you say to the patient, in Turkish.")
+    question: str = Field(min_length=1, description="What you say to the patient, in English.")
     about: Slot | None = Field(
         default=None, description="For a question: the one thing you ask about."
     )
@@ -166,7 +166,7 @@ class SubmitArgs(Frozen):
     conflict: tuple[PreferenceName, ...] = Field(
         default=(), description="For a counter-offer: the preferences that could not all hold."
     )
-    explanation: str = Field(min_length=1, description="What you tell the patient, in Turkish.")
+    explanation: str = Field(min_length=1, description="What you tell the patient, in English.")
 
     @model_validator(mode="after")
     def _plan_for_offers(self) -> "SubmitArgs":

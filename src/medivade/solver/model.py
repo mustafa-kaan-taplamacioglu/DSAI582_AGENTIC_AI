@@ -15,7 +15,7 @@ as possible. That plan is the counter-offer (decided by Kaan on 2026-10-18).
 The model stays linear because the annuity factor of every (option, term) pair is precomputed:
 the principal of an option is split into one variable per term, and at most one is non-zero.
 Factors include the taxes on interest and are rounded up, and each term used adds the largest
-kuruş rounding the amortisation schedule can carry into an instalment, so the model never
+kurus rounding the amortisation schedule can carry into an instalment, so the model never
 under-estimates an instalment.
 
 The solver runs on one worker with a deterministic time budget, so the same input always gives
@@ -34,7 +34,7 @@ from medivade.domain import FinancingOption, Pathway, ProductType
 from medivade.domain.base import Frozen
 
 SCALE = 1_000_000
-"""Fixed-point scale of annuity factors: kuruş of instalment per kuruş of principal * SCALE."""
+"""Fixed-point scale of annuity factors: kurus of instalment per kurus of principal * SCALE."""
 
 
 type PreferenceName = Literal[
@@ -118,7 +118,7 @@ def rounding_margin_kurus(
 ) -> int:
     """The most an instalment of `finance.amortisation_schedule` can exceed the exact level
     payment. Each month the level payment, the interest and every tax are rounded to the
-    kuruş; the error stays in the balance, grows at the gross rate, and the last instalment
+    kurus; the error stays in the balance, grows at the gross rate, and the last instalment
     repays it. Adding this keeps the solver from ever under-estimating an instalment."""
     if monthly_rate_bp == 0:
         per_month = Fraction(0)

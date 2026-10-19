@@ -2,7 +2,7 @@
 
 `pathway.build` turns a treatment template, the health flags and the schedule preferences into
 a `CarePathway`: what is done and when, as price-list items, with no money in it. `price.quote`
-prices it into a `Pathway`, which the solver schedules and pays for. Money is `int` kuruş; time
+prices it into a `Pathway`, which the solver schedules and pays for. Money is `int` kurus; time
 is `int` days from contract day 0 (DAT-1).
 """
 

@@ -1,10 +1,10 @@
 """Annuity instalments and amortisation schedules (AGT-5).
 
-Money is `int` kuruş. Rates are `Decimal` fractions per month (0.01 is 1% a month). Every
-amount is rounded half up to the kuruş, and the last instalment absorbs the rounding so that
+Money is `int` kurus. Rates are `Decimal` fractions per month (0.01 is 1% a month). Every
+amount is rounded half up to the kurus, and the last instalment absorbs the rounding so that
 the principal is repaid exactly.
 
-Taxes on interest (KKDF, BSMV) follow Regulation 29363, Ek-1: the level instalment uses the
+Taxes on interest (KKDF, BSMV) follow Regulation 29363, Annex 1: the level instalment uses the
 gross rate, rate x (1 + sum of tax rates); each month the interest is rounded first, and each
 tax is then computed on that rounded interest and rounded on its own.
 """
@@ -32,7 +32,7 @@ def _check_terms(
     principal: int, monthly_rate: Decimal, months: int, taxes_on_interest: tuple[Decimal, ...]
 ) -> None:
     if principal < 0:
-        raise ValueError(f"principal must be >= 0 kuruş, got {principal}")
+        raise ValueError(f"principal must be >= 0 kurus, got {principal}")
     if monthly_rate < 0:
         raise ValueError(f"monthly rate must be >= 0, got {monthly_rate}")
     if months < 1:

@@ -14,8 +14,8 @@ from medivade.agents.system import AgentGaveUp, CaseRun, run_agent
 from medivade.domain.base import Frozen
 
 ORCHESTRATOR = """\
-You are the Orchestrator of a Turkish clinic's payment planner. Plan the work for this case as
-a task graph and emit it with emit_graph. Steps run in order once the steps they come after
+You are the Orchestrator of the payment planner of a clinic in Turkey. Plan the work for this
+case as a task graph and emit it with emit_graph. Steps run in order once the steps they come after
 have finished (run or skipped); a step with `when` runs only if its condition holds, with
 `unless` only if it does not.
 

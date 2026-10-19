@@ -1,4 +1,4 @@
-"""`finance.apr`: the annual cost rate (YMO) of a level-instalment schedule (spec §2.5).
+"""`finance.apr`: the annual cost rate of a level-instalment schedule (spec §2.5).
 
 On the wire the tool is named `finance_apr`: OpenAI-compatible function names allow only
 letters, digits, `_` and `-`.
@@ -13,8 +13,8 @@ from medivade.finance import annual_cost_rate
 
 WIRE_NAME = "finance_apr"
 DESCRIPTION = (
-    "Annual cost rate (YMO, Regulation 29363 Ek-1) of a loan repaid in equal monthly "
-    "instalments. Amounts are integer kuruş (100 kuruş = 1 TL)."
+    "Annual cost rate (Regulation 29363, Annex 1) of a loan repaid in equal monthly "
+    "instalments. Amounts are integer kurus (100 kurus = 1 TL)."
 )
 
 

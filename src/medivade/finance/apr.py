@@ -1,7 +1,7 @@
-"""Annual cost rate, YMO (yıllık maliyet oranı), as in Regulation 29363, Ek-1 (AGT-5).
+"""Annual cost rate, as in Regulation 29363, Annex 1 (AGT-5).
 
-The YMO is the annual rate i at which the amount the consumer actually receives equals the
-present value of everything the consumer pays. With equal months (Ek-1 allows a year of 12
+The annual cost rate is the rate i at which the amount the consumer actually receives equals the
+present value of everything the consumer pays. With equal months (Annex 1 allows a year of 12
 equal months), that is i = (1 + r)^12 - 1, where r solves
 
     net_disbursed = sum_k payment_k * (1 + r)^(-month_k).
@@ -21,18 +21,19 @@ _HIGHEST_MONTHLY_RATE = Decimal(10)
 
 def _check_flows(net_disbursed: int, payments: Sequence[tuple[int, int]]) -> None:
     if net_disbursed <= 0:
-        raise ValueError(f"net amount disbursed must be > 0 kuruş, got {net_disbursed}")
+        raise ValueError(f"net amount disbursed must be > 0 kurus, got {net_disbursed}")
     if not payments:
         raise ValueError("at least one payment is required")
     months = [month for month, _ in payments]
     if months[0] < 1 or any(later <= earlier for earlier, later in pairwise(months)):
         raise ValueError(f"payment months must be >= 1 and strictly increasing, got {months}")
     if any(amount < 0 for _, amount in payments):
-        raise ValueError("payment amounts must be >= 0 kuruş")
+        raise ValueError("payment amounts must be >= 0 kurus")
 
 
 def annual_cost_rate(net_disbursed: int, payments: Sequence[tuple[int, int]]) -> Decimal:
-    """YMO as a fraction (0.1375 is 13.75%). `payments` are (month, kuruş) pairs."""
+    """The annual cost rate as a fraction (0.1375 is 13.75%); `payments` are (month, kurus)
+    pairs."""
     _check_flows(net_disbursed, payments)
     with localcontext() as context:
         context.prec = 40

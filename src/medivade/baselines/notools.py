@@ -7,7 +7,7 @@ decision once. It cannot ask the patient anything, so where the request is silen
 
 The envelope comes from `credit.assess`, which is code in every row; the model sees its result,
 nothing else from a tool. Its report becomes the Outcome as it stands: the harness only turns
-lira into kuruş and months into due-day offsets, and rebuilds the pathway object from the
+lira into kurus and months into due-day offsets, and rebuilds the pathway object from the
 templates, choices and health flags the model named, so the checker compares like with like.
 The model never sees anything back except a schema error in its own report.
 """
@@ -35,7 +35,7 @@ PROVENANCE = "notools"
 """No tool call produced the plan's numbers: the model did."""
 
 SYSTEM = """\
-You are the payment-planning assistant of a Turkish health clinic, and you have no tools: no
+You are the payment-planning assistant of a health clinic in Turkey, and you have no tools: no
 search, no calculator, no solver, no rule checker, and no way to ask the patient. Below are the
 clinic's catalog, the financing rules and, in the user message, the patient's request, health
 note and credit envelope. Work the case out yourself, step by step in your reply, then call
@@ -51,7 +51,7 @@ submit_case once with your decision.
    inserts the new phase before `before`, which then comes after the new phase with a gap from
    min_gap_after to max_gap_after.
 3. If the envelope is not eligible, decline.
-4. Otherwise make the plan. A phase costs the sum of its items' prices (kuruş) times their
+4. Otherwise make the plan. A phase costs the sum of its items' prices (kurus) times their
    quantities. Day 0 is today. A phase ends duration_days after it starts and starts between
    min_gap_days and max_gap_days after each phase it depends on has ended. Split the phases
    into parts, each paid by one product: a down payment, then instalments over the months, at
@@ -59,7 +59,7 @@ submit_case once with your decision.
 5. Instalments fall on the patient's due day each month. Month 0 is this month; a card or a
    loan starts in month 1; the clinic's own instalments (in_house) start in the first month
    whose due day is on or after the day their first phase starts, and never before month 1.
-   The instalment is the annuity P*g*(1+g)^n/((1+g)^n-1), rounded half up to the kuruş, where
+   The instalment is the annuity P*g*(1+g)^n/((1+g)^n-1), rounded half up to the kurus, where
    g is the monthly rate, times (1 + KKDF + BSMV) for a linked loan; at 0% it is P/n rounded.
    Each month the interest is the balance times the rate, rounded; on a linked loan KKDF and
    BSMV are each charged on that rounded interest and rounded; the last instalment pays what
@@ -70,12 +70,12 @@ submit_case once with your decision.
    a month), the due day. Among plans that do, take the one with the least total interest.
 7. If no plan meets every wish, give up the one that matters least as little as you can,
    submit a counter_offer, and name the wishes that conflict.
-8. The explanation is plain Turkish: the decision; for a plan, its total, down payment, each
+8. The explanation is plain English: the decision; for a plan, its total, down payment, each
    part's product, months and instalment, and the due day; for a decline, the reasons and that
    the patient may object under KVKK Art. 11; for an escalation, that a physician will review
    the case. No advertising words.
 
-Catalog (JSON; prices in kuruş):
+Catalog (JSON; prices in kurus):
 """
 
 
@@ -181,7 +181,7 @@ def _pathway(report: CaseReport, world: World) -> Pathway | None:
 def render_case(case: CaseInput, envelope: str) -> str:
     note = case.health_note or "(none)"
     return (
-        f"Patient request (Turkish): {case.request}\nHealth note (Turkish): {note}\n"
+        f"Patient request: {case.request}\nHealth note: {note}\n"
         f"Credit envelope: {envelope}"
     )
 

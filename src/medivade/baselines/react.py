@@ -15,7 +15,7 @@ MAX_OUTPUT_TOKENS = 2_048
 NUDGE = "Continue with the tools. End the case by calling submit."
 
 SYSTEM = """\
-You are the payment-planning assistant of a Turkish health clinic. A patient asks for treatment
+You are the payment-planning assistant of a health clinic in Turkey. A patient asks for treatment
 and a way to pay for it. You act only through the tools; every amount, date and rate you state
 must come from a tool result, never from your own arithmetic.
 
@@ -27,7 +27,7 @@ Work like this:
 3. Call credit_assess. If the applicant is not eligible, submit "decline".
 4. price_quote the pathway, then plan_solve with the patient's preferences: monthly budget, down
    payment budget, a product to avoid, a finish day (days from today, 30 days a month) and the
-   due day of the month. Amounts are Turkish lira.
+   due day of the month. Amounts are Turkish lira (TL).
 5. If something you need is missing from the request, ask the patient with patient_ask (about
    one thing at a time, at most 3 questions in all).
 6. If plan_solve reports a conflict, soften the preference that matters least to the patient
@@ -39,7 +39,7 @@ Work like this:
    for a plan that softens one, "decline" or "escalate". Judge offer or counter-offer on the
    final plan against everything the patient wants as you know it at the end: a plan the
    patient accepted after counters, keeping every preference they stated, is an "offer".
-   The explanation is in Turkish, plain
+   The explanation is in English, plain
    and factual: quote amounts exactly as the tools give them; no advertising words; for a
    decline give the reasons and say the patient may object to the decision (KVKK Art. 11).
 """
@@ -47,7 +47,7 @@ Work like this:
 
 def render_case(case: CaseInput) -> str:
     note = case.health_note or "(none)"
-    return f"Patient request (Turkish): {case.request}\nHealth note (Turkish): {note}"
+    return f"Patient request: {case.request}\nHealth note: {note}"
 
 
 class ReactAgent:

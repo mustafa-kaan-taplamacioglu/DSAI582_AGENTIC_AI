@@ -1,8 +1,7 @@
 """Faithfulness (AS-5): every number in an explanation appears in a tool result or the request.
 
 The Explainer checks its own text with this before it submits, and the scorer measures it.
-A number may be read the Turkish way (1.234,56) or the English way (1,234.56); either reading
-must match a number in a source.
+A number is read the English way (1,234.56) and must match a number in a source.
 """
 
 import re
@@ -14,15 +13,11 @@ NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 
 
 def _values(token: str) -> set[Decimal]:
-    """The number a token can mean, read the Turkish way and the English way."""
-    found: set[Decimal] = set()
-    for thousands, decimal in ((".", ","), (",", ".")):
-        text = token.replace(thousands, "").replace(decimal, ".")
-        try:
-            found.add(Decimal(text))
-        except InvalidOperation:
-            continue
-    return found
+    """The number a token means, read the English way: commas group thousands."""
+    try:
+        return {Decimal(token.replace(",", ""))}
+    except InvalidOperation:
+        return set()
 
 
 def unsupported(explanation: str, sources: list[str]) -> list[str]:

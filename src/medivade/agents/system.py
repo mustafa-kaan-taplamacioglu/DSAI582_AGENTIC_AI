@@ -6,7 +6,7 @@ Six agents share the working memory, each with its own tools and its own view:
 - Credit (code) assesses the applicant's form;
 - Planner (LLM) prices the pathway and solves the plan, choosing what to soften;
 - Compliance (code) checks each plan against the rules;
-- Explainer (LLM) writes the Turkish explanation, checked number by number against the tools.
+- Explainer (LLM) writes the explanation, checked number by number against the tools.
 
 A dispatcher runs the task graph, Clinical and Credit in parallel. The feedback loop is in
 code: a plan with violations goes back to the Planner, a compliant plan is offered to the
@@ -156,17 +156,17 @@ def run_agent[Report: BaseModel](
 
 
 INTAKE = """\
-You are the Intake agent of a Turkish clinic's payment planner. Read the patient's request and
-report what it says. Use catalog_search to find the treatment template(s); two treatments of
-one kind make a bundle. Report amounts as Turkish lira numbers, whatever words the patient used
-("üç bin yedi yüz elli lira" is 3750). A finish date becomes days from today, 30 days a month.
-Report a material or rhythm choice only if the patient states one. List as missing each of
-monthly_budget_kurus, down_budget_kurus and due_day_of_month that the request does not state.
-Do not ask the patient anything; another step does that."""
+You are the Intake agent of the payment planner of a clinic in Turkey. Read the patient's
+request and report what it says. Use catalog_search to find the treatment template(s); two
+treatments of one kind make a bundle. Report amounts as lira numbers, whatever words the patient
+used ("three thousand seven hundred fifty lira" and "3.75k TL" are 3750). A finish date becomes
+days from today, 30 days a month. Report a material or rhythm choice only if the patient states
+one. List as missing each of monthly_budget_kurus, down_budget_kurus and due_day_of_month that
+the request does not state. Do not ask the patient anything; another step does that."""
 
 ASK = """\
 You are the Intake agent. Some of what a plan needs is missing. Ask the patient with
-patient_ask, one thing per question (about: the slot), in short polite Turkish, then report
+patient_ask, one thing per question (about: the slot), in short polite English, then report
 everything known, the answers included, with nothing left missing that you asked about."""
 
 CLINICAL = """\
@@ -212,7 +212,7 @@ Financing rules (values):
 """
 
 EXPLAINER = """\
-You are the Explainer. Write the patient a short, plain Turkish explanation of the decision,
+You are the Explainer. Write the patient a short, plain English explanation of the decision,
 from the tool results in your view only. Quote every amount, rate and date exactly as the tools
 wrote it; write no number a tool did not give. For a plan: the total, the down payment, each
 part's product, months and instalment, the due day and the annual cost rate (finance_apr). For
@@ -220,7 +220,7 @@ a counter-offer: which wish could not be met and what the plan does instead. For
 reasons, and that the patient may object under KVKK Art. 11. For an escalation after a red flag
 (escalation_reason red_flag): that a physician will review the case; when no plan could be found
 (no_plan): that an advisor will contact them. Never give a reason your view does not hold. No
-advertising words (kampanya, indirim, fırsat...)."""
+advertising words (campaign, discount, bargain...)."""
 
 
 def _kurus(lira: Decimal | None) -> int | None:
@@ -481,7 +481,7 @@ class CaseRun:
                 continue
             verdict = self.tool(
                 "patient_ask",
-                question="Size önerdiğimiz ödeme planı budur.",
+                question="This is the payment plan we propose to you.",
                 offer_plan_id=self.plan_id,
             )
             self.memory.write("dispatcher", "verdict", verdict)

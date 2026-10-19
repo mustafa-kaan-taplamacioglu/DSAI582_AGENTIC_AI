@@ -7,7 +7,7 @@
   over the seven, and Newcombe's interval for the difference;
 - P and S over their runs: success per run and McNemar of P against S per run.
 
-The optimality gap is the cost of credit above the oracle's, in kuruş, averaged over the tasks
+The optimality gap is the cost of credit above the oracle's, in kurus, averaged over the tasks
 where both made a plan. Escalation precision and recall count the action `escalate` against the
 oracle's.
 

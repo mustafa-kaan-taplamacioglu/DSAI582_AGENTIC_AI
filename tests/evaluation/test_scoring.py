@@ -158,11 +158,12 @@ def test_a_run_that_never_submitted_fails() -> None:
 
 
 def test_faithfulness_checks_every_number_against_the_tools() -> None:
-    result = {"peak_monthly": "3.646,64 TL", "months": 24, "apr_percent": "44.46"}
+    result = {"peak_monthly": "3,646.64 TL", "months": 24, "apr_percent": "44.46"}
     sources = [str(result)]
-    assert faithful("Aylık en çok 3.646,64 TL, 24 ay; yıllık maliyet oranı %44,46.", sources)
-    assert not faithful("Aylık yaklaşık 3.600 TL ödersiniz.", sources)
-    assert faithful("KVKK (6698) madde 11 uyarınca itiraz hakkınız var.", sources)
+    assert faithful("At most 3,646.64 TL a month for 24 months; annual cost rate 44.46%.", sources)
+    assert not faithful("You pay about 3,600 TL a month.", sources)
+    assert not faithful("At most 3.646,64 TL a month.", sources)  # numbers are read the English way
+    assert faithful("Under KVKK (Law 6698) Article 11 you may object.", sources)
 
 
 def test_offers_and_repeated_offers_are_counted() -> None:

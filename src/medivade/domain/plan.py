@@ -1,7 +1,7 @@
 """A payment plan: phase dates and financing segments with their instalments.
 
 Every segment names the tool call that produced its numbers (`provenance`, AS-3). Money is
-`int` kuruş; `month` is the calendar month counted from contract day 0, and `due_day` is the day
+`int` kurus; `month` is the calendar month counted from contract day 0, and `due_day` is the day
 offset. A segment's instalments fall in consecutive months, from whichever month it starts in;
 a segment with a term of 0 is paid in full up front and has no instalments.
 """

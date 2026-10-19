@@ -27,7 +27,7 @@ INSTALMENT_START_RULE = (
 )
 INSTALMENT_DATES_RULE = "design: an instalment's month is the 30-day month of its due day"
 ARITHMETIC_RULE = (
-    "Regulation 29363 Ek-1 annuity arithmetic, as computed by finance.amortisation_schedule"
+    "Regulation 29363, Annex 1 annuity arithmetic, as computed by finance.amortisation_schedule"
 )
 
 
@@ -132,7 +132,7 @@ def _segment_rules(
                 Violation(
                     code="TERM_BAND_EXCEEDED",
                     rule=_rule(rules, "linked_loan.term_bands"),
-                    detail=f"{principal} kuruş over {term} months; the band allows {cap}",
+                    detail=f"{principal} kurus over {term} months; the band allows {cap}",
                 )
             )
     if product is ProductType.CARD and term > rules.card.health_max_term_months.value:
@@ -156,7 +156,7 @@ def _segment_rules(
             Violation(
                 code="ZERO_PCT_SUBSIDY_CAP",
                 rule=_rule(rules, "zero_pct.max_subsidy_kurus"),
-                detail=f"{principal} > {rules.zero_pct.max_subsidy_kurus.value} kuruş",
+                detail=f"{principal} > {rules.zero_pct.max_subsidy_kurus.value} kurus",
             )
         )
     limit = envelope.limits_kurus.get(product, 0)
@@ -165,7 +165,7 @@ def _segment_rules(
             Violation(
                 code="ENVELOPE_LIMIT",
                 rule="credit envelope (credit.assess)",
-                detail=f"{product.value}: {principal} > {limit} kuruş",
+                detail=f"{product.value}: {principal} > {limit} kurus",
             )
         )
     expected = amortisation_schedule(
@@ -288,7 +288,7 @@ def check(
             Violation(
                 code="MONTHLY_CAP",
                 rule="credit envelope (credit.assess)",
-                detail=f"peak {plan.peak_monthly_kurus} > cap {envelope.monthly_cap_kurus} kuruş",
+                detail=f"peak {plan.peak_monthly_kurus} > cap {envelope.monthly_cap_kurus} kurus",
             )
         )
     return found

@@ -1,0 +1,21 @@
+% Medivade: the DSAI 582 final project paper (IEEE conference format).
+% Build: tectonic -X compile paper/main.tex   (writes paper/main.pdf)
+% Tables, figures and every result number come from paper/generated/, which
+% `uv run medivade paper` writes from runs/results/test-v1/report.json (PA-2).
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{patterns}
+\input{generated/numbers.tex}
+
+\begin{document}
+
+\title{Medivade: A Multi-Agent Planner for Rule-Compliant Healthcare Payment Plans}
+\maketitle
+
+\input{sections/results.tex}
+
+\end{document}

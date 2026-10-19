@@ -46,7 +46,7 @@ These statistics are descriptive and not in `prereg.md`; the paper says so.
     - `table-blind.tex`: the health-blind check;
     - `table-graphs.tex`: distinct graphs per vertical.
   - **Figures:** `fig-rounds.tex` and `fig-triggers.tex`, as pgfplots code.
-  - **Numbers:** `numbers.tex`, one entry per number. The prose writes `\num{P.success}`, and
+  - **Numbers:** `numbers.tex`, one entry per number. The prose writes `\res{P.success}` (not `\num`, which siunitx defines), and
     an unknown key stops the compile with an error rather than printing nothing.
 - `src/medivade/cli.py`: `medivade paper --results runs/results/test-v1 --out
   paper/generated`.
@@ -77,7 +77,7 @@ These statistics are descriptive and not in `prereg.md`; the paper says so.
   - a changed count changes the table;
   - `%`, `_` and `−` are escaped;
   - `results.tex` has no hand-typed result number (no `12.5\%`, no `185/200`), and every
-    `\num{…}` key exists.
+    `\res{…}` key exists.
 
 ## Decisions taken in this plan (Kaan can overrule)
 

@@ -93,6 +93,31 @@ _Where this project stands. CLAUDE.md holds how it works._
     1. on `44e042d..431062a`;
     2. on §III–V, against the claims list (`$CLAUDE_JOB_DIR/tmp/claims.md`).
   - If they are lost, re-run the §III–V check, then commit.
+  - **Verifier 1 reported** (on `44e042d..431062a`). To fix on resume:
+    1. **"Viol."** (`results.tex` caption and prose) is still worded wrongly. Runs that stopped
+       without submitting are **not** counted (`scoring.py:152`, `report.py:129`). Planned
+       tasks with no outcome are P 4, P−plan 9, P−solver 20, R 20. Correct wording: "the share
+       whose submitted decision had no plan or a plan breaking a hard constraint; runs that
+       stopped without a decision are not counted". The earlier log entry describes this the
+       same wrong way.
+    2. **"Of P−feedback's 61, 24 gave up" is false.** 23 of the 24 submitted an escalation.
+       That stage also covers "declined or escalated a case that needed a plan"
+       (`taxonomy.py:14-15`), so the stage's name in the caption must say so too.
+    3. **The `loop.py` docstring's equality with `memory.revisions` fails** on four more
+       scripted graph paths (`tmp/verifier2/scripts/mismatch.py`):
+       - a no-plan report followed by a second plan step;
+       - a comply step skipped by `unless infeasible`;
+       - an offer made by Intake's ask agent, which has no refuse hook;
+       - two no-plan rounds.
+
+       No reported number changes: the 1,200-trace replay still shows 0 mismatches. Narrow
+       the docstring claim, or define the reading without reference to the log.
+    4. **Minor:**
+       - "Faithful" also accepts numbers from the request;
+       - "Pref." pools preferences rather than counting per task;
+       - two result claims are in words with no `\res` key;
+       - the NoTools noise-floor sentence and "about as many" interpret;
+       - the `TYPED` scan does not catch numbers such as "85 times" or "0.690".
 - [ ] **The paper's remaining sections:**
   - abstract, introduction;
   - related work (re-open each citation in `paper/litsearch.md`);

@@ -1,5 +1,6 @@
-"""The replay viewer (AS-7): pick a run and a case, and see its task graph, its steps, its
-feedback loop and its decision, read from the trace alone.
+"""The Medivade app (AS-7). Replay: pick a run and a case, and see its task graph, its steps,
+its feedback loop and its decision, read from the trace alone. Review: the cases a run
+escalated wait for a person, who approves or overrides each with a note (`medivade.review`).
 
 Start it from the repo root, so `.streamlit/config.toml` applies (localhost only, no usage
 statistics):
@@ -11,11 +12,15 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+from pydantic import ValidationError
 
+from medivade.case import CaseInput
 from medivade.domain.plan import Plan
 from medivade.evaluation.scoring import Score
 from medivade.finance import format_tl
+from medivade.groundtruth import load_tasks
 from medivade.replay import Replay, SignalKind, Turn, graph_dot, load_scores, read_replay
+from medivade.review import Decision, Verdict, decisions, open_cases, record
 
 SIGNALS: dict[SignalKind, tuple[str, str]] = {
     "question": ("blue", "Question"),
@@ -200,14 +205,30 @@ def _decision_tab(replay: Replay, score: Score | None) -> None:
         )
 
 
-def main() -> None:
-    st.set_page_config(page_title="Medivade replay", layout="wide")
-    st.session_state.setdefault("runs_folder", "runs")
-    root = Path(st.sidebar.text_input("Runs folder", key="runs_folder"))
-    runs = (
+MODES = ("Replay", "Review")
+REASONS = {"red_flag": "red flag: a physician should see it", "no_plan": "no plan was found"}
+VERDICTS: dict[str, Verdict] = {"Approve the escalation": "approved", "Override it": "overridden"}
+
+
+def _runs(root: Path) -> list[str]:
+    return (
         sorted(d.name for d in root.iterdir() if (d / "traces").is_dir()) if root.is_dir() else []
     )
-    run = st.sidebar.selectbox("Run", runs)
+
+
+@st.cache_data
+def _cases(data: str) -> dict[str, CaseInput]:
+    """The request and health note of every task, for a reviewer to read."""
+    found: dict[str, CaseInput] = {}
+    for split in ("dev", "pilot", "test", "healthblind"):
+        path = Path(data) / "tasks" / f"{split}.jsonl"
+        if path.is_file():
+            found |= {t.case.task_id: t.case for t in load_tasks(path)}
+    return found
+
+
+def _replay_mode(root: Path) -> None:
+    run = st.sidebar.selectbox("Run", _runs(root))
     if run is None:
         st.info(f"No run with traces under {root}.")
         st.stop()
@@ -230,6 +251,66 @@ def main() -> None:
         _feedback_tab(replay)
     with decision:
         _decision_tab(replay, score)
+
+
+def _review_mode(root: Path) -> None:
+    st.title("Review queue")
+    run = st.sidebar.selectbox("Run", _runs(root), key="review_run")
+    if run is None:
+        st.info(f"No run with traces under {root}.")
+        st.stop()
+    log = root / "review" / "decisions.jsonl"
+    waiting = open_cases(root / run, log)
+    st.caption(
+        f"Decisions are appended to {log}. The scores never read them: a run is scored on "
+        "what it did on its own."
+    )
+    if waiting:
+        labels = {f"{c.task_id} · {REASONS[c.reason]}": c for c in waiting}
+        case = labels[st.selectbox(f"{len(waiting)} case(s) wait", list(labels), key="review_case")]
+        request = _cases("data").get(case.task_id)
+        if request is not None:
+            st.markdown(f"**Request:** {_plain(request.request_tr)}")
+            if request.health_note_tr:
+                st.markdown(f"**Health note:** {_plain(request.health_note_tr)}")
+        if case.red_flags:
+            st.markdown("**Red flags:** " + ", ".join(f"`{f}`" for f in case.red_flags))
+        st.markdown(f"**What the patient was told:** {_plain(case.explanation_tr)}")
+        with st.form("decision", clear_on_submit=True):
+            verdict = st.radio("Decision", list(VERDICTS), key="verdict")
+            note = st.text_area("Note (needed to override)", key="note")
+            if st.form_submit_button("Record the decision"):
+                try:
+                    decided = Decision(
+                        run=run, task_id=case.task_id, verdict=VERDICTS[verdict], note=note
+                    )
+                except ValidationError:
+                    st.error("An override needs a note that says why.")
+                else:
+                    record(log, decided)
+                    st.rerun()
+    else:
+        st.success(f"No escalated case of {run} waits for a decision.")
+    done = [d for d in decisions(log) if d.run == run]
+    if done:
+        st.subheader("Decided")
+        st.dataframe(
+            pd.DataFrame(
+                [{"case": d.task_id, "decision": d.verdict, "note": d.note} for d in done]
+            ),
+            hide_index=True,
+        )
+
+
+def main() -> None:
+    st.set_page_config(page_title="Medivade", layout="wide")
+    st.session_state.setdefault("runs_folder", "runs")
+    root = Path(st.sidebar.text_input("Runs folder", key="runs_folder"))
+    mode = st.sidebar.radio("Mode", MODES, key="mode")
+    if mode == "Review":
+        _review_mode(root)
+    else:
+        _replay_mode(root)
 
 
 main()

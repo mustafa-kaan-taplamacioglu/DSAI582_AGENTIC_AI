@@ -109,3 +109,46 @@ def test_a_trace_without_step_records_says_its_colours_are_inferred(tmp_path: Pa
     app = _app(root)
     assert not app.exception
     assert "an inference, which can be wrong" in app.caption[1].value
+
+
+def _escalated(root: Path) -> None:
+    from medivade.outcome import Outcome
+    from medivade.trace import End, Event, Start
+
+    flags = next(t for t in DEV if t.kind == "red_flag").expected.red_flags
+    for task_id, outcome in (
+        ("dev-002", Outcome(action="escalate", red_flags=flags, explanation_tr="Hekim bakacak.")),
+        ("dev-003", Outcome(action="escalate", explanation_tr="Danışman arayacak.")),
+    ):
+        events: list[Event] = [
+            Start(row="P", task_id=task_id, run=0, engine=None),
+            End(stop="submitted", outcome=outcome, questions=0),
+        ]
+        write_trace(root / "dev-p-1" / "traces" / f"{task_id}-r0.jsonl", events)
+
+
+def test_the_review_queue_records_a_decision_and_needs_a_note_to_override(
+    tmp_path: Path,
+) -> None:
+    _escalated(tmp_path)
+    app = AppTest.from_file(str(APP), default_timeout=60)
+    app.session_state["runs_folder"] = str(tmp_path)
+    app.session_state["mode"] = "Review"
+    app.run()
+    assert not app.exception
+    assert app.title[0].value == "Review queue"
+    assert app.selectbox(key="review_case").options == [
+        "dev-002 · red flag: a physician should see it",
+        "dev-003 · no plan was found",
+    ]
+    app.radio(key="verdict").set_value("Override it")
+    app.button[0].click().run()
+    assert app.error[0].value == "An override needs a note that says why."
+    log = tmp_path / "review" / "decisions.jsonl"
+    assert not log.exists()
+    app.radio(key="verdict").set_value("Override it")
+    app.text_area(key="note").input("Kırmızı bayrak yanlış okunmuş.")
+    app.button[0].click().run()
+    assert not app.exception
+    assert len(log.read_text().splitlines()) == 1
+    assert app.selectbox(key="review_case").options == ["dev-003 · no plan was found"]

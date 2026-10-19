@@ -144,3 +144,9 @@ Any change after the tag is listed here with its date and reason before results 
   - **The rerun:** R's run 0 runs again in full from that commit. R is deterministic and
     calls no model.
   - **Unchanged:** no other row, prompt or rule.
+- **2026-10-19, run 0 of P, P − plan and P − feedback:** the provider's rate limit stopped
+  their batches after 8–11 tasks (HTTP 429: 500,000 input tokens a minute, with all six LLM
+  rows in parallel). No result had been read.
+  - **The resume:** as this page provides, the batches resume and only tasks with no trace run
+    again. At most three rows run at once, at most one of them S.
+  - **Unchanged:** no code, prompt or rule.

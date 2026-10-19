@@ -20,6 +20,7 @@ from medivade.evaluation.latex import (
 RESULTS = REPO / "runs" / "results" / "test-v1" / "report.json"
 GENERATED = REPO / "paper" / "generated"
 PROSE = REPO / "paper" / "sections"
+PROPOSAL = REPO / "paper" / "proposal.tex"
 TYPED = re.compile(
     r"\d+(?:\.\d+)?\s*\\%(?!\s*(?:CI|interval))"  # a rate: 92.5\%
     r"|\b\d+/\d+\b"  # a count: 185/200
@@ -92,7 +93,7 @@ QUOTING = {"related.tex"}
 
 def test_the_prose_types_no_result_number_and_cites_only_known_keys() -> None:
     known = numbers(_results())
-    for path in sorted(PROSE.glob("*.tex")):
+    for path in [*sorted(PROSE.glob("*.tex")), PROPOSAL]:
         text = COMMENT.sub("", path.read_text())
         if path.name not in QUOTING:
             assert _typed(text) == [], path.name

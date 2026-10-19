@@ -2,140 +2,47 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **The paper's Results section is written and compiles** (`431062a`).
-  - Build: `uv run medivade paper` writes `paper/generated/` from `report.json`; then
-    `cd paper && tectonic -X compile main.tex`. tectonic 0.17.0 was installed via Homebrew,
-    with Kaan's yes.
-  - Every result number in the prose is a `\res{key}` macro; `test_latex.py` checks this and
-    that regeneration is byte-identical.
-  - The author block stays empty for now (Kaan, 2026-10-19).
-  - A second verifier pass on the fixes (`44e042d..431062a`) was running at the time of
-    writing.
-- **The evaluation is frozen:** `prereg.md`, approved by Kaan on 2026-10-19, at the commit
-  tagged `eval-v1` (`8ee93e2`). The test budget is $18 (`budget.test.toml`, ledger
-  `runs/spend/test-v1.jsonl`).
-- **The test results are in** (`0030d72`, `runs/results/test-v1/report.md`; all runs of
-  prereg.md on 2026-10-19; $11.24 of $18).
-  - **Primary:** P 185/200 against S 188/200, a difference of -1.5% (95% CI -6.7% to +3.6%),
-    McNemar p = 0.69. Runs 1–2 agree: P 92.0% and 90.5%, S 91.0% and 91.0%.
-  - **Ablations and baselines (Holm):** P beats P − feedback (+23.0%), P − solver (+56.5%),
-    NoTools (+73.0%) and R (+41.5%), all at Holm p < 0.001. P against P − plan: +4.0%
-    (-0.1% to +8.4%), Holm p = 0.15. R-gold, given the true slots, scores 200/200.
-  - **By kind:** P leads on negotiation (15/15 against S's 10/15). S leads on bundles (15 to
-    12) and compounds (14 to 11).
-  - **Failure stages:** P's 15 misses are mostly pathway (8) and gave up (5). S's 12 are
-    mostly action labels (10).
-  - **Unseen phrasings:** P 93/92, S 96/92, R 65/37 (seen/unseen).
-  - **Faithfulness:** P 1.00 against S 0.85.
-  - **Cost of 200 tasks:** P $0.97, S $1.20.
-  - **Health-blind:** P and S keep action and terms on 20/20 with the note, and the envelope
-    never moves. NoTools gets 8/20 with the note against a noise floor of 10/20.
-  - **Deviations in prereg.md:** R's crash and fix; the HTTP 429 resume; the commit the
-    health-blind runs ran from.
-- **Analysis code, written before any test result was read:**
-  - `stats/inference.py` (EV-6);
-  - `evaluation/taxonomy.py` (EV-7);
-  - `groundtruth/healthblind.py` (EV-8);
-  - `evaluation/report.py` with `medivade report` (writes report.json and report.md).
-- **Medivade v2, rubric-first since 2026-10-18.** `intent/` (A2), `spec/` v2 and `plan/` v2 are
-  the source of truth. W1 = 2026-10-19; W10 ends 2026-12-27. Work is weeks ahead of the plan.
-- **All eight rows of spec §2.7 run, the replay viewer works, and the task set has two new hard
-  kinds** (492 tests, mypy strict and ruff green). Nothing is
-  half-done.
-- **Tasks (2026-10-19):**
-  - **Test:** 40 easy, 70 medium, 90 hard. The six hard kinds are conflict, decline, red flag,
-    bundle, compound and negotiation, 15 of each.
-  - **Dev:** 22 tasks.
-  - **Pilot:** 20 tasks.
-  - **The kinds** are defined in `plan/difficulty-pilot.md` and spec §2.6.
-- **Dev results at the frozen code** (22 tasks, single runs, 2026-10-19; the `dev-*` runs
-  committed in `2424148`):
+- **The paper is complete.** It has the abstract and §I–VIII, 8 pages, and compiles with
+  `uv run medivade paper && cd paper && tectonic -X compile main.tex`.
+  - Every result number is a `\res` key. `test_latex.py` checks:
+    - that regeneration is byte-identical;
+    - that no result is typed by hand (abstract included);
+    - that every PA-1 section is there, in order.
+  - Every reference was checked at its source (`paper/litsearch.md`).
+  - Four fresh verifiers checked the text. The last one's findings are fixed in `59f0c9e`;
+    those fixes were not re-verified.
+  - The author block stays empty for now (Kaan).
+- **AS-7 is complete** (`plan/live-and-review.md`): `uv run medivade app` has three modes.
+  - **Replay:** any trace.
+  - **Live:** P on a dev or pilot case, with the simulator or a person as the patient. It needs
+    the env key: `uv run --env-file .env medivade app`.
+  - **Review:** a person approves or overrides each escalation, with a note.
+  - The live budget is $2 (`budget.live.toml`, approved 2026-10-19); one real run cost $0.0053.
+  - A fresh verifier on AS-7 was running at the time of writing.
+  - The UI has not been looked at in a browser: the Chrome extension was not connected. Its
+    look is Kaan's call.
+- **Graph re-planning by the Orchestrator is not built** (Kaan, 2026-10-19). Spec §2.3, plan v2
+  and the paper's Discussion say why, and say that it may be needed.
+- **The evaluation is frozen** (`prereg.md`, tag `eval-v1`). The results are in
+  `runs/results/test-v1/`; P 185/200 against S 188/200 (p = 0.69).
+- `docs/rubric.md` maps each rubric line to code, tests and paper (PA-3).
 
-  | Row | Success | Run |
-  |---|---|---|
-  | P − plan | 21/22 | `dev-pplan-4` |
-  | R-gold | 21/22 | `dev-r-gold-3` |
-  | S | 20/22 | `dev-s-3` |
-  | P | 19/22 | `dev-p-7` |
-  | R | 18/22 | `dev-r-3` |
-  | P − feedback | 15/22 | `dev-pfeedback-4` |
-  | P − solver | 10/22 | `dev-psolver-3` |
-  | NoTools | 6/22 | `dev-notools-2` |
-
-- **P's three dev misses are known failure modes, left untuned** (equal tuning was spent):
-  - Intake writes an unknown choice twice and gives up (dev-007);
-  - the Planner uses its 8 turns without a report (dev-020);
-  - the Planner never adds an in-house refusal the patient repeats (dev-021).
-- **Spend:** $2.93 of the $15 dev budget (`runs/spend/dev-w3-w5.jsonl`). Test: $0 of $18.
-- **Difficulty pilot (20 tasks), with equal tuning (one action-label step each):**
-  - **P:** 20/20 (`pilot-p-2`).
-  - **S:** 15/20 (`pilot-s-2`; compound 8, negotiation 7).
-  - **R-gold:** 18/20.
-  - **S's misses:** three submit a plan the patient just countered; two label an accepted
-    plan as a counter-offer.
-- **On dev, the ablations separate and P against S does not.** The pilot kinds separate P from
-  S. P − feedback fails exactly the conflict
-  and counter tasks, P − solver fails on cost, NoTools on arithmetic. P against S is one task
-  apart, which may be noise.
-- **Waiting on Kaan:**
-  - the clinical and Turkish wording review (`data/catalog/*.toml`, `data/tasks/phrases.toml`);
-  - `/security-review` on `8e827fc` and `fcd33f2`, to confirm they fix what the commit reviews
-    flagged (only the titles reached the session);
-  - a look at the replay viewer (`uv run medivade app`): the look is his to judge;
-
-## Next (W7)
-- **Stopped at (2026-10-19, Kaan paused):**
-  - §III–V and Fig. 1 are in the working tree, not committed:
-    - `paper/sections/problem.tex`, `method.tex`, `setup.tex`;
-    - `paper/figures/architecture.tex`, `paper/refs.bib`, the `paper/main.tex` edits.
-  - They compile with BibTeX, and `test_latex.py` passes.
-  - Two fresh verifiers were running, so their reports may be lost with the session:
-    1. on `44e042d..431062a`;
-    2. on §III–V, against the claims list (`$CLAUDE_JOB_DIR/tmp/claims.md`).
-  - If they are lost, re-run the §III–V check, then commit.
-  - **Verifier 1 reported** (on `44e042d..431062a`). To fix on resume:
-    1. **"Viol."** (`results.tex` caption and prose) is still worded wrongly. Runs that stopped
-       without submitting are **not** counted (`scoring.py:152`, `report.py:129`). Planned
-       tasks with no outcome are P 4, P−plan 9, P−solver 20, R 20. Correct wording: "the share
-       whose submitted decision had no plan or a plan breaking a hard constraint; runs that
-       stopped without a decision are not counted". The earlier log entry describes this the
-       same wrong way.
-    2. **"Of P−feedback's 61, 24 gave up" is false.** 23 of the 24 submitted an escalation.
-       That stage also covers "declined or escalated a case that needed a plan"
-       (`taxonomy.py:14-15`), so the stage's name in the caption must say so too.
-    3. **The `loop.py` docstring's equality with `memory.revisions` fails** on four more
-       scripted graph paths (`tmp/verifier2/scripts/mismatch.py`):
-       - a no-plan report followed by a second plan step;
-       - a comply step skipped by `unless infeasible`;
-       - an offer made by Intake's ask agent, which has no refuse hook;
-       - two no-plan rounds.
-
-       No reported number changes: the 1,200-trace replay still shows 0 mismatches. Narrow
-       the docstring claim, or define the reading without reference to the log.
-    4. **Minor:**
-       - "Faithful" also accepts numbers from the request;
-       - "Pref." pools preferences rather than counting per task;
-       - two result claims are in words with no `\res` key;
-       - the NoTools noise-floor sentence and "about as many" interpret;
-       - the `TYPED` scan does not catch numbers such as "85 times" or "0.690".
-- [ ] **The paper's remaining sections:**
-  - abstract, introduction;
-  - related work (re-open each citation in `paper/litsearch.md`);
-  - discussion:
-    - error stages;
-    - P's action label is set by code (`system.py:569-574`), S's by the model, which fits S's
-      10 action-label failures;
-    - a translated case-study trace;
-    - threats to validity;
-    - ethics;
-  - reproducibility, conclusion;
-  - the PA-1 checklist script.
-- [ ] **AS-7, second half:** live mode and the human review queue.
-- [ ] **For Kaan to decide:** whether to build graph re-planning by the Orchestrator after
-  feedback. Plan v2 lists it; it is not built, and the paper says so.
-- [ ] **W9–W10:** rehearse 3 live cases; a final fresh verifier against plan v2 and
-  `docs/rubric.md`.
-- [x] `docs/rubric.md` (PA-3), `28c017b`.
+## Next
+- [ ] **AS-7:** fix what the running verifier finds.
+- [ ] **W9–W10:**
+  - rehearse 3 live cases in the app;
+  - a final fresh verifier against plan v2 and `docs/rubric.md`.
+- [ ] **Waiting on Kaan:**
+  - repo backup: there is no remote;
+  - the clinical and Turkish wording review;
+  - `/security-review` on `8e827fc` and `fcd33f2`;
+  - instructor questions: demo date, page limit, synthetic tasks;
+  - the author block.
+- [ ] **Unverified, small:**
+  - ReAct's venue year and Holm's first name;
+  - Newcombe against the 1998 worked example;
+  - `scoring.py:129` counts a null `offer_plan_id` as an offer (one call, in a run 2; no
+    reported number changes).
 
 ## Open questions
 - **For the instructor (Kaan asks):** the demo date; the IEEE page limit; is a self-built

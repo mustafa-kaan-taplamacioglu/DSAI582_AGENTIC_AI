@@ -181,3 +181,8 @@ Any change after the tag is listed here with its date and reason before results 
     of P and S, the health-blind runs and NoTools' second run not started.
   - **Read so far:** no result analysed; per-task progress lines seen while monitoring.
   - **Next:** resume the same way once Kaan raises the limit.
+- **2026-10-19 22:00 UTC, all runs complete:** after Kaan raised the limit, the runs resumed at
+  18:44 UTC on the tasks with no trace, in this page's order (P − solver's run 0, then runs 1–2
+  of P and S, then the health-blind runs and NoTools' second run). Every run holds its full set
+  of traces; $10.82 of the $15 cap was spent. This entry was written before any result was
+  analysed.

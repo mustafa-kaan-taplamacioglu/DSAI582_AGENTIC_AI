@@ -5,13 +5,24 @@ _Where this project stands. CLAUDE.md holds how it works._
 - **The evaluation is frozen:** `prereg.md`, approved by Kaan on 2026-10-19, at the commit
   tagged `eval-v1` (`8ee93e2`). The test budget is $18 (`budget.test.toml`, ledger
   `runs/spend/test-v1.jsonl`).
-- **Test runs are in progress** (started 2026-10-19 02:55):
-  - **Where they run:** frozen git worktrees under the job's tmp folder (`eval-v1`; `4ad1e41` for
-    R; `43a2da1` for the health-blind runs).
-  - **Driven by:** `tmp/run_test3.py`, then `tmp/run_hb.sh`.
-  - **Not read yet:** the logs are not read until the analysis code is done, and it is now done.
-  - **Deviations in prereg.md:** R's crash and fix (`4ad1e41`); the HTTP 429 stop and resume
-    of three run-0 batches.
+- **The test results are in** (`0030d72`, `runs/results/test-v1/report.md`; all runs of
+  prereg.md on 2026-10-19; $11.24 of $18).
+  - **Primary:** P 185/200 against S 188/200, a difference of -1.5% (95% CI -6.7% to +3.6%),
+    McNemar p = 0.69. Runs 1–2 agree: P 92.0% and 90.5%, S 91.0% and 91.0%.
+  - **Ablations and baselines (Holm):** P beats P − feedback (+23.0%), P − solver (+56.5%),
+    NoTools (+73.0%) and R (+41.5%), all at Holm p < 0.001. P against P − plan: +4.0%
+    (-0.1% to +8.4%), Holm p = 0.15. R-gold, given the true slots, scores 200/200.
+  - **By kind:** P leads on negotiation (15/15 against S's 10/15). S leads on bundles (15 to
+    12) and compounds (14 to 11).
+  - **Failure stages:** P's 15 misses are mostly pathway (8) and gave up (5). S's 12 are
+    mostly action labels (10).
+  - **Unseen phrasings:** P 93/92, S 96/92, R 65/37 (seen/unseen).
+  - **Faithfulness:** P 1.00 against S 0.85.
+  - **Cost of 200 tasks:** P $0.97, S $1.20.
+  - **Health-blind:** P and S keep action and terms on 20/20 with the note, and the envelope
+    never moves. NoTools gets 8/20 with the note against a noise floor of 10/20.
+  - **Deviations in prereg.md:** R's crash and fix; the HTTP 429 resume; the commit the
+    health-blind runs ran from.
 - **Analysis code, written before any test result was read:**
   - `stats/inference.py` (EV-6);
   - `evaluation/taxonomy.py` (EV-7);
@@ -63,15 +74,16 @@ _Where this project stands. CLAUDE.md holds how it works._
     flagged (only the titles reached the session);
   - a look at the replay viewer (`uv run medivade app`): the look is his to judge;
 
-## Next (W6)
-- [ ] **When the runs finish** (`grep "health-blind done" tmp/testlogs/status.txt`):
-  - `uv run medivade report --prefix test --out runs/results/test-v1`;
-  - commit the scores and results;
-  - remove the three tmp worktrees (`git worktree remove`).
-- [ ] **The paper's results section** from `runs/results/test-v1/report.md` (PA-2: tables from
-  result files).
+## Next (W7)
+- [ ] **The paper's results section** from `runs/results/test-v1/report.md` (PA-2).
+  - Every table comes from `report.json`.
+  - Two of its figures still need code: success by round (P against P − feedback) and
+    revisions by trigger; the step records make the second possible.
+- [ ] **Paper §III–V draft** (plan v2), then the discussion: error stages, a translated
+  case-study trace, threats to validity (`catalog_search` and unseen phrasings; tuning on
+  the pilot; the amended pilot rule).
 - [ ] **AS-7, second half:** live mode and the human review queue.
-- [ ] **Paper §III–V draft** (plan v2, W5).
+- [ ] **`docs/rubric.md`** (PA-3).
 
 ## Open questions
 - **For the instructor (Kaan asks):** the demo date; the IEEE page limit; is a self-built
@@ -99,6 +111,13 @@ _Where this project stands. CLAUDE.md holds how it works._
 ---
 
 ## Log
+
+### 2026-10-19 — Test results
+**Did** Ran every run of prereg.md and wrote the results with `medivade report` (`0030d72`).
+- **Primary:** P and S do not differ (p = 0.69).
+- **Ablations:** each one P beats is a large margin: feedback +23%, solver +56.5%, tools +73%.
+- **Elsewhere:** see Now.
+- **Cleanup:** the frozen worktrees were removed after the runs.
 
 ### 2026-10-19 — Test runs started; the analysis code written first
 **Did**

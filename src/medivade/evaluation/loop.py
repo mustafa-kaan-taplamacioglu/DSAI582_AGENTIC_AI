@@ -2,8 +2,8 @@
 (plan/paper-results.md). These statistics are descriptive; prereg.md does not fix them.
 
 A round is one run of the Planner; the next round starts at its first reply after it reported.
-What ended a round is the first thing the dispatcher's loop (AS-4) found once the report's own
-tool calls had run:
+What ended a round is the first of these once the report's own tool calls had run, the check
+and the offer being the dispatcher's (AS-4), not an agent's:
 - `infeasible`: the Planner reported no plan, or one it never made;
 - `violations`: rules_check found some on the plan;
 - `rejected`: the patient countered or rejected the offer;
@@ -13,10 +13,12 @@ signal at the round where a stop rule ended the loop (four rounds, or the same v
 twice) went unanswered, which is all P - feedback can do with one. A round the graph started
 with no signal before it, by planning twice or planning after an acceptance, is unprompted.
 
-This equals the dispatcher's own revision log (`memory.revisions`) with two kinds of entry left
-out, since neither starts or ends a Planner round:
-- an entry at round 0, logged when a graph runs comply before any plan step has planned;
-- a second entry for a round, logged when a graph runs comply again on a round already ended.
+The dispatcher keeps its own revision log (`memory.revisions`), written by its comply step. The
+reading equals that log except on graphs that repeat, skip or reorder steps:
+- the log's entries at round 0 (comply before any plan) and its second entries for a round
+  (comply run again) are left out, since neither starts or ends a Planner round;
+- a no-plan report is its round's signal even where no comply step runs to log it: a second
+  plan step comes first, or comply is skipped.
 
 The graph is the one the Orchestrator emitted, as step types and edges: step IDs are the model's
 own names, so two graphs with the same steps under other names are the same graph.
@@ -101,14 +103,14 @@ def task_loop(events: list[Event]) -> TaskLoop:
             continue
         if turn.tool in PLAN_TOOLS and "plan_id" in turn.result:
             made.add(str(turn.result["plan_id"]))
-        # Only the dispatcher checks a plan and offers one, always the round's plan once the
-        # Planner has reported it: the Planner's own offers are refused before the toolbox, and
-        # its questions name no plan. The first signal ends the round.
-        if not rounds or rounds[-1].signal is not None:
+        # The loop's check and offer are the dispatcher's, made by code on the round's plan once
+        # the Planner has reported it; an agent's offer is not part of the loop. The first
+        # signal ends the round.
+        if not rounds or rounds[-1].signal is not None or not turn.by_code:
             continue
         if turn.tool == "rules_check" and turn.result.get("violations"):
             end("violations")
-        elif turn.tool == "patient_ask" and turn.arguments.get("offer_plan_id") is not None:
+        elif turn.tool == "patient_ask" and "offer_plan_id" in turn.arguments:
             end("accepted" if turn.result.get("decision") == "accept" else "rejected")
     judge()
     graph = _shape(found.graph) if found.graph_source == "orchestrator" and found.graph else None

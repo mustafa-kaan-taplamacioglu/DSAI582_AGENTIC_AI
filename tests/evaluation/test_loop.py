@@ -1,6 +1,7 @@
 """The loop statistics of plan/paper-results.md: on each scripted path of P's feedback loop
-(AS-4), the rounds and signals read from the trace equal P's own revision log, less the entries
-that start or end no Planner round (round 0, and a second entry for a round)."""
+(AS-4), the rounds and signals read from the trace are the expected ones, and they equal P's
+own revision log less the entries that start or end no Planner round (round 0, and a second
+entry for a round), except where a no-plan report has no comply step to log it."""
 
 from typing import NamedTuple
 
@@ -25,6 +26,7 @@ from medivade.agents.graph import FIXED, Condition, Step, StepType, TaskGraph
 from medivade.agents.memory import Revision
 from medivade.agents.orchestrator import ORCHESTRATOR
 from medivade.agents.system import (
+    ASK,
     CLINICAL,
     EXPLAINER,
     INTAKE,
@@ -54,6 +56,10 @@ class LoopPath(NamedTuple):
     bad: frozenset[str] = frozenset()
     """The plans rules_check finds violations on."""
     graph: TaskGraph = FIXED
+    logged: bool = True
+    """False where a no-plan report has no comply step after it to log it."""
+    ask: list[Turn] | None = None
+    """Intake's ask agent, when the graph runs it after a plan."""
 
 
 def _chain(*steps: ChainStep) -> TaskGraph:
@@ -103,6 +109,14 @@ def _paths() -> list[LoopPath]:
     third = _solve(plain, "plan-5", quote=False)
     solved = _solve(plain, "plan-3")
     one_reply: list[Turn] = [solved[0][:1], [solved[0][1], *solved[1]]]
+    relaxed = _solve(conflict, "plan-3", relaxed=list(conflict.expected.relaxed))
+    breaking = _solve(conflict, "plan-4", quote=False, down_budget_tl=None)
+    intake_offer_planner: list[Turn] = [
+        relaxed[0],
+        breaking[0],
+        [("report_plan", {"plan_id": "plan-4"})],
+        [("report_plan", {"plan_id": "plan-3"})],
+    ]
     counters_then_settled = _counters(conflict, 4) + _solve(
         conflict, "plan-7", quote=False, relaxed=list(conflict.expected.relaxed)
     )
@@ -197,6 +211,41 @@ def _paths() -> list[LoopPath]:
             graph=_chain(plan, comply, ("plan", "rejected", None), comply),
         ),
         LoopPath("one reply makes and reports the plan", plain, {PLANNER: one_reply}, ["accepted"]),
+        LoopPath(
+            "a no-plan round, then a second plan step",
+            plain,
+            {PLANNER: nothing + solved},
+            ["infeasible", "accepted"],
+            graph=_chain(plan, plan, comply),
+            logged=False,
+        ),
+        LoopPath(
+            "a no-plan round whose comply step is skipped",
+            plain,
+            {PLANNER: nothing},
+            ["infeasible"],
+            graph=_chain(plan, ("comply", None, "infeasible")),
+            logged=False,
+        ),
+        LoopPath(
+            "two no-plan rounds, then comply",
+            plain,
+            {PLANNER: nothing + nothing + solved},
+            ["infeasible", "infeasible", "accepted"],
+            graph=_chain(plan, plan, comply),
+            logged=False,
+        ),
+        LoopPath(
+            "Intake offers a plan between plan and comply",
+            conflict,
+            {PLANNER: intake_offer_planner},
+            ["rejected", "accepted"],
+            graph=_chain(plan, ("ask", None, None), comply),
+            ask=[
+                [("patient_ask", {"question_tr": "Uygun mu?", "offer_plan_id": "plan-3"})],
+                _intake(conflict)[1],
+            ],
+        ),
     ]
 
 
@@ -215,6 +264,7 @@ def test_each_path_of_the_loop_reads_as_the_revision_log(path: LoopPath) -> None
             CLINICAL: _clinical(path.task),
             **path.planner,
             EXPLAINER: _explain("Planınız hazırdır.", "Planınız hazırdır."),
+            **({ASK: path.ask} if path.ask is not None else {}),
         }
     )
     toolbox = (
@@ -238,9 +288,10 @@ def test_each_path_of_the_loop_reads_as_the_revision_log(path: LoopPath) -> None
     assert [r.signal for r in found.rounds] == path.signals
     assert [r.number for r in found.rounds] == list(range(1, len(path.signals) + 1))
     assert len(found.rounds) == state.rounds
-    assert [(r.number, r.signal) for r in found.rounds if r.signal in TRIGGERS] == _answered(
-        state.memory.revisions
-    )
+    if path.logged:
+        assert [(r.number, r.signal) for r in found.rounds if r.signal in TRIGGERS] == _answered(
+            state.memory.revisions
+        )
 
 
 def _answered(log: list[Revision]) -> list[tuple[int, str]]:

@@ -84,22 +84,33 @@ _Where this project stands. CLAUDE.md holds how it works._
   - a look at the replay viewer (`uv run medivade app`): the look is his to judge;
 
 ## Next (W7)
-- [ ] **Paper §III–V** (`plan/paper-methods.md`, approved 2026-10-19). Done so far:
-  - drafts of all three sections in `$CLAUDE_JOB_DIR/tmp/draft/` (`problem.tex`,
-    `method.tex`, `setup.tex`), which a new session will not have;
-  - the claims list (34 claims, each with a file and line);
-  - the references, each checked at its source.
-
-  Next: Fig. 1 (the architecture, in TikZ), `refs.bib`, then the files into `paper/sections/`.
-- [ ] **Discussion:**
-  - error stages;
-  - P's action label is set by code (`system.py:569-574`), S's by the model, which fits S's 10
-    action-label failures;
-  - a translated case-study trace;
-  - threats to validity: `catalog_search` and unseen phrasings; tuning on the pilot; the
-    amended pilot rule; the descriptive loop statistics.
+- **Stopped at (2026-10-19, Kaan paused):**
+  - §III–V and Fig. 1 are in the working tree, not committed:
+    - `paper/sections/problem.tex`, `method.tex`, `setup.tex`;
+    - `paper/figures/architecture.tex`, `paper/refs.bib`, the `paper/main.tex` edits.
+  - They compile with BibTeX, and `test_latex.py` passes.
+  - Two fresh verifiers were running, so their reports may be lost with the session:
+    1. on `44e042d..431062a`;
+    2. on §III–V, against the claims list (`$CLAUDE_JOB_DIR/tmp/claims.md`).
+  - If they are lost, re-run the §III–V check, then commit.
+- [ ] **The paper's remaining sections:**
+  - abstract, introduction;
+  - related work (re-open each citation in `paper/litsearch.md`);
+  - discussion:
+    - error stages;
+    - P's action label is set by code (`system.py:569-574`), S's by the model, which fits S's
+      10 action-label failures;
+    - a translated case-study trace;
+    - threats to validity;
+    - ethics;
+  - reproducibility, conclusion;
+  - the PA-1 checklist script.
 - [ ] **AS-7, second half:** live mode and the human review queue.
-- [ ] **`docs/rubric.md`** (PA-3).
+- [ ] **For Kaan to decide:** whether to build graph re-planning by the Orchestrator after
+  feedback. Plan v2 lists it; it is not built, and the paper says so.
+- [ ] **W9–W10:** rehearse 3 live cases; a final fresh verifier against plan v2 and
+  `docs/rubric.md`.
+- [x] `docs/rubric.md` (PA-3), `28c017b`.
 
 ## Open questions
 - **For the instructor (Kaan asks):** the demo date; the IEEE page limit; is a self-built

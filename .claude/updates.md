@@ -32,7 +32,13 @@ _Where this project stands. CLAUDE.md holds how it works._
 - **Live budget:** $2 (`budget.live.toml`); about $0.02 spent.
 
 ## Next
-- [ ] **Kaan:** a demo rehearsal following the README, in a browser.
+- [ ] **Stopped at (compaction, 2026-10-19):** a fresh verifier on the final app
+  (`plan/app-final.md`, commits `8fd7658`, `2d57f6a`) was still running. If its report was lost,
+  run it again: read and run only, no paid calls, and no port 8501 or 8599. Then fix what it
+  finds.
+- [ ] **Kaan:** a demo rehearsal following the README, in a browser. He has step-by-step
+  instructions. He should report back any text lost while typing in the patient form, and any
+  look he dislikes.
 - [ ] **Kaan:** the clinical and Turkish wording review (`data/catalog/*.toml`,
   `data/tasks/phrases.toml`).
 - [ ] **Kaan:** `/security-review` on `8e827fc` and `fcd33f2`.
@@ -73,6 +79,31 @@ _Where this project stands. CLAUDE.md holds how it works._
 ---
 
 ## Log
+
+### 2026-10-19 — The final app, the backup, the finished paper
+**Did**
+- **The app:** six pages (`plan/app-final.md`). New case runs a written case through
+  `run_case`, with a person as the patient.
+- **Paper and docs:** a worktree fork fixed the final verifier's findings, merged in `72f092e`.
+- **The backup:** a private GitHub repo, with the traces as a release asset.
+- **`.claude/launch.json`:** for the Desktop app's preview.
+
+**Why** Kaan found the app thin ("app şeklinde değil") and asked for the final state.
+
+**Didn't work**
+- **The Claude in Chrome extension:** not connected, since it is signed in to another
+  account.
+- **Plain headless Chrome `--screenshot`:** captures Streamlit's loading skeleton.
+
+What works: Chrome with `--remote-debugging-port`, driven over the DevTools protocol with
+`websockets` (already installed), waiting in real time. The scripts are in
+`$CLAUDE_JOB_DIR/tmp/cdp.py` and `cdp_chat.py`, which are not kept.
+
+**Lessons**
+- Streamlit draws bare string literals in page scripts, a docstring included.
+- `$…$` in markdown renders as LaTeX.
+- A fresh verifier killed a server it had not started, which was Kaan's. Tell verifiers which
+  ports and PIDs to leave alone.
 
 ### 2026-10-19 — The paper's Results section
 **Did**

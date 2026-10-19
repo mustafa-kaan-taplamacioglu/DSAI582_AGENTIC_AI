@@ -24,8 +24,8 @@ appear in test only. The kind of a task follows its difficulty:
   the budget otherwise.
 
 No request states the patient's priorities: a conflict is resolved well only by asking
-(`priority`) or by luck. Amounts take varied Turkish forms ("3 bin 750 TL", "üç bin yedi yüz
-elli lira"), and some requests carry a sentence with numbers that are not preferences (harder
+(`priority`) or by luck. Amounts take varied forms ("3.75k TL", "three thousand seven hundred
+fifty lira"), and some requests carry a sentence with numbers that are not preferences (harder
 tasks, Kaan 2026-10-18).
 
 The pilot split (plan/difficulty-pilot.md, Kaan 2026-10-19) holds 20 hard tasks in seen
@@ -57,7 +57,7 @@ from medivade.credit import assess
 from medivade.domain import CarePathway, FinancingOption, Pathway, ProductType
 from medivade.domain.base import Frozen
 from medivade.domain.credit import CreditEnvelope, FinancialProfile
-from medivade.groundtruth.amounts import amount_tr
+from medivade.groundtruth.amounts import amount_text, months, ordinal
 from medivade.groundtruth.oracle import SETTINGS, oracle
 from medivade.groundtruth.task import (
     PREFERENCE_NAMES,
@@ -437,7 +437,7 @@ def _sentence(
         return (
             phrases.slots[slot]
             .pick(rng, phrasing)
-            .format(amount=amount_tr(p.monthly_budget_kurus, rng))
+            .format(amount=amount_text(p.monthly_budget_kurus, rng))
         )
     if slot == "down_budget_kurus" and p.down_budget_kurus is not None:
         if p.down_budget_kurus == 0:
@@ -445,14 +445,14 @@ def _sentence(
         return (
             phrases.slots[slot]
             .pick(rng, phrasing)
-            .format(amount=amount_tr(p.down_budget_kurus, rng))
+            .format(amount=amount_text(p.down_budget_kurus, rng))
         )
     if slot == "avoid_product" and p.avoid_product is not None:
         return phrases.avoid[p.avoid_product].pick(rng, phrasing)
     if slot == "finish_by_day" and p.finish_by_day is not None:
-        return phrases.slots[slot].pick(rng, phrasing).format(span=f"{p.finish_by_day // 30} ay")
+        return phrases.slots[slot].pick(rng, phrasing).format(span=months(p.finish_by_day // 30))
     if slot == "due_day_of_month":
-        return phrases.slots[slot].pick(rng, phrasing).format(day=truth.due_day_of_month)
+        return phrases.slots[slot].pick(rng, phrasing).format(day=ordinal(truth.due_day_of_month))
     if slot == "choice":
         return " ".join(phrases.options[o].pick(rng, phrasing) for o in truth.choices.values())
     raise ValueError(f"{slot} is stated but not set")
@@ -482,7 +482,7 @@ def make_task(
             )
         treatments = [phrases.treatments[t.id].pick(rng, phrasing) for t in templates]
         request = " ".join(
-            [phrases.openers.pick(rng, phrasing), " Ayrıca ".join(treatments), *sentences]
+            [phrases.openers.pick(rng, phrasing), " Also, ".join(treatments), *sentences]
         )
         note = " ".join(phrases.health[f].pick(rng, phrasing) for f in truth.health_flags)
         case = CaseInput(

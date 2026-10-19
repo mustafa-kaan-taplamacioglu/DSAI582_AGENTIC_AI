@@ -1,7 +1,8 @@
-# Price list for the treatment catalog (spec v2 §2.6). Money is kuruş; 100 kuruş = 1 TL.
+# Price list for the treatment catalog (spec v2 §2.6). Money is kurus; 100 kurus = 1 TL.
 #
-# Dental items come from the TDB 2026 tariff, KDV-inclusive column (KDV %10). The PDF calls
-# itself a "rehber tarife"; whether it is a binding minimum is unverified (FACTCHECK.md).
+# Dental items come from the TDB 2026 tariff, VAT-inclusive column (VAT 10%). The PDF calls
+# itself a guide tariff; whether it is a binding minimum is unverified (FACTCHECK.md). The
+# names of TDB items are English renderings of the tariff's own names.
 # Every other item is synthetic: a round figure chosen to look plausible for a private clinic
 # in Turkey in 2026, not a market survey. Kaan judges plausibility at the end of W2.
 # An item ID starts with "tdb-" exactly when its source is the TDB tariff.
@@ -13,80 +14,80 @@ tdb_column = "KDV Dahil %10"
 
 [[items]]
 id = "tdb-1-1"
-name = "Dişhekimi Muayenesi"
+name = "Dentist examination"
 price_kurus = 165_000
 source = "tdb_2026"
 
 [[items]]
 id = "tdb-1-2"
-name = "Uzman Dişhekimi Muayenesi"
+name = "Specialist dentist examination"
 price_kurus = 203_500
 source = "tdb_2026"
 
 [[items]]
 id = "tdb-1-14"
-name = "Diş Röntgen Filmi (Periapikal)"
+name = "Dental X-ray film (periapical)"
 price_kurus = 83_000
 source = "tdb_2026"
 
 [[items]]
 id = "tdb-1-24"
-name = "Tomografi (Bölgesel)"
+name = "CT scan (regional)"
 price_kurus = 275_000
 source = "tdb_2026"
 
 [[items]]
 id = "tdb-2-6"
-name = "Kompozit Dolgu (Üç Yüzlü)"
+name = "Composite filling (three surfaces)"
 price_kurus = 530_000
 source = "tdb_2026"
 
 [[items]]
 id = "tdb-2-29"
-name = "Kanal Tedavisi - Üç Kanal (Dolgu Hariç)"
+name = "Root canal treatment, three canals (filling excluded)"
 price_kurus = 1_035_000
 source = "tdb_2026"
 
 [[items]]
 id = "tdb-2-36"
-name = "Kanal Pansumanı (Seans Başı)"
+name = "Root canal dressing (per session)"
 price_kurus = 120_500
 source = "tdb_2026"
 
 [[items]]
 id = "tdb-4-22"
-name = "Veneer Kuron (Seramik)"
+name = "Veneer crown (ceramic)"
 price_kurus = 1_210_000
 source = "tdb_2026"
 note = "Metal-ceramic crown; the tariff excludes precious metal and zirconia (**)."
 
 [[items]]
 id = "tdb-4-23"
-name = "İmplant Üstü Veneer Kuron (Seramik) (Abutment Ücreti Hariç)"
+name = "Veneer crown on an implant (ceramic; abutment excluded)"
 price_kurus = 1_368_000
 source = "tdb_2026"
 
 [[items]]
 id = "tdb-4-34"
-name = "Geçici Kuron (Tek Diş İçin)"
+name = "Temporary crown (single tooth)"
 price_kurus = 224_500
 source = "tdb_2026"
 
 [[items]]
 id = "tdb-4-51"
-name = "Zirkonyum Kron"
+name = "Zirconia crown"
 price_kurus = 1_375_000
 source = "tdb_2026"
 
 [[items]]
 id = "tdb-5-20"
-name = "Sert Doku Greftleme (Greft Ücreti Hariç)"
+name = "Hard tissue grafting (graft material excluded)"
 price_kurus = 1_595_000
 source = "tdb_2026"
 
 [[items]]
 id = "tdb-5-34"
-name = "Kemik İçi İmplant (Tek Silindirik İmplant Ücreti Hariç)"
+name = "Endosseous implant placement (the single cylindrical implant excluded)"
 price_kurus = 2_244_000
 source = "tdb_2026"
 
@@ -94,7 +95,7 @@ source = "tdb_2026"
 
 [[items]]
 id = "syn-implant-fixture"
-name = "İmplant malzemesi (tek silindirik)"
+name = "Implant fixture (single cylindrical)"
 price_kurus = 1_500_000
 source = "synthetic"
 note = "TDB 5-34 excludes the implant itself."
@@ -108,109 +109,109 @@ note = "TDB 4-23 excludes the abutment."
 
 [[items]]
 id = "syn-bone-graft-material"
-name = "Greft materyali"
+name = "Graft material"
 price_kurus = 800_000
 source = "synthetic"
 note = "TDB 5-20 excludes the graft material."
 
 [[items]]
 id = "syn-ftr-exam"
-name = "Fiziksel tıp ve rehabilitasyon uzmanı muayenesi"
+name = "Physical medicine and rehabilitation specialist examination"
 price_kurus = 300_000
 source = "synthetic"
 
 [[items]]
 id = "syn-physio-session"
-name = "Fizyoterapi seansı"
+name = "Physiotherapy session"
 price_kurus = 200_000
 source = "synthetic"
 
 [[items]]
 id = "syn-functional-test"
-name = "Fonksiyonel test (spora dönüş değerlendirmesi)"
+name = "Functional test (return-to-sport assessment)"
 price_kurus = 350_000
 source = "synthetic"
 
 [[items]]
 id = "syn-psych-intake"
-name = "Psikolojik değerlendirme görüşmesi"
+name = "Psychological assessment interview"
 price_kurus = 350_000
 source = "synthetic"
 
 [[items]]
 id = "syn-therapy-session"
-name = "Bireysel terapi seansı (bilişsel davranışçı terapi)"
+name = "Individual therapy session (cognitive behavioural therapy)"
 price_kurus = 300_000
 source = "synthetic"
 
 [[items]]
 id = "syn-psychiatry-exam"
-name = "Psikiyatri muayenesi"
+name = "Psychiatric examination"
 price_kurus = 450_000
 source = "synthetic"
 
 [[items]]
 id = "syn-psychiatry-control"
-name = "Psikiyatri kontrol muayenesi"
+name = "Psychiatric follow-up examination"
 price_kurus = 300_000
 source = "synthetic"
 
 [[items]]
 id = "syn-aesthetic-consult"
-name = "Estetik cerrahi muayenesi"
+name = "Aesthetic surgery examination"
 price_kurus = 250_000
 source = "synthetic"
 
 [[items]]
 id = "syn-preop-tests"
-name = "Ameliyat öncesi tetkikler"
+name = "Pre-operative tests"
 price_kurus = 400_000
 source = "synthetic"
 
 [[items]]
 id = "syn-rhinoplasty"
-name = "Rinoplasti (ameliyat, hastane ve anestezi dahil)"
+name = "Rhinoplasty (operation, hospital and anaesthesia included)"
 price_kurus = 18_000_000
 source = "synthetic"
 
 [[items]]
 id = "syn-postop-control"
-name = "Ameliyat sonrası kontrol"
+name = "Post-operative check-up"
 price_kurus = 150_000
 source = "synthetic"
 
 [[items]]
 id = "syn-hematology-consult"
-name = "Hematoloji konsültasyonu"
+name = "Haematology consultation"
 price_kurus = 300_000
 source = "synthetic"
 
 [[items]]
 id = "syn-hair-consult"
-name = "Saç ekimi ön görüşmesi ve saç analizi"
+name = "Hair transplant consultation and hair analysis"
 price_kurus = 150_000
 source = "synthetic"
 
 [[items]]
 id = "syn-hair-fue"
-name = "Saç ekimi (FUE)"
+name = "Hair transplant (FUE)"
 price_kurus = 7_500_000
 source = "synthetic"
 
 [[items]]
 id = "syn-hair-dhi-difference"
-name = "DHI tekniği farkı"
+name = "DHI technique surcharge"
 price_kurus = 2_000_000
 source = "synthetic"
 
 [[items]]
 id = "syn-glp1-month"
-name = "GLP-1 analoğu, bir aylık kalem"
+name = "GLP-1 analogue, one month's pen"
 price_kurus = 750_000
 source = "synthetic"
 
 [[items]]
 id = "syn-cgrp-month"
-name = "CGRP antikoru, bir aylık enjeksiyon"
+name = "CGRP antibody, one month's injection"
 price_kurus = 900_000
 source = "synthetic"

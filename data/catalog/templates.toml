@@ -14,20 +14,20 @@
 [[templates]]
 id = "dental.implant_single"
 vertical = "dental"
-name = "Tek diş implant tedavisi"
-keywords = ["implant", "eksik diş", "diş kaybı", "vida diş", "implant diş"]
+name = "Single tooth implant treatment"
+keywords = ["implant", "missing tooth", "tooth loss", "screw-in tooth", "dental implant"]
 red_flags = ["bisphosphonate_iv", "diabetes_uncontrolled"]
 
 [[templates.phases]]
 id = "consult"
-name = "Uzman muayenesi ve bölgesel tomografi"
+name = "Specialist examination and regional CT scan"
 duration_days = 1
 service_class = "health_service"
 items = { "tdb-1-2" = 1, "tdb-1-24" = 1 }
 
 [[templates.phases]]
 id = "surgery"
-name = "İmplant yerleştirme"
+name = "Implant placement"
 depends_on = ["consult"]
 min_gap_days = 7
 max_gap_days = 60
@@ -37,7 +37,7 @@ items = { "tdb-5-34" = 1, "syn-implant-fixture" = 1 }
 
 [[templates.phases]]
 id = "prosthetic"
-name = "Abutment ve kron"
+name = "Abutment and crown"
 depends_on = ["surgery"]
 min_gap_days = 90
 max_gap_days = 180
@@ -64,7 +64,7 @@ max_gap_after = 240
 
 [templates.modifiers.low_bone_volume.phase]
 id = "graft"
-name = "Kemik grefti"
+name = "Bone graft"
 depends_on = ["consult"]
 min_gap_days = 7
 max_gap_days = 60
@@ -75,20 +75,20 @@ items = { "tdb-5-20" = 1, "syn-bone-graft-material" = 1 }
 [[templates]]
 id = "dental.root_canal_crown"
 vertical = "dental"
-name = "Kanal tedavisi ve kron (azı dişi)"
-keywords = ["kanal tedavisi", "kanal", "kron", "kaplama", "diş ağrısı", "çürük diş"]
+name = "Root canal treatment and crown (molar)"
+keywords = ["root canal", "canal", "crown", "cap", "toothache", "decayed tooth"]
 red_flags = ["facial_swelling_fever"]
 
 [[templates.phases]]
 id = "consult"
-name = "Muayene ve periapikal röntgen"
+name = "Examination and periapical X-ray"
 duration_days = 1
 service_class = "health_service"
 items = { "tdb-1-1" = 1, "tdb-1-14" = 1 }
 
 [[templates.phases]]
 id = "root_canal"
-name = "Kanal tedavisi (üç kanal) ve kompozit dolgu"
+name = "Root canal treatment (three canals) and composite filling"
 depends_on = ["consult"]
 max_gap_days = 30
 duration_days = 7
@@ -97,7 +97,7 @@ items = { "tdb-2-29" = 1, "tdb-2-6" = 1 }
 
 [[templates.phases]]
 id = "crown"
-name = "Geçici kron ve kalıcı kron"
+name = "Temporary crown and permanent crown"
 depends_on = ["root_canal"]
 min_gap_days = 7
 max_gap_days = 60
@@ -123,20 +123,20 @@ periapical_lesion = [
 [[templates]]
 id = "physiotherapy.acl_rehab"
 vertical = "physiotherapy"
-name = "Ön çapraz bağ ameliyatı sonrası rehabilitasyon"
-keywords = ["ön çapraz bağ", "çapraz bağ", "diz ameliyatı sonrası", "diz rehabilitasyonu"]
+name = "Rehabilitation after anterior cruciate ligament surgery"
+keywords = ["anterior cruciate ligament", "cruciate ligament", "after knee surgery", "knee rehabilitation"]
 red_flags = ["dvt_signs"]
 
 [[templates.phases]]
 id = "assessment"
-name = "Fiziksel tıp ve rehabilitasyon muayenesi"
+name = "Physical medicine and rehabilitation examination"
 duration_days = 1
 service_class = "health_service"
 items = { "syn-ftr-exam" = 1 }
 
 [[templates.phases]]
 id = "early"
-name = "Erken dönem fizyoterapi (12 seans)"
+name = "Early-phase physiotherapy (12 sessions)"
 depends_on = ["assessment"]
 max_gap_days = 14
 duration_days = 28
@@ -145,7 +145,7 @@ items = { "syn-physio-session" = 12 }
 
 [[templates.phases]]
 id = "strength"
-name = "Kuvvetlendirme dönemi (12 seans)"
+name = "Strengthening phase (12 sessions)"
 depends_on = ["early"]
 max_gap_days = 7
 duration_days = 28
@@ -154,7 +154,7 @@ items = { "syn-physio-session" = 12 }
 
 [[templates.phases]]
 id = "return_to_sport"
-name = "Spora dönüş dönemi (8 seans) ve fonksiyonel test"
+name = "Return-to-sport phase (8 sessions) and functional test"
 depends_on = ["strength"]
 max_gap_days = 14
 duration_days = 21
@@ -181,20 +181,20 @@ meniscus_repair = [
 [[templates]]
 id = "physiotherapy.low_back_pain"
 vertical = "physiotherapy"
-name = "Bel ağrısı (bel fıtığı) fizik tedavi programı"
-keywords = ["bel ağrısı", "bel fıtığı", "siyatik", "fizik tedavi", "belim ağrıyor"]
+name = "Physical therapy programme for low back pain (herniated disc)"
+keywords = ["low back pain", "herniated disc", "sciatica", "physical therapy", "my back hurts"]
 red_flags = ["cauda_equina_signs"]
 
 [[templates.phases]]
 id = "assessment"
-name = "Fiziksel tıp ve rehabilitasyon muayenesi"
+name = "Physical medicine and rehabilitation examination"
 duration_days = 1
 service_class = "health_service"
 items = { "syn-ftr-exam" = 1 }
 
 [[templates.phases]]
 id = "therapy"
-name = "Fizik tedavi ve egzersiz (15 seans)"
+name = "Physical therapy and exercise (15 sessions)"
 depends_on = ["assessment"]
 max_gap_days = 14
 duration_days = 35
@@ -203,7 +203,7 @@ items = { "syn-physio-session" = 15 }
 
 [[templates.phases]]
 id = "maintenance"
-name = "Egzersiz takibi (4 seans)"
+name = "Exercise follow-up (4 sessions)"
 depends_on = ["therapy"]
 min_gap_days = 14
 max_gap_days = 30
@@ -229,20 +229,20 @@ radiculopathy = [
 [[templates]]
 id = "psychology.cbt_course"
 vertical = "psychology"
-name = "Bilişsel davranışçı terapi (12 seans)"
-keywords = ["terapi", "psikolog", "kaygı", "anksiyete", "panik atak", "bilişsel davranışçı"]
+name = "Cognitive behavioural therapy (12 sessions)"
+keywords = ["therapy", "psychologist", "worry", "anxiety", "panic attack", "cognitive behavioural"]
 red_flags = ["suicidal_ideation"]
 
 [[templates.phases]]
 id = "intake"
-name = "Psikolojik değerlendirme görüşmesi"
+name = "Psychological assessment interview"
 duration_days = 1
 service_class = "health_service"
 items = { "syn-psych-intake" = 1 }
 
 [[templates.phases]]
 id = "therapy"
-name = "Bireysel terapi seansları (12 seans)"
+name = "Individual therapy sessions (12 sessions)"
 depends_on = ["intake"]
 max_gap_days = 14
 duration_days = 84
@@ -251,7 +251,7 @@ items = { "syn-therapy-session" = 12 }
 
 [[templates.phases]]
 id = "booster"
-name = "Pekiştirme seansları (2 seans)"
+name = "Booster sessions (2 sessions)"
 depends_on = ["therapy"]
 min_gap_days = 21
 max_gap_days = 45
@@ -273,7 +273,7 @@ max_gap_after = 14
 
 [templates.modifiers.severe_depression.phase]
 id = "psychiatry_consult"
-name = "Psikiyatri değerlendirmesi"
+name = "Psychiatric assessment"
 depends_on = ["intake"]
 max_gap_days = 14
 duration_days = 1
@@ -283,20 +283,20 @@ items = { "syn-psychiatry-exam" = 1 }
 [[templates]]
 id = "psychology.psychiatry_followup"
 vertical = "psychology"
-name = "Psikiyatri değerlendirmesi ve ilaç takibi (3 ay)"
-keywords = ["psikiyatri", "psikiyatrist", "ilaç takibi", "depresyon", "uyku sorunu"]
+name = "Psychiatric assessment and medication follow-up (3 months)"
+keywords = ["psychiatry", "psychiatrist", "medication follow-up", "depression", "sleep problem"]
 red_flags = ["suicidal_ideation"]
 
 [[templates.phases]]
 id = "first_visit"
-name = "Psikiyatri muayenesi"
+name = "Psychiatric examination"
 duration_days = 1
 service_class = "health_service"
 items = { "syn-psychiatry-exam" = 1 }
 
 [[templates.phases]]
 id = "follow_ups"
-name = "Kontrol muayeneleri (3 kontrol)"
+name = "Follow-up examinations (3 visits)"
 depends_on = ["first_visit"]
 min_gap_days = 14
 max_gap_days = 35
@@ -315,20 +315,20 @@ substance_use = [
 [[templates]]
 id = "aesthetic.rhinoplasty"
 vertical = "aesthetic"
-name = "Burun estetiği (rinoplasti)"
-keywords = ["burun estetiği", "rinoplasti", "burun ameliyatı", "kemerli burun"]
+name = "Nose job (rhinoplasty)"
+keywords = ["nose job", "rhinoplasty", "nose surgery", "bump on my nose"]
 red_flags = ["pregnant"]
 
 [[templates.phases]]
 id = "consult"
-name = "Estetik cerrahi muayenesi"
+name = "Aesthetic surgery examination"
 duration_days = 1
 service_class = "health_service"
 items = { "syn-aesthetic-consult" = 1 }
 
 [[templates.phases]]
 id = "pre_op"
-name = "Ameliyat öncesi tetkikler"
+name = "Pre-operative tests"
 depends_on = ["consult"]
 max_gap_days = 30
 duration_days = 1
@@ -337,7 +337,7 @@ items = { "syn-preop-tests" = 1 }
 
 [[templates.phases]]
 id = "surgery"
-name = "Rinoplasti ameliyatı"
+name = "Rhinoplasty operation"
 depends_on = ["pre_op"]
 min_gap_days = 1
 max_gap_days = 14
@@ -347,7 +347,7 @@ items = { "syn-rhinoplasty" = 1 }
 
 [[templates.phases]]
 id = "controls"
-name = "Kontroller (atel alımı, 1. ay, 3. ay)"
+name = "Check-ups (splint removal, month 1, month 3)"
 depends_on = ["surgery"]
 min_gap_days = 6
 max_gap_days = 8
@@ -366,7 +366,7 @@ max_gap_after = 14
 
 [templates.modifiers.anticoagulant.phase]
 id = "hematology"
-name = "Hematoloji konsültasyonu"
+name = "Haematology consultation"
 depends_on = ["pre_op"]
 max_gap_days = 7
 duration_days = 1
@@ -376,20 +376,20 @@ items = { "syn-hematology-consult" = 1 }
 [[templates]]
 id = "aesthetic.hair_transplant"
 vertical = "aesthetic"
-name = "Saç ekimi"
-keywords = ["saç ekimi", "saç dökülmesi", "fue", "dhi", "kellik"]
+name = "Hair transplant"
+keywords = ["hair transplant", "hair loss", "fue", "dhi", "baldness"]
 red_flags = ["diabetes_uncontrolled"]
 
 [[templates.phases]]
 id = "consult"
-name = "Ön görüşme ve saç analizi"
+name = "Initial consultation and hair analysis"
 duration_days = 1
 service_class = "health_service"
 items = { "syn-hair-consult" = 1 }
 
 [[templates.phases]]
 id = "pre_op"
-name = "Kan tahlilleri"
+name = "Blood tests"
 depends_on = ["consult"]
 max_gap_days = 30
 duration_days = 1
@@ -398,7 +398,7 @@ items = { "syn-preop-tests" = 1 }
 
 [[templates.phases]]
 id = "procedure"
-name = "Saç ekimi operasyonu"
+name = "Hair transplant operation"
 depends_on = ["pre_op"]
 min_gap_days = 1
 max_gap_days = 14
@@ -408,7 +408,7 @@ items = { "syn-hair-fue" = 1 }
 
 [[templates.phases]]
 id = "controls"
-name = "Kontroller (ilk yıkama, 1. ay, 6. ay)"
+name = "Check-ups (first wash, month 1, month 6)"
 depends_on = ["procedure"]
 min_gap_days = 1
 max_gap_days = 3
@@ -434,7 +434,7 @@ max_gap_after = 14
 
 [templates.modifiers.anticoagulant.phase]
 id = "hematology"
-name = "Hematoloji konsültasyonu"
+name = "Haematology consultation"
 depends_on = ["pre_op"]
 max_gap_days = 7
 duration_days = 1
@@ -446,20 +446,20 @@ items = { "syn-hematology-consult" = 1 }
 [[templates]]
 id = "medicines.glp1_weight"
 vertical = "medicines"
-name = "Kilo yönetimi için GLP-1 ilacı (6 ay)"
-keywords = ["zayıflama iğnesi", "kilo verme iğnesi", "glp-1", "semaglutid", "kilo ilacı"]
+name = "GLP-1 medicine for weight management (6 months)"
+keywords = ["weight-loss injection", "weight loss injection", "glp-1", "semaglutide", "weight medicine"]
 red_flags = ["pregnant", "thyroid_c_cell_history"]
 
 [[templates.phases]]
 id = "month_1"
-name = "1. ayın ilacı"
+name = "Medicine for month 1"
 duration_days = 28
 service_class = "medicine"
 items = { "syn-glp1-month" = 1 }
 
 [[templates.phases]]
 id = "month_2"
-name = "2. ayın ilacı"
+name = "Medicine for month 2"
 depends_on = ["month_1"]
 max_gap_days = 7
 duration_days = 28
@@ -468,7 +468,7 @@ items = { "syn-glp1-month" = 1 }
 
 [[templates.phases]]
 id = "month_3"
-name = "3. ayın ilacı"
+name = "Medicine for month 3"
 depends_on = ["month_2"]
 max_gap_days = 7
 duration_days = 28
@@ -477,7 +477,7 @@ items = { "syn-glp1-month" = 1 }
 
 [[templates.phases]]
 id = "month_4"
-name = "4. ayın ilacı"
+name = "Medicine for month 4"
 depends_on = ["month_3"]
 max_gap_days = 7
 duration_days = 28
@@ -486,7 +486,7 @@ items = { "syn-glp1-month" = 1 }
 
 [[templates.phases]]
 id = "month_5"
-name = "5. ayın ilacı"
+name = "Medicine for month 5"
 depends_on = ["month_4"]
 max_gap_days = 7
 duration_days = 28
@@ -495,7 +495,7 @@ items = { "syn-glp1-month" = 1 }
 
 [[templates.phases]]
 id = "month_6"
-name = "6. ayın ilacı"
+name = "Medicine for month 6"
 depends_on = ["month_5"]
 max_gap_days = 7
 duration_days = 28
@@ -505,20 +505,20 @@ items = { "syn-glp1-month" = 1 }
 [[templates]]
 id = "medicines.cgrp_migraine"
 vertical = "medicines"
-name = "Migren önleyici CGRP antikoru (3 ay)"
-keywords = ["migren iğnesi", "migren", "cgrp", "migren ilacı", "baş ağrısı iğnesi"]
+name = "Preventive CGRP antibody for migraine (3 months)"
+keywords = ["migraine injection", "migraine", "cgrp", "migraine medicine", "headache injection"]
 red_flags = ["pregnant"]
 
 [[templates.phases]]
 id = "month_1"
-name = "1. ayın enjeksiyonu"
+name = "Injection for month 1"
 duration_days = 28
 service_class = "medicine"
 items = { "syn-cgrp-month" = 1 }
 
 [[templates.phases]]
 id = "month_2"
-name = "2. ayın enjeksiyonu"
+name = "Injection for month 2"
 depends_on = ["month_1"]
 max_gap_days = 7
 duration_days = 28
@@ -527,7 +527,7 @@ items = { "syn-cgrp-month" = 1 }
 
 [[templates.phases]]
 id = "month_3"
-name = "3. ayın enjeksiyonu"
+name = "Injection for month 3"
 depends_on = ["month_2"]
 max_gap_days = 7
 duration_days = 28

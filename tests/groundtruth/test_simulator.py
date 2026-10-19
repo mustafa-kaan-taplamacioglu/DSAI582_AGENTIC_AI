@@ -35,16 +35,20 @@ OFFERED = Expected(action="offer")
 @pytest.mark.parametrize(
     ("slot", "text"),
     [
-        ("monthly_budget_kurus", "Ayda en fazla 4.000 TL ödeyebilirim."),
-        ("down_budget_kurus", "Peşinat ödeyemem, tamamını taksitle ödemek istiyorum."),
-        ("avoid_product", "Kredi kartımı kullanmak istemiyorum."),
-        ("finish_by_day", "Tedavinin en geç 6 ay içinde bitmesini istiyorum."),
-        ("due_day_of_month", "Taksitlerin her ayın 15. günü olmasını isterim."),
-        ("choice", "Zirkonyum kron istiyorum."),
+        ("monthly_budget_kurus", "I can pay at most 4,000 TL a month."),
+        (
+            "down_budget_kurus",
+            "I cannot pay a down payment; I want to pay all of it in instalments.",
+        ),
+        ("avoid_product", "I do not want to use my credit card."),
+        ("finish_by_day", "I want the treatment to be finished within 6 months at the latest."),
+        ("due_day_of_month", "I would like the instalments to be due on the 15th of each month."),
+        ("choice", "I want a zirconia crown."),
         (
             "priority",
-            "Benim için en önemlisi peşinatın bütçemi aşmaması, sonra aylık taksidin bütçemi "
-            "aşmaması, sonra kredi kartımı kullanmamak, en son tedavinin zamanında bitmesi.",
+            "What matters most to me is keeping the down payment within my budget, then keeping "
+            "the monthly instalment within my budget, then not using my credit card, and last "
+            "finishing the treatment on time.",
         ),
     ],
 )
@@ -61,15 +65,12 @@ def test_unset_preferences_are_answered_as_no_preference() -> None:
         }
     )
     assert ask("monthly_budget_kurus", open_truth).text == (
-        "Aylık tutar konusunda belirli bir sınırım yok."
+        "I have no particular limit on the monthly amount."
     )
-    assert ask("down_budget_kurus", open_truth).text == (
-        "Peşin olarak en fazla 2.500,50 TL verebilirim."
-    )
-    assert ask("avoid_product", open_truth).text == (
-        "Hangi ödeme yolu olduğu benim için fark etmez."
-    )
-    assert ask("choice", open_truth).text == "Bu konuda bir tercihim yok, doktor ne önerirse."
+    assert ask("down_budget_kurus", open_truth).text == ("I can give at most 2,500.50 TL up front.")
+    assert ask("avoid_product", open_truth).text == ("It makes no difference to me how I pay.")
+    no_choice = "I have no preference on this; whatever the doctor suggests."
+    assert ask("choice", open_truth).text == no_choice
 
 
 def test_an_offer_within_every_preference_is_accepted() -> None:
@@ -86,14 +87,14 @@ def test_the_counter_names_the_most_important_broken_preference() -> None:
     verdict = judge(offer, TRUTH, OFFERED)
     assert verdict.decision == "counter"
     assert verdict.broken == ("monthly_budget_kurus", "avoid_product")
-    assert verdict.text == "Bu plan bana uymuyor. Ayda en fazla 4.000 TL ödeyebilirim."
+    assert verdict.text == "This plan does not suit me. I can pay at most 4,000 TL a month."
 
 
 def test_a_different_material_is_countered() -> None:
     offer = OFFER.model_copy(update={"choices": {"crown_material": "metal_ceramic"}})
     verdict = judge(offer, TRUTH, OFFERED)
     assert (verdict.decision, verdict.broken) == ("counter", ("choice",))
-    assert verdict.text.endswith("Zirkonyum kron istiyorum.")
+    assert verdict.text.endswith("I want a zirconia crown.")
 
 
 def test_an_offer_for_another_treatment_is_rejected() -> None:

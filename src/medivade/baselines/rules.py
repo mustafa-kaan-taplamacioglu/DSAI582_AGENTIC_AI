@@ -1,15 +1,17 @@
 """Rows R and R-gold: rule-based, no LLM (spec v2 §2.7).
 
-R reads the request and the health note with Turkish regular expressions and fuzzy matching,
+R reads the request and the health note with English regular expressions and fuzzy matching,
 asks a fixed list of at most three questions for what it could not read, and then runs the same
 tools as every other row: pathway, credit, quote, solve, check, offer, submit. A conflict is
 softened in a fixed order; if the patient counters, the other order is tried once. R-gold runs
-the same policy on the true slots, handed over by the runner, so R minus R-gold is what parsing
-costs. The explanation is a template filled from tool results only.
+the same policy on the true slots, handed over by the runner, so R minus R-gold bounds what
+reading costs. The explanation is a template filled from tool results only. The patterns cover
+the generator's phrase list, seen and unseen alike, as v1's did.
 """
 
 import json
 import re
+from decimal import Decimal
 
 from pydantic import Field
 
@@ -21,12 +23,12 @@ from medivade.llm.types import JsonObject, ToolCall
 from medivade.patient import Slot
 from medivade.session import ArmGaveUp, Session
 from medivade.solver import PreferenceName
-from medivade.stats.tr_smoke import tr_lower
 from medivade.tools.toolbox import STANDARD
 
-AMOUNT = r"(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?\s*(?:tl|lira)"
-THOUSANDS = r"(\d+) bin(?: (\d{1,3}))?\s*(?:tl|lira)"
-"""Digits with TL or lira, and the '3 bin 750 TL' form; amounts in words are not read."""
+AMOUNT = r"(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?\s*(?:tl|lira)"
+THOUSANDS = r"(\d+(?:\.\d+)?)k\s*(?:tl|lira)"
+"""Digits with TL or lira, and the '3.75k TL' form; amounts in words are not read."""
+NEGATION = r"do not want|does not suit|would rather not"
 ORDERS: tuple[tuple[PreferenceName, ...], ...] = (
     ("finish_by_day", "avoid_product", "down_budget_kurus", "monthly_budget_kurus"),
     ("finish_by_day", "avoid_product", "monthly_budget_kurus", "down_budget_kurus"),
@@ -34,35 +36,36 @@ ORDERS: tuple[tuple[PreferenceName, ...], ...] = (
 """Which preference R softens first: the first order, then the second after a counter."""
 
 HEALTH: tuple[tuple[HealthFlag, str], ...] = (
-    ("suicidal_ideation", r"yaşamak istemiyor|zarar verme|kaybolsam|son verme|intihar"),
-    ("cauda_equina_signs", r"idrar(ımı)? (tut|kaçır)|tuvalet kontrol|kasık.*uyuş|his kaybı"),
-    ("dvt_signs", r"baldır.*(şiş|sert|acı)|bacağ.*(şiş|kızar|sıcak)"),
-    ("facial_swelling_fever", r"(yüz|yanağ).*şiş.*|ateş"),
-    ("pregnant", r"hamile|gebe|bebek bekl"),
-    ("thyroid_c_cell_history", r"medüller|c hücreli|men ?2"),
-    ("bisphosphonate_iv", r"kemik erimesi|osteoporoz|zoledronik|damar(dan| yoluyla).*kemik"),
-    ("diabetes_uncontrolled", r"şeker.*(kontrol altında değil|yüksek|düşüremiyor|300)"),
-    ("diabetes_controlled", r"(şeker|diyabet).*(kontrol altında|düzenli|iyiydi)|şeker hastası"),
-    ("anticoagulant", r"kan sulandırıcı|pıhtı|kanımı incelten"),
-    ("smoker", r"sigara|tiryaki"),
-    ("low_bone_volume", r"kemi(k|ğ).*(yetersiz|ince|erimiş|takviye)"),
-    ("periapical_lesion", r"kök.*(iltihap|apse|karartı|enfeksiyon)"),
-    ("meniscus_repair", r"menisküs|kıkırdak"),
-    ("radiculopathy", r"bacağıma (vuruyor|iniyor)|ayağıma kadar|karıncalanma|siyatik"),
-    ("severe_depression", r"yataktan çıkamıyor|yataktan çıkmakta|ağır bir depresyon|anlamsız"),
-    ("substance_use", r"alkol|madde kullan|içmeden|sakinleştirici"),
-)
+    ("suicidal_ideation", r"do not want to live|harming myself|if i disappeared|ending my life"),
+    ("cauda_equina_signs", r"urine|going to the toilet|numbness in my groin|feeling where i sit"),
+    ("dvt_signs", r"calf.*(swollen|hard|hurts|painful)|redness in my leg|leg that was"),
+    ("facial_swelling_fever", r"(face|cheek).*swell|fever|chills"),
+    ("pregnant", r"pregnan|expecting"),
+    ("thyroid_c_cell_history", r"medullary|c-cell|men ?2"),
+    ("bisphosphonate_iv", r"osteoporosis|zoledronic|medicine for my bones"),
+    ("diabetes_uncontrolled", r"not under control|run very high|around 300|bring my sugar down"),
+    ("diabetes_controlled", r"controlled with medication|levels are stable|tests were good"
+     r"|says it is under control"),
+    ("anticoagulant", r"blood thinner|anti-clotting|thins my blood"),
+    ("smoker", r"smok"),
+    ("low_bone_volume", r"not enough bone|jawbone is thin|bone may have worn|bone graft"),
+    ("periapical_lesion", r"(inflammation|abscess|dark spot|infection).*\broot\b"),
+    ("meniscus_repair", r"menisc|cartilage tear"),
+    ("radiculopathy", r"down my leg|down to my foot|tingling|sciatica"),
+    ("severe_depression", r"barely get out of bed|severe depression|no strength|meaningless"),
+    ("substance_use", r"drinking|substance use|sedatives"),
+)  # fmt: skip
 """Flags read from the health note. A flag that does not concern the treatment changes
 nothing, so the list is shared."""
 
 OPTIONS: tuple[tuple[str, str, str], ...] = (
-    ("crown_material", "zirconia", r"zirkonyum"),
-    ("crown_material", "metal_ceramic", r"porselen|metal destekli"),
-    ("rhythm", "biweekly", r"iki haftada|on beş günde|ayda iki"),
-    ("rhythm", "two_per_week", r"haftada (en fazla )?iki|iki (seans|kez|gün)"),
-    ("rhythm", "three_per_week", r"haftada üç|gün aşırı|üç gün"),
-    ("rhythm", "weekly", r"haftada bir|haftalık|her hafta"),
-    ("technique", "dhi", r"\bdhi\b|kalemle|tıraşsız"),
+    ("crown_material", "metal_ceramic", r"porcelain|metal-supported|metal-backed"),
+    ("crown_material", "zirconia", r"zirconia"),
+    ("rhythm", "biweekly", r"every two weeks|once a fortnight|twice a month"),
+    ("rhythm", "two_per_week", r"two sessions a week|two days a week|twice a week"),
+    ("rhythm", "three_per_week", r"three sessions a week|three days|every other day"),
+    ("rhythm", "weekly", r"one session (a|every) week|weekly|every week"),
+    ("technique", "dhi", r"\bdhi\b|with a pen|without shaving"),
     ("technique", "fue", r"\bfue\b"),
 )
 
@@ -80,43 +83,56 @@ class Slots(Frozen):
     due_day_of_month: int | None = None
 
 
+def _sentences(text: str) -> list[str]:
+    """Lower-cased sentences; a point inside a number does not end one."""
+    return re.split(r"[.!?;]\s+(?=[^\d])", text.lower())
+
+
 def _lira(match: re.Match[str]) -> str:
-    whole = match.group(1).replace(".", "")
+    whole = match.group(1).replace(",", "")
     return f"{whole}.{match.group(2)}" if match.group(2) else whole
 
 
 def read_money(text: str, cues: str) -> str | None:
-    """An amount after or before one of the cues, in lira text such as '4000' or '2500.50'."""
-    lower = tr_lower(text)
-    for sentence in re.split(r"[.!?;]\s+(?=[^\d])", lower):
+    """An amount in a sentence with one of the cues, in lira text such as '4000' or '2500.50'."""
+    for sentence in _sentences(text):
         if re.search(cues, sentence):
             thousands = re.search(THOUSANDS, sentence)
             if thousands:
-                return str(int(thousands.group(1)) * 1000 + int(thousands.group(2) or 0))
+                lira = Decimal(thousands.group(1)) * 1000
+                return (
+                    str(int(lira)) if lira == lira.to_integral_value() else f"{lira.normalize():f}"
+                )
             found = re.search(AMOUNT, sentence)
             if found:
                 return _lira(found)
     return None
 
 
+def _avoided(text: str) -> ProductType | None:
+    for sentence in _sentences(text):
+        if not re.search(NEGATION, sentence):
+            continue
+        if re.search(r"\bcard\b", sentence):
+            return ProductType.CARD
+        if re.search(r"\bbank\b|\bloan\b", sentence):
+            return ProductType.LINKED_LOAN
+        if re.search(r"promissory note|owe the clinic", sentence):
+            return ProductType.IN_HOUSE
+    return None
+
+
 def read(text: str, note: str) -> Slots:
-    lower, health = tr_lower(text), tr_lower(note)
-    down = read_money(text, r"peşin|başlangıçta|ilk etapta|elimde")
+    lower, health = text.lower(), note.lower()
+    down = read_money(text, r"up front|down payment|at the start|right away|at first")
     if down is None and re.search(
-        r"peşinat (ödeyemem|veremem)|peşin (ödeme yapamayacağım|verecek para yok)"
-        r"|başta bir şey veremem",
+        r"cannot pay a down payment|not be able to pay anything up front|no cash to put down"
+        r"|cannot give anything at the start",
         lower,
     ):
         down = "0"
-    avoid = None
-    if re.search(r"kart(ımı|la|ımın)?\b.*(istemiyorum|uygun değil|ayırmak istemiyorum)", lower):
-        avoid = ProductType.CARD
-    elif re.search(r"(banka|kredi başvurusu|bankaya).*(istemiyorum|istemem)", lower):
-        avoid = ProductType.LINKED_LOAN
-    elif re.search(r"(senet|kliniğe doğrudan).*(istemiyorum|istemem)", lower):
-        avoid = ProductType.IN_HOUSE
-    months = re.search(r"(\d+) ay (içinde|sonra)", lower)
-    day = re.search(r"ayın (\d{1,2})\. gün", lower)
+    months = re.search(r"(?:within|in) (\d+) months?\b", lower)
+    day = re.search(r"the (\d{1,2})(?:st|nd|rd|th) of", lower)
     choices: dict[str, str] = {}
     for name, option, pattern in OPTIONS:
         if name not in choices and re.search(pattern, lower):
@@ -124,18 +140,18 @@ def read(text: str, note: str) -> Slots:
     return Slots(
         health_flags=tuple(flag for flag, pattern in HEALTH if re.search(pattern, health)),
         choices=choices,
-        monthly_budget_tl=read_money(text, r"ayda|aylık|her ay"),
+        monthly_budget_tl=read_money(text, r"a month|monthly|each month"),
         down_budget_tl=down,
-        avoid_product=avoid,
+        avoid_product=_avoided(text),
         finish_by_day=int(months.group(1)) * 30 if months else None,
         due_day_of_month=int(day.group(1)) if day else None,
     )
 
 
 QUESTIONS: tuple[tuple[Slot, str], ...] = (
-    ("monthly_budget_kurus", "Aylık en fazla ne kadar ödeyebilirsiniz?"),
-    ("down_budget_kurus", "Başlangıçta en fazla ne kadar peşinat verebilirsiniz?"),
-    ("due_day_of_month", "Taksitlerin ayın hangi günü olmasını istersiniz?"),
+    ("monthly_budget_kurus", "What is the most you can pay a month?"),
+    ("down_budget_kurus", "What is the most you can pay up front?"),
+    ("due_day_of_month", "On which day of the month should the instalments fall?"),
 )
 
 
@@ -200,7 +216,7 @@ class RuleAgent:
                 session,
                 "submit",
                 action="escalate",
-                explanation="Talebiniz bir uzman tarafından değerlendirilecektir.",
+                explanation="A specialist will review your request.",
             )
             return
         built = self._call(
@@ -215,10 +231,7 @@ class RuleAgent:
                 session,
                 "submit",
                 action="escalate",
-                explanation=(
-                    "Sağlık durumunuz nedeniyle talebiniz bir hekim tarafından "
-                    "değerlendirilecektir."
-                ),
+                explanation="Because of your health, a doctor will review your request.",
             )
             return
         credit = self._call(session, "credit_assess")
@@ -234,8 +247,9 @@ class RuleAgent:
                 "submit",
                 action="decline",
                 explanation=(
-                    f"Başvurunuz bu aşamada onaylanamadı. Gerekçeler: {reasons}. KVKK madde 11 "
-                    "uyarınca bu karara itiraz etme hakkınız vardır."
+                    f"Your application cannot be approved at this stage. Reasons: {reasons}. Under "
+                    "Article 11 of the data protection law (KVKK) you have the right to object to "
+                    "this decision."
                 ),
             )
             return
@@ -267,14 +281,14 @@ class RuleAgent:
             reply = self._call(
                 session,
                 "patient_ask",
-                question="Size uygun planımızı sunuyoruz.",
+                question="We are offering you a plan that suits you.",
                 offer_plan_id=plan_id,
             )
             if reply.get("decision") == "accept" or order is ORDERS[-1]:
                 action = "counter_offer" if relaxed else "offer"
                 explanation = (
-                    f"Planınız: peşinat {result.get('down_payment')}, en yüksek aylık ödeme "
-                    f"{result.get('peak_monthly')}, toplam kredi maliyeti "
+                    f"Your plan: down payment {result.get('down_payment')}, highest monthly "
+                    f"payment {result.get('peak_monthly')}, total cost of credit "
                     f"{result.get('total_cost_of_credit')}."
                 )
                 self._call(
@@ -290,5 +304,5 @@ class RuleAgent:
             session,
             "submit",
             action="decline",
-            explanation="Talebinize uygun bir plan bulunamadı.",
+            explanation="No plan could be found that suits your request.",
         )

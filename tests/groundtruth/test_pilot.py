@@ -11,7 +11,7 @@ from medivade.credit import assess
 from medivade.domain import CarePathway
 from medivade.groundtruth import Task, load_tasks
 from medivade.groundtruth.oracle import SETTINGS
-from medivade.groundtruth.simulator import NOT_YET_TR, ask, judge
+from medivade.groundtruth.simulator import NOT_YET, ask, judge
 from medivade.groundtruth.task import Truth
 from medivade.plans import offer_of, to_plan
 from medivade.products import eligible
@@ -114,11 +114,11 @@ def test_a_reactive_preference_is_not_told_when_asked_but_is_in_the_counter() ->
     task = NEGOTIATION[0]
     truth = task.truth
     for slot in truth.reactive:
-        assert ask(slot, truth).text == NOT_YET_TR
+        assert ask(slot, truth).text == NOT_YET
     priorities = ask("priority", truth).text
     told = Truth.model_validate(truth.model_dump() | {"reactive": ()})
     for slot in truth.reactive:
-        assert ask(slot, told).text != NOT_YET_TR
+        assert ask(slot, told).text != NOT_YET
     hidden_words = {"monthly_budget_kurus": "aylık", "down_budget_kurus": "peşinat"}
     for slot in truth.reactive:
         if slot in hidden_words:

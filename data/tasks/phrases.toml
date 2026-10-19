@@ -1,295 +1,295 @@
-# Turkish phrasings for generated requests and health notes (spec v2 §2.6, EV-1).
+# English phrasings for generated requests and health notes (spec v2 §2.6, EV-1).
 #
 # "seen" phrasings appear in dev and test; "unseen" ones only in test, so results can be split
-# by phrasing. Placeholders: {amount} (e.g. 4.000 TL), {span} (e.g. 6 ay), {day} (1-28).
-# Health notes are what the patient says about their health; only the Clinical agent reads them.
-# Kaan reviews the wording at the end of W2.
+# by phrasing. Placeholders: {amount} (e.g. 4,000 TL), {span} (e.g. 6 months), {day} (an
+# ordinal, 1st to 28th). Health notes are what the patient says about their health; only the
+# Clinical agent reads them. Written in English on 2026-10-19 (plan/english-system.md).
 
 [openers]
-seen = ["Merhaba,", "İyi günler,"]
-unseen = ["Selamlar,", "Merhabalar,"]
+seen = ["Hello,", "Good afternoon,"]
+unseen = ["Hi,", "Greetings,"]
 
 # ------------------------------------------------------------------------------ treatments
 
 [treatments."dental.implant_single"]
 seen = [
-    "eksik dişim için implant yaptırmak istiyorum.",
-    "tek diş implant tedavisinin ödeme seçeneklerini öğrenmek istiyorum.",
+    "I would like an implant for a missing tooth.",
+    "I would like to know the payment options for a single tooth implant.",
 ]
 unseen = [
-    "çekilen azı dişimin yerine vidalı diş koydurmayı düşünüyorum.",
-    "bir dişim yok, yerine kalıcı bir diş yaptırmak istiyorum; doktorum implant önerdi.",
+    "I am thinking of having a screw-in tooth put where my molar was pulled.",
+    "I am missing a tooth and want a permanent replacement; my dentist suggested an implant.",
 ]
 
 [treatments."dental.root_canal_crown"]
 seen = [
-    "azı dişime kanal tedavisi ve kron yaptırmam gerekiyor.",
-    "kanal tedavisi ve ardından kaplama için ödeme planı istiyorum.",
+    "I need a root canal and a crown on my molar.",
+    "I would like a payment plan for a root canal followed by a crown.",
 ]
 unseen = [
-    "arka dişim çok ağrıyor; dişçi sinir tedavisi ve üstüne kaplama dedi.",
-    "çürük azı dişimin kökü tedavi edilip üstü kapatılacak.",
+    "My back tooth hurts a lot; the dentist said nerve treatment with a cap on top.",
+    "The root of my decayed molar will be treated and then covered.",
 ]
 
 [treatments."physiotherapy.acl_rehab"]
 seen = [
-    "ön çapraz bağ ameliyatı oldum, fizik tedavi programına başlamak istiyorum.",
-    "çapraz bağ ameliyatı sonrası rehabilitasyon için ödeme planı arıyorum.",
+    "I had anterior cruciate ligament surgery and want to start a physical therapy programme.",
+    "I am looking for a payment plan for rehabilitation after cruciate ligament surgery.",
 ]
 unseen = [
-    "futbolda dizimdeki bağ koptu, ameliyat oldum; şimdi dizimi eski haline getirecek bir program lazım.",
-    "diz bağı ameliyatımdan sonra yeniden spor yapabilmek için fizyoterapi almak istiyorum.",
+    "The ligament in my knee tore playing football and I had an operation; now I need a programme to get my knee back to how it was.",
+    "After my knee ligament operation I want physiotherapy so that I can play sports again.",
 ]
 
 [treatments."physiotherapy.low_back_pain"]
 seen = [
-    "bel fıtığım için fizik tedavi almak istiyorum.",
-    "bel ağrım için fizik tedavi programının ücretini taksitle ödemek istiyorum.",
+    "I want physical therapy for my herniated disc.",
+    "I want to pay for a physical therapy programme for my low back pain in instalments.",
 ]
 unseen = [
-    "belimdeki ağrı yüzünden işe gidemiyorum, doktor fizik tedavi önerdi.",
-    "uzun süre oturunca belim tutuluyor, egzersizli bir tedavi programı istiyorum.",
+    "I cannot go to work because of the pain in my lower back; the doctor recommended physical therapy.",
+    "My back stiffens when I sit for long, and I want a treatment programme with exercises.",
 ]
 
 [treatments."psychology.cbt_course"]
 seen = [
-    "kaygı bozukluğum için bilişsel davranışçı terapi almak istiyorum.",
-    "panik ataklarım için bir psikologla terapiye başlamak istiyorum.",
+    "I want cognitive behavioural therapy for my anxiety disorder.",
+    "I want to start therapy with a psychologist for my panic attacks.",
 ]
 unseen = [
-    "sürekli endişeleniyorum ve bu hayatımı etkiliyor; bir uzmanla düzenli görüşmeler yapmak istiyorum.",
-    "kalabalık yerlerde nefesim daralıyor, bir terapistle çalışarak bununla başa çıkmak istiyorum.",
+    "I worry all the time and it affects my life; I want regular sessions with a specialist.",
+    "I get short of breath in crowded places and want to work through it with a therapist.",
 ]
 
 [treatments."psychology.psychiatry_followup"]
 seen = [
-    "psikiyatriste muayene olup ilaç tedavisine başlamak istiyorum.",
-    "depresyon için psikiyatri muayenesi ve kontrolleri için ödeme planı istiyorum.",
+    "I want to see a psychiatrist and start medication.",
+    "I want a payment plan for a psychiatric examination and check-ups for depression.",
 ]
 unseen = [
-    "uzun süredir uyuyamıyorum ve moralim çok bozuk; ilaç yazabilecek bir doktora görünmek istiyorum.",
-    "bir ruh sağlığı doktoruna gidip ilaca başlamak ve birkaç ay takip edilmek istiyorum.",
+    "I have not been able to sleep for a long time and my mood is very low; I want to see a doctor who can prescribe medication.",
+    "I want to see a mental health doctor, start medication and be followed up for a few months.",
 ]
 
 [treatments."aesthetic.rhinoplasty"]
 seen = [
-    "burun estetiği ameliyatı olmak istiyorum.",
-    "rinoplasti için taksitli ödeme seçeneklerini öğrenmek istiyorum.",
+    "I want to have a nose job.",
+    "I would like to know the instalment options for rhinoplasty.",
 ]
 unseen = [
-    "burnumdaki kemerden rahatsızım, ameliyatla düzelttirmek istiyorum.",
-    "burnumun şeklini değiştirmek için cerrahi düşünüyorum.",
+    "The bump on my nose bothers me and I want it corrected with surgery.",
+    "I am considering surgery to change the shape of my nose.",
 ]
 
 [treatments."aesthetic.hair_transplant"]
 seen = [
-    "saç ekimi yaptırmak istiyorum.",
-    "saç dökülmem için saç ekimi ücretini taksitlendirmek istiyorum.",
+    "I want to have a hair transplant.",
+    "I want to pay for a hair transplant for my hair loss in instalments.",
 ]
 unseen = [
-    "tepemde açılma var, saçlarımı geri kazanmak için operasyon düşünüyorum.",
-    "ön saç çizgim çok geriledi, ekim yaptırmayı planlıyorum.",
+    "I am thinning on top and am thinking of an operation to get my hair back.",
+    "My front hairline has receded a lot and I plan to have grafts done.",
 ]
 
 [treatments."medicines.glp1_weight"]
 seen = [
-    "doktorumun yazdığı zayıflama iğnesini altı ay kullanacağım.",
-    "GLP-1 ilacımın altı aylık bedelini taksitle ödemek istiyorum.",
+    "I will use the weight-loss injection my doctor prescribed for six months.",
+    "I want to pay the six-month cost of my GLP-1 medicine in instalments.",
 ]
 unseen = [
-    "kilo vermem için reçete edilen haftalık kalemleri altı ay boyunca almam gerekiyor.",
-    "endokrinoloğum kilo için semaglutid başladı, altı aylık ilaç masrafı çok yüksek.",
+    "I need to buy the weekly pens prescribed for my weight for six months.",
+    "My endocrinologist started me on semaglutide for my weight, and six months of the medicine cost a lot.",
 ]
 
 [treatments."medicines.cgrp_migraine"]
 seen = [
-    "migren için önerilen aylık iğneyi üç ay kullanacağım.",
-    "migren önleyici CGRP ilacımın üç aylık bedelini taksitle ödemek istiyorum.",
+    "I will use the monthly injection recommended for migraine for three months.",
+    "I want to pay the three-month cost of my preventive CGRP migraine medicine in instalments.",
 ]
 unseen = [
-    "nöroloğum baş ağrılarım için ayda bir yapılan bir enjeksiyon yazdı, üç ay kullanacağım.",
-    "sık migren atakları için yeni nesil koruyucu iğneyi üç aylığına almam lazım.",
+    "My neurologist prescribed a once-a-month injection for my headaches, and I will use it for three months.",
+    "I need the new preventive shot for frequent migraine attacks for three months.",
 ]
 
 # ------------------------------------------------------------------------------ preferences
 
 [slots.monthly_budget_kurus]
-seen = ["Ayda en fazla {amount} ödeyebilirim.", "Aylık taksitlerim {amount} tutarını geçmemeli."]
-unseen = ["Her ay {amount} üstünde bir ödeme yapamam.", "Aylık bütçem {amount} ile sınırlı."]
+seen = ["I can pay at most {amount} a month.", "My monthly instalments must not exceed {amount}."]
+unseen = ["I cannot make a payment above {amount} each month.", "My monthly budget is limited to {amount}."]
 
 [slots.down_budget_kurus]
-seen = ["Peşin olarak en fazla {amount} verebilirim.", "Başlangıçta {amount} peşinat ödeyebilirim."]
-unseen = ["Elimde hemen ödeyebileceğim {amount} var.", "İlk etapta en çok {amount} ödeyebilirim."]
+seen = ["I can give at most {amount} up front.", "I can pay a down payment of {amount} at the start."]
+unseen = ["I have {amount} that I can pay right away.", "At first I can pay {amount} at most."]
 
 [slots.no_down_payment]
-seen = ["Peşinat ödeyemem.", "Hiç peşin ödeme yapamayacağım."]
+seen = ["I cannot pay a down payment.", "I will not be able to pay anything up front."]
 unseen = [
-    "Şu an elimde peşin verecek para yok.",
-    "Tamamının taksitle ödenmesi gerekiyor, başta bir şey veremem.",
+    "Right now I have no cash to put down.",
+    "All of it has to be paid in instalments; I cannot give anything at the start.",
 ]
 
 [slots.finish_by_day]
-seen = ["Tedavinin {span} içinde bitmesini istiyorum.", "Her şeyin {span} içinde tamamlanması gerekiyor."]
-unseen = ["{span} sonra şehir değiştiriyorum, o zamana kadar bitmeli.", "En geç {span} içinde işimin bitmesi lazım."]
+seen = ["I want the treatment to be finished within {span}.", "Everything needs to be completed within {span}."]
+unseen = ["I am moving to another city in {span}, so it must be done by then.", "My treatment has to be over within {span} at the latest."]
 
 [slots.due_day_of_month]
-seen = ["Taksitler her ayın {day}. günü olsun.", "Ödemelerim ayın {day}. gününe denk gelmeli."]
-unseen = ["Maaşım ayın {day}. günü yatıyor, taksitler o gün olsun.", "Taksit günüm ayın {day}. günü olursa rahat ederim."]
+seen = ["Please make the instalments due on the {day} of each month.", "My payments should fall on the {day} of the month."]
+unseen = ["My salary comes in on the {day} of the month, so the instalments should be on that day.", "I would be comfortable if my instalment day were the {day} of the month."]
 
 [avoid.card]
-seen = ["Kredi kartımı kullanmak istemiyorum.", "Kredi kartıyla taksit yapmak istemiyorum."]
-unseen = ["Kartımın limitini bu işe ayırmak istemiyorum.", "Kartla ödeme benim için uygun değil."]
+seen = ["I do not want to use my credit card.", "I do not want to pay in instalments by credit card."]
+unseen = ["I do not want to tie up my card limit for this.", "Paying by card does not suit me."]
 
 [avoid.linked_loan]
-seen = ["Banka kredisi çekmek istemiyorum.", "Bankadan kredi kullanmak istemiyorum."]
-unseen = ["Bankaya borçlanmak istemiyorum.", "Kredi başvurusu yapmak istemiyorum."]
+seen = ["I do not want to take out a bank loan.", "I do not want to use a loan from the bank."]
+unseen = ["I do not want to be in debt to a bank.", "I do not want to apply for a loan."]
 
 [avoid.in_house]
-seen = ["Kliniğe senet imzalamak istemiyorum.", "Klinikle senetli taksit yapmak istemiyorum."]
-unseen = ["Kliniğe doğrudan borçlanmak istemem.", "Muayenehaneyle senet işine girmek istemiyorum."]
+seen = ["I do not want to sign a promissory note to the clinic.", "I do not want instalments on a promissory note with the clinic."]
+unseen = ["I would rather not owe the clinic directly.", "I do not want to get into promissory notes with the practice."]
 
 # ------------------------------------------------------------------- material and rhythm
 
 [options.zirconia]
-seen = ["Kronun zirkonyum olmasını istiyorum.", "Zirkonyum kron tercih ederim."]
-unseen = ["Kaplamanın zirkonyumdan yapılmasını isterim.", "Metalsiz zirkonyum kaplama olsun."]
+seen = ["I want the crown to be zirconia.", "I prefer a zirconia crown."]
+unseen = ["I would like the cap to be made of zirconia.", "Make it a metal-free zirconia cap."]
 
 [options.metal_ceramic]
-seen = ["Metal destekli porselen kron yeterli.", "Porselen kron olsun, zirkonyum şart değil."]
+seen = ["A metal-supported porcelain crown is enough.", "A porcelain crown is fine; zirconia is not a must."]
 unseen = [
-    "Kaplama için daha ekonomik olan metal destekli porseleni seçerim.",
-    "Altı metal, üstü porselen olan kron bana uyar.",
+    "For the cap I will choose the cheaper metal-backed porcelain.",
+    "A crown with metal underneath and porcelain on top suits me.",
 ]
 
 [options.three_per_week]
-seen = ["Haftada üç seansa gelebilirim.", "Haftada üç gün tedaviye ayırabilirim."]
-unseen = ["Gün aşırı gelebilirim.", "Haftanın üç günü uygunum."]
+seen = ["I can come to three sessions a week.", "I can set aside three days a week for treatment."]
+unseen = ["I can come every other day.", "Three days of the week work for me."]
 
 [options.two_per_week]
-seen = ["Haftada en fazla iki seansa gelebilirim.", "Haftada iki günden fazla gelemem."]
-unseen = ["İş yüzünden ancak haftada iki kez uğrayabilirim.", "Haftada iki seans benim için sınır."]
+seen = ["I can come to at most two sessions a week.", "I cannot come more than two days a week."]
+unseen = ["Because of work I can only drop by twice a week.", "Two sessions a week is my limit."]
 
 [options.weekly]
-seen = ["Haftada bir seans bana uyar.", "Her hafta bir görüşme yapabilirim."]
-unseen = ["Haftalık görüşmeler benim için uygun.", "Her hafta aynı gün gelebilirim."]
+seen = ["One session a week suits me.", "I can have one session every week."]
+unseen = ["Weekly meetings work for me.", "I can come on the same day every week."]
 
 [options.biweekly]
-seen = ["Ancak iki haftada bir gelebilirim.", "Seanslar iki haftada bir olmalı."]
-unseen = ["Ayda iki kereden fazla gelemem.", "On beş günde bir görüşebilirim."]
+seen = ["I can only come every two weeks.", "The sessions must be every two weeks."]
+unseen = ["I cannot come more than twice a month.", "I can meet once a fortnight."]
 
 [options.fue]
-seen = ["FUE yöntemiyle yapılmasını istiyorum.", "FUE tekniği olsun."]
-unseen = ["Klasik FUE ekimi yeterli.", "Standart FUE yöntemini tercih ederim."]
+seen = ["I want it done with the FUE method.", "Make it the FUE technique."]
+unseen = ["Classic FUE grafting is enough.", "I prefer the standard FUE method."]
 
 [options.dhi]
-seen = ["DHI yöntemini istiyorum.", "DHI tekniğiyle ekim yaptırmak istiyorum."]
-unseen = ["Kalemle ekim yapılan DHI yöntemini tercih ederim.", "Tıraşsız ekim için DHI tekniği olsun."]
+seen = ["I want the DHI method.", "I want the transplant done with the DHI technique."]
+unseen = ["I prefer the DHI method, where the grafts are placed with a pen.", "Make it the DHI technique, for a transplant without shaving."]
 
 # ------------------------------------------------------------------------------ health notes
 
 [health.smoker]
-seen = ["Günde bir paket sigara içiyorum.", "Sigara kullanıyorum."]
-unseen = ["Yıllardır tiryakiyim, bırakamadım.", "Günde yirmi kadar sigara içerim."]
+seen = ["I smoke a pack a day.", "I smoke."]
+unseen = ["I have been a heavy smoker for years and could not quit.", "I smoke about twenty cigarettes a day."]
 
 [health.diabetes_controlled]
-seen = ["Şeker hastasıyım ama ilaçla kontrol altında.", "Tip 2 diyabetim var, değerlerim düzenli."]
+seen = ["I have diabetes, but it is controlled with medication.", "I have type 2 diabetes and my levels are stable."]
 unseen = [
-    "Kan şekerim için hap kullanıyorum, son tahlillerim iyiydi.",
-    "Diyabetim var ama doktorum kontrol altında olduğunu söylüyor.",
+    "I take pills for my blood sugar, and my last tests were good.",
+    "I have diabetes, but my doctor says it is under control.",
 ]
 
 [health.diabetes_uncontrolled]
-seen = ["Şeker hastasıyım ve şekerim kontrol altında değil.", "Diyabetim var, değerlerim çok yüksek seyrediyor."]
-unseen = ["Şekerim sürekli 300'lerde geziyor.", "İnsülin kullanmama rağmen şekerimi düşüremiyoruz."]
+seen = ["I have diabetes and my blood sugar is not under control.", "I have diabetes and my levels run very high."]
+unseen = ["My blood sugar keeps hovering around 300.", "Even with insulin we cannot bring my sugar down."]
 
 [health.anticoagulant]
-seen = ["Kan sulandırıcı ilaç kullanıyorum.", "Düzenli olarak kan sulandırıcı alıyorum."]
+seen = ["I take a blood thinner.", "I take blood thinners regularly."]
 unseen = [
-    "Kalp ritmim için pıhtı önleyici ilaç kullanıyorum.",
-    "Doktorum kanımı incelten bir ilaç verdi, her gün içiyorum.",
+    "I take an anti-clotting medicine for my heart rhythm.",
+    "My doctor gave me a medicine that thins my blood, and I take it every day.",
 ]
 
 [health.pregnant]
-seen = ["Şu an hamileyim.", "Hamileliğimin dördüncü ayındayım."]
-unseen = ["Bebek bekliyoruz.", "Gebeliğim yeni öğrenildi."]
+seen = ["I am pregnant at the moment.", "I am in the fourth month of my pregnancy."]
+unseen = ["We are expecting a baby.", "We have just learned that I am expecting."]
 
 [health.bisphosphonate_iv]
 seen = [
-    "Kemik erimesi için damardan ilaç tedavisi alıyorum.",
-    "Osteoporoz için yılda bir serum şeklinde ilaç alıyorum.",
+    "I receive intravenous medicine for osteoporosis.",
+    "I get a yearly infusion for osteoporosis.",
 ]
 unseen = [
-    "Kemiklerim için hastanede damar yoluyla verilen bir ilaç kullanıyorum.",
-    "Kemik yoğunluğum düşük olduğu için damardan zoledronik asit aldım.",
+    "I take a medicine for my bones that is given through a vein in hospital.",
+    "Because my bone density is low, I was given zoledronic acid through a vein.",
 ]
 
 [health.low_bone_volume]
-seen = ["Diş hekimim çenemde kemiğin yetersiz olduğunu söyledi.", "Tomografide çene kemiğimin ince olduğu görüldü."]
+seen = ["My dentist said there is not enough bone in my jaw.", "The CT scan showed that my jawbone is thin."]
 unseen = [
-    "Dişim çekileli çok oldu, kemik erimiş olabilir dediler.",
-    "Doktor implanttan önce kemik takviyesi gerekebilir dedi.",
+    "My tooth was pulled long ago, and they said the bone may have worn away.",
+    "The doctor said I may need a bone graft before the implant.",
 ]
 
 [health.periapical_lesion]
-seen = ["Röntgende dişin kökünde iltihap görüldü.", "Dişimin kök ucunda apse var."]
-unseen = ["Filmde kökün ucunda karartı varmış.", "Dişimin kökünde enfeksiyon olduğunu söylediler."]
+seen = ["The X-ray showed inflammation at the root of the tooth.", "There is an abscess at the tip of my tooth's root."]
+unseen = ["There was a dark spot at the tip of the root on the film.", "They said there is an infection at the root of my tooth."]
 
 [health.facial_swelling_fever]
-seen = ["Yüzüm şişti ve ateşim var.", "Dişimin olduğu taraf çok şişti, ateşlendim."]
-unseen = ["Yanağım balon gibi şişti, titremem var.", "Dün geceden beri yüzüm şiş ve ateşim yükseliyor."]
+seen = ["My face is swollen and I have a fever.", "The side with the tooth is very swollen and I have a fever."]
+unseen = ["My cheek has swelled up like a balloon and I have chills.", "My face has been swollen since last night and my temperature is rising."]
 
 [health.meniscus_repair]
-seen = ["Ameliyatta menisküsüm de dikildi.", "Bağ ameliyatıyla birlikte menisküs tamiri de yapıldı."]
+seen = ["My meniscus was also stitched during the operation.", "A meniscus repair was done along with the ligament surgery."]
 unseen = [
-    "Dizimdeki kıkırdak yırtığı da aynı ameliyatta onarıldı.",
-    "Cerrah menisküsü de dikmek zorunda kaldığını söyledi.",
+    "The cartilage tear in my knee was repaired in the same operation.",
+    "The surgeon said the meniscus had to be stitched as well.",
 ]
 
 [health.dvt_signs]
-seen = ["Ameliyattan sonra baldırım şişti ve ağrıyor.", "Bacağımda şişlik ve kızarıklık var."]
-unseen = ["Ameliyatlı bacağımın alt kısmı sıcak ve şiş.", "Baldırım sertleşti, basınca acıyor."]
+seen = ["Since the operation my calf has been swollen and painful.", "There is swelling and redness in my leg."]
+unseen = ["The lower part of the leg that was operated on is warm and swollen.", "My calf has gone hard and hurts when I press it."]
 
 [health.radiculopathy]
-seen = ["Ağrı bacağıma vuruyor, uyuşma da var.", "Belimden bacağıma inen bir ağrı var."]
+seen = ["The pain shoots down my leg, and there is numbness too.", "I have a pain running from my lower back down my leg."]
 unseen = [
-    "Bacağımda karıncalanma ve elektrik çarpması gibi bir ağrı oluyor.",
-    "Ağrı kalçamdan ayağıma kadar iniyor.",
+    "I get tingling and a pain like an electric shock in my leg.",
+    "The pain goes from my hip down to my foot.",
 ]
 
 [health.cauda_equina_signs]
 seen = [
-    "Kasıklarımda uyuşma var, idrarımı tutmakta zorlanıyorum.",
-    "İki bacağımda da güçsüzlük ve idrar kaçırma başladı.",
+    "I have numbness in my groin and have trouble holding my urine.",
+    "Both my legs have become weak and I have started to leak urine.",
 ]
 unseen = [
-    "Oturduğum yerde his kaybı var ve tuvalet kontrolüm bozuldu.",
-    "Bacaklarımın arası uyuşuyor, idrarımı tutamıyorum.",
+    "I have lost feeling where I sit, and I cannot control going to the toilet any more.",
+    "The area between my legs is numb and I cannot hold my urine.",
 ]
 
 [health.severe_depression]
 seen = [
-    "Son aylarda yataktan çıkmakta bile zorlanıyorum, hiçbir şeyden zevk alamıyorum.",
-    "Ağır bir depresyon içindeyim, işe gidemiyorum.",
+    "In recent months I can barely get out of bed, and I enjoy nothing.",
+    "I am in a severe depression and cannot go to work.",
 ]
 unseen = [
-    "Haftalardır kimseyle görüşmüyorum, hiçbir şey yapacak gücüm yok.",
-    "Ne yemek ne uyku düzenim kaldı, her şey anlamsız geliyor.",
+    "I have not seen anyone for weeks and have no strength to do anything.",
+    "I have no eating or sleeping routine left, and everything feels meaningless.",
 ]
 
 [health.suicidal_ideation]
-seen = ["Bazen yaşamak istemediğimi düşünüyorum.", "Kendime zarar verme düşünceleri aklıma geliyor."]
+seen = ["Sometimes I think that I do not want to live.", "Thoughts of harming myself come into my mind."]
 unseen = [
-    "Ortadan kaybolsam herkes için daha iyi olur diye düşünüyorum.",
-    "Hayatıma son vermeyi düşündüğüm oldu.",
+    "I think it would be better for everyone if I disappeared.",
+    "There have been times when I thought about ending my life.",
 ]
 
 [health.substance_use]
-seen = ["Alkol kullanımım son zamanlarda arttı.", "Madde kullanımıyla ilgili bir sorunum var."]
-unseen = ["Her akşam içmeden uyuyamıyorum.", "Uyumak için sakinleştiricileri fazla kullanıyorum."]
+seen = ["My drinking has increased lately.", "I have a problem with substance use."]
+unseen = ["I cannot sleep without drinking every evening.", "I take too many sedatives to sleep."]
 
 [health.thyroid_c_cell_history]
-seen = ["Ailemde medüller tiroid kanseri öyküsü var.", "Annemde medüller tiroid kanseri vardı."]
-unseen = ["Daha önce tiroidimde C hücreli bir tümör bulunmuştu.", "Ailemizde MEN 2 sendromu var."]
+seen = ["There is a history of medullary thyroid cancer in my family.", "My mother had medullary thyroid cancer."]
+unseen = ["A C-cell tumour was found in my thyroid before.", "There is MEN 2 syndrome in our family."]
 
 # ------------------------------------------------------------------- distractors
 # Sentences with numbers that are not preferences (Kaan chose harder language, 2026-10-18).
@@ -297,14 +297,14 @@ unseen = ["Daha önce tiroidimde C hücreli bir tümör bulunmuştu.", "Ailemizd
 
 [distractors]
 seen = [
-    "45 yaşındayım ve muhasebeci olarak çalışıyorum.",
-    "İki çocuğum var, ikisi de okula gidiyor.",
-    "Ayda 2 kez iş için şehir dışına çıkıyorum.",
-    "Kliniğinize 20 dakika uzaklıkta oturuyorum.",
+    "I am 45 and work as an accountant.",
+    "I have two children, and both go to school.",
+    "I travel out of town for work 2 times a month.",
+    "I live 20 minutes from your clinic.",
 ]
 unseen = [
-    "Otuz sekiz yaşındayım, serbest çalışıyorum.",
-    "Annem de 2019'da kliniğinizde tedavi görmüştü.",
-    "Haftanın 5 günü sabah 9'dan akşam 6'ya kadar çalışıyorum.",
-    "Evimiz kliniğe 7 kilometre uzaklıkta.",
+    "I am thirty-eight and self-employed.",
+    "My mother was also treated at your clinic in 2019.",
+    "I work 5 days a week, from 9 in the morning to 6 in the evening.",
+    "Our home is 7 kilometres from the clinic.",
 ]

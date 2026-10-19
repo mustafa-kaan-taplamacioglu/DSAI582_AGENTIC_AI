@@ -1,4 +1,4 @@
-"""Rows R and R-gold: the Turkish reader on its own, and the whole pipeline without an LLM.
+"""Rows R and R-gold: the English reader on its own, and the whole pipeline without an LLM.
 
 R-gold, given the true slots, succeeds on every dev task: the tools, plans, simulator, checker
 and scoring agree end to end. R reads the same tasks from text alone.
@@ -24,15 +24,15 @@ DEV = load_tasks(DATA / "tasks" / "dev.jsonl")
 @pytest.mark.parametrize(
     ("text", "cues", "lira"),
     [
-        ("Ayda en fazla 4.000 TL ödeyebilirim.", r"ayda", "4000"),
-        ("Peşin olarak en fazla 2.500,50 TL verebilirim.", r"peşin", "2500.50"),
-        ("Aylık bütçem 750 TL ile sınırlı. Peşin 10.000 TL veririm.", r"aylık", "750"),
-        ("Aylık bütçem 750 TL ile sınırlı. Peşin 10.000 TL veririm.", r"peşin", "10000"),
-        ("Ayda en fazla 3 bin 750 TL ödeyebilirim.", r"ayda", "3750"),
-        ("Aylık bütçem 4 bin TL ile sınırlı.", r"aylık", "4000"),
-        ("Her ay 2500 lira üstünde ödeyemem.", r"her ay", "2500"),
-        ("Ayda en fazla dört bin lira ödeyebilirim.", r"ayda", None),
-        ("Bir şey diyemem.", r"ayda", None),
+        ("I can pay at most 4,000 TL a month.", r"a month", "4000"),
+        ("I can give at most 2,500.50 TL up front.", r"up front", "2500.50"),
+        ("My monthly budget is 750 TL. I can pay 10,000 TL up front.", r"monthly", "750"),
+        ("My monthly budget is 750 TL. I can pay 10,000 TL up front.", r"up front", "10000"),
+        ("I can pay at most 3.75k TL a month.", r"a month", "3750"),
+        ("My monthly budget is limited to 4k TL.", r"monthly", "4000"),
+        ("I cannot pay above 2500 lira each month.", r"each month", "2500"),
+        ("I can pay at most four thousand lira a month.", r"a month", None),
+        ("I cannot say.", r"a month", None),
     ],
 )
 def test_amounts_are_read_after_their_cue(text: str, cues: str, lira: str | None) -> None:
@@ -41,10 +41,10 @@ def test_amounts_are_read_after_their_cue(text: str, cues: str, lira: str | None
 
 def test_the_reader_finds_each_slot() -> None:
     slots = read(
-        "Merhaba, implant istiyorum. Peşinat ödeyemem. Kredi kartımı kullanmak istemiyorum. "
-        "Tedavinin 6 ay içinde bitmesini istiyorum. Taksitler her ayın 15. günü olsun. "
-        "Zirkonyum kron tercih ederim.",
-        "Sigara içiyorum. Kan sulandırıcı kullanıyorum.",
+        "Hello, I would like an implant. I cannot pay a down payment. I do not want to use my "
+        "credit card. I want the treatment to be finished within 6 months. Please make the "
+        "instalments due on the 15th of each month. I prefer a zirconia crown.",
+        "I smoke. I take a blood thinner.",
     )
     assert slots.down_budget_tl == "0"
     assert slots.avoid_product is ProductType.CARD
@@ -81,7 +81,7 @@ def test_a_tool_error_r_cannot_handle_ends_its_run_as_gave_up() -> None:
     """As on test-009: R's lexicon read a rhythm and a technique into a medicine request, and
     pathway_build refused the choices; the run must end as R's failure, not stop the batch."""
     task = next(t for t in DEV if t.truth.template_ids[0].startswith("medicines"))
-    request = f"{task.case.request} Haftalık gelebilirim, DHI yöntemini istiyorum."
+    request = f"{task.case.request} Weekly meetings work for me, and I want the DHI method."
     odd = task.model_copy(update={"case": task.case.model_copy(update={"request": request})})
     end = run_task(RuleAgent(), odd, WORLD, None)[-1]
     assert isinstance(end, End) and end.stop == "gave_up"

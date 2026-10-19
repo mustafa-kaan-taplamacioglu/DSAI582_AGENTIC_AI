@@ -8,7 +8,7 @@ from pathlib import Path
 
 from medivade.finance import format_tl
 from medivade.groundtruth import Task, load_tasks
-from medivade.groundtruth.amounts import words_tr
+from medivade.groundtruth.amounts import ordinal, words
 from medivade.groundtruth.generate import ACTION_OF, load_phrases
 
 DATA = Path(__file__).resolve().parents[2] / "data"
@@ -58,7 +58,7 @@ def test_a_bundle_asks_for_both_treatments_of_one_vertical() -> None:
         assert len(ids) == (2 if task.kind in ("bundle", "compound") else 1)
         if task.kind in ("bundle", "compound"):
             assert ids[0].split(".")[0] == ids[1].split(".")[0] == task.vertical
-            assert " Ayrıca " in task.case.request
+            assert " Also, " in task.case.request
             assert task.expected.solution is not None
             assert {pid.split(".")[0] for pid in task.expected.solution.phase_starts} == {
                 i.split(".")[1] for i in ids
@@ -99,23 +99,23 @@ def _forms(kurus: int) -> set[str]:
     lira, rest = divmod(kurus, 100)
     forms = {format_tl(kurus), f"{lira} lira"}
     if not rest and lira >= 1000:
-        thousands, under = divmod(lira, 1000)
-        forms.add(f"{thousands} bin {under} TL" if under else f"{thousands} bin TL")
+        forms.add(f"{lira / 1000:g}k TL")
     if not rest and 0 < lira < 1_000_000:
-        forms.add(f"{words_tr(lira)} lira")
+        forms.add(f"{words(lira)} lira")
     return forms
 
 
 def test_no_request_states_the_patients_priorities() -> None:
     assert all("priority" not in t.truth.stated for t in DEV + TEST)
-    assert all("en önemlisi" not in t.case.request for t in DEV + TEST)
+    assert all("matters most" not in t.case.request for t in DEV + TEST)
 
 
 def test_amounts_and_distractors_vary_the_language() -> None:
     requests = [t.case.request for t in TEST]
     distractors = [*PHRASES.distractors.seen, *PHRASES.distractors.unseen]
     assert 0.4 < sum(any(d in r for d in distractors) for r in requests) / len(requests) < 0.8
-    assert any(" bin " in r and "lira" in r for r in requests)
+    assert any(" thousand " in r and "lira" in r for r in requests)
+    assert any("k TL" in r for r in requests)
 
 
 def test_stated_slots_are_in_the_request_and_the_rest_are_left_to_ask_or_negotiate() -> None:
@@ -125,7 +125,7 @@ def test_stated_slots_are_in_the_request_and_the_rest_are_left_to_ask_or_negotia
             if name in task.truth.stated:
                 assert any(form in request for form in _forms(value)), (task.case.task_id, name)
         if "due_day_of_month" in task.truth.stated:
-            assert f"{task.truth.due_day_of_month}. gün" in request
+            assert f"the {ordinal(task.truth.due_day_of_month)} of" in request
         settable = len(task.truth.ranking) + 1 + bool(task.truth.choices)
         missing = settable - len(task.truth.stated)
         left_out = {"ask": 2, "negotiation": 2, "compound": 1}.get(task.kind, 0)

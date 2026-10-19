@@ -39,7 +39,6 @@ from medivade.solver import (
     SolverSettings,
     solve,
 )
-from medivade.stats.tr_smoke import tr_lower
 from medivade.world import World
 
 MAX_QUESTIONS = 3
@@ -377,13 +376,13 @@ class Toolbox:
     # ------------------------------------------------------------------------- the tools
 
     def catalog_search(self, args: SearchArgs) -> JsonObject:
-        text = tr_lower(args.text)
+        text = args.text.lower()
         scored: list[tuple[int, str]] = []
         for template in self.world.catalog.templates:
             if args.vertical is not None and template.vertical != args.vertical:
                 continue
             words = (*template.keywords, template.name)
-            score = max(round(fuzz.partial_ratio(tr_lower(w), text)) for w in words)
+            score = max(round(fuzz.partial_ratio(w.lower(), text)) for w in words)
             if score >= SEARCH_FLOOR:
                 scored.append((score, template.id))
         scored.sort(key=lambda pair: (-pair[0], pair[1]))

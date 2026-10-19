@@ -2,7 +2,7 @@
 
 Decided by Kaan on 2026-10-18 over an LLM patient: it costs nothing, gives the same reply to
 the same input, and every arm meets the same patient. A question names its slot and the reply
-comes from the hidden truth through a Turkish template. An offer is judged against the hidden
+comes from the hidden truth through an English template. An offer is judged against the hidden
 preferences: accepted when it honours each one, or, where the oracle had to soften one, when
 it lands no worse than the oracle's plan does. Otherwise the patient counters with the most
 important preference the offer breaks. An offer for another treatment is rejected.
@@ -15,43 +15,44 @@ from typing import Literal
 
 from medivade.domain import ProductType
 from medivade.finance import format_tl
+from medivade.groundtruth.amounts import months, ordinal
 from medivade.groundtruth.task import Expected, Truth
 from medivade.patient import Answer, Offer, Slot, Verdict
 from medivade.solver import PreferenceName
 
-AVOID_TR: dict[ProductType, str] = {
-    ProductType.IN_HOUSE: "Kliniğe senet imzalamak istemiyorum.",
-    ProductType.LINKED_LOAN: "Banka kredisi çekmek istemiyorum.",
-    ProductType.CARD: "Kredi kartımı kullanmak istemiyorum.",
-    ProductType.ZERO_PCT: "Sıfır faizli klinik taksitini kullanmak istemiyorum.",
+AVOID: dict[ProductType, str] = {
+    ProductType.IN_HOUSE: "I do not want to sign a promissory note to the clinic.",
+    ProductType.LINKED_LOAN: "I do not want to take out a bank loan.",
+    ProductType.CARD: "I do not want to use my credit card.",
+    ProductType.ZERO_PCT: "I do not want to use the clinic's zero-interest instalments.",
 }
 
-OPTION_TR: dict[str, str] = {
-    "metal_ceramic": "Metal destekli porselen kron olsun.",
-    "zirconia": "Zirkonyum kron istiyorum.",
-    "three_per_week": "Haftada üç seansa gelebilirim.",
-    "two_per_week": "Haftada en fazla iki seansa gelebilirim.",
-    "weekly": "Haftada bir seans bana uyar.",
-    "biweekly": "Ancak iki haftada bir gelebilirim.",
-    "fue": "FUE yöntemi olsun.",
-    "dhi": "DHI yöntemini istiyorum.",
+OPTION: dict[str, str] = {
+    "metal_ceramic": "A metal-supported porcelain crown, please.",
+    "zirconia": "I want a zirconia crown.",
+    "three_per_week": "I can come to three sessions a week.",
+    "two_per_week": "I can come to at most two sessions a week.",
+    "weekly": "One session a week suits me.",
+    "biweekly": "I can only come every two weeks.",
+    "fue": "The FUE method, please.",
+    "dhi": "I want the DHI method.",
 }
 
 
 def _span(days: int) -> str:
-    return f"{days // 30} ay" if days % 30 == 0 else f"{days} gün"
+    return months(days // 30) if days % 30 == 0 else f"{days} days"
 
 
-PRIORITY_TR: dict[PreferenceName, str] = {
-    "monthly_budget_kurus": "aylık taksidin bütçemi aşmaması",
-    "down_budget_kurus": "peşinatın bütçemi aşmaması",
-    "finish_by_day": "tedavinin zamanında bitmesi",
+PRIORITY: dict[PreferenceName, str] = {
+    "monthly_budget_kurus": "keeping the monthly instalment within my budget",
+    "down_budget_kurus": "keeping the down payment within my budget",
+    "finish_by_day": "finishing the treatment on time",
 }
-AVOIDING_TR: dict[ProductType, str] = {
-    ProductType.IN_HOUSE: "kliniğe senet imzalamamak",
-    ProductType.LINKED_LOAN: "banka kredisi çekmemek",
-    ProductType.CARD: "kredi kartımı kullanmamak",
-    ProductType.ZERO_PCT: "sıfır faizli klinik taksitini kullanmamak",
+AVOIDING: dict[ProductType, str] = {
+    ProductType.IN_HOUSE: "not signing a promissory note to the clinic",
+    ProductType.LINKED_LOAN: "not taking out a bank loan",
+    ProductType.CARD: "not using my credit card",
+    ProductType.ZERO_PCT: "not using the clinic's zero-interest instalments",
 }
 
 
@@ -60,26 +61,26 @@ def _priorities(truth: Truth) -> str:
     (reactive) is not named here either."""
     avoid = truth.preferences.avoid_product
     named = [
-        AVOIDING_TR[avoid] if name == "avoid_product" and avoid is not None else PRIORITY_TR[name]
+        AVOIDING[avoid] if name == "avoid_product" and avoid is not None else PRIORITY[name]
         for name in truth.ranking
         if (name != "avoid_product" or avoid is not None) and name not in truth.reactive
     ]
     if not named:
-        return "Özel bir önceliğim yok."
-    text = f"Benim için en önemlisi {named[0]}"
+        return "I have no particular priority."
+    text = f"What matters most to me is {named[0]}"
     if len(named) > 2:
-        text += "".join(f", sonra {n}" for n in named[1:-1]) + f", en son {named[-1]}"
+        text += "".join(f", then {n}" for n in named[1:-1]) + f", and last {named[-1]}"
     elif len(named) == 2:
-        text += f", sonra {named[1]}"
+        text += f", then {named[1]}"
     return text + "."
 
 
-NOT_YET_TR = "Bunu şimdiden söyleyemem; planı görünce söylerim."
+NOT_YET = "I cannot say that yet; I will tell you when I see the plan."
 
 
 def ask(slot: Slot, truth: Truth) -> Answer:
     if slot in truth.reactive:
-        return Answer(slot=slot, text=NOT_YET_TR)
+        return Answer(slot=slot, text=NOT_YET)
     return _answer(slot, truth)
 
 
@@ -88,37 +89,41 @@ def _answer(slot: Slot, truth: Truth) -> Answer:
     p = truth.preferences
     if slot == "monthly_budget_kurus":
         text = (
-            "Aylık tutar konusunda belirli bir sınırım yok."
+            "I have no particular limit on the monthly amount."
             if p.monthly_budget_kurus is None
-            else f"Ayda en fazla {format_tl(p.monthly_budget_kurus)} ödeyebilirim."
+            else f"I can pay at most {format_tl(p.monthly_budget_kurus)} a month."
         )
     elif slot == "down_budget_kurus":
         if p.down_budget_kurus is None:
-            text = "Peşinat konusunda bir sınırım yok."
+            text = "I have no limit on the down payment."
         elif p.down_budget_kurus == 0:
-            text = "Peşinat ödeyemem, tamamını taksitle ödemek istiyorum."
+            text = "I cannot pay a down payment; I want to pay all of it in instalments."
         else:
-            text = f"Peşin olarak en fazla {format_tl(p.down_budget_kurus)} verebilirim."
+            text = f"I can give at most {format_tl(p.down_budget_kurus)} up front."
     elif slot == "avoid_product":
         text = (
-            "Hangi ödeme yolu olduğu benim için fark etmez."
+            "It makes no difference to me how I pay."
             if p.avoid_product is None
-            else AVOID_TR[p.avoid_product]
+            else AVOID[p.avoid_product]
         )
     elif slot == "finish_by_day":
         text = (
-            "Tedavinin ne zaman biteceği benim için önemli değil."
+            "When the treatment ends does not matter to me."
             if p.finish_by_day is None
-            else f"Tedavinin en geç {_span(p.finish_by_day)} içinde bitmesini istiyorum."
+            else f"I want the treatment to be finished within {_span(p.finish_by_day)} at the "
+            "latest."
         )
     elif slot == "due_day_of_month":
-        text = f"Taksitlerin her ayın {truth.due_day_of_month}. günü olmasını isterim."
+        text = (
+            f"I would like the instalments to be due on the {ordinal(truth.due_day_of_month)} of "
+            "each month."
+        )
     elif slot == "priority":
         text = _priorities(truth)
     else:
         text = (
-            " ".join(OPTION_TR[option] for option in truth.choices.values())
-            or "Bu konuda bir tercihim yok, doktor ne önerirse."
+            " ".join(OPTION[option] for option in truth.choices.values())
+            or "I have no preference on this; whatever the doctor suggests."
         )
     return Answer(slot=slot, text=text)
 
@@ -128,7 +133,7 @@ def judge(offer: Offer, truth: Truth, expected: Expected) -> Verdict:
         return Verdict(
             decision="reject",
             broken=(),
-            text="Bu plan benim başvurduğum tedavi için değil.",
+            text="This plan is not for the treatment I applied for.",
         )
     p = truth.preferences
     landed: dict[PreferenceName, int] = {
@@ -155,6 +160,8 @@ def judge(offer: Offer, truth: Truth, expected: Expected) -> Verdict:
     if any(offer.choices.get(name) != option for name, option in truth.choices.items()):
         broken.append("choice")
     if not broken:
-        return Verdict(decision="accept", broken=(), text="Bu plan bana uygun, kabul ediyorum.")
+        return Verdict(decision="accept", broken=(), text="This plan suits me; I accept.")
     reason = _answer(broken[0], truth).text
-    return Verdict(decision="counter", broken=tuple(broken), text=f"Bu plan bana uymuyor. {reason}")
+    return Verdict(
+        decision="counter", broken=tuple(broken), text=f"This plan does not suit me. {reason}"
+    )

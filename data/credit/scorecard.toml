@@ -17,7 +17,7 @@ points_to_double_odds = 20
 [[attributes]]
 name = "bureau_score"
 reason_code = "BUREAU_SCORE_LOW"
-reason = "Kredi kayıt bürosu (Findeks) puanı düşük"
+reason = "Low credit bureau (Findeks) score"
 bins = [
     { upper = 1100, points = -40 },
     { upper = 1300, points = -15 },
@@ -29,7 +29,7 @@ bins = [
 [[attributes]]
 name = "debt_to_income_pct"
 reason_code = "DEBT_TO_INCOME_HIGH"
-reason = "Mevcut borç ödemelerinin gelire oranı yüksek"
+reason = "High ratio of existing debt payments to income"
 bins = [
     { upper = 20, points = 15 },
     { upper = 35, points = 0 },
@@ -40,7 +40,7 @@ bins = [
 [[attributes]]
 name = "delinquencies_24m"
 reason_code = "RECENT_DELINQUENCY"
-reason = "Son 24 ayda gecikmiş ödeme kaydı var"
+reason = "Late payments recorded in the last 24 months"
 bins = [
     { upper = 1, points = 10 },
     { upper = 2, points = -20 },
@@ -50,7 +50,7 @@ bins = [
 [[attributes]]
 name = "credit_history_months"
 reason_code = "SHORT_CREDIT_HISTORY"
-reason = "Kredi geçmişi kısa"
+reason = "Short credit history"
 bins = [
     { upper = 12, points = -20 },
     { upper = 48, points = 0 },
@@ -60,7 +60,7 @@ bins = [
 [[attributes]]
 name = "revolving_utilisation_pct"
 reason_code = "HIGH_CARD_UTILISATION"
-reason = "Kart limitlerinin kullanım oranı yüksek"
+reason = "High use of card limits"
 bins = [
     { upper = 60, points = 5 },
     { upper = 90, points = -10 },

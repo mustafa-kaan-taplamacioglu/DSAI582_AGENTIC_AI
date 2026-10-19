@@ -17,10 +17,10 @@ from medivade.domain.credit import CreditEnvelope, FinancialProfile, ReasonCode
 from medivade.domain.financing import ProductType
 from medivade.rules import FinancingRules
 
-NOT_ADULT = ReasonCode(code="NOT_ADULT", text="Başvuru sahibi reşit değil", shortfall_points=0)
+NOT_ADULT = ReasonCode(code="NOT_ADULT", text="The applicant is not an adult", shortfall_points=0)
 NO_CAPACITY = ReasonCode(
     code="NO_MONTHLY_CAPACITY",
-    text="Mevcut borç ödemeleri yeni bir taksite yer bırakmıyor",
+    text="Existing debt payments leave no room for a new instalment",
     shortfall_points=0,
 )
 

@@ -1,7 +1,7 @@
 % §VII: what is needed to reproduce the results.
 \section{Reproducibility}\label{sec:repro}
 
-\paragraph{Frozen code} The code, prompts, tools, patient simulator, scoring rule and analysis are those of the git tag \texttt{eval-v2}; the pre-registration (\texttt{prereg.md}) lists the deviations: the provider stopped the runs twice, once when the account's credit ran out and once at its monthly usage limit, and each time the runs resumed on the tasks with no trace, with no change to the code. The prompts are in the source tree, beside the agents and baselines that use them.
+\paragraph{Frozen code} The code, prompts, tools, patient simulator, scoring rule and analysis are those of the git tag \texttt{eval-v2}; the pre-registration (\texttt{prereg.md}) lists the deviations: the provider stopped the runs twice, once when the account's credit ran out and once at its monthly usage limit, and each time the runs resumed on the tasks with no trace, with no change to the code. Its last section, written after the runs, corrects how it described the prompts and the catalog's search words (Section~\ref{sec:setup}). The prompts are in the source tree, beside the agents and baselines that use them.
 
 \paragraph{Model and runs} Every LLM row called Claude Haiku~5.5 (\texttt{claude-haiku-5-5})
 through the Anthropic API, with thinking off and no sampling parameters. The test runs ran between 16:20 and 22:00 UTC on 19 October 2026, as the spend ledger records. The cost of run~0 of each row is in Table~\ref{tab:main}.

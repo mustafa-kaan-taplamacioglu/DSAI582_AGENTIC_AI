@@ -6,11 +6,12 @@ This section gives our reading of the results. Where a claim was not tested, the
 
 \subsection{What the results say}
 
-\paragraph{P and S are level, and fail differently} The primary comparison is null: P and S
-solve almost the same share of tasks, and the interval of their difference contains zero. Their
+\paragraph{P and S are level, and their commonest failures differ} The primary comparison is null: P and S
+solve almost the same share of tasks, and the interval of their difference contains zero. At the
+pathway they fail about equally often (P \res{P.stage.pathway}, S \res{S.stage.pathway}); beyond it, their
 failures differ. Of S's \res{S.failures} failures, \res{S.stage.action_label} are action
 labels, and all of these are offers submitted as counter-offers with a plan that meets every
-preference and breaks no rule. P has no action-label failure; its action is set by code from the final plan (Section~\ref{sec:method}). Its failures sit earlier: at the pathway (\res{P.stage.pathway}), or where a run gave up, hit a limit or ended without a plan (\res{P.stage.gave_up}). The commonest cause of the latter is in Intake: asked about a preference, the patient says that it does not matter or names a priority, and Intake reports the answer as a treatment choice twice, so the dispatcher ends the case. The others stop at the call cap, or reach the last round with no plan and are escalated, which also lowers P's escalation precision. The difference in where they fail follows from where the action is decided, in code or by the model, more than from the number of agents; and a null difference in success does not show that the two make the same number of errors.
+preference and breaks no rule. P has no action-label failure; its action is set by code from the final plan (Section~\ref{sec:method}). Its commonest failure is a run that gave up, hit a limit or ended without a plan (\res{P.stage.gave_up} of \res{P.failures}, against \res{S.stage.gave_up} for S). The commonest cause is in Intake: asked about a preference, the patient says that it does not matter or names a priority, and Intake reports the answer as a treatment choice twice, so the dispatcher ends the case. The others stop at the call cap, or reach the last round with no plan and are escalated, which also lowers P's escalation precision. That S alone mislabels the action follows from where the action is decided, in code or by the model, more than from the number of agents; and a null difference in success does not show that the two make the same number of errors.
 
 \paragraph{What the parts of P are worth} The ablations separate clearly where they remove a tool or the loop. Without the feedback loop P solves \res{P-feedback.diffabs} percentage points fewer tasks, but this ablation also drops the Planner's re-solve within a round after a core, and the conflict and compound tasks, which need that step, account for much of the gap; the two parts are not separated here. Without the solver P solves \res{P-solver.diffabs} points fewer. The task graph is a
 different matter. The Orchestrator emitted \res{P.graphs} distinct graphs, yet the fixed pipeline came within \res{P-plan.diffabs} points (Holm $p$ \res{P-plan.holm}). On these tasks, planning the work per case did not buy measurable success. One reading, which we did not test, is that the dispatcher's guards already do much of what a good graph would.
@@ -44,7 +45,7 @@ evaluation against the present design.
 
 \subsection{A case, step by step}
 
-Task \texttt{test-005} is a negotiation, in a phrasing never used for tuning. The request reads:
+Task \texttt{test-005} is a negotiation, in an unseen phrasing. The request reads:
 ``I have not been able to sleep for a long time and my mood is very low; I want to see a doctor
 who can prescribe medication. I would be comfortable if my instalment day were the 20th of the
 month. Paying by card does not suit me.'' The patient keeps two budgets back. P's Orchestrator
@@ -80,12 +81,25 @@ mention things no template covers.
 with another model.
 \item \textbf{Tuning.} Prompts were tuned on dev and on the pilot. The pilot's rule for keeping a
 task kind was amended after its results were seen, and negotiation, the kind on which P leads
-S most, was kept by that amendment.
+S most, was kept by that amendment. The withdrawn evaluation of the earlier language version ran
+on the same 200 tasks, and its results were read before this one was frozen; the design was
+kept, and no tuning step was taken in English.
 \item \textbf{Translation.} The prompts were tuned in an earlier language version and
-translated, with no tuning step in English. Intake's habit of reporting an answer as a
-treatment choice, behind most of P's gave-up failures, may come from that.
-\item \textbf{Unseen phrasings.} They were never used for tuning, but \texttt{catalog\_search}
-matches words, so an unseen phrasing may still share words with a template.
+translated, with no tuning step in English; the translation added an amount example to P's
+Intake prompt and the currency's abbreviation to S's prompt. Intake's habit of reporting an
+answer as a treatment choice, behind most of P's gave-up failures, may come from the
+translation.
+\item \textbf{Unseen phrasings.} They appear in no development or pilot task, and the prompts
+were never tuned on them. The catalog's search words and R's patterns, however, were written
+together with the whole phrase list: some search words occur in unseen phrasings word for word,
+and catalog search was checked on the unseen test phrasings before the freeze. For catalog
+search and for R, the split between seen and unseen phrasings is therefore not a held-out test.
+\item \textbf{Field names reach the patient.} Intake's prompt names the two budgets it may ask
+about by their field names, which count in kurus, the lira's hundredth. In a few per cent of the
+runs of P and its ablations, a question asked the patient for an amount in kurus, and one of
+P's explanations used the local term for a promissory note. The simulated patient answers in
+lira either way, and P had \res{P.stage.intake_slot} intake-slot failures; a real patient could
+still be confused. The frozen system was left as it was.
 \item \textbf{Descriptive statistics.} The loop statistics and the graph counts were added
 after the pre-registration and carry no test.
 \item \textbf{One solver behind the yardstick.} The oracle's plan, the cost bar of the scoring rule and the simulated patient's view of a softened preference all come from the same CP-SAT model that P and S call, so a row that uses the solver meets the cost bar more easily than one that does not; this favours the solver's margin over P$-$solver and NoTools.

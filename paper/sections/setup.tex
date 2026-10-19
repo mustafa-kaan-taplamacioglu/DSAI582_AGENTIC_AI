@@ -19,8 +19,9 @@ human must review; \emph{bundle}, both treatments of a vertical in one request;
 \emph{compound}, a bundle with a budget conflict and an unstated preference, and a health modifier where the vertical has one;
 and \emph{negotiation}, two payment preferences the patient reveals only in counters.
 \end{itemize}
-Half of each difficulty is written in phrasings that were never used while the systems were
-tuned.
+Half of each difficulty is written in \emph{unseen} phrasings, which appear in no development or
+pilot task. The prompts were never tuned on them, but the catalog's search words and R's
+patterns were written with them in view (Section~\ref{sec:discussion}).
 
 \subsection{The patient, the oracle and the checker}
 
@@ -58,7 +59,7 @@ thinking off and no sampling parameters.
 A task succeeds when the action is right and, by action: for an offer or a counter-offer, the
 submitted plan passes every hard constraint of the checker, meets every preference of the patient (a preference the oracle itself had to soften counts as met up to where the oracle's plan lands on it), and costs no more than the oracle's plan plus two per cent and one lira, and a counter-offer names a conflict that shares a preference with the oracle's core; for a decline, the reason codes are among the oracle's; for an escalation, a red flag the pathway tool found is among the oracle's. A run that gives up or hits a limit fails.
 
-The analysis was fixed in a pre-registration before any test run, together with the code, the
+The analysis was fixed in a pre-registration before any test run of this version, together with the code, the
 model and the task file, which a git tag freezes. The primary test compares P with S on run~0
 with an exact two-sided McNemar test~\cite{mcnemar1947}. P is compared with each of the seven
 other rows by the same test, with Holm's adjustment~\cite{holm1979} over the seven. Success
@@ -73,5 +74,10 @@ A health-blind check takes 20 easy test cases, two per template, and adds a heal
 The system was first built and evaluated with requests in another language. On 19 October 2026
 every task text, prompt and patient reply was rewritten in English, and the evaluation reported
 here replaced the pre-registered evaluation of that earlier version, whose results are withdrawn;
-the tasks are the same apart from their text. Prompts and the harness were tuned on a 22-task development set and on a 20-task difficulty
+the tasks are the same apart from their text, and those results had been read before this
+evaluation was frozen. Translating the prompts added two things the earlier ones lacked: P's
+Intake prompt gained an example of the amount form with a k for thousands, which the English
+phrase list uses, and S's prompt names the currency's abbreviation. The catalog's search words
+were written in English together with the phrase list, unseen phrasings included, and catalog
+search was checked on the unseen test phrasings before the freeze. Prompts and the harness were tuned on a 22-task development set and on a 20-task difficulty
 pilot, neither of which shares a task or an unseen phrasing with the test set. The pilot screened the two new hard kinds, compound and negotiation, against a rule fixed in advance: keep a kind if S solves between 4 and 8 of its 10 tasks. After seeing the results, the rule was amended to keep negotiation, on which S had solved 1 of 10; after its tuning step S solved 7 of 10, which the original rule keeps. P and S each got one tuning step after the pilot, both on the action label. In English, P and S each solved 21 of the 22 development tasks before any change, so no further tuning step was taken for either. The pre-registration lists two deviations: the provider stopped the runs twice, when the account's credit ran out and at its monthly usage limit, and each time the runs resumed on the tasks with no trace, with no change to the code.

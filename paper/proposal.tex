@@ -77,7 +77,7 @@ the feedback loop, and dotted boxes wait for a person.}
 
 A seeded generator builds 200 test tasks from ten treatment templates in five verticals: 40 easy, 70 medium and 90 hard. Kinds include
 missing preferences, health modifiers, conflicts, declines, red flags, bundles, and negotiation with a patient who reveals preferences only by countering; half use
-phrasings never used in tuning. Each task's hidden truth is out of the agents' reach: a
+phrasings unseen in development. Each task's hidden truth is out of the agents' reach: a
 rule-based patient answers from it, an oracle with full information gives the best action and
 plan, and an independent checker re-scores plans with exact arithmetic of its own. A task
 succeeds when the action is right and a plan passes every hard constraint, meets every
@@ -163,9 +163,10 @@ significantly (Holm $p$ \res{P-plan.holm}). R solved \res{R.of} and R-gold, whic
 the patient keeps back, \res{R-gold.of}: the gap bounds what reading the request costs a rule-based
 system.
 
-P and S fail differently: \res{S.stage.action_label} of S's \res{S.failures} failures put a
-correct plan under the wrong action; P had none, since code sets its action from the final
-plan, and its \res{P.failures} failures sit at the pathway or in runs that end without a plan.
+Both fail at the pathway about equally often (\res{P.stage.pathway} and \res{S.stage.pathway});
+beyond it, \res{S.stage.action_label} of S's \res{S.failures} failures put a correct plan under
+the wrong action, P none (code sets its action), and \res{P.stage.gave_up} of P's
+\res{P.failures} end without a plan.
 The numbers in P's explanations matched a tool output or the request in \res{P.faithful} of them
 (against \res{S.faithful} for S; P runs this same check itself); P solved
 \res{P.kind.negotiation} negotiation tasks against \res{S.kind.negotiation} and cost

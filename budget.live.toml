@@ -1,0 +1,12 @@
+# Live-mode budget (plan/live-and-review.md, AS-7), approved by Kaan on 2026-10-19.
+# Anthropic only: any other provider has no ceiling and is refused (GRD-3, default deny).
+# Covers live runs started from the app on dev and pilot cases: the verification run and the
+# demo rehearsals. Spend is appended to the ledger below by every paid call.
+name = "live"
+approved_by = "Kaan"
+approved_on = 2026-10-19
+total_usd = "2.00"
+ledger = "runs/spend/live.jsonl"
+
+[providers]
+anthropic = "2.00"

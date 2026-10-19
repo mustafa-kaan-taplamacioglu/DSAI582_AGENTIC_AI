@@ -48,7 +48,8 @@ machine that ran them. Extract the asset at the repo root with
 and its withdrawn evaluation are kept in a separate private repository, `Medivade-v1-archive`.
 
 **Spending.** Every paid call goes through a budget file: `budget.approved.toml` for dev runs,
-`budget.test.toml` for the test runs, `budget.live.toml` for the app. Each budget has a ledger
+`budget.test-v2.toml` for the eval-v2 test runs (`budget.test.toml` was the withdrawn
+v1's), `budget.live.toml` for the app. Each budget has a ledger
 under `runs/spend/`, and its guard refuses a call past the cap.
 
 ## The app

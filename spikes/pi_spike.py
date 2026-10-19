@@ -2,7 +2,7 @@
 
 For each engine: start the LLM proxy in-process (real LLMClient, budget.spike.toml), write a
 throwaway Pi agent directory, run Pi 1.3.0 in RPC mode against the proxy with our MCP server,
-send one Turkish question that needs `finance_apr`, and report whether the chain
+send one English question that needs `finance_apr`, and report whether the chain
 Pi -> proxy -> engine -> MCP tool -> answer completed.
 
 Pi never sees a provider key: it runs with a scrubbed environment and talks only to the proxy,

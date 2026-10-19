@@ -55,7 +55,7 @@ PI_REQUEST: JsonObject = {
             "type": "function",
             "function": {
                 "name": "finance_apr",
-                "description": "YMO",
+                "description": "Annual cost rate",
                 "parameters": {"type": "object", "properties": {"months": {"type": "integer"}}},
             },
         }

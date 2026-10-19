@@ -2,6 +2,9 @@
 
 Spec: spec/personalized-health-financing.md (v2) · Status: approved 2026-10-18; replaces plan v1 (`398c82e`) · Decided by Kaan 2026-10-18: "a lean, rubric-first plan" (translated)
 
+> **Note (2026-10-20):** Medivade has run in English since 2026-10-19 (`plan/english-system.md`).
+> Where this plan says Turkish (requests, questions, explanations, the scorer), read English.
+
 ## Context
 
 On 2026-10-18 Kaan asked to stop going deep on details. Instead, the project should implement
@@ -53,7 +56,7 @@ Turkish request ──► Orchestrator (LLM) ── task graph per case ──�
    Intake (LLM) ── catalog.search, patient.ask (≤ 3 questions; simulator or a human)
    ┌ Clinical (LLM flags → code) ── pathway.build          [only agent that sees health data]
    └ Credit (code) ── credit.assess: points scorecard + reason codes   [no health inputs]   (parallel)
-   Planner (LLM weights → code) ── price.quote, plan.solve (CP-SAT), finance.ymo ; revision log
+   Planner (LLM weights → code) ── price.quote, plan.solve (CP-SAT), finance.apr ; revision log
    Compliance (code) ── rules.check → violation codes ─┐
    Patient (simulator or human) ── accept / reject / counter ─┤ feedback → re-plan (not built) / revise
    Solver infeasibility core ──────────────────────────┘
@@ -141,7 +144,7 @@ LLM-chosen branches (skip, ask, escalate), and P − plan becomes the version wi
 ## What happens to v1 work
 
 **Kept, as the core:**
-- finance (it reproduces Regulation 29363 Ek-1);
+- finance (it reproduces Regulation 29363 Annex 1);
 - the CP-SAT solver;
 - `LLMClient` and its budget guard;
 - the rules file and its validator;

@@ -148,7 +148,7 @@ revised graph.
 | `credit.assess` | `is_adult`, financial profile → envelope (eligible, tier, limits, monthly cap, rates) + reason codes | Credit |
 | `price.quote` | `CarePathway` → priced `Pathway`, with a source (TDB 2026 or synthetic) per line | Planner |
 | `plan.solve` | pathway, options, preferences (relaxed ones in the order given up), duration weight → `Plan` or `Infeasible{core}` | Planner |
-| `finance.apr` | cash flows → annual cost rate (Regulation 29363 Ek-1) | Planner, Explainer |
+| `finance.apr` | cash flows → annual cost rate (Regulation 29363 Annex 1) | Planner, Explainer |
 | `rules.check` | plan, facts → violation codes with rule references | Compliance |
 
 Numbers in a plan come only from these tools.

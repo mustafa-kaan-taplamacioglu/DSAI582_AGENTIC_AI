@@ -2,6 +2,9 @@
 
 Spec: spec/personalized-health-financing.md (AS-7) · Medium change · Status: approved 2026-10-19
 
+> **Note (2026-10-20):** Medivade has run in English since 2026-10-19 (`plan/english-system.md`).
+> Where this plan says Turkish (requests, questions, explanations, the scorer), read English.
+
 ## Goal
 
 Kaan finds the app thin, a replay tool rather than an application (2026-10-19). The final app

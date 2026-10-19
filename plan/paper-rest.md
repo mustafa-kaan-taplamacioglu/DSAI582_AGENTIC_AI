@@ -2,6 +2,9 @@
 
 Spec: spec/personalized-health-financing.md (PA-1) · Medium change · Status: approved 2026-10-19
 
+> **Note (2026-10-20):** Medivade has run in English since 2026-10-19 (`plan/english-system.md`).
+> Where this plan says Turkish (requests, questions, explanations, the scorer), read English.
+
 ## Goal
 
 Complete the IEEE paper that PA-1 asks for. §III–V and the Results exist, and §III–V wait for

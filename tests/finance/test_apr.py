@@ -1,4 +1,4 @@
-"""AGT-5: annual cost rate (YMO) by the internal-rate-of-return formula of Regulation 29363,
+"""AGT-5: annual cost rate by the internal-rate-of-return formula of Regulation 29363,
 Annex 1, with equal months."""
 
 from decimal import Decimal

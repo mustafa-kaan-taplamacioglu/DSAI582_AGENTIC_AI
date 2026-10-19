@@ -33,7 +33,7 @@ p < 0.001; P against P − plan is not significant.
 | **Problem formulation** | `paper/sections/problem.tex` |
 | **Methodology** | `paper/sections/method.tex`, `paper/figures/architecture.tex` (Fig. 1); `paper/sections/setup.tex` |
 | **Results** | `paper/sections/results.tex`. Every table, figure and result number is generated from `report.json` by `uv run medivade paper` (PA-2), and `tests/evaluation/test_latex.py` checks that regeneration is byte-identical. |
-| **Discussion** | `paper/sections/discussion.tex` (with a translated case study and threats to validity); also `intro.tex`, `related.tex`, `repro.tex`, `conclusion.tex` and the abstract in `paper/main.tex`. `tests/evaluation/test_latex.py` checks that every section PA-1 names is there, in order. |
+| **Discussion** | `paper/sections/discussion.tex` (with a case study and threats to validity); also `intro.tex`, `related.tex`, `repro.tex`, `conclusion.tex` and the abstract in `paper/main.tex`. `tests/evaluation/test_latex.py` checks that every section PA-1 names is there, in order. |
 
 ## Course topics
 
@@ -45,7 +45,7 @@ p < 0.001; P against P − plan is not significant.
 | 4–7 | Memory and context management | `agents/memory.py`: per-agent read and write rules; the health note reaches Clinical alone (`tests/agents/test_system.py::test_only_clinical_reads_the_health_note_and_credit_reads_nothing`) |
 | 8–9 | Multi-agent architectures and coordination | Hierarchical: Orchestrator over six agents; Clinical and Credit in parallel (`test_clinical_and_credit_run_in_parallel`) |
 | 10–11 | Task planning, decomposition, workflows | The task graph and the dispatcher (`agents/graph.py`); the CP-SAT planner (`solver/model.py`) |
-| 12–13 | Human in the loop | `uv run --env-file .env medivade app`, six pages (`src/medivade/ui/`). **New case:** a person writes a request and talks to P as the patient (`src/medivade/human.py`, `src/medivade/runner.py::run_case`). **Sample cases:** P on a dev or pilot task, with the simulator or a person. **Review queue:** a person approves or overrides each escalated case, with a note (`src/medivade/review.py`). Tests: `tests/test_human.py`, `tests/test_review.py`, `tests/ui/test_live.py`, `tests/ui/test_app.py`. One real person-answered run: `runs/live-20261019/traces/custom-133416-r0.jsonl` (kept locally). |
+| 12–13 | Human in the loop | `uv run --env-file .env medivade app`, six pages (`src/medivade/ui/`). **New case:** a person writes a request and talks to P as the patient (`src/medivade/human.py`, `src/medivade/runner.py::run_case`). **Sample cases:** P on a dev or pilot task, with the simulator or a person. **Review queue:** a person approves or overrides each escalated case, with a note (`src/medivade/review.py`). Tests: `tests/test_human.py`, `tests/test_review.py`, `tests/ui/test_live.py`, `tests/ui/test_app.py`. One English run answered through the app's chat, with the replies typed in the browser during the 2026-10-19 check: `runs/live-20261019/traces/custom-231742-r0.jsonl` (kept locally). |
 | 12–13 | Evaluation of agents | The whole of `src/medivade/evaluation/` and `prereg.md` |
 
 ## A trace, in short

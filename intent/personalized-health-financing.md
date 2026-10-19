@@ -80,8 +80,8 @@ The spec (v2) and plan (v2) of 2026-10-18 carry the details.
   - **Partner-lender linked loan** (6502 Art. 30; 6361 Art. 39). BDDK decision 11152 caps the
     term by amount: ≤125k TL → 36 months, 125–250k → 24, >250k → 12.
   - **Card instalments.** BDDK caps them by merchant class.
-  - **A 0% plan subsidised by the clinic.** The 2025 health-advertising regulation (RG
-    12.11.2025, No. 33075) bars price, discount and campaign wording in health-service promotion.
+  - **A 0% plan subsidised by the clinic.** The 2025 health-advertising regulation (Official
+    Gazette 12.11.2025, No. 33075) bars price, discount and campaign wording in health-service promotion.
 - **Care is phased and person-specific.**
   - Allergies change materials, smoking lengthens healing gaps, conditions change session counts,
     and long-term therapy needs refills.
@@ -282,7 +282,7 @@ rule-based system and an LLM→solver method.
   - Templates and phrasings are held out at template level.
 - **Personas.** Synthea health backbone, LendingClub financial rows (financial features only),
   and our own generator for gaps and the request text.
-- **Prices.** TDB 2026 tariff, SUT EK-2B points × a stated synthetic coefficient, and synthetic
+- **Prices.** TDB 2026 tariff, SUT Annex 2B points × a stated synthetic coefficient, and synthetic
   ranges. Each price carries its source and an `is_synthetic` flag.
 - **Oracle.** The deterministic pipeline run on the ground truth.
 - **Checker.** Written separately. Before the freeze it must pass 100% of oracle plans and catch
@@ -346,7 +346,7 @@ rule-based system and an LLM→solver method.
   - Pi 1.3.x (`@earendil-works/pi-coding-agent`, MIT); Node 26.7 is installed;
   - Synthea v4.0.0 (Apache-2.0);
   - LendingClub 2007–2018 (the Kaggle CC0 label is the uploader's);
-  - the TDB 2026 tariff and SGK SUT EK-2B (public).
+  - the TDB 2026 tariff and SGK SUT Annex 2B (public).
 
 ## Constraints
 
@@ -393,7 +393,7 @@ interoperability (a mapping table in the paper is enough), production deployment
 | Budget amount per account (Anthropic, OpenAI, OpenRouter, optional RunPod) | Kaan, after the W1 cost-per-call measurement | W1 |
 | Free at least 20–25 GB of disk on the M2 | Kaan (Claude can list the largest folders, read-only) | Before W1 installs |
 | Can thinking be switched off for MiMo-V2.6-Flash and Qwen3.8-Flash through OpenRouter? Which DeepSeek endpoint passes the no-training rule? Do Pi's RPC mode and MCP work with all seven engines? | Claude (W1 spikes), reviewed by Kaan | W1 |
-| Every legal parameter in the rules YAML, checked against primary text (6502, 6361, 6701, Regulation 29363, BDDK 11152, the card caps, RG 33075, the KVKK guide). Includes: whether 11152 binds finance companies as well as banks; the card cap for health services (sources say 9 or 12 months); medicines on card instalments; whether KKDF/BSMV enter the annual cost rate (YMO). | Claude (fact-check agent), reviewed by Kaan | W1, before the W3 freeze |
+| Every legal parameter in the rules YAML, checked against primary text (6502, 6361, 6701, Regulation 29363, BDDK 11152, the card caps, Official Gazette 33075, the KVKK guide). Includes: whether 11152 binds finance companies as well as banks; the card cap for health services (sources say 9 or 12 months); medicines on card instalments; whether KKDF/BSMV enter the annual cost rate. | Claude (fact-check agent), reviewed by Kaan | W1, before the W3 freeze |
 | A recorded literature search (queries, sources, date) that confirms or refutes the research gap | Claude (research agent), reviewed by Kaan | W1 |
 | Does the instructor accept a self-built task set, a re-implemented Hao baseline and the shift from the report's design, and what is the IEEE page limit? | Kaan asks the course instructor | W1 office hours |
 | Are the clinical modifiers plausible (healing gaps, material swaps, session counts)? | Kaan (via a clinician contact or literature citations) | W2 |

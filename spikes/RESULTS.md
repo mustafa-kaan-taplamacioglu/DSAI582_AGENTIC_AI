@@ -4,9 +4,10 @@ Run on 2026-10-18 under `budget.spike.toml` ($5 ceiling). Ledger: `runs/spend/w1
 
 ## Engine spike: Claude Haiku 5.5 (`spikes/engines.py haiku-5-5`)
 
-The exchange was multi-turn: a Turkish question → the model calls `finance_apr` → the tool
-result goes back → the model gives a Turkish answer. The raw exchanges are recorded in
-`tests/fixtures/llm/haiku-5-5/`, and `tests/llm/test_recorded.py` checks them.
+The exchange was multi-turn: a question → the model calls `finance_apr` → the tool result goes
+back → the model answers. The spike asked in the system's earlier language; the recorded
+exchanges in `tests/fixtures/llm/haiku-5-5/` had their text translated into English on
+2026-10-19, and `tests/llm/test_recorded.py` checks them.
 
 | Measure | Value |
 |---|---|

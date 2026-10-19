@@ -4,18 +4,21 @@ first test run. These read the committed results under runs/."""
 import ast
 from pathlib import Path
 
+import pandas as pd
+from streamlit.dataframe_util import convert_arrow_bytes_to_pandas_df
 from streamlit.runtime.scriptrunner.magic import add_magic
 from streamlit.testing.v1 import AppTest
 
 from medivade.evaluation.latex import ORDER, Results
+from medivade.evaluation.taxonomy import STAGES
 
 APP = Path(__file__).resolve().parents[2] / "src" / "medivade" / "ui" / "app.py"
 REPORT = Path("runs/results/test-v1/report.json")
 
 
-def _page(page: str | None = None) -> AppTest:
+def _page(page: str | None = None, root: Path = Path("runs")) -> AppTest:
     app = AppTest.from_file(str(APP), default_timeout=60)
-    app.session_state["runs_folder"] = "runs"
+    app.session_state["runs_folder"] = str(root)
     app.run()
     return app.switch_page(page).run() if page else app
 
@@ -73,7 +76,31 @@ def test_the_app_opens_on_the_overview_with_the_headline_results() -> None:
         f"(95% CI {100 * s.interval.low:+.1f} to {100 * s.interval.high:+.1f}), exact McNemar "
         f"p = {s.p:.2f}, so not significant."
     )
+    faithful = next(c.value for c in app.caption if c.value.startswith("P and S solve"))
+    assert (
+        f"in {100 * (rows['P'].faithful_rate or 0):.1f}% of cases, against "
+        f"{100 * (rows['S'].faithful_rate or 0):.1f}% for S." in faithful
+    )
     assert len(app.get("graphviz_chart")) == 1
+
+
+def test_the_overview_says_significant_when_p_is_below_the_level(tmp_path: Path) -> None:
+    found = _results()
+    comparisons = [
+        c.model_copy(update={"p": 0.01, "p_holm": 0.01}) if c.other in {"S", "P-plan"} else c
+        for c in found.report.comparisons
+    ]
+    changed = found.model_copy(
+        update={"report": found.report.model_copy(update={"comparisons": comparisons})}
+    )
+    path = tmp_path / "results" / "test-v1" / "report.json"
+    path.parent.mkdir(parents=True)
+    path.write_text(changed.model_dump_json())
+    app = _page(root=tmp_path)
+    assert not app.exception
+    summary = next(c.value for c in app.caption if c.value.startswith("P solved"))
+    assert "exact McNemar p = 0.01, so significant." in summary
+    assert {m.label: m.delta for m in app.metric}["A fixed pipeline"] == "-4.0 pts"
 
 
 def _p(value: float) -> str:
@@ -151,6 +178,48 @@ def test_the_results_page_shows_every_table_as_report_json_has_it() -> None:
         for k, p in enumerate(spread.p_by_run)
     ]
     assert len(tables) == 7
+    assert "not financial advice" in app.sidebar.caption[0].value
+    assert [e.label for e in app.sidebar.expander] == ["Settings"]
+
+
+def _charts(app: AppTest) -> list[pd.DataFrame]:
+    """The data each chart on the page draws, in page order."""
+    return [
+        convert_arrow_bytes_to_pandas_df(dataset.data.data)
+        for chart in app.get("vega_lite_chart")
+        for dataset in chart.proto.datasets
+    ]
+
+
+def test_the_results_charts_draw_what_report_json_holds() -> None:
+    app = _page("screens/results.py")
+    rows = {r.row: r for r in _results().report.rows}
+    order = [name for name in ORDER if name in rows]
+    looped = {name: lp for name in order if (lp := rows[name].loop) is not None}
+    success, rounds, signals, stages = _charts(app)
+    assert success.to_dict("records") == [
+        {
+            "row": name,
+            "success %": 100 * rows[name].success.successes / rows[name].success.n,
+            "low": 100 * rows[name].success.interval.low,
+            "high": 100 * rows[name].success.interval.high,
+        }
+        for name in order
+    ]
+    assert sorted(rounds.itertuples(index=False, name=None)) == sorted(
+        (k, name, 100 * sum(n for j, n in lp.solved.items() if j <= k) / rows[name].success.n)
+        for name, lp in looped.items()
+        for k in range(1, 5)
+    )
+    assert sorted(signals.itertuples(index=False, name=None)) == sorted(
+        (name, f"{trigger}, {how}", count)
+        for name, lp in looped.items()
+        for how, counts in (("revised", lp.revisions), ("at a stop", lp.unanswered))
+        for trigger, count in counts.items()
+    )
+    assert sorted(stages.itertuples(index=False, name=None)) == sorted(
+        (name, stage, rows[name].stages[stage]) for name in order for stage in STAGES
+    )
 
 
 def test_replay_and_review_open_on_ps_first_test_run() -> None:

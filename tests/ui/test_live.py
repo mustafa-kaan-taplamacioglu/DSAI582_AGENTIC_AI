@@ -42,7 +42,8 @@ def _script(task: Task = TASK, planner: list[Turn] | None = None) -> RoleScript:
 
 
 def _asking_script() -> RoleScript:
-    """Intake leaves the monthly budget out, so the ask step questions the patient."""
+    """Intake leaves the monthly budget out, so the ask step questions the patient. The question
+    and the explanation carry a dollar sign, which the chat must show as text, not maths."""
     graph: JsonObject = json.loads(FIXED.model_dump_json())
     intake = _intake(TASK)
     told = dict(intake[1][0][1])
@@ -52,12 +53,12 @@ def _asking_script() -> RoleScript:
             ORCHESTRATOR: [[("emit_graph", graph)]],
             INTAKE: [intake[0], [("report_intake", first)]],
             ASK: [
-                [("patient_ask", {"about": "monthly_budget_kurus", "question_tr": "Aylık?"})],
+                [("patient_ask", {"about": "monthly_budget_kurus", "question_tr": "Aylık kaç $?"})],
                 [("report_intake", told | {"missing": []})],
             ],
             CLINICAL: _clinical(TASK),
             PLANNER: _solve(TASK, "plan-3"),
-            EXPLAINER: _explain("Planınız hazırdır."),
+            EXPLAINER: _explain("Planınız $ cinsinden değil, TL ile hazırdır."),
         }
     )
 
@@ -118,9 +119,10 @@ def test_a_person_answers_a_question_then_accepts_the_offer(
     script: LLM = _asking_script()
     monkeypatch.setattr(live, "make_llm", lambda: script)
     app = _until(_start(tmp_path, "I answer as the patient"), "P asks:")
+    assert "**P asks:** Aylık kaç \\$?" in _texts(app)
     app = _click(app, "Send")
     assert "Write an answer to the question." in [e.value for e in app.error]
-    app.text_input(key="sample_talk-words").input("Ayda 2.000 TL.")
+    app.text_input(key="sample_talk-words").input("Ayda 2.000 TL, $ değil.")
     app = _until(_click(app, "Send"), "P offers a plan")
     app.text_input(key="sample_talk-words").input("Kabul.")
     app = _until(_click(app, "Accept"), "not scored")
@@ -132,10 +134,12 @@ def test_a_person_answers_a_question_then_accepts_the_offer(
         if isinstance(e, ToolStep) and e.event.name == "patient_ask"
     ]
     assert replies == [
-        {"answer_tr": "Ayda 2.000 TL."},
+        {"answer_tr": "Ayda 2.000 TL, $ değil."},
         {"decision": "accept", "reply_tr": "Kabul."},
     ]
     assert "**Accept.** Kabul." in _texts(app)
+    assert "Ayda 2.000 TL, \\$ değil." in _texts(app)
+    assert "Planınız \\$ cinsinden değil, TL ile hazırdır." in _texts(app)
 
 
 def test_a_new_case_is_written_and_talked_through_with_p(

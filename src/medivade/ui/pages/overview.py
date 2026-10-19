@@ -7,7 +7,9 @@ from medivade.ui.views import results, runs_root
 
 ARCHITECTURE = """
 digraph {
-  rankdir=LR; node [shape=box, style="rounded,filled", fillcolor=white, fontname=Helvetica];
+  rankdir=TB; nodesep=0.4; ranksep=0.35;
+  node [shape=box, style="rounded,filled", fillcolor=white, fontname=Helvetica, fontsize=11];
+  edge [fontname=Helvetica, fontsize=10];
   request [label="Turkish request", shape=note, fillcolor="#f5f5f5"];
   orch [label="Orchestrator (LLM)\\nplans a task graph"];
   intake [label="Intake (LLM)\\nreads, asks"];
@@ -75,13 +77,8 @@ def main() -> None:
     st.subheader("What the evaluation found (200 test tasks, pre-registered)")
     cards = st.columns(4)
     p, s = rows["P"].success, rows["S"].success
-    cards[0].metric("P, the multi-agent system", _pct(p.successes, p.n), f"{p.successes}/{p.n}")
-    cards[1].metric(
-        "S, one ReAct agent",
-        _pct(s.successes, s.n),
-        f"P - S: {100 * vs['S'].difference:+.1f} pts, p = {vs['S'].p:.2f}",
-        delta_color="off",
-    )
+    cards[0].metric("P, the multi-agent system", _pct(p.successes, p.n))
+    cards[1].metric("S, one ReAct agent", _pct(s.successes, s.n))
     cards[2].metric(
         "Without the feedback loop",
         _pct(rows["P-feedback"].success.successes, rows["P-feedback"].success.n),
@@ -91,6 +88,13 @@ def main() -> None:
         "Without the solver",
         _pct(rows["P-solver"].success.successes, rows["P-solver"].success.n),
         f"{-100 * vs['P-solver'].difference:+.1f} pts",
+    )
+    c = vs["S"]
+    st.caption(
+        f"P solved {p.successes} of {p.n} tasks and S {s.successes}: a difference of "
+        f"{100 * c.difference:+.1f} points (95% CI {100 * c.interval.low:+.1f} to "
+        f"{100 * c.interval.high:+.1f}), exact McNemar p = {c.p:.2f}, so not significant. The "
+        "two cards on the right show what removing one part of P costs."
     )
     faithful_p, faithful_s = rows["P"].faithful_rate, rows["S"].faithful_rate
     if faithful_p is not None and faithful_s is not None:

@@ -13,6 +13,7 @@ import pandas as pd
 import streamlit as st
 
 from medivade.case import CaseInput
+from medivade.domain import ProductType
 from medivade.domain.plan import Plan
 from medivade.evaluation.latex import Results
 from medivade.evaluation.scoring import Score
@@ -45,6 +46,12 @@ ACTIONS = {
     "escalate": "Escalation: a person takes the case over",
 }
 DECISIONS: dict[str, HumanDecision] = {"Accept": "accept", "Counter": "counter", "Reject": "reject"}
+PRODUCTS = {
+    ProductType.IN_HOUSE: "clinic instalments",
+    ProductType.LINKED_LOAN: "linked loan",
+    ProductType.CARD: "credit card instalments",
+    ProductType.ZERO_PCT: "0% clinic plan",
+}
 RESULTS = Path("results") / "test-v1" / "report.json"
 
 
@@ -102,7 +109,7 @@ def live_budget() -> str:
         return "No live budget is approved, so live runs are off."
     guard = BudgetGuard.from_file(live.BUDGET)
     spent, total = guard.spent_usd(), guard.config.total_usd
-    return f"Live budget: ${spent:.4f} of ${total:.2f} spent. A run costs about half a cent."
+    return f"Live budget: \\${spent:.4f} of \\${total:.2f} spent. A run costs about half a cent."
 
 
 # ----------------------------------------------------------------------------- replay
@@ -214,7 +221,7 @@ def _feedback_tab(replay: Replay) -> None:
 def plan_view(plan: Plan) -> None:
     rows = [
         {
-            "product": s.product.value,
+            "product": PRODUCTS[s.product],
             "phases": ", ".join(s.phase_ids),
             "down payment": format_tl(s.down_payment_kurus),
             "financed": format_tl(s.principal_kurus),
@@ -290,7 +297,7 @@ class Talk:
 
 def _offer_text(offer: Offer) -> str:
     paid = ", ".join(
-        f"{product.value} {tl(kurus)}" for product, kurus in offer.financed_by_product.items()
+        f"{PRODUCTS[product]} {tl(kurus)}" for product, kurus in offer.financed_by_product.items()
     )
     return (
         f"**P offers a plan.** {tl(offer.down_payment_kurus)} down, at most "

@@ -11,8 +11,9 @@ from medivade.ui import live
 from medivade.ui.views import Talk, conversation, live_budget, plain, runs_root, tasks, world
 
 KEY = "new_talk"
+# A dev task whose wishes conflict, so P has to negotiate: a good first case to try. (A bare
+# string here would be drawn on the page: Streamlit shows the literals a page script leaves.)
 EXAMPLE = "dev-002"
-"""A dev task whose wishes conflict, so P has to negotiate: a good first case to try."""
 FIELDS: dict[str, tuple[str, int, int, int | None]] = {
     "income": ("Monthly net income (TL)", 45_000, 1, None),
     "debts": ("Monthly payments on other debts (TL)", 3_000, 0, None),

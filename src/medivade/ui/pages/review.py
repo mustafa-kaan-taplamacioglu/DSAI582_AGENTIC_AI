@@ -41,8 +41,9 @@ def main() -> None:
         st.markdown(f"**What the patient was told:** {plain(case.explanation_tr)}")
         with st.form("decision"):
             note = st.text_area("Note (needed to override)", key=f"note-{run}-{case.case}")
-            approve = st.form_submit_button("Approve the escalation")
-            override = st.form_submit_button("Override it")
+            left, right, _ = st.columns([1, 1, 3])
+            approve = left.form_submit_button("Approve the escalation", type="primary")
+            override = right.form_submit_button("Override it")
         if approve or override:
             try:
                 record(

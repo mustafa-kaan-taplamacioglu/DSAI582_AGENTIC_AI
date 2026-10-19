@@ -6,7 +6,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from medivade.evaluation.latex import ORDER
+from medivade.evaluation.latex import KINDS, ORDER
 from medivade.evaluation.loop import TRIGGERS
 from medivade.evaluation.taxonomy import STAGES
 from medivade.ui.views import results, runs_root
@@ -14,6 +14,10 @@ from medivade.ui.views import results, runs_root
 
 def _share(value: float | None) -> str:
     return "-" if value is None else f"{100 * value:.1f}%"
+
+
+def _p(value: float) -> str:
+    return "<0.001" if value < 0.001 else f"{value:.3f}"
 
 
 def main() -> None:
@@ -49,8 +53,8 @@ def main() -> None:
         alt.Chart(frame)
         .mark_bar()
         .encode(
-            x=alt.X("row:N", sort=order, title=None),
-            y=alt.Y("success %:Q", scale=alt.Scale(domain=[0, 100])),
+            x=alt.X("row:N", sort=order, title=None, axis=alt.Axis(labelAngle=0)),
+            y=alt.Y("success %:Q", scale=alt.Scale(domain=[0, 100]), title="tasks solved (%)"),
         )
     )
     ranges = (
@@ -69,8 +73,8 @@ def main() -> None:
                 "95% CI": "-"
                 if c is None
                 else f"[{100 * c.interval.low:+.1f}, {100 * c.interval.high:+.1f}]",
-                "McNemar p": "-" if c is None else f"{c.p:.3f}",
-                "Holm p": "-" if c is None else f"{c.p_holm:.3f}",
+                "McNemar p": "-" if c is None else _p(c.p),
+                "Holm p": "-" if c is None else _p(c.p_holm),
                 "cost ($)": f"{r.cost_usd:.2f}",
                 "latency (s)": f"{r.means['latency_s']:.1f}",
             }
@@ -78,19 +82,21 @@ def main() -> None:
     st.dataframe(pd.DataFrame(table), hide_index=True)
 
     st.header("Where the rows differ")
-    for group, title in (
-        ("kind", "By kind"),
-        ("vertical", "By vertical"),
-        ("phrasing", "By phrasing"),
-    ):
-        names = list(next(iter(report.rows)).by[group])
+    groups = {
+        "By kind": ("kind", [k for kinds in KINDS.values() for k in kinds]),
+        "By vertical": ("vertical", list(report.rows[0].by["vertical"])),
+        "By phrasing": ("phrasing", ["seen", "unseen"]),
+    }
+    for title, (group, names) in groups.items():
         st.subheader(title)
         st.dataframe(
             pd.DataFrame(
                 [
                     {"row": name}
                     | {
-                        f"{k} ({rows[name].by[group][k].n})": rows[name].by[group][k].successes
+                        f"{k.replace('_', ' ')} ({rows[name].by[group][k].n})": (
+                            rows[name].by[group][k].successes
+                        )
                         for k in names
                     }
                     for name in order
@@ -98,6 +104,7 @@ def main() -> None:
             ),
             hide_index=True,
         )
+    st.caption("Tasks solved, out of the number in brackets. Hard kinds run from conflict on.")
 
     st.header("The feedback loop")
     st.caption("Descriptive statistics; the pre-registration does not fix them.")
@@ -130,8 +137,8 @@ def main() -> None:
         alt.Chart(signals)
         .mark_bar()
         .encode(
-            x=alt.X("row:N", sort=order, title=None),
-            y="signals:Q",
+            x=alt.X("row:N", sort=order, title=None, axis=alt.Axis(labelAngle=0)),
+            y=alt.Y("signals:Q", title="signals over 200 tasks"),
             color=alt.Color(
                 "trigger:N", sort=[f"{g}, {h}" for h in ("revised", "at a stop") for g in TRIGGERS]
             ),
@@ -152,8 +159,8 @@ def main() -> None:
         alt.Chart(stages)
         .mark_bar()
         .encode(
-            x=alt.X("row:N", sort=order, title=None),
-            y="failures:Q",
+            x=alt.X("row:N", sort=order, title=None, axis=alt.Axis(labelAngle=0)),
+            y=alt.Y("failures:Q", title="failed tasks"),
             color=alt.Color("stage:N", sort=list(STAGES)),
         ),
         use_container_width=True,
@@ -201,7 +208,7 @@ def main() -> None:
                         "run": k,
                         "P": f"{100 * sp.primary[k]:.1f}%",
                         "S": f"{100 * sp.s[k]:.1f}%",
-                        "McNemar p": f"{p:.3f}",
+                        "McNemar p": _p(p),
                     }
                     for k, p in enumerate(sp.p_by_run)
                 ]

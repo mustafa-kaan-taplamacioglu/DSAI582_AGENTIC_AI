@@ -1,18 +1,32 @@
-# Pre-registration — Medivade test evaluation
+# Pre-registration — Medivade test evaluation (v2)
 
-Status: approved by Kaan 2026-10-19 · Binding from the commit tagged `eval-v1`.
-`medivade run --split test` refuses to run without this file and that tag.
+Status: draft 2026-10-19 · Binding from the commit tagged `eval-v2`.
+`medivade run --split test` and `--split healthblind` refuse to run without this file and that
+tag.
+
+## Why there is a v2
+
+On 2026-10-19 Kaan moved the whole project to English (`plan/english-system.md`): the tasks'
+text, the patient, the prompts, the app and the documents. An earlier evaluation, tagged
+`eval-v1`, ran this same design on a non-English version of the tasks and the system. Its
+results are withdrawn: they are not reported anywhere and stay only in git history under that
+tag. The design is unchanged:
+- **The tasks:** the same 200 test tasks, identical to v1 apart from the request and
+  health-note text (truth, expected action, profile, kind and phrasing set).
+- **Unchanged parts:** the rows, the limits, the scoring rule, the hypotheses, the tests, the
+  error taxonomy and the health-blind check.
 
 ## What is frozen
 
-- **Code and prompts:** the commit tagged `eval-v1`.
+- **Code and prompts:** the commit tagged `eval-v2`.
   - This covers every arm, prompt, tool, the patient simulator and the scoring rule.
-  - The analysis code comes after the tag: the statistics, the taxonomy rule and the
-    health-blind case builder. It is written and tested on dev and pilot results before any
-    test result is read, and it implements exactly what this page fixes.
+  - The analysis code is part of it: the statistics, the taxonomy rule, the health-blind case
+    builder, the report and the paper's generator.
 - **Model:** `claude-haiku-5-5` (Anthropic), thinking off, no sampling parameters.
 - **Tasks:** `data/tasks/test.jsonl`, 200 tasks, sha256
-  `b65114080c57e2b6d0c4a6336046c0747370ac043f46e2fe283ed61af5079175`.
+  `a36a51076bada5abcf9b77f0ffa2f27f3b609e494abfb716429569dadbd17616`; the health-blind
+  originals are `data/tasks/healthblind.jsonl`, sha256
+  `cd2022532da147493cb09fa7d4f473da4b8fe8518e5527c96670de2f1e922da5`.
   - 40 easy, 70 medium and 90 hard tasks. The hard kinds are conflict, decline, red flag,
     bundle, compound and negotiation, 15 of each.
   - Half of each difficulty is in phrasings never used for tuning.
@@ -34,6 +48,8 @@ Status: approved by Kaan 2026-10-19 · Binding from the commit tagged `eval-v1`.
 - **The rows (spec v2 §2.7):** P, S, P − plan, P − feedback, P − solver, NoTools, R and
   R-gold.
 - **Runs:** P and S run 3 times (runs 0, 1, 2); every other row once.
+- **At most three LLM rows run at once, at most one of them S.** All six at once hit the
+  provider's rate limit in v1.
 - **No task is excluded.**
   - A run that gives up or hits a limit counts as a failure.
   - A batch stopped by the provider (an error after the client's retries) is resumed. Only the
@@ -41,29 +57,38 @@ Status: approved by Kaan 2026-10-19 · Binding from the commit tagged `eval-v1`.
 
 ## Tuning before this point (disclosed)
 
-- **Where tuning happened:** prompts and the harness were tuned on dev (22 tasks) and on the
-  difficulty pilot (20 tasks). Neither shares a task or an unseen phrasing with test.
-- **The difficulty pilot** (`plan/difficulty-pilot.md`):
-  - It screened the compound and negotiation kinds with the rule "keep a kind if S succeeds
-    on 4–8 of its 10".
-  - Kaan amended the rule after seeing the results and kept negotiation, on which S then
-    scored 1/10.
-  - After the tuning step below, S scores 7/10, which the original rule would keep.
-- **One tuning step per row after the pilot, each on the action label:**
-  - P: `eea2a70`, judging the label against preferences learned after Intake;
-  - S: `27169fb`, one prompt line.
-- **Dev results at the frozen code** (single runs, 22 tasks):
+- **The prompts** are v1's, translated into English. v1 tuned them on dev (22 tasks) and on
+  the difficulty pilot (20 tasks), neither of which shares a task or an unseen phrasing with
+  test:
+  - **The pilot rule:** it screened the compound and negotiation kinds with the rule "keep a
+    kind if S succeeds on 4–8 of its 10". Kaan amended the rule after seeing the results and
+    kept negotiation, on which S had scored 1/10; after its tuning step S scored 7/10, which the
+    original rule keeps.
+  - **One tuning step per row after the pilot, each on the action label:** P in `eea2a70`, S in
+    `27169fb`.
+- **Written in English on 2026-10-19:**
+  - the phrase list, both seen and unseen phrasings;
+  - the catalog's names and search words, which were not tuned on test;
+  - the patient's replies;
+  - R's patterns. They cover the phrase list, seen and unseen, as v1's did.
+- **No English tuning step was taken.** The plan allowed up to two per row on dev. P and S each
+  solved 21 of the 22 dev tasks before any, so none was taken, for either row.
+- **Dev results at the frozen code** (single runs, 22 tasks; `runs/dev-en-*-1`):
 
   | Row | Success |
   |---|---|
-  | P − plan | 21 |
+  | P | 21 |
+  | S | 21 |
   | R-gold | 21 |
-  | S | 20 |
-  | P | 19 |
+  | P − plan | 20 |
   | R | 18 |
-  | P − feedback | 15 |
-  | P − solver | 10 |
-  | NoTools | 6 |
+  | P − feedback | 16 |
+  | P − solver | 8 |
+  | NoTools | 5 |
+
+- **A ceiling is likely for P and S.** Both are above 95% on dev; on v1's test they solved
+  92.5% and 94%. The plan stops here for Kaan's decision before any test run; it is recorded
+  below the status line once given.
 
 ## Hypotheses and tests
 
@@ -91,8 +116,9 @@ Status: approved by Kaan 2026-10-19 · Binding from the commit tagged `eval-v1`.
 
 ## Error taxonomy (EV-7)
 
-- **The rule:** every failed task gets one stage, from its trace, by a rule written and
-  checked on dev and pilot traces before any test trace is read.
+- **The rule:** every failed task gets one stage, from its trace, by the rule in
+  `src/medivade/evaluation/taxonomy.py`. It was written and checked on dev and pilot traces in
+  v1, and on 2026-10-19 it assigned a stage to every failed task of the English dev runs.
 - **The stages, in order (the first that applies):**
   1. pathway (wrong treatment, choice or health flags);
   2. intake slot (a stated preference read wrongly);
@@ -120,11 +146,9 @@ Status: approved by Kaan 2026-10-19 · Binding from the commit tagged `eval-v1`.
 
 ## Budget and stop rule
 
-- **Cap:** $18 for all test runs, on a separate ledger (`runs/spend/test-v1.jsonl`), approved
-  by Kaan.
-- **The estimate it rests on:** $11.86 from dev and pilot costs per task and difficulty, plus
-  about 50% for unseen phrasings and the hard kinds that rows other than P and S have not
-  been costed on.
+- **Cap:** $18 for all test runs, on a separate ledger (`runs/spend/test-v2.jsonl`,
+  `budget.test-v2.toml`), approved by Kaan.
+- **The estimate it rests on:** v1's test runs, the same design, cost $11.24.
 - **When the cap is reached:** the runs stop and the results are reported on the tasks done,
   as a deviation.
 - **Run order:**
@@ -135,24 +159,3 @@ Status: approved by Kaan 2026-10-19 · Binding from the commit tagged `eval-v1`.
 ## Deviations
 
 Any change after the tag is listed here with its date and reason before results are read.
-
-- **2026-10-19, row R, run 0:** R crashed at test-009 and its batch stopped; no result had been
-  read. Its lexicon put a rhythm and a technique into a medicine request, and R read
-  pathway_build's refusal as a pathway.
-  - **The fix (`4ad1e41`):** a tool error R cannot handle now ends the case as gave_up, a
-    failure as this page already counts it.
-  - **The rerun:** R's run 0 runs again in full from that commit. R is deterministic and
-    calls no model.
-  - **Unchanged:** no other row, prompt or rule.
-- **2026-10-19, run 0 of P, P − plan and P − feedback:** the provider's rate limit stopped
-  their batches after 8–11 tasks (HTTP 429: 500,000 input tokens a minute, with all six LLM
-  rows in parallel). No result had been read.
-  - **The resume:** as this page provides, the batches resume and only tasks with no trace run
-    again. At most three rows run at once, at most one of them S.
-  - **Unchanged:** no code, prompt or rule.
-- **2026-10-19, the health-blind runs:** they ran from commit `43a2da1`, where
-  `--split healthblind` exists (analysis tooling added after the tag, as this page allows).
-  - A diff of every arm, tool, solver, rule and scoring path against `eval-v1` shows only R's
-    fix, and R is not part of this check.
-  - This entry was written after the results were read; the setup was fixed at 03:20, before
-    any result was read.

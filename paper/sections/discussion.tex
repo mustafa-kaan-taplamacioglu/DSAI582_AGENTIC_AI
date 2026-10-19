@@ -44,12 +44,29 @@ evaluation against the present design.
 
 \subsection{A case, step by step}
 
-Task \texttt{test-000} is a dental implant request with a down-payment budget of 18,000~TL and
-a monthly budget of 1,000~TL that cannot both hold. P's Orchestrator left Clinical out, since the case has no health note, and planned an intake, a question, the credit check, a decline step for an ineligible applicant (skipped here), the plan, the compliance check and the explanation. Intake asked about a product to avoid; the patient answered (translated from Turkish) ``it does not matter to me how I pay''. The Planner's first call to the solver named the wrong quote and was refused; its second returned the core \{monthly budget, down-payment budget\}. It asked which of the two mattered less, and the patient answered ``what matters most to me is that the
-down payment stays within my budget, then the monthly instalment''. The Planner solved again
-with the monthly budget softened. Compliance found no violation, the patient accepted the
-offer (``this plan suits me, I accept''), and the dispatcher submitted a counter-offer, since
-the plan goes past the monthly budget. This is the oracle's action, and the case succeeded.
+Task \texttt{test-005} is a negotiation, in a phrasing never used for tuning. The request reads
+(translated from Turkish): ``I have not been able to sleep for a long time and my mood is very
+low; I want to see a doctor who can prescribe medication. A due day on the 20th of the month
+would suit me. Paying by card does not suit me.'' The patient keeps two budgets back. P's
+Orchestrator planned an intake, a question when slots are missing, the credit check, a decline
+step for an ineligible applicant (skipped here), the plan, the compliance check and the
+explanation, and left Clinical out, since the case has no health note. Intake matched the
+request to the psychiatry follow-up and asked for a monthly budget and a down payment; both
+times the patient answered ``I can't say that yet; I'll tell you when I see the plan.'' The
+credit check found the applicant eligible, and the pathway was priced at 13,500~TL.
+
+In the first round the Planner solved with the due day and no card, and got a plan paying
+everything up front. Compliance found no violation; offered the plan, the patient countered:
+``This plan does not suit me. I can pay at most 2,000~TL up front.'' In the second round the
+plan took 2,000~TL down and at most about 2,367~TL a month; the patient countered again: ``I can
+pay at most 1,000~TL a month.'' In the third round the plan kept 2,000~TL down and stayed under
+1,000~TL a month, with a linked loan for the first visit and the clinic's own credit for the
+follow-ups, at a cost of credit of about 2,299~TL. Compliance found no violation, the patient
+accepted (``this plan suits me, I accept''), and the dispatcher submitted an offer, since the
+plan breaks no preference the patient had stated. The oracle's plan costs the same, and the
+case succeeded. Two flaws show along the way: in each round the Planner's first call to the
+solver named the pathway instead of the price quote and was refused, and the explanation, whose
+numbers all match the tools, still says that the two budgets were never given.
 
 \subsection{Threats to validity}
 

@@ -90,6 +90,10 @@ def test_the_prose_types_no_result_number_and_cites_only_known_keys() -> None:
             assert _typed(text) == [], path.name
         unknown = sorted(set(KEY.findall(text)) - set(known))
         assert unknown == [], f"{path.name}: {unknown}"
+    main = COMMENT.sub("", (REPO / "paper" / "main.tex").read_text())
+    abstract = main[main.index("\\begin{abstract}") : main.index("\\end{abstract}")]
+    assert _typed(abstract) == []
+    assert sorted(set(KEY.findall(abstract)) - set(known)) == []
 
 
 def test_minus_signs_are_typeset_as_minus() -> None:

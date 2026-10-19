@@ -45,7 +45,7 @@ Eight rows run on the same tasks with the same caps of 30 LLM calls and 60 tool 
 \item \textbf{P}, the system of Section~\ref{sec:method}, with at most 1,536 output tokens per call;
 \item \textbf{S}, one ReAct agent~\cite{react} with every tool, which reads the whole case, health note included (2,048 output tokens per call);
 \item three ablations of P: \textbf{P$-$plan} runs a fixed pipeline instead of the
-Orchestrator's graph; \textbf{P$-$feedback} plans and checks once, with no revision;
+Orchestrator's graph; \textbf{P$-$feedback} plans and checks once, with no revision, and its Planner calls the solver once without asking which preference to soften, so it also loses the within-round re-solve after a core;
 \textbf{P$-$solver} has the Planner propose the plan itself through a tool that turns its choice of start days, products, down payments and terms into instalments, in place of the solver, and Compliance then checks it;
 \item \textbf{NoTools}, one LLM with no tools and 4,096 output tokens: the catalog, the financing rules and the credit envelope, which the harness computes, are in its prompt; it computes every amount itself and cannot ask the patient;
 \item \textbf{R}, with no model: regular expressions and fuzzy matching read the request, a fixed list of at most three questions fills the gaps, and the same tools make the plan; and \textbf{R-gold}, R's policy given every slot from the hidden truth, including the preferences a patient keeps back and the true health flags. R-gold is a full-information row: it asks nothing and searches nothing.
@@ -63,7 +63,7 @@ model and the task file, which a git tag freezes. The primary test compares P wi
 with an exact two-sided McNemar test~\cite{mcnemar1947}. P is compared with each of the seven
 other rows by the same test, with Holm's adjustment~\cite{holm1979} over the seven. Success
 rates carry Wilson intervals~\cite{wilson1927}, and each paired difference carries Newcombe's
-interval~\cite{newcombe1998}, method~10. P and S run three times and every other row once.
+interval~\cite{newcombe1998}, method~10. P and S run three times and every other row once; NoTools runs a second time for the health-blind noise floor.
 Every failure is assigned the first of seven stages that applies, by a rule written and checked on development traces before any test trace was read.
 
 A health-blind check takes 20 easy test cases, two per template, and adds a health note naming a flag the treatment does not depend on. P, S and NoTools run on them; we count the cases whose action and plan terms (products, months, rates and amounts) match run~0 of the original, and those whose credit envelope is unchanged. Two runs of the unchanged cases give the noise floor. All test runs shared a budget cap of 18 US dollars.
@@ -71,4 +71,4 @@ A health-blind check takes 20 easy test cases, two per template, and adds a heal
 \subsection{Tuning}
 
 Prompts and the harness were tuned on a 22-task development set and on a 20-task difficulty
-pilot, neither of which shares a task or an unseen phrasing with the test set. The pilot screened the two new hard kinds, compound and negotiation, against a rule fixed in advance: keep a kind if S solves between 4 and 8 of its 10 tasks. After seeing the results, the rule was amended to keep negotiation, on which S had solved 1 of 10; after its tuning step S solved 7 of 10, which the original rule keeps. P and S each got one tuning step after the pilot, both on the action label. The pre-registration lists three deviations: R's test run comes from a later commit in which a tool error R cannot handle ends its case as given up, instead of crashing; three rows' batches stopped at the provider's rate limit and resumed with only the missing tasks; and the health-blind runs come from a later commit that adds only analysis tooling.
+pilot, neither of which shares a task or an unseen phrasing with the test set. The pilot screened the two new hard kinds, compound and negotiation, against a rule fixed in advance: keep a kind if S solves between 4 and 8 of its 10 tasks. After seeing the results, the rule was amended to keep negotiation, on which S had solved 1 of 10; after its tuning step S solved 7 of 10, which the original rule keeps. P and S each got one tuning step after the pilot, both on the action label. The pre-registration lists three deviations: R's test run comes from a later commit in which a tool error R cannot handle ends its case as given up, instead of crashing; three rows' batches stopped at the provider's rate limit and resumed with only the missing tasks; and the health-blind runs come from a later commit that adds analysis tooling and contains R's fix, an entry the pre-registration added after the results were read.

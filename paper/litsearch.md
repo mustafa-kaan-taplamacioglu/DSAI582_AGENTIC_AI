@@ -160,3 +160,24 @@ from the abstract page.
 | `kim2025` | Y. Kim et al., *Towards a Science of Scaling Agent Systems*; arXiv 2512.08296 v3 (8 Apr 2026), no venue. The author count on the page is 19 or 20. | "architectures without centralized verification tend to propagate errors more than those with centralized coordination" |
 | `trankiela2026` | Tran and Kiela; arXiv 2604.02460 v2 (11 Apr 2026), no venue | "SAS consistently match or outperform MAS on multi-hop reasoning tasks when reasoning tokens are held constant" |
 | `fides` | Costa et al., *Securing AI Agents with Information-Flow Control*; arXiv 2505.23643 v2 (3 Sep 2025), no venue | it "tracks confidentiality and integrity labels, deterministically enforces security policies" |
+
+Extra quotes the paper uses, read on the same pages on 2026-10-19:
+- `hao2025`: "the best LLM OpenAI o1-preview can only find viable travel plans with a 10%
+  success rate".
+- `llmmodulo`: LLM-Modulo frameworks are described as a "tighter bi-directional interaction
+  regime".
+- `prefeval`: "infer, memorize and adhere to user preferences" in long-context conversations.
+- `fides`: "tracks confidentiality and integrity labels, deterministically enforces security
+  policies".
+
+## References of §III–V (checked 2026-10-19)
+
+| Key | Checked how |
+|---|---|
+| `react` | Yao et al., arXiv 2210.03629. The arXiv page says v3 (10 Mar 2023) is the "ICLR camera ready version". OpenReview and dblp blocked automated access, so the venue year is not checked; the entry cites the arXiv version. |
+| `wilson1927` | Crossref, DOI 10.1080/01621459.1927.10502953: JASA 22(158):209–212, 1927 |
+| `newcombe1998` | Crossref: Statistics in Medicine 17(22):2635–2650, 1998 |
+| `mcnemar1947` | Crossref, DOI 10.1007/BF02295996: Psychometrika 12(2):153–157, 1947 |
+| `holm1979` | Wikipedia's reference list: Scand. J. Statist. 6(2):65–70, 1979, JSTOR 4615733, MR 0538597. The JSTOR page did not load; the first name is not checked, so the entry gives "S. Holm". |
+| `ortools` | OR-Tools 9.15.6755, the installed version, released on PyPI on 2026-01-14. The project gives no citation of its own. |
+| `reg29363` | Regulation 29363, Annex 1, checked at the primary source in `data/rules/FACTCHECK.md` (2026-10-18) |

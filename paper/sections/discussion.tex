@@ -2,25 +2,20 @@
 % \res key.
 \section{Discussion}\label{sec:discussion}
 
+This section gives our reading of the results. Where a claim was not tested, the text says so.
+
 \subsection{What the results say}
 
 \paragraph{P and S are level, and fail differently} The primary comparison is null: P and S
 solve almost the same share of tasks, and the interval of their difference contains zero. Their
 failures differ. Of S's \res{S.failures} failures, \res{S.stage.action_label} are action
 labels, and all of these are offers submitted as counter-offers with a plan that meets every
-preference and breaks no rule. P has no action-label failure, because its action is set by
-code from the final plan (Section~\ref{sec:method}); its failures sit earlier, at the pathway
-(\res{P.stage.pathway}) or where a run gave up or hit a limit (\res{P.stage.gave_up}). A
-single agent with the same tools reached the same plans; the multi-agent design moved where the
-errors happen rather than how many there are.
+preference and breaks no rule. P has no action-label failure; its action is set by code from the final plan (Section~\ref{sec:method}). Its failures sit earlier: at the pathway (\res{P.stage.pathway}), at an intake slot (\res{P.stage.intake_slot}), or where a run gave up or hit a limit (\res{P.stage.gave_up}). The difference in where they fail follows from where the action is decided, in code or by the model, more than from the number of agents; and a null difference in success does not show that the two make the same number of errors.
 
-\paragraph{What the parts of P are worth} The ablations separate clearly where they remove a
-tool or the loop: without the feedback loop P solves \res{P-feedback.diffabs} percentage points fewer tasks, and without the solver \res{P-solver.diffabs} points fewer. The task graph is a
+\paragraph{What the parts of P are worth} The ablations separate clearly where they remove a tool or the loop. Without the feedback loop P solves \res{P-feedback.diffabs} percentage points fewer tasks, but this ablation also drops the Planner's re-solve within a round after a core, and the conflict and compound tasks, which need that step, account for much of the gap; the two parts are not separated here. Without the solver P solves \res{P-solver.diffabs} points fewer. The task graph is a
 different matter. The Orchestrator emitted \res{P.graphs} distinct graphs, yet the fixed pipeline came within \res{P-plan.diffabs} points (Holm $p$ \res{P-plan.holm}). On these tasks, planning the work per case did not buy measurable success. One reading, which we did not test, is that the dispatcher's guards already do much of what a good graph would.
 
-\paragraph{What P buys besides success} P's explanations were faithful in \res{P.faithful} of
-cases against S's \res{S.faithful}; P solved \res{P.kind.negotiation} negotiation tasks against
-S's \res{S.kind.negotiation}; and with an unrelated health note added, P kept its action and terms on \res{blind.P.same} cases. These come at a latency of \res{P.latency}\,s per task against \res{S.latency}\,s, though P read fewer input tokens (\res{P.tokensIn} against \res{S.tokensIn}) and cost less in total (\res{P.cost} against \res{S.cost}).
+\paragraph{What P buys besides success} P's explanations matched a tool output or the request in \res{P.faithful} of cases against S's \res{S.faithful}, though P's own check is the one that measures this; and P solved \res{P.kind.negotiation} negotiation tasks against S's \res{S.kind.negotiation}. On the health-blind check P and S did equally well (\res{blind.P.same} and \res{blind.S.same}). These come at a latency of \res{P.latency}\,s per task against \res{S.latency}\,s, though P read fewer input tokens (\res{P.tokensIn} against \res{S.tokensIn}) and cost less in total (\res{P.cost} against \res{S.cost}).
 
 \paragraph{Reading Turkish is the hard part for rules} R, which reads the request with patterns,
 solved \res{R.of}; given the hidden truth, the same policy solved \res{R-gold.of}. R-gold has
@@ -28,15 +23,29 @@ more than parsed slots, since it also knows what the patient keeps back, so this
 what reading the request costs rather than measuring it. R also solved \res{R.phrasing.seen}
 tasks in seen phrasings and \res{R.phrasing.unseen} in unseen ones, while P and S held steady.
 
+\subsection{Re-planning the task graph}
+
+The Orchestrator writes its task graph once, at the start of a case. When feedback comes back,
+a counter from the patient, a rule violation, or a plan the solver cannot make, the
+dispatcher's loop hands the case to the Planner for another round; the graph itself does not
+change, and the Orchestrator is not asked again. A design in which the Orchestrator reads the
+feedback and writes a new graph was planned but not built. Such a graph could add a question
+to the patient before the next plan, or send the case to a human, where the present loop can
+only plan again.
+
+We left it out for three reasons. The evaluation was frozen before it could be built and
+measured, and a feature added afterwards would carry no evidence. Part of what it would do is
+already done inside a round, where the Planner asks the patient which preference matters least
+before solving again. And the graph's measured contribution is small: a fixed pipeline came
+within \res{P-plan.diffabs} points of per-case graphs. It may still be needed. Cases in which
+feedback calls for a different kind of step, rather than another plan, are where a fixed loop
+is weakest, and our tasks may hold too few of them to show it. Building it would need its own
+evaluation against the present design.
+
 \subsection{A case, step by step}
 
 Task \texttt{test-000} is a dental implant request with a down-payment budget of 18,000~TL and
-a monthly budget of 1,000~TL that cannot both hold. P's Orchestrator left Clinical out, since
-the case has no health note, and planned an intake, a question, the credit check, the plan, the
-compliance check and the explanation. Intake asked about a product to avoid; the patient
-answered (translated from Turkish) ``which way of paying it is does not matter to me''. The
-Planner's first call to the solver returned the core \{monthly budget, down-payment budget\};
-it asked which mattered more, and the patient answered ``what matters most to me is that the
+a monthly budget of 1,000~TL that cannot both hold. P's Orchestrator left Clinical out, since the case has no health note, and planned an intake, a question, the credit check, a decline step for an ineligible applicant (skipped here), the plan, the compliance check and the explanation. Intake asked about a product to avoid; the patient answered (translated from Turkish) ``it does not matter to me how I pay''. The Planner's first call to the solver named the wrong quote and was refused; its second returned the core \{monthly budget, down-payment budget\}. It asked which of the two mattered less, and the patient answered ``what matters most to me is that the
 down payment stays within my budget, then the monthly instalment''. The Planner solved again
 with the monthly budget softened. Compliance found no violation, the patient accepted the
 offer (``this plan suits me, I accept''), and the dispatcher submitted a counter-offer, since
@@ -57,6 +66,7 @@ S most, was kept by that amendment.
 matches words, so an unseen phrasing may still share words with a template.
 \item \textbf{Descriptive statistics.} The loop statistics and the graph counts were added
 after the pre-registration and carry no test.
+\item \textbf{One solver behind the yardstick.} The oracle's plan, the cost bar of the scoring rule and the simulated patient's view of a softened preference all come from the same CP-SAT model that P and S call, so a row that uses the solver meets the cost bar more easily than one that does not; this favours the solver's margin over P$-$solver and NoTools.
 \item \textbf{Metric definitions.} The pre-registered violation rate counts a run that stopped
 without a decision as having no violation (Table~\ref{tab:errors}).
 \end{itemize}
@@ -65,5 +75,4 @@ without a decision as having no violation (Table~\ref{tab:errors}).
 
 The system handles health data of the kind Turkish data protection law (KVKK, Law 6698)
 treats as special: in Medivade the health note reaches one agent, and the credit assessment
-cannot read it, by construction and as the health-blind check measures. A plan is not financial
-advice, and every red flag goes to a human. All data in this study are synthetic.
+cannot read it, by construction and as the health-blind check measures. A plan is not financial advice, and every red flag the system detects goes to a human. All cases in this study are synthetic; the dental prices follow a published tariff, and the other prices are ours.

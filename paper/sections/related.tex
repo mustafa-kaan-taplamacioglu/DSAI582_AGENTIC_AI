@@ -4,10 +4,8 @@
 \paragraph{Language models that plan with a solver} Real planning with constraints is hard for
 language models alone: on TravelPlanner, GPT-4 reached a success rate of 0.6\%
 \cite{travelplanner}. Hao et al.\ translate such tasks into constraints for sound and complete
-satisfiability solvers, which raises the success rate to 93.9\% against 10\% for the best
-model alone, and use unsatisfiable cores to repair queries that cannot be met
-\cite{hao2025}. The LLM-Modulo position paper argues for pairing language models with external
-model-based verifiers in a loop \cite{llmmodulo}. Medivade follows this line: plans come from a
+satisfiability solvers, which reaches a success rate of 93.9\% where o1-preview alone reaches 10\%, and use unsatisfiable cores to repair queries that cannot be met
+\cite{hao2025}. The LLM-Modulo position paper argues for combining language models with external model-based verifiers in a tighter, bi-directional interaction \cite{llmmodulo}. Medivade follows this line: plans come from a
 CP-SAT model, and the solver's infeasibility core drives a counter-offer. It adds what these
 works leave out: several agents, questions to a patient whose preferences are hidden, and a
 regulated domain with an independent checker.
@@ -22,12 +20,11 @@ categories \cite{mast}. Our comparison of P with S, a single ReAct agent with th
 \cite{react}, adds a planning domain with hard rules, and our error stages are specific to it.
 
 \paragraph{Hidden preferences} PrefEval measures whether language models infer, remember and
-follow user preferences in long conversations \cite{prefeval}. In our tasks the preferences
+follow user preferences in long-context conversations \cite{prefeval}. In our tasks the preferences
 that bind a plan are often absent from the request, are revealed only through questions or
 counters, and decide success.
 
-\paragraph{Keeping data where it belongs} Information-flow control for agents tracks labels on
-data and enforces policies in code rather than in the prompt \cite{fides}. Medivade applies a
+\paragraph{Keeping data where it belongs} Information-flow control for agents tracks confidentiality and integrity labels on data and enforces security policies deterministically \cite{fides}. Medivade applies a
 simpler, static form: each agent's view of the shared memory is fixed in code, the health note
 reaches one agent, and the credit assessment takes no health input.
 

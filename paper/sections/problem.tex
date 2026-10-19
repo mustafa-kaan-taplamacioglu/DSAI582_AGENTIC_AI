@@ -30,14 +30,14 @@ M &= \textstyle\sum_{j,t} \left(a_{jt}\, p_{jt} + m_{jt}\, y_{jt}\right) \le \ba
 \end{align}
 where $a_{jt}$ is the annuity factor of option $j$ at term $t$, taxes on interest included and
 rounded up, and $m_{jt}$ the largest rounding an instalment can carry, so that $M$ bounds every
-month's total instalment from above. The product terms, amount bands and rates come from a rules file in which every value is marked either with the legal text it comes from or as a design choice of this study; the product terms and the rates of the credit tiers are design choices. The annual cost rate of a plan is computed as Annex~1 of Turkish Regulation~29363 prescribes~\cite{reg29363}.
+month's total instalment from above. The product terms, amount bands and rates come from a rules file in which every value is marked with where it comes from: a legal text, checked at its primary source or through a secondary one, or a design choice of this study; the product terms and the rates of the credit tiers are design choices. The annual cost rate of a plan is computed as Annex~1 of Turkish Regulation~29363 prescribes~\cite{reg29363}.
 
 \subsection{Preferences and the objective}
 
 The patient may hold four payment preferences: a monthly budget $B_m$ ($M \le B_m$), a
 down-payment budget $B_d$ ($\sum_j \delta_j \le B_d$), a product to avoid ($x_{ij} = 0$ for
 its options) and a finish day $D$ ($\max_i (s_i + d_i) \le D$). The patient also has a due day
-of the month and, for some treatments, a choice of material or session rhythm; these shape the
+of the month and, for some treatments, a choice of material, technique or session rhythm; these shape the
 instalment dates and the pathway rather than the solver's constraints, and a plan is judged on
 them too. The objective is
 the cost of credit,

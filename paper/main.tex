@@ -26,7 +26,7 @@ agents read the request and talk to the patient, a CP-SAT solver makes every pla
 feedback loop revises plans after rule violations, infeasibility and the patient's counters.
 On 200 synthetic test tasks, evaluated under a pre-registration against seven other systems,
 Medivade solved \res{P.success} of the tasks against \res{S.success} for a single ReAct agent
-with the same tools; the difference is not significant. Removing the feedback loop or the solver cost \res{P-feedback.diffabs} and \res{P-solver.diffabs} percentage points, while a fixed
+with the same tools; the difference is not significant. Removing the feedback loop, together with the Planner's re-solve within a round, cost \res{P-feedback.diffabs} percentage points, and removing the solver \res{P-solver.diffabs}, while a fixed
 pipeline in place of per-case task graphs did not differ significantly. The single agent's
 failures were mostly wrong action labels on correct plans, which Medivade sets in code.
 \end{abstract}

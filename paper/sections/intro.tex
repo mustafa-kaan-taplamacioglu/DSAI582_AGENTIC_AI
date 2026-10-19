@@ -1,8 +1,7 @@
 % §I: the introduction.
 \section{Introduction}\label{sec:intro}
 
-Many treatments in Turkey are paid out of pocket: dental work, physiotherapy, psychotherapy,
-aesthetic procedures, some medicines. A clinic that offers to spread the cost must turn a
+We consider clinics in Turkey that let patients pay in instalments for treatments the patient pays for: dental work, physiotherapy, psychotherapy, aesthetic procedures, some medicines. A clinic that spreads the cost must turn a
 patient's request, written in Turkish, into a payment plan that respects the patient's budget
 and wishes, the clinic's financing products and the rules on consumer credit, and that never
 lets health data shape the credit decision. The patient rarely states everything that matters;
@@ -24,7 +23,5 @@ problem whose infeasibility core yields a counter-offer (Section~\ref{sec:proble
 \item Medivade, a hierarchical multi-agent system with typed tools, a feedback loop and data
 boundaries enforced in code (Section~\ref{sec:method});
 \item a pre-registered evaluation with an oracle, an independent checker and an error
-taxonomy (Sections~\ref{sec:setup} and~\ref{sec:results}). It finds the multi-agent system
-level with the single agent on success but different in how it fails, and finds the loop
-and the solver, not the task graph, behind its margin over its ablations.
+taxonomy (Sections~\ref{sec:setup} and~\ref{sec:results}). It finds no significant difference in success between the multi-agent system and the single agent, but a difference in how they fail; removing the feedback loop or the solver costs the multi-agent system significantly, while a fixed pipeline in place of per-case task graphs does not differ significantly.
 \end{itemize}

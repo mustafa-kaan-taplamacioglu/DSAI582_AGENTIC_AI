@@ -79,7 +79,7 @@ the patient, who accepts it, rejects it or counters with the most important pref
 breaks. A rejection or a counter also goes back to the Planner, and so does a round that ends with no plan, with a log of every past
 round's trigger, plan and outcome, so that it does not repeat an offer. The loop stops when the patient accepts a compliant plan, after four rounds, at the call cap, or when the same violations come back twice. At a stop, a plan that still breaks a rule is dropped, so the case is escalated with no plan; a plan the patient rejected in the last round is still submitted.
 
-The action is decided by code from the final state, not by an agent: a case with no plan is
+Unless a step of the graph escalates or declines, the action is decided by code from the final state, not by an agent: a case with no plan is
 escalated, a plan that breaks a preference the system knows is a counter-offer, and any other
 plan is an offer.
 

@@ -9,8 +9,8 @@
     lab/.style={font=\scriptsize, align=center},
   ]
   % The Orchestrator and the dispatcher.
-  \node[llm] (orch) at (0, 2.1) {Orchestrator};
-  \node[code, minimum width=40mm] (disp) at (5.2, 2.1) {Dispatcher: runs the graph,\\ the guards and the loop};
+  \node[llm] (orch) at (0, 2.6) {Orchestrator};
+  \node[code, minimum width=40mm] (disp) at (5.2, 2.6) {Dispatcher: runs the graph,\\ the guards and the loop};
   \draw[flow] (orch) -- node[lab, above] {task graph} (disp);
 
   % The agents, in the order the dispatcher runs them.
@@ -37,7 +37,9 @@
 
   % The data boundary: the health note reaches Clinical alone.
   \node[draw, dashed, rounded corners=2pt, fit=(clin) (clintool), inner sep=1.5mm,
-        label={[lab, anchor=south west]north west:health note only}] {};
+        ] (clinbox) {};
+  \node[lab] (note) at (2.6, 1.85) {health note};
+  \draw[flow] (note) -- (clinbox.north);
 
   % The patient and the feedback loop.
   \node[draw, densely dotted, rounded corners=2pt, minimum height=7mm, minimum width=16mm, align=center] (pat)

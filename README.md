@@ -41,9 +41,11 @@ All cases are synthetic. It is a course project, not financial advice.
 | Build the two-page proposal | `cd paper && tectonic -X compile proposal.tex` |
 
 **Traces.** The run traces are not in git, because they are too large. The traces of every
-run made before the release, the evaluation's included, are the release asset
-`traces-2026-10-19` of this repository; live runs made in the app since then stay on the machine
-that ran them. Extract the asset at the repo root with `tar xzf medivade-traces-2026-10-19.tar.gz`.
+test, health-blind and English dev run of the evaluation are the release asset
+`traces-v2-2026-10-19` of this repository; live runs made in the app since then stay on the
+machine that ran them. Extract the asset at the repo root with
+`tar xzf medivade-traces-v2-2026-10-19.tar.gz`. An earlier, non-English version of the project
+and its withdrawn evaluation are kept in a separate private repository, `Medivade-v1-archive`.
 
 **Spending.** Every paid call goes through a budget file: `budget.approved.toml` for dev runs,
 `budget.test.toml` for the test runs, `budget.live.toml` for the app. Each budget has a ledger

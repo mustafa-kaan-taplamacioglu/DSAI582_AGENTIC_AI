@@ -208,3 +208,18 @@ The test runs need a separate yes at step 7, for a new `budget.test-v2.toml` wit
    - Rewriting history needs a force push and cannot be undone.
    - Recommendation: leave the history; replace the release asset with a v2 one at step 9, and
      delete the old asset only with Kaan's yes.
+
+## Changes after approval (2026-10-20)
+
+- **Where v1 lives (Kaan, 2026-10-20):** v1 is kept apart from the main places, for later
+  comparison: a local folder `~/Desktop/Medivade-v1-archive/` and a private GitHub repository
+  `Medivade-v1-archive`, each holding the snapshot at `34a36ab` (without the early
+  project-selection files), the v1 traces (release asset `traces-v1`, sha256 checked) and the
+  live runs made with v1. The main repository's release `traces-2026-10-19` and tag `eval-v1`
+  were deleted after the copy was checked; git history is unchanged, as Open question 2
+  recommended. The English traces are the release asset `traces-v2-2026-10-19`.
+- **The runs** were stopped twice by the provider (credit, then the account's monthly usage
+  limit) and resumed as `prereg.md` provides; $10.82 of the $15 cap was spent.
+- **The only Turkish-letter word in the English traces is "kurus" with its cedilla**, written by
+  the model as the name of the TL's subunit; the traces are raw data and stay as recorded.
+

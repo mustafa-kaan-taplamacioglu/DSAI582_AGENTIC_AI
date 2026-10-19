@@ -8,10 +8,11 @@ tag.
 ## Why there is a v2
 
 On 2026-10-19 Kaan moved the whole project to English (`plan/english-system.md`): the tasks'
-text, the patient, the prompts, the app and the documents. An earlier evaluation, tagged
-`eval-v1`, ran this same design on a non-English version of the tasks and the system. Its
-results are withdrawn: they are not reported anywhere and stay only in git history under that
-tag. The design is unchanged:
+text, the patient, the prompts, the app and the documents. An earlier evaluation, frozen at
+commit `8ee93e2` (tag `eval-v1` until 2026-10-20), ran this same design on a non-English version
+of the tasks and the system. Its results are withdrawn: they are not reported anywhere and are
+kept, with their traces, in the separate private repository `Medivade-v1-archive` (pointer
+updated 2026-10-20). The design is unchanged:
 - **The tasks:** the same 200 test tasks, identical to v1 apart from the request and
   health-note text (truth, expected action, profile, kind and phrasing set).
 - **Unchanged parts:** the rows, the limits, the scoring rule, the hypotheses, the tests, the

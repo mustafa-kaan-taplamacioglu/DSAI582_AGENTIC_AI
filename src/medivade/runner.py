@@ -13,7 +13,7 @@ from medivade.baselines.rules import Slots
 from medivade.case import CaseInput
 from medivade.groundtruth import Task
 from medivade.groundtruth.simulator import ask, judge
-from medivade.patient import Answer, Offer, Slot, Verdict
+from medivade.patient import Answer, Offer, Patient, Slot, Verdict
 from medivade.session import LLM, ArmGaveUp, CallCapReached, Session
 from medivade.tools.toolbox import CaseFile, Toolbox
 from medivade.trace import End, Event, Start, Stop
@@ -49,12 +49,15 @@ def run_task(
     *,
     run: int = 0,
     engine: str | None = None,
+    patient: Patient | None = None,
 ) -> list[Event]:
+    """One case of one arm, traced. The patient is the task's simulator unless a person takes
+    its place (`medivade.human`)."""
     case = task.case
     toolbox = Toolbox(
         world,
         CaseFile(is_adult=case.is_adult, profile=case.profile),
-        SimulatedPatient(task),
+        patient or SimulatedPatient(task),
         tools=arm.tools,
     )
     session = Session(toolbox, llm)

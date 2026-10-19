@@ -88,8 +88,8 @@ to run the same design.
   (`ece6ae2` fixed it). Read the gate's own exit code.
 - **zsh does not split an unquoted variable:** a path list in one variable deleted nothing.
   Loop over the names.
-- **The letter scan alone** missed ASCII-only Turkish ("Uygun mu?"); a pass of every word
-  against `/usr/share/dict/words` found the rest.
+- **The letter scan alone** missed Turkish written without Turkish letters (a two-word
+  question in a test); a pass of every word against `/usr/share/dict/words` found the rest.
 
 ### 2026-10-19 — The app and the proposal, checked by verifiers 7 and 8
 **Did** The two-page proposal (`paper/proposal.tex`). The app's page scripts moved from

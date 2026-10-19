@@ -1,6 +1,8 @@
 """The Medivade app (AS-7). Replay: pick a run and a case, and see its task graph, its steps,
-its feedback loop and its decision, read from the trace alone. Review: the cases a run
-escalated wait for a person, who approves or overrides each with a note (`medivade.review`).
+its feedback loop and its decision, read from the trace alone. Live: run P now on a dev or
+pilot case, with the simulated patient or a person in its place (`medivade.ui.live`). Review:
+the cases a run escalated wait for a person, who approves or overrides each with a note
+(`medivade.review`).
 
 Start it from the repo root, so `.streamlit/config.toml` applies (localhost only, no usage
 statistics):
@@ -17,10 +19,16 @@ from pydantic import ValidationError
 from medivade.case import CaseInput
 from medivade.domain.plan import Plan
 from medivade.evaluation.scoring import Score
+from medivade.evaluation.scoring import score as score_events
 from medivade.finance import format_tl
-from medivade.groundtruth import load_tasks
+from medivade.groundtruth import Task, load_tasks
+from medivade.human import Decision as HumanDecision
+from medivade.human import HumanPatient, Pending, Reply
+from medivade.llm.errors import MissingCredential
 from medivade.replay import Replay, SignalKind, Turn, graph_dot, load_scores, read_replay
 from medivade.review import Decision, Verdict, decisions, open_cases, record
+from medivade.ui import live
+from medivade.world import World, load_world
 
 SIGNALS: dict[SignalKind, tuple[str, str]] = {
     "question": ("blue", "Question"),
@@ -205,7 +213,9 @@ def _decision_tab(replay: Replay, score: Score | None) -> None:
         )
 
 
-MODES = ("Replay", "Review")
+MODES = ("Replay", "Live", "Review")
+PATIENTS = ("Simulated patient", "I answer as the patient")
+DECISIONS: dict[str, HumanDecision] = {"Accept": "accept", "Counter": "counter", "Reject": "reject"}
 REASONS = {"red_flag": "red flag: a physician should see it", "no_plan": "no plan was found"}
 VERDICTS: dict[str, Verdict] = {"Approve the escalation": "approved", "Override it": "overridden"}
 
@@ -240,7 +250,10 @@ def _replay_mode(root: Path) -> None:
         st.info(f"{run} has no traces.")
         st.stop()
     replay = read_replay(traces[case])
-    score = scores.get((replay.task_id, replay.run))
+    _show(replay, scores.get((replay.task_id, replay.run)))
+
+
+def _show(replay: Replay, score: Score | None) -> None:
     _header(replay, score)
     graph, steps, feedback, decision = st.tabs(["Plan graph", "Steps", "Feedback loop", "Decision"])
     with graph:
@@ -251,6 +264,101 @@ def _replay_mode(root: Path) -> None:
         _feedback_tab(replay)
     with decision:
         _decision_tab(replay, score)
+
+
+@st.cache_resource
+def _world(data: str) -> World:
+    return load_world(Path(data))
+
+
+@st.cache_data
+def _live_tasks(data: str) -> list[Task]:
+    return [
+        t
+        for split in live.LIVE_SPLITS
+        if (Path(data) / "tasks" / f"{split}.jsonl").is_file()
+        for t in load_tasks(Path(data) / "tasks" / f"{split}.jsonl")
+    ]
+
+
+def _live_mode(root: Path) -> None:
+    st.title("Live run")
+    run: live.LiveRun | None = st.session_state.get("live_run")
+    if run is None:
+        _live_start(root)
+    elif not run.done:
+        _live_progress()
+    else:
+        _live_result(run)
+
+
+def _live_start(root: Path) -> None:
+    tasks = {f"{t.case.task_id} · {t.split} · {t.kind}": t for t in _live_tasks("data")}
+    if not tasks:
+        st.info("No dev or pilot task under data/tasks.")
+        return
+    task = tasks[st.selectbox("Case", list(tasks), key="live_case")]
+    st.markdown(f"**Request:** {_plain(task.case.request_tr)}")
+    if task.case.health_note_tr:
+        st.markdown(f"**Health note:** {_plain(task.case.health_note_tr)}")
+    who = st.radio("Patient", PATIENTS, key="live_patient")
+    st.caption("A live run calls the model and spends from the live budget (budget.live.toml).")
+    if st.button("Run P on this case", key="live_start"):
+        try:
+            llm = live.make_llm()
+        except (live.NotLive, MissingCredential) as error:
+            st.error(f"Cannot start a live run: {error}")
+            return
+        patient = HumanPatient() if who == PATIENTS[1] else None
+        st.session_state["live_human"] = patient
+        st.session_state["live_run"] = live.LiveRun(task, _world("data"), llm, patient, root)
+        st.rerun()
+
+
+@st.fragment(run_every=1.0)
+def _live_progress() -> None:
+    run: live.LiveRun = st.session_state["live_run"]
+    if run.done:
+        st.rerun(scope="app")
+    human: HumanPatient | None = st.session_state.get("live_human")
+    pending: Pending | None = st.session_state.get("live_pending")
+    if human is not None and pending is None and not human.pending.empty():
+        pending = human.pending.get_nowait()
+        st.session_state["live_pending"] = pending
+    if pending is None:
+        st.info(f"P is working on {run.task.case.task_id}…")
+        return
+    with st.form("patient"):
+        if pending.offer is not None:
+            offer = pending.offer
+            st.markdown(
+                f"**P offers a plan:** {_tl(offer.down_payment_kurus)} down, at most "
+                f"{_tl(offer.peak_monthly_kurus)} a month."
+            )
+            decision = st.radio("Your decision", list(DECISIONS), key="live_decision")
+        else:
+            st.markdown(f"**P asks:** {_plain(pending.question_tr)}")
+            decision = None
+        text = st.text_input("Your words, in Turkish", key="live_words")
+        if st.form_submit_button("Send") and human is not None:
+            human.replies.put(
+                Reply(text_tr=text, decision=DECISIONS[decision] if decision else None)
+            )
+            st.session_state["live_pending"] = None
+            st.rerun()
+
+
+def _live_result(run: live.LiveRun) -> None:
+    if run.error is not None or run.events is None:
+        st.error(f"The live run failed: {run.error}")
+    else:
+        found = score_events(run.events, run.task, _world("data"))
+        st.caption(f"Trace written to {run.trace}; the Replay mode opens it too.")
+        _show(read_replay(run.trace), found)
+    if st.button("Start another live run", key="live_again"):
+        for key in ("live_run", "live_human", "live_pending"):
+            st.session_state.pop(key, None)
+        st.rerun()
 
 
 def _review_mode(root: Path) -> None:
@@ -309,6 +417,8 @@ def main() -> None:
     mode = st.sidebar.radio("Mode", MODES, key="mode")
     if mode == "Review":
         _review_mode(root)
+    elif mode == "Live":
+        _live_mode(root)
     else:
         _replay_mode(root)
 

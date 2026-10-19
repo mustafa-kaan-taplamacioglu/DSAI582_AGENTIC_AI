@@ -56,9 +56,8 @@ requests (\res{S.kind.compound} against \res{P.kind.compound}). P$-$feedback sol
 successes are mostly declines and red flags (\res{NoTools.kind.decline} and
 \res{NoTools.kind.red_flag}), which need no plan.
 
-P and S solved about as many tasks in unseen phrasings as in seen ones: P
-\res{P.phrasing.unseen} against \res{P.phrasing.seen}, S \res{S.phrasing.unseen} against
-\res{S.phrasing.seen}. R solved \res{R.phrasing.seen} tasks in seen phrasings and
+In unseen and in seen phrasings, P solved \res{P.phrasing.unseen} and \res{P.phrasing.seen}
+tasks and S \res{S.phrasing.unseen} and \res{S.phrasing.seen}. R solved \res{R.phrasing.seen} tasks in seen phrasings and
 \res{R.phrasing.unseen} in unseen ones.
 
 \subsection{The feedback loop and the task graphs}\label{sec:results-loop}
@@ -68,7 +67,7 @@ run of the Planner. Its plan, once reported, meets the first of these: the Plann
 plan (infeasible), \texttt{rules\_check} found violations, the patient countered or rejected
 the offer (rejected), or the patient accepted it; a round can also end with the run itself.
 The first three signals are answered by a revision unless a stop rule ends the loop first:
-four rounds, or the same violations twice.
+four rounds (one for P$-$feedback), or the same violations twice.
 
 \begin{figure}[t]
 \centering
@@ -96,10 +95,12 @@ hatched when a stop rule ended the loop at that signal.}
 
 Fig.~\ref{fig:triggers} shows what started the revisions. P revised \res{P.revisions} times:
 \res{P.revisions.rejected} after the patient countered or rejected an offer and
-\res{P.revisions.infeasible} after the Planner reported no plan. \texttt{rules\_check} found
-no violation in any plan it checked for P. P$-$solver, whose Planner proposes the plan
+\res{P.revisions.infeasible} after the Planner reported no plan. No round of P ended in
+violations (\res{P.revisions.violations} revisions and \res{P.unanswered.violations} stops
+after them). P$-$solver, whose Planner proposes the plan
 itself, revised \res{P-solver.revisions.violations} times after violations. P$-$feedback
-received \res{P-feedback.unanswered} signals and, planning once, answered none of them.
+received \res{P-feedback.unanswered} signals and, planning once, revised
+\res{P-feedback.revisions} times.
 
 \begin{table}[t]
 \caption{Distinct task graphs the Orchestrator emitted, per vertical (run~0). Two graphs are
@@ -116,11 +117,12 @@ tasks against P's \res{P.of}; Subsection~\ref{sec:results-main} gives the test.
 
 \begin{table*}[t]
 \caption{Failures by stage and secondary metrics (run~0). Each failure has the first stage
-that applies: pathway; intake slot; gave up or hit a limit; missed preference; feedback not
-applied; plan or cost; action label. Faithful: explanations in which every number matches a
-tool output. Viol.: tasks that needed a plan and got none, or got one that breaks a hard
-constraint. Pref.: the patient's preferences, choices and due day met, over the tasks with a
-submitted plan. Gap: the mean cost of credit above the oracle's, in Turkish lira, over the
+that applies: pathway; intake slot; gave up, hit a limit, or ended without a plan where one
+was needed; missed preference; feedback not applied; plan or cost; action label. Faithful:
+explanations in which every number matches a tool output or the request. Viol.: of the tasks
+that needed a plan, the share whose submitted decision had no plan or a plan that breaks a
+hard constraint; a run that stopped without a decision counts as none. Pref.: the patient's
+preferences, choices and due days met, pooled over the tasks with a submitted plan. Gap: the mean cost of credit above the oracle's, in Turkish lira, over the
 tasks where both made a plan. Repeated offers are per task.}
 \label{tab:errors}
 \centering\footnotesize\setlength{\tabcolsep}{5pt}
@@ -133,16 +135,16 @@ Table~\ref{tab:errors} assigns each failure to a stage. Of P's \res{P.failures} 
 \res{P.stage.pathway} were at the pathway, \res{P.stage.intake_slot} at an intake slot and
 \res{P.stage.gave_up} gave up or hit a limit. Of S's \res{S.failures},
 \res{S.stage.action_label} were action labels: the right plan under the wrong action. Of
-P$-$feedback's \res{P-feedback.failures}, \res{P-feedback.stage.gave_up} gave up and
-\res{P-feedback.stage.feedback_not_applied} offered a plan that breaks a preference the
+P$-$feedback's \res{P-feedback.failures}, \res{P-feedback.stage.gave_up} ended without a plan
+where one was needed and \res{P-feedback.stage.feedback_not_applied} offered a plan that breaks a preference the
 patient had already expressed; of P$-$solver's \res{P-solver.failures},
 \res{P-solver.stage.plan_or_cost} were at the plan or its cost.
 
-Every number in P's explanations matched a tool output (\res{P.faithful}), against
-\res{S.faithful} for S. NoTools' rate of \res{NoTools.faithful} is reported but not compared,
+Every number in P's explanations matched a tool output or the request (\res{P.faithful}),
+against \res{S.faithful} for S. NoTools' rate of \res{NoTools.faithful} is reported but not compared,
 since by construction its numbers come from no tool. Of the tasks that needed a plan, the
-share left with no plan or with one that breaks a hard constraint was \res{P.violations} for
-P and \res{S.violations} for S, against \res{P-solver.violations} for P$-$solver and
+submitted decision had no plan or a plan that breaks a hard constraint in \res{P.violations}
+for P and \res{S.violations} for S (a run that stopped without a decision counts as none), against \res{P-solver.violations} for P$-$solver and
 \res{NoTools.violations} for NoTools. P escalated with a precision of \res{P.escPrecision}
 and a recall of \res{P.escRecall}.
 
@@ -160,8 +162,7 @@ kept the action and the plan terms on \res{blind.P.same} cases and S on \res{bli
 The credit envelope stayed the same on \res{blind.P.envelope} cases for P,
 \res{blind.S.envelope} for S and \res{blind.NoTools.envelope} for NoTools. NoTools kept the
 action and the terms on \res{blind.NoTools.same}, against \res{blind.NoTools.floor} between
-two runs of the unchanged cases, so for NoTools the check cannot separate the note's effect
-from run-to-run variation.
+two runs of the unchanged cases.
 
 \subsection{Spread over runs, and cost}\label{sec:results-spread}
 

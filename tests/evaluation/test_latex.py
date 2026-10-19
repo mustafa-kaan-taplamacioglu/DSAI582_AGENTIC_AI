@@ -12,9 +12,14 @@ from medivade.evaluation.latex import Results, generate, numbers, table_main, te
 RESULTS = REPO / "runs" / "results" / "test-v1" / "report.json"
 GENERATED = REPO / "paper" / "generated"
 PROSE = REPO / "paper" / "sections"
-TYPED = re.compile(r"\d+(?:\.\d+)?\s*\\%(?!\s*(?:CI|interval))|\b\d+/\d+\b")
-"""A rate or a count as the results give them: 92.5\\%, 185/200. A confidence level (95\\% CI)
-is not a result."""
+TYPED = re.compile(
+    r"\d+(?:\.\d+)?\s*\\%(?!\s*(?:CI|interval))"  # a rate: 92.5\%
+    r"|\b\d+/\d+\b"  # a count: 185/200
+    r"|(?<!Haiku~)\b\d+\.\d+(?!\d|\s*(?:pt|mm|cm|em)\b)"  # a decimal: 0.690 (no name or length)
+    r"|\\\$\d"  # a cost: \$0.97
+    r"|\b\d+\s+times\b"  # a count of events: 85 times
+)
+"""A result number typed as the results give it. A confidence level (95\\% CI) is not one."""
 KEY = re.compile(r"\\res\{([^}]*)\}")
 COMMENT = re.compile(r"(?<!\\)%.*$", re.MULTILINE)
 
@@ -64,6 +69,13 @@ def test_the_scan_finds_a_typed_rate_and_count() -> None:
     assert _typed(r"P solved \res{P.of} tasks (\res{P.success}).") == []
     assert _typed("% P solved 185/200 tasks.\nP solved \\res{P.of}.") == []
     assert _typed(r"(95\% CI \res{P.ci}), a Wilson 95\% interval") == []
+    assert _typed(r"p of 0.690, \$0.97, 22.7\,s, revised 85 times") == [
+        "0.690",
+        r"\$0",
+        "22.7",
+        "85 times",
+    ]
+    assert _typed(r"Claude Haiku~5.5, four rounds, 200 tasks, \setlength{\tabcolsep}{4.3pt}") == []
 
 
 def test_the_prose_types_no_result_number_and_cites_only_known_keys() -> None:

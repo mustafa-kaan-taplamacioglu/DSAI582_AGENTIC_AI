@@ -1,0 +1,36 @@
+% §II: related work. Every source was re-opened on 2026-10-19 (paper/litsearch.md).
+\section{Related Work}\label{sec:related}
+
+\paragraph{Language models that plan with a solver} Real planning with constraints is hard for
+language models alone: on TravelPlanner, GPT-4 reached a success rate of 0.6\%
+\cite{travelplanner}. Hao et al.\ translate such tasks into constraints for sound and complete
+satisfiability solvers, which raises the success rate to 93.9\% against 10\% for the best
+model alone, and use unsatisfiable cores to repair queries that cannot be met
+\cite{hao2025}. The LLM-Modulo position paper argues for pairing language models with external
+model-based verifiers in a loop \cite{llmmodulo}. Medivade follows this line: plans come from a
+CP-SAT model, and the solver's infeasibility core drives a counter-offer. It adds what these
+works leave out: several agents, questions to a patient whose preferences are hidden, and a
+regulated domain with an independent checker.
+
+\paragraph{One agent or many} Whether a multi-agent system beats a single agent is open.
+Kim et al.\ find that architectures without centralized verification tend to propagate errors
+more than those with centralized coordination, with relative gains that depend on the task
+\cite{kim2025}. Tran and Kiela find that single agents match or outperform multi-agent
+systems on multi-hop reasoning when reasoning tokens are held constant \cite{trankiela2026}.
+Cemri et al.\ catalogue how multi-agent systems fail, in fourteen modes grouped into three
+categories \cite{mast}. Our comparison of P with S, a single ReAct agent with the same tools
+\cite{react}, adds a planning domain with hard rules, and our error stages are specific to it.
+
+\paragraph{Hidden preferences} PrefEval measures whether language models infer, remember and
+follow user preferences in long conversations \cite{prefeval}. In our tasks the preferences
+that bind a plan are often absent from the request, are revealed only through questions or
+counters, and decide success.
+
+\paragraph{Keeping data where it belongs} Information-flow control for agents tracks labels on
+data and enforces policies in code rather than in the prompt \cite{fides}. Medivade applies a
+simpler, static form: each agent's view of the shared memory is fixed in code, the health note
+reaches one agent, and the credit assessment takes no health input.
+
+To our knowledge, prior work addresses these elements separately. We do not find a prior
+evaluation that combines them in a multi-agent system against single-agent and solver-only
+baselines on healthcare payment planning.

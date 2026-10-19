@@ -1,0 +1,8 @@
+% §VIII: the conclusion.
+\section{Conclusion}\label{sec:conclusion}
+
+Medivade plans healthcare payments from Turkish requests with a hierarchy of agents, a
+constraint solver and a feedback loop. On 200 pre-registered test tasks it solved about as many as a single ReAct agent with the same tools (\res{P.success} against \res{S.success}; the difference is not significant). Its explanations matched the tools' numbers in \res{P.faithful} of cases, and an unrelated health note left its credit envelope unchanged in \res{blind.P.envelope} cases. Its feedback loop and its solver carry its lead over its ablations; per-case
+task graphs do not measurably add to a fixed pipeline. The single agent's most common failure was to label a correct plan with the wrong action, which code in Medivade rules out. Future
+work should test the design with real requests, another model, and a human in the patient's
+place.

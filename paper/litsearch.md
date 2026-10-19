@@ -144,3 +144,19 @@ studies.
 | Credit fairness under ECOA / Regulation B | Scholar: `"counterfactual" "LLM" ("ECOA" OR "Regulation B")`. |
 
 Each must be re-opened before it is cited in the paper.
+
+## Re-checked for the paper (Claude, 2026-10-19)
+
+Each source the paper cites was opened again on 2026-10-19 before it was cited. The quotes are
+from the abstract page.
+
+| Key | Work and venue as the page shows it | What the paper uses |
+|---|---|---|
+| `travelplanner` | Xie et al., *TravelPlanner*; page comment "ICML 2024 (Spotlight)" | GPT-4 "only achieves a success rate of 0.6%". The page says success rate, not final pass rate. |
+| `hao2025` | Hao, Chen, Zhang, Fan; NAACL 2025, Vol. 1, pp. 3434–3483 | "sound and complete satisfiability solvers"; 93.9% against o1-preview's 10% |
+| `llmmodulo` | Kambhampati et al.; ICML 2024, PMLR 235 (journal reference on the page) | "combine the strengths of LLMs with external model-based verifiers" |
+| `mast` | Cemri et al., *Why Do Multi-Agent LLM Systems Fail?*; arXiv 2503.13657 v3 (26 Oct 2025), **no venue on the page** | "14 unique modes, clustered into 3 categories" |
+| `prefeval` | Zhao et al.; page comment "Accepted at ICLR 2025 as oral presentation" | 3,000 preference–query pairs over 20 topics; infer, memorise and adhere to preferences |
+| `kim2025` | Y. Kim et al., *Towards a Science of Scaling Agent Systems*; arXiv 2512.08296 v3 (8 Apr 2026), no venue. The author count on the page is 19 or 20. | "architectures without centralized verification tend to propagate errors more than those with centralized coordination" |
+| `trankiela2026` | Tran and Kiela; arXiv 2604.02460 v2 (11 Apr 2026), no venue | "SAS consistently match or outperform MAS on multi-hop reasoning tasks when reasoning tokens are held constant" |
+| `fides` | Costa et al., *Securing AI Agents with Information-Flow Control*; arXiv 2505.23643 v2 (3 Sep 2025), no venue | it "tracks confidentiality and integrity labels, deterministically enforces security policies" |

@@ -1,0 +1,20 @@
+% §VII: what is needed to reproduce the results.
+\section{Reproducibility}\label{sec:repro}
+
+\paragraph{Frozen code} The code, prompts, tools, patient simulator and scoring rule are those
+of the git tag \texttt{eval-v1}; the pre-registration (\texttt{prereg.md}) lists the three
+later commits the test runs used and why. The prompts are in the source tree, beside the agents and baselines that use them.
+
+\paragraph{Model and runs} Every LLM row called Claude Haiku~5.5 (\texttt{claude-haiku-5-5})
+through the Anthropic API, with thinking off and no sampling parameters. The test runs ran between 23:55 UTC on 18 October 2026 and 04:43 UTC on 19 October 2026, as the spend ledger records. The cost of run~0 of each row is in Table~\ref{tab:main}.
+
+\paragraph{Rebuilding the results} Every trace keeps each LLM response as it came, and a run can
+be replayed from its trace without calling the model. Three commands rebuild what this paper
+reports:
+\begin{itemize}
+\item \texttt{medivade report} scores the traces and writes the result files;
+\item \texttt{medivade paper} writes every table, figure and result number from them;
+\item \texttt{tectonic} builds the paper.
+\end{itemize}
+A test regenerates the paper's tables, figures and numbers from the committed result files and
+checks that nothing changes.

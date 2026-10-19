@@ -17,10 +17,34 @@
 \title{Medivade: A Multi-Agent Planner for Rule-Compliant Healthcare Payment Plans}
 \maketitle
 
+\begin{abstract}
+Clinics that let patients pay for treatment in instalments must turn a Turkish request into a
+plan that meets the patient's stated and unstated preferences and the rules on consumer credit,
+without letting health data reach the credit decision. We present Medivade, a hierarchical
+multi-agent system in which an Orchestrator plans each case as a task graph, language-model
+agents read the request and talk to the patient, a CP-SAT solver makes every plan, and a
+feedback loop revises plans after rule violations, infeasibility and the patient's counters.
+On 200 synthetic test tasks, evaluated under a pre-registration against seven other systems,
+Medivade solved \res{P.success} of the tasks against \res{S.success} for a single ReAct agent
+with the same tools; the difference is not significant. Removing the feedback loop or the solver cost \res{P-feedback.diffabs} and \res{P-solver.diffabs} percentage points, while a fixed
+pipeline in place of per-case task graphs did not differ significantly. The single agent's
+failures were mostly wrong action labels on correct plans, which Medivade sets in code.
+\end{abstract}
+
+\begin{IEEEkeywords}
+multi-agent systems, language model agents, constraint solving, preference elicitation,
+healthcare financing
+\end{IEEEkeywords}
+
+\input{sections/intro.tex}
+\input{sections/related.tex}
 \input{sections/problem.tex}
 \input{sections/method.tex}
 \input{sections/setup.tex}
 \input{sections/results.tex}
+\input{sections/discussion.tex}
+\input{sections/repro.tex}
+\input{sections/conclusion.tex}
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

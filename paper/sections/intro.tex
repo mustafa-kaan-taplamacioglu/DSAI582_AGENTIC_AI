@@ -1,0 +1,30 @@
+% §I: the introduction.
+\section{Introduction}\label{sec:intro}
+
+Many treatments in Turkey are paid out of pocket: dental work, physiotherapy, psychotherapy,
+aesthetic procedures, some medicines. A clinic that offers to spread the cost must turn a
+patient's request, written in Turkish, into a payment plan that respects the patient's budget
+and wishes, the clinic's financing products and the rules on consumer credit, and that never
+lets health data shape the credit decision. The patient rarely states everything that matters;
+some preferences surface only when a plan breaks them.
+
+The task has the parts that motivate agentic systems: language to understand, missing
+information to ask for, a constrained plan to compute, rules to check, and feedback to act on.
+We ask whether a multi-agent planner, in which language models plan the work and talk to the
+patient while a solver and code make every number, does better than a single tool-using agent
+and than simpler baselines.
+
+We build Medivade and evaluate it on 200 synthetic tasks against seven other rows: a single
+ReAct agent with the same tools, three ablations, a model without tools, and a rule-based
+reader with and without the hidden truth. The analysis was fixed in a pre-registration before
+any test run. Our contributions are:
+\begin{itemize}
+\item a formulation of healthcare payment planning with hidden preferences as a constraint
+problem whose infeasibility core yields a counter-offer (Section~\ref{sec:problem});
+\item Medivade, a hierarchical multi-agent system with typed tools, a feedback loop and data
+boundaries enforced in code (Section~\ref{sec:method});
+\item a pre-registered evaluation with an oracle, an independent checker and an error
+taxonomy (Sections~\ref{sec:setup} and~\ref{sec:results}). It finds the multi-agent system
+level with the single agent on success but different in how it fails, and finds the loop
+and the solver, not the task graph, behind its margin over its ablations.
+\end{itemize}

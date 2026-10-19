@@ -78,11 +78,16 @@ def test_the_scan_finds_a_typed_rate_and_count() -> None:
     assert _typed(r"Claude Haiku~5.5, four rounds, 200 tasks, \setlength{\tabcolsep}{4.3pt}") == []
 
 
+QUOTING = {"related.tex"}
+"""Sections that quote other papers' numbers, which are not ours to generate."""
+
+
 def test_the_prose_types_no_result_number_and_cites_only_known_keys() -> None:
     known = numbers(_results())
     for path in sorted(PROSE.glob("*.tex")):
         text = COMMENT.sub("", path.read_text())
-        assert _typed(text) == [], path.name
+        if path.name not in QUOTING:
+            assert _typed(text) == [], path.name
         unknown = sorted(set(KEY.findall(text)) - set(known))
         assert unknown == [], f"{path.name}: {unknown}"
 
@@ -93,3 +98,40 @@ def test_minus_signs_are_typeset_as_minus() -> None:
     assert found["P.gap"] == "$-$299"
     assert found["NoTools.gap"] == "178,728"
     assert Path(GENERATED / "table-main.tex").read_text().count("$-$1.5 [$-$6.7, +3.6]") == 1
+
+
+SECTIONS = (
+    "intro",
+    "related",
+    "problem",
+    "method",
+    "setup",
+    "results",
+    "discussion",
+    "repro",
+    "conclusion",
+)
+"""PA-1: the paper's sections, in order."""
+
+
+def _missing(main: str) -> list[str]:
+    """What PA-1 asks for that a main.tex lacks: the abstract, and each section in order."""
+    body = COMMENT.sub("", main)
+    found = re.findall(r"\\input\{sections/(\w+)\.tex\}", body)
+    missing = [] if "\\begin{abstract}" in body else ["abstract"]
+    missing += [s for s in SECTIONS if s not in found]
+    if not missing and found != list(SECTIONS):
+        missing.append("order")
+    return missing
+
+
+def test_the_paper_has_every_section_pa1_names_in_order() -> None:
+    main = (REPO / "paper" / "main.tex").read_text()
+    assert _missing(main) == []
+    assert all((PROSE / f"{s}.tex").is_file() for s in SECTIONS)
+    assert _missing(main.replace("\\input{sections/discussion.tex}", "")) == ["discussion"]
+    assert _missing(main.replace("\\begin{abstract}", "")) == ["abstract"]
+    swapped = main.replace("sections/intro.tex", "X").replace(
+        "sections/related.tex", "sections/intro.tex"
+    )
+    assert _missing(swapped.replace("X", "sections/related.tex")) == ["order"]

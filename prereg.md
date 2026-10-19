@@ -173,3 +173,11 @@ Any change after the tag is listed here with its date and reason before results 
   - **The resume:** as this page provides, once Kaan adds credit the stopped runs resume on the
     tasks with no trace, then the runs not started run in full, in the order above.
   - **Unchanged:** no code, prompt or rule.
+- **2026-10-19 18:40 UTC, the resume:** after Kaan added credit, the stopped runs resumed on the
+  tasks with no trace (18:11 UTC). S and NoTools finished run 0 (200 tasks each). Then the
+  account's own monthly API usage limit stopped every run ("You have reached your specified API
+  usage limits"); $5.19 of the $15 cap had been spent.
+  - **Where the runs stand:** run 0 complete for every row but P − solver (88 tasks); runs 1–2
+    of P and S, the health-blind runs and NoTools' second run not started.
+  - **Read so far:** no result analysed; per-task progress lines seen while monitoring.
+  - **Next:** resume the same way once Kaan raises the limit.

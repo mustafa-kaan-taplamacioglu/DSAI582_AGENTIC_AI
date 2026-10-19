@@ -2,44 +2,23 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **Medivade is moving to English** (Kaan, 2026-10-19; `plan/english-system.md`, approved).
-  Steps 1–7 are done: no mention of the earlier working name, English tasks, catalog, rules
-  text, patient, prompts, R, app, tests and docs; `tests/test_english_only.py` keeps every
-  tracked text file English (the university's name is the one exception).
-- **eval-v2 is frozen and running.** `prereg.md` v2 (approved), tag `eval-v2`, budget
-  `budget.test-v2.toml` ($15 cap, ledger `runs/spend/test-v2.jsonl`). The design is v1's; the
-  200 test tasks are v1's apart from their text. v1's results are withdrawn (tag `eval-v1` and
-  the release asset `traces-2026-10-19` hold them).
-- **Do not touch `src/` or `data/` while the runs go:** they run from the working tree.
-- **The app:** six pages; start it in the repo root with `uv run --env-file .env medivade app`
-  (http://localhost:8501). The page scripts are in `ui/screens/`.
-- **The paper** (9 pages) and **the two-page proposal** (`paper/proposal.tex`) still carry v1's
-  numbers through `\res` keys until step 8 regenerates them from the v2 report.
-- **Backup:** the private repo https://github.com/mustafa-kaan-taplamacioglu/DSAI582_AGENTIC_AI.
-- **Graph re-planning after feedback is not built** (Kaan, 2026-10-19); spec §2.3, plan v2 and
-  the paper say why.
+- **Medivade runs in English** (Kaan, 2026-10-19; `plan/english-system.md`, all 9 steps done).
+  `tests/test_english_only.py` keeps tracked text English; its exceptions are the university's
+  name and the scan's own word list.
+- **eval-v2 is complete and reported.** Tag `eval-v2`; `runs/results/test-v2/report.{json,md}`;
+  P 176/200, S 182/200 (difference not significant). The paper (10 pages) and the proposal (2
+  pages) read it through `\res` keys. `prereg.md` ends with dated corrections (2026-10-20).
+- **v1 lives apart:** `~/Desktop/Medivade-v1-archive/` and the private repo
+  `Medivade-v1-archive` (snapshot `34a36ab`, `traces-v1` asset, `live/`). The main repo's traces
+  asset is `traces-v2-2026-10-19`; git history is unchanged.
+- **The app:** six pages; `uv run --env-file .env medivade app` (http://localhost:8501).
+- **Graph re-planning after feedback is not built** (Kaan, 2026-10-19); the paper says why.
 
 ## Next
-- [ ] **Stopped at (2026-10-19 17:00 UTC):** the eval-v2 runs, started by
-  `$CLAUDE_JOB_DIR/tmp/run_v2.sh` (logs and `progress.txt`, `resumed.txt` in
-  `$CLAUDE_JOB_DIR/tmp/v2logs/`). Batches: A (P, P-plan, P-feedback run 0; R and R-gold done),
-  B (S, P-solver, NoTools run 0), C (P runs 1–2, S run 1), D (S run 2, health-blind P and
-  NoTools), E (health-blind S, NoTools' second run of the 20 originals). A resumed batch is a
-  deviation to add to `prereg.md`.
-- [ ] **Step 8:** `medivade score` each run; `medivade report --prefix test --out
-  runs/results/test-v2`; point `RESULTS` (`ui/views.py`), `evaluation/latex.py` callers and
-  the tests at `test-v2`; remove `runs/results/test-v1` and v1's dev and pilot run folders;
-  `medivade paper`; rewrite the discussion's reading-cost paragraph and the case study from a v2
-  trace; re-read every interpretive sentence and the proposal against the v2 numbers; disclose
-  in Setup that v2 replaced an earlier non-English evaluation.
-- [ ] **Step 9:** one real English New case run (live budget), browser screenshots, a fresh
-  verifier against `plan/english-system.md`, gate, push. Then ask Kaan: upload a v2 traces
-  asset and delete `traces-2026-10-19`? delete the local non-English live traces in
-  `runs/live-20261019` (no backup)?
-- [ ] **Kaan:** restart a running app server once; read the regenerated proposal and paper; a
-  demo rehearsal following the README; the clinical and wording review of the English phrase
-  list and catalog; `/security-review` on `8e827fc` and `fcd33f2`; instructor questions (demo
-  date, page limit, synthetic tasks); the author block.
+- [ ] **Kaan:** restart a running app server once; read the regenerated paper and proposal; a
+  demo rehearsal following the README; the wording review of the English phrase list and
+  catalog; `/security-review` on `8e827fc` and `fcd33f2`; instructor questions (demo date, page
+  limit, synthetic tasks); the author block.
 
 ## Open questions
 - **For the instructor (Kaan asks):** the demo date; the IEEE page limit; is a self-built
@@ -48,6 +27,10 @@ _Where this project stands. CLAUDE.md holds how it works._
   overrule.
 - **FACTCHECK:** whether the TDB 2026 tariff is a binding minimum stays open. No rubric line
   depends on it.
+- **Not fixed, noted (2026-10-20):** P asks some patients for amounts in kurus (Kaan: leave the
+  frozen system, disclosed in the paper); the English-only scan misses Turkish made only of
+  unlisted words (a dictionary pass found none today); the offer summary's "Paid by: linked
+  loan" amount includes the down payment while the plan table's financed column does not.
 - **Not fixed, noted:** two written cases made in the same second share an ID; a live run cut
   off by a server stop leaves spend and no trace; no test catches a broken 1 s refresh, Counter
   sent as Reject, a person-answered run being scored or an empty request; the prose scan cannot
@@ -65,6 +48,23 @@ _Where this project stands. CLAUDE.md holds how it works._
 ---
 
 ## Log
+
+### 2026-10-20 — eval-v2 reported; verifier 9's findings closed; v1 archived
+**Did** The eval-v2 results went into the report, the app, the paper and the proposal
+(`75df5ea`, `d405839`, `b685a14`). v1 moved to its own archive, local and a private GitHub repo,
+with its traces and live runs (`b56be81`, archive `ca9968e`); the main repo's v1 asset and the
+`eval-v1` tag were deleted. Verifier 9 found five overstated paper claims (where P and S fail,
+"before any test run", unseen phrasings "never used for tuning", prompts "only translated");
+fixed in `3cfad9f`, with dated corrections in `prereg.md` (`ac54bca`) and the last renames
+(`c8ceb78`).
+**Why** Kaan asked for nothing Turkish in the main places, with a copy kept apart for later
+comparison.
+**Lessons**
+- The English catalog search words were written with the unseen test phrasings in view, so the
+  seen/unseen split is not held out for catalog search or R. Write held-out text after, and
+  apart from, anything that matches it.
+- R-gold is not an oracle: its fixed relaxation order fails `dev-020` (v1 too).
+- In zsh, `echo ======` is a filename expansion error; quote it.
 
 ### 2026-10-19 — Medivade in English; eval-v2
 **Did** Kaan asked to remove the earlier working name and anything Turkish from the whole project

@@ -1,11 +1,10 @@
 % §VII: what is needed to reproduce the results.
 \section{Reproducibility}\label{sec:repro}
 
-\paragraph{Frozen code} The code, prompts, tools, patient simulator and scoring rule are those
-of the git tag \texttt{eval-v1}; the pre-registration (\texttt{prereg.md}) lists the deviations: R's test run comes from commit \texttt{4ad1e41} and the health-blind runs from \texttt{43a2da1}, and three batches resumed after the provider's rate limit with no change to the code. The prompts are in the source tree, beside the agents and baselines that use them.
+\paragraph{Frozen code} The code, prompts, tools, patient simulator, scoring rule and analysis are those of the git tag \texttt{eval-v2}; the pre-registration (\texttt{prereg.md}) lists the deviations: the provider stopped the runs twice, once when the account's credit ran out and once at its monthly usage limit, and each time the runs resumed on the tasks with no trace, with no change to the code. The prompts are in the source tree, beside the agents and baselines that use them.
 
 \paragraph{Model and runs} Every LLM row called Claude Haiku~5.5 (\texttt{claude-haiku-5-5})
-through the Anthropic API, with thinking off and no sampling parameters. The test runs ran between 23:55 UTC on 18 October 2026 and 04:43 UTC on 19 October 2026, as the spend ledger records. The cost of run~0 of each row is in Table~\ref{tab:main}.
+through the Anthropic API, with thinking off and no sampling parameters. The test runs ran between 16:20 and 22:00 UTC on 19 October 2026, as the spend ledger records. The cost of run~0 of each row is in Table~\ref{tab:main}.
 
 \paragraph{Rebuilding the results} Every trace keeps each LLM response as it came, and a run can be replayed from its trace without calling the model. The traces are too large for the repository's history and are kept beside it; the result files built from them are committed. Three commands rebuild what this paper
 reports:

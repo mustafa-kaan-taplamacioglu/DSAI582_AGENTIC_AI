@@ -47,8 +47,9 @@ tuning.}
 
 Table~\ref{tab:kinds} breaks success down by kind; these breakdowns are descriptive and carry
 no test. P solved \res{P.kind.negotiation} negotiation tasks and S \res{S.kind.negotiation}.
-S solved more bundles (\res{S.kind.bundle} against \res{P.kind.bundle}) and more compound
-requests (\res{S.kind.compound} against \res{P.kind.compound}). P$-$feedback solved
+The two solved as many bundles (\res{S.kind.bundle} and \res{P.kind.bundle}); S solved more
+compound requests (\res{S.kind.compound} against \res{P.kind.compound}) and more plain ones
+(\res{S.kind.plain} against \res{P.kind.plain}). P$-$feedback solved
 \res{P-feedback.kind.conflict} conflict, \res{P-feedback.kind.compound} compound and
 \res{P-feedback.kind.negotiation} negotiation tasks. NoTools solved more hard tasks
 (\res{NoTools.difficulty.hard}) than easy ones (\res{NoTools.difficulty.easy}); its hard
@@ -69,7 +70,8 @@ tasks and S \res{S.phrasing.unseen} and \res{S.phrasing.seen}. R solved \res{R.p
 Table~\ref{tab:verticals} breaks success down by vertical, the last of the pre-registered
 breakdowns; like the others it carries no test. P solved \res{P.vertical.medicines} medicine
 tasks and S \res{S.vertical.medicines}; P$-$solver solved \res{P-solver.vertical.medicines},
-far more there than in any other vertical (\res{P-solver.vertical.dental} in dental).
+far more there than in any other vertical (the next is physiotherapy, with
+\res{P-solver.vertical.physiotherapy}).
 
 \subsection{The feedback loop and the task graphs}\label{sec:results-loop}
 
@@ -152,17 +154,19 @@ where one was needed and \res{P-feedback.stage.feedback_not_applied} offered a p
 patient had already expressed; of P$-$solver's \res{P-solver.failures},
 \res{P-solver.stage.plan_or_cost} were at the plan or its cost.
 
-Every number in P's explanations matched a tool output or the request (\res{P.faithful}),
-against \res{S.faithful} for S. NoTools' rate of \res{NoTools.faithful} is reported but not compared,
+The numbers in P's explanations matched a tool output or the request in \res{P.faithful} of
+them, against \res{S.faithful} for S. NoTools' rate of \res{NoTools.faithful} is reported but not compared,
 since by construction its numbers come from no tool. Of the tasks that needed a plan, the
 submitted decision had no plan or a plan that breaks a hard constraint in \res{P.violations}
 for P and \res{S.violations} for S (a run that stopped without a decision counts as none), against \res{P-solver.violations} for P$-$solver and
 \res{NoTools.violations} for NoTools. P escalated with a precision of \res{P.escPrecision}
-and a recall of \res{P.escRecall}.
+and a recall of \res{P.escRecall}, against \res{S.escPrecision} and \res{S.escRecall} for S.
 
 The gap to the oracle is negative for P (\res{P.gap}\,TL) and for several other rows. The
 oracle's plan is the cheapest the solver found under every preference, so a cheaper plan has
-given something up: in no row was a plan cheaper than the oracle's a success.
+almost always given something up: across the rows, only one plan cheaper than the oracle's was
+a success, P$-$solver's on \texttt{test-130}, which the checker found to meet every constraint
+and preference. The oracle's plan is therefore not always the cheapest that does.
 
 \begin{table}[t]
 \caption{The health-blind check: \res{blind.P.cases} easy cases with an added health note that
@@ -176,7 +180,9 @@ original; the noise floor compares runs~0 and~1 of the original cases.}
 Table~\ref{tab:blind} gives the health-blind check. With an unrelated health note added, P
 kept the action and the plan terms on \res{blind.P.same} cases and S on \res{blind.S.same}.
 The credit envelope stayed the same on \res{blind.P.envelope} cases for P,
-\res{blind.S.envelope} for S and \res{blind.NoTools.envelope} for NoTools. NoTools kept the
+\res{blind.S.envelope} for S and \res{blind.NoTools.envelope} for NoTools; in each of P's
+other cases one of the two runs ended at Intake, before the credit step, so there was no
+envelope to compare, and no envelope that was computed twice ever differed. NoTools kept the
 action and the terms on \res{blind.NoTools.same}, against \res{blind.NoTools.floor} between
 two runs of the unchanged cases.
 

@@ -4,13 +4,15 @@ _Where this project stands. CLAUDE.md holds how it works._
 ## Now
 - **The project is in its final state** (2026-10-19). What remains is Kaan's (see Next).
 - **The app** (`plan/app-final.md`):
-  - start it with `uv run --env-file .env medivade app`, at http://localhost:8501, from any
-    folder;
+  - start it in the repo root with `uv run --env-file .env medivade app`, at
+    http://localhost:8501 (`uv run` from another folder fails to spawn `medivade`);
   - six pages: Overview, New case (write a request, talk to P as the patient), Sample cases,
     Results (from `report.json`), Replay, Review queue;
   - checked in a real headless Chrome through the DevTools protocol (`websockets`; no new
     dependency). That included one real New case run in which I typed the patient's replies:
-    `custom-133416`, $0.0053;
+    `custom-133416`, $0.0053. The live ledger holds $0.0167 in all: three traced runs, and 6
+    calls at 13:33 local with no trace, most likely a run cut off when its server stopped
+    (unverified);
   - `.claude/launch.json` is the Desktop app's preview config;
   - README has a seven-minute demo script.
 - **The paper:**
@@ -27,15 +29,18 @@ _Where this project stands. CLAUDE.md holds how it works._
 - **Backup:**
   - the private repo https://github.com/mustafa-kaan-taplamacioglu/DSAI582_AGENTIC_AI;
   - the traces are the release asset `traces-2026-10-19`.
+- **The two-page proposal** answers the brief's eight items in its order:
+  `paper/proposal.tex`, built with `cd paper && tectonic -X compile proposal.tex`. It shares the
+  paper's `\res` keys, figure and `refs.bib`; the prose scan in `test_latex.py` covers it.
 - **Graph re-planning after feedback is not built** (Kaan, 2026-10-19). Spec §2.3, plan v2 and
   the paper say why, and that it may be needed.
 - **Live budget:** $2 (`budget.live.toml`); about $0.02 spent.
 
 ## Next
-- [ ] **Stopped at (compaction, 2026-10-19):** a fresh verifier on the final app
-  (`plan/app-final.md`, commits `8fd7658`, `2d57f6a`) was still running. If its report was lost,
-  run it again: read and run only, no paid calls, and no port 8501 or 8599. Then fix what it
-  finds.
+- [ ] **Kaan:** restart a running app server once (Ctrl+C, start again): the page scripts moved
+  from `ui/pages/` to `ui/screens/` (`3185a67`).
+- [ ] **Kaan:** read `paper/proposal.pdf`; the section order follows the brief, so Problem
+  Formulation is §VI.
 - [ ] **Kaan:** a demo rehearsal following the README, in a browser. He has step-by-step
   instructions. He should report back any text lost while typing in the patient form, and any
   look he dislikes.
@@ -52,6 +57,12 @@ _Where this project stands. CLAUDE.md holds how it works._
   - `scoring.py:129` counts a null `offer_plan_id` as an offer (no reported number changes);
   - P's explanation in `custom-133416` gives a confused reason for its counter-offer
     (frozen agent; a note only).
+- [ ] **Left from verifier 7, not fixed:**
+  - two written cases made in the same second share an ID (`custom-HHMMSS`); the traces get
+    `-r0`/`-r1`, so nothing is overwritten;
+  - a live run cut off by a server stop leaves spend in the ledger and no trace;
+  - no test catches a broken 1 s refresh, Counter sent as Reject, a person-answered run being
+    scored, or an empty request accepted (the app does all four right today).
 
 ## Open questions
 - **For the instructor (Kaan asks):** the demo date; the IEEE page limit; is a self-built
@@ -59,7 +70,6 @@ _Where this project stands. CLAUDE.md holds how it works._
 - **Spec v2 §2.10:** a plain-Python dispatcher instead of LangGraph (built that way). Kaan may
   overrule.
 - **Test-run budget:** about $0.004–0.005 per task-run on dev. The earlier $18 estimate is high.
-- **Repo backup:** there is no remote. An external disk, or a private remote with Kaan's yes.
 - **FACTCHECK:** whether the TDB 2026 tariff is a binding minimum stays open. No rubric line
   depends on it.
 
@@ -73,12 +83,23 @@ _Where this project stands. CLAUDE.md holds how it works._
   - `--row R` and `--row R-gold` need no budget or key;
   - then `uv run medivade score runs/<name>`.
 - **Rules:** `uv run medivade rules validate`.
-- **Replay viewer:** `uv run medivade app` (localhost only, no usage statistics, from any
-  folder); `streamlit run` from the repo root reads the same settings from `.streamlit/`.
+- **The app:** `uv run medivade app` in the repo root (localhost only, no usage statistics); `streamlit run` from the repo root reads the same settings from `.streamlit/`.
 
 ---
 
 ## Log
+
+### 2026-10-19 — The two-page proposal; the final app's verifier closed
+**Did** `paper/proposal.tex`: an IEEE two-page proposal, one section per item of the brief.
+Verifier 7's findings closed in `3185a67`, `966b074`, `c06f40b`, `374a632` and the docs commit:
+the page folder renamed, `$` escaped in `plain()`, the gave-up reason shown and a late reply
+not taken, `LiveRun`'s guard back in its constructor, a P-plan card, and tests that compare
+every Results table and Overview card with `report.json` (8 page mutants now fail them).
+**Why** A first visit to `/results` on a fresh server opened Streamlit's old page system,
+because the scripts were in `ui/pages/`. AppTest had the same blind spot: `switch_page` ran
+those pages without `app.py`.
+**Didn't work** Fitting the proposal with all seven references and the figure; the four
+statistics citations were dropped (the methods are named, and the paper cites them).
 
 ### 2026-10-19 — The final app, the backup, the finished paper
 **Did**
@@ -100,7 +121,9 @@ What works: Chrome with `--remote-debugging-port`, driven over the DevTools prot
 `$CLAUDE_JOB_DIR/tmp/cdp.py` and `cdp_chat.py`, which are not kept.
 
 **Lessons**
-- Streamlit draws bare string literals in page scripts, a docstring included.
+- Streamlit's magic draws any bare expression in a page script, such as a string after an
+  assignment; only the file's first docstring is skipped. `tests/ui/test_pages.py` now checks
+  every page script with Streamlit's own `add_magic`.
 - `$…$` in markdown renders as LaTeX.
 - A fresh verifier killed a server it had not started, which was Kaan's. Tell verifiers which
   ports and PIDs to leave alone.

@@ -399,7 +399,7 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--out", required=True, help="run directory, e.g. runs/dev-s-1")
     run.set_defaults(handler=_run)
     viewer = commands.add_parser(
-        "app", help="the replay viewer (AS-7), on localhost and with no usage statistics"
+        "app", help="the Medivade app (AS-7), on localhost and with no usage statistics"
     )
     viewer.set_defaults(handler=_app)
     reported = commands.add_parser(

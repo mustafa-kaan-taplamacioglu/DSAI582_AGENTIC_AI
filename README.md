@@ -40,9 +40,10 @@ All cases are synthetic. It is a course project, not financial advice.
 | Build the paper | `cd paper && tectonic -X compile main.tex` |
 | Build the two-page proposal | `cd paper && tectonic -X compile proposal.tex` |
 
-**Traces.** The run traces are not in git, because they are too large. Every run's traces are
-the release asset `traces-2026-10-19` of this repository. Extract it at the repo root with
-`tar xzf medivade-traces-2026-10-19.tar.gz`.
+**Traces.** The run traces are not in git, because they are too large. The traces of every
+run made before the release, the evaluation's included, are the release asset
+`traces-2026-10-19` of this repository; live runs made in the app since then stay on the machine
+that ran them. Extract the asset at the repo root with `tar xzf medivade-traces-2026-10-19.tar.gz`.
 
 **Spending.** Every paid call goes through a budget file: `budget.approved.toml` for dev runs,
 `budget.test.toml` for the test runs, `budget.live.toml` for the app. Each budget has a ledger
@@ -50,8 +51,10 @@ under `runs/spend/`, and its guard refuses a call past the cap.
 
 ## The app
 
-`uv run --env-file .env medivade app` starts it from the repo root, whatever the current
-folder. It listens on localhost only and sends no usage statistics. It has six pages:
+Run `uv run --env-file .env medivade app` in the repo root: `uv` finds the project there, and
+`--env-file .env` is read from the current folder. The app itself then runs in the repo root, so
+it finds `data/` and `runs/`. It listens on localhost only and sends no usage statistics. It has
+six pages:
 
 - **Overview:** what Medivade is, its architecture and the headline results.
 - **New case:** write a request and the applicant's form, then talk to P as the patient. P asks

@@ -7,7 +7,7 @@
 - Replay: any run's trace, step by step.
 - Review queue: a person approves or overrides each escalated case.
 
-Start it with `uv run --env-file .env medivade app`, which runs it from the repo root on
+Start it in the repo root with `uv run --env-file .env medivade app`, which serves it on
 localhost only, with no usage statistics. Live runs need the key from `.env`.
 """
 

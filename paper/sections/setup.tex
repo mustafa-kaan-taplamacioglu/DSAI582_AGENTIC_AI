@@ -5,7 +5,7 @@
 
 A seeded generator builds every task from a cell: one of ten treatment templates (two in each of
 five verticals: dental, physiotherapy, psychology, aesthetic, medicines), a difficulty and a
-phrasing set. Each task holds the request a patient would write in Turkish, the applicant's
+phrasing set. Each task holds the request a patient would write, the applicant's
 profile, an optional health note, and the hidden truth the agents never see. The test set has
 200 tasks, 20 per template: 40 easy, 70 medium and 90 hard. The kind of a task follows its
 difficulty:
@@ -26,7 +26,7 @@ tuned.
 
 The patient is simulated by rules, so every row meets the same patient and the same input
 gets the same reply. A question names one preference and gets the true answer through a
-Turkish template. An offer is accepted when it honours every preference, or, where the oracle
+template. An offer is accepted when it honours every preference, or, where the oracle
 itself had to soften one, when it lands no worse than the oracle's plan; otherwise the patient
 counters with the most important preference the offer breaks. A negotiating patient will not
 answer a question about the preferences it keeps back and names each only in a counter.

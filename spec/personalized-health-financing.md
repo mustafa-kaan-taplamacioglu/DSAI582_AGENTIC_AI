@@ -2,6 +2,8 @@
 
 Intent: intent/personalized-health-financing.md (approved 2026-10-17, with A1 and A2) · Status:
 v2 approved 2026-10-18 (rubric-first). It replaces spec v1, which is in git history at `70ce11b`.
+Amended 2026-10-19 by `plan/english-system.md`: the system works in English; Turkey stays the
+setting (its financing rules, the TL, KVKK).
 
 Every requirement names the rubric line it serves and its proof. The rubric gives three parts,
 10% each:
@@ -19,7 +21,7 @@ Every requirement names the rubric line it serves and its proof. The rubric give
 | AS-2 | There are 6 agents, each with a tool allow-list (§2.2). Health data is visible only to Clinical. `credit.assess` takes no health argument. Clinical and Credit run in parallel. | Registry, access and signature tests |
 | AS-3 | 8 typed tools with typed errors (§2.4). Every amount in a plan names the tool call that produced it. | A contract test per tool, with a known-bad input; a provenance check |
 | AS-4 | Feedback loop: each of the three signals (§2.5) triggers a revision; the Planner keeps a revision log; the stop rules hold. | One scripted-LLM test per signal and per stop rule |
-| AS-5 | The explanation is Turkish. Every number in it equals a tool output. A decline gives reason codes and the right to object (KVKK Art. 11(1)(g)). | Faithfulness checker, with known-bad cases |
+| AS-5 | The explanation is English. Every number in it equals a tool output. A decline gives reason codes and the right to object (KVKK Art. 11(1)(g)). | Faithfulness checker, with known-bad cases |
 | AS-6 | Every step is in a JSONL trace, and raw responses are cached. A run replays offline. | Schema test; replay reproduces the outcome |
 | AS-7 | Streamlit app. Replay first: plan graph, steps, feedback, final plan. Then live mode and the human review queue for escalations. | AppTest on a replay; screenshots; Kaan judges the look |
 
@@ -59,7 +61,7 @@ Every requirement names the rubric line it serves and its proof. The rubric give
 ### 2.1 Problem, formally (paper §III)
 
 **Inputs.** A case gives:
-- a Turkish request;
+- a request in English;
 - a financial profile;
 - health flags, which go to Clinical only;
 - hidden preferences: a monthly cap, a down-payment cap, a due day, an avoided product, a
@@ -140,8 +142,8 @@ revised graph.
 
 | Tool | Input → output | Called by |
 |---|---|---|
-| `catalog.search` | Turkish text, vertical? → ranked template IDs | Intake |
-| `patient.ask` | Turkish question or offer → reply (simulator or human) and accept / reject / counter | Intake, Planner |
+| `catalog.search` | text, vertical? → ranked template IDs | Intake |
+| `patient.ask` | question or offer → reply (simulator or human) and accept / reject / counter | Intake, Planner |
 | `pathway.build` | template ID (two for a bundle), health flags, material or rhythm choice → unpriced `CarePathway`, or `Escalation` on a red flag | Clinical |
 | `credit.assess` | `is_adult`, financial profile → envelope (eligible, tier, limits, monthly cap, rates) + reason codes | Credit |
 | `price.quote` | `CarePathway` → priced `Pathway`, with a source (TDB 2026 or synthetic) per line | Planner |
@@ -168,7 +170,7 @@ Numbers in a plan come only from these tools.
 
 **Generator.** Our own seeded generator produces:
 - personas: financial profile and health flags;
-- the Turkish request, from phrasing templates;
+- the request, from phrasing templates;
 - hidden preferences;
 - the expected outcome, from the oracle.
 

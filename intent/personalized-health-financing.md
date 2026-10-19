@@ -1,6 +1,6 @@
 # Medivade — personalised healthcare financing: a multi-agent payment planner (DSAI 582 final project)
 
-Status: approved 2026-10-17 · amendment A1 (models and harness): approved 2026-10-17 · amendment A2 (rubric-first scope): approved 2026-10-18, overrides A1 and the scope below where they differ
+Status: approved 2026-10-17 · amendment A1 (models and harness): approved 2026-10-17 · amendment A2 (rubric-first scope): approved 2026-10-18, overrides A1 and the scope below where they differ · amendment A3 (2026-10-19, `plan/english-system.md`): the system and every document are in English; Turkey stays the setting
 
 Project name: **Medivade**, adopted 2026-10-17.
 
@@ -114,10 +114,10 @@ The spec (v2) and plan (v2) of 2026-10-18 carry the details.
 ## Proposed outcome
 
 **What gets built.** A research prototype on synthetic data, with no real lending. A multi-agent
-system turns a Turkish free-text request for any healthcare purchase into a personalised,
+system turns a free-text request for any healthcare purchase into a personalised,
 rule-compliant payment plan.
 
-**Research question.** Given a Turkish request, a financial profile and a health profile, does
+**Research question.** Given a request, a financial profile and a health profile, does
 the proposed multi-agent system produce the correct action more often than a single agent with
 the same tools and budget (pre-registered H1: P > S)? A correct action is an offer that passes
 every applicable hard, commonsense and preference constraint, or a correctly justified decline,
@@ -153,7 +153,7 @@ rule-based system and an LLM→solver method.
   - LLM: orchestrator (builds a per-case task graph); intake/elicitation (asks at most K
     questions; K is set in the spec); clinical pathway (extracts health flags, while code
     applies the template modifiers); financing planner (sets preference weights; reads the
-    solver's infeasibility core); explainer (Turkish, each sentence tied to the facts it rests
+    solver's infeasibility core); explainer (each sentence tied to the facts it rests
     on).
   - Code: underwriting (PD model plus rules) and compliance (rule engine).
   - A human-escalation node.
@@ -267,9 +267,9 @@ rule-based system and an LLM→solver method.
   - This is stated in the paper as a limitation.
   - The caps count thinking tokens.
   - Every run logs the model ID, provider, settings, tokens, cost and latency.
-- **Turkish.** No cloud model has a published Turkish score. A small Turkish smoke test (intake
-  and explanation tasks from dev) runs on every model in W1. Its results are reported, not used
-  to drop a model.
+- **Language.** A small language smoke test (intake and explanation tasks from dev) ran on the
+  model in W1. Its results are reported, not used to drop a model. Since A3 the system is
+  English.
 - **Secondary questions:**
   - RQ2: does P > S hold across model families: closed US APIs, open-weight models, and a small
     local model?
@@ -281,7 +281,7 @@ rule-based system and an LLM→solver method.
   - About 15% infeasible, 10% decline, 5% escalation.
   - Templates and phrasings are held out at template level.
 - **Personas.** Synthea health backbone, LendingClub financial rows (financial features only),
-  and our own generator for gaps and Turkish text.
+  and our own generator for gaps and the request text.
 - **Prices.** TDB 2026 tariff, SUT EK-2B points × a stated synthetic coefficient, and synthetic
   ranges. Each price carries its source and an `is_synthetic` flag.
 - **Oracle.** The deterministic pipeline run on the ground truth.
@@ -317,7 +317,7 @@ rule-based system and an LLM→solver method.
   - the change is recorded in the spec.
 - **Stretch:**
   - the full-mesh team arm (Kaan's original idea);
-  - R on the ground-truth structured request instead of Turkish text, a no-LLM bound on parsing
+  - R on the ground-truth structured request instead of its text, a no-LLM bound on parsing
     loss;
   - pass^3;
   - about 30 requests written blind by classmates;
@@ -380,8 +380,8 @@ rule-based system and an LLM→solver method.
   - The 0% plan is never presented as a promotion.
 - **Licences:** Synthea (Apache-2.0). The Hao et al. code has no visible licence, so the method
   is re-implemented from the paper and cited, not copied.
-- **Engineering:** fully typed Python with no `Any`. Code and docs in English; patient-facing
-  text in Turkish.
+- **Engineering:** fully typed Python with no `Any`. Code, docs and patient-facing text in
+  English (A3).
 
 **Out of scope:** real credit-bureau access, collections, the voice front desk, FHIR
 interoperability (a mapping table in the paper is enough), production deployment.

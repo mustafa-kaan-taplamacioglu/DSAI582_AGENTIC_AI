@@ -19,7 +19,7 @@
 \maketitle
 
 \begin{abstract}
-Medivade is a hierarchical multi-agent system that turns a patient's Turkish request into a
+Medivade is a hierarchical multi-agent system that turns a patient's request into a
 payment plan meeting the patient's stated and unstated preferences and the consumer-credit
 rules, without health data reaching the credit decision. Sections~\ref{sec:planning}--\ref{sec:results}
 answer the eight items of the project brief in its order.
@@ -36,7 +36,7 @@ distinct graphs. Four LLM agents and two code agents run the steps (Fig.~\ref{fi
 \emph{Intake} reads the request and asks what is missing; \emph{Clinical}, the only agent that
 sees the health note, builds the treatment pathway; \emph{Credit} (code) scores a form with no
 health field; the \emph{Planner} chooses which preference to soften; \emph{Compliance} (code)
-checks each plan; the \emph{Explainer} writes a Turkish explanation. Each agent reads only its
+checks each plan; the \emph{Explainer} writes an explanation. Each agent reads only its
 allowed fields of a shared memory and writes only its own.
 
 \section{Tool Integration}\label{sec:tools}
@@ -121,7 +121,7 @@ R-gold & \res{R-gold.of} & \res{R-gold.success} & \res{R-gold.diff} \res{R-gold.
 
 \section{Problem Formulation}\label{sec:problem}
 
-A case is a Turkish request, the applicant's financial profile, an optional health note and
+A case is a request, the applicant's financial profile, an optional health note and
 preferences the request may leave out. The answer is an \emph{offer} meeting every preference, a
 \emph{counter-offer} (the closest plan when they conflict), a \emph{decline} with credit reason
 codes, or an \emph{escalation} on a red flag. The treatment is a pathway of phases $i$ with
@@ -142,7 +142,7 @@ Missing preferences must be asked for, with at most three questions per case.
 
 \section{Methodology}\label{sec:method}
 
-Language models do what needs language (reading Turkish, asking, choosing which preference to
+Language models do what needs language (reading the request, asking, choosing which preference to
 give up, explaining); code does what rules fix (plans, checks, credit and the action). Data
 boundaries are enforced in code, not prompts: a write outside an agent's fields fails, and
 \texttt{credit\_assess} takes no health argument. The protocol: tune on a 22-task development set
@@ -160,7 +160,7 @@ $p$ \res{S.p}), is not significant, nor is it in runs 1 and 2. Removing the feed
 the re-solve within a round, cost \res{P-feedback.diffabs} points and the solver
 \res{P-solver.diffabs} (Holm $p$ \res{P-feedback.holm}); a fixed pipeline did not differ
 significantly (Holm $p$ \res{P-plan.holm}). R solved \res{R.of} and R-gold, which also knows what
-the patient keeps back, \res{R-gold.of}: the gap bounds what reading Turkish costs a rule-based
+the patient keeps back, \res{R-gold.of}: the gap bounds what reading the request costs a rule-based
 system.
 
 P and S fail differently: \res{S.stage.action_label} of S's \res{S.failures} failures put a

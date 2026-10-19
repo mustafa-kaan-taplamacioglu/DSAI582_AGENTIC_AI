@@ -31,7 +31,7 @@ the credit envelope with its reason codes;
 \item the \emph{Planner} (LLM) prices the pathway and calls the solver with the preferences,
 choosing which preference to soften when they conflict;
 \item \emph{Compliance} (code) checks each plan against the financing rules;
-\item the \emph{Explainer} (LLM) writes the patient a Turkish explanation.
+\item the \emph{Explainer} (LLM) writes the patient an explanation.
 \end{itemize}
 
 \subsection{Task graph and dispatcher}
@@ -54,7 +54,7 @@ fixed pipeline of the ablation P$-$plan runs one graph, the same for every case.
 
 The agents act through typed tools, and each agent may call only its own:
 \begin{itemize}
-\item \texttt{catalog\_search}: the treatment templates that match a Turkish text;
+\item \texttt{catalog\_search}: the treatment templates that match a text;
 \item \texttt{patient\_ask}: a question about one preference, or an offer of a plan;
 \item \texttt{pathway\_build}: the treatment's phases, or an escalation on a red flag;
 \item \texttt{credit\_assess}: the credit envelope and its reason codes;
@@ -86,7 +86,7 @@ plan is an offer.
 \subsection{Explanations and traces}
 
 The Explainer's text is checked number by number: every number must appear in a tool result
-or in the request, read the Turkish or the English way. If one does not, the Explainer rewrites once, told which numbers came from no tool; the rewrite is not checked again. The numbers of the Turkish data protection law and of its article on objection are always allowed, since a decline explains the credit reasons and the right to object. That a decline mentions the right to object is asked for by the Explainer's prompt only; no code checks it. Every step of a run goes to a JSONL
+or in the request, read the English way. If one does not, the Explainer rewrites once, told which numbers came from no tool; the rewrite is not checked again. The numbers of the Turkish data protection law and of its article on objection are always allowed, since a decline explains the credit reasons and the right to object. That a decline mentions the right to object is asked for by the Explainer's prompt only; no code checks it. Every step of a run goes to a JSONL
 trace: each LLM call with its raw response, each tool call with its result, and each step of
 the task graph, run or skipped. A run can be replayed from its trace: the recorded responses are given
 back in order, and the replay stops if a request differs from the recorded one.

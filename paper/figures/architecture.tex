@@ -7,11 +7,13 @@
     flow/.style={-latex, thick},
     back/.style={-latex, thick, dashed},
     lab/.style={font=\scriptsize, align=center},
+    tag/.style={font=\scriptsize\itshape, text=black!60, align=center},
   ]
   % The Orchestrator and the dispatcher.
   \node[llm] (orch) at (0, 2.6) {Orchestrator};
   \node[code, minimum width=40mm] (disp) at (5.2, 2.6) {Dispatcher: runs the graph,\\ the guards and the loop};
   \draw[flow] (orch) -- node[lab, above] {task graph} (disp);
+  \node[tag, anchor=west] at ([xshift=2mm]disp.east) {[planning]};
 
   % The agents, in the order the dispatcher runs them.
   \node[llm] (intake) at (0, 0) {Intake};
@@ -34,6 +36,7 @@
   \node[tool, below=1mm of plan] {price\_quote\\ plan\_solve\\ finance\_ymo\\ patient\_ask};
   \node[tool, anchor=north east] at ([xshift=4mm, yshift=-1mm]comp.south) {rules\_check};
   \node[tool, below=1mm of expl] {finance\_ymo};
+  \node[tag, anchor=north west] at (-0.85, -1.55) {[tools]: grey monospace, the typed tools each agent may call};
 
   % The data boundary: the health note reaches Clinical alone.
   \node[draw, dashed, rounded corners=2pt, fit=(clin) (clintool), inner sep=1.5mm,
@@ -43,8 +46,16 @@
 
   % The patient and the feedback loop.
   \node[draw, densely dotted, rounded corners=2pt, minimum height=7mm, minimum width=16mm, align=center] (pat)
-    at (9.3, -2.6) {Patient\\ (simulated)};
-  \draw[back] (comp.north) to[bend right=35] node[lab, above] {violations} (plan.north);
+    at (9.3, -2.6) {Patient\\ (simulated or a person)};
+  \node[tag, anchor=west] at ([xshift=2mm]pat.east) {[human in\\ the loop]};
+  \draw[back] (comp.north) to[bend right=35] node[lab, above] (viol) {violations} (plan.north);
+  \node[tag, above=0mm of viol] {[feedback loop]};
+
+  % Escalations wait for a person.
+  \node[draw, densely dotted, rounded corners=2pt, minimum height=7mm, minimum width=17mm, align=center] (review)
+    at (10.4, 1.6) {Human review};
+  \draw[flow] (expl.north) -- node[lab, right] {escalation} (review.south);
+  \node[tag, anchor=south] at (review.north) {[human in the loop]};
   \coordinate (out) at ([xshift=-1.5mm]comp.south east);
   \draw[flow] (out) -- node[lab, right] {offer} (out |- pat.north);
   \draw[back] (pat.west) -| node[lab, below, pos=0.3] {counter or reject}

@@ -10,7 +10,7 @@ through typed tools; a dispatcher in plain Python runs the graph and the feedbac
 \input{figures/architecture.tex}
 \caption{The architecture of P. White boxes are LLM agents and grey boxes are code; the tools
 each may call are listed beside it. The Orchestrator emits the task graph that the dispatcher
-runs. The health note reaches Clinical alone. The rule-based patient has a dotted border. Dashed arrows are the feedback loop: violations from Compliance, and a counter or a rejection from the patient; a round with no plan also starts a new round. The solver's infeasibility core comes back to the Planner within a round, as the result of \texttt{plan\_solve}. A red flag or a credit decline ends the case at the Explainer before any plan (not drawn).}
+runs. The health note reaches Clinical alone. The patient, rule-based in the evaluation or a person in the application, and the human review that escalated cases wait for have dotted borders. Bracketed tags name the requirement of the project brief that each element serves: planning, tools, the feedback loop, and the human in the loop. Dashed arrows are the feedback loop: violations from Compliance, and a counter or a rejection from the patient; a round with no plan also starts a new round. The solver's infeasibility core comes back to the Planner within a round, as the result of \texttt{plan\_solve}. A red flag or a credit decline ends the case at the Explainer before any plan (not drawn).}
 \label{fig:architecture}
 \end{figure*}
 
@@ -86,10 +86,21 @@ plan is an offer.
 \subsection{Explanations and traces}
 
 The Explainer's text is checked number by number: every number must appear in a tool result
-or in the request, read the Turkish or the English way. If one does not, the Explainer rewrites once, told which numbers came from no tool; the rewrite is not checked again. The numbers of the Turkish data protection law and of its article on objection are always allowed, since a decline explains the credit reasons and the right to object. Every step of a run goes to a JSONL
+or in the request, read the Turkish or the English way. If one does not, the Explainer rewrites once, told which numbers came from no tool; the rewrite is not checked again. The numbers of the Turkish data protection law and of its article on objection are always allowed, since a decline explains the credit reasons and the right to object. That a decline mentions the right to object is asked for by the Explainer's prompt only; no code checks it. Every step of a run goes to a JSONL
 trace: each LLM call with its raw response, each tool call with its result, and each step of
 the task graph, run or skipped. A run can be replayed from its trace: the recorded responses are given
 back in order, and the replay stops if a request differs from the recorded one.
+
+\subsection{A person in the loop}
+
+Medivade comes with an application in which a person takes part in three ways. Cases that end
+in an escalation, for a red flag or because no plan was found, wait in a review queue, where a
+person approves the escalation or overrides it with a note; each decision is recorded apart
+from the run, and nothing in the scoring reads it. A person may also take the patient's place
+in a live run: each question and offer waits for their reply, and a person who does not reply
+in time ends the case as given up. Any run can be replayed step by step from its trace. The
+evaluation in this paper used the simulated patient only; no run answered by a person is part
+of the results.
 
 \subsection{Limits}
 

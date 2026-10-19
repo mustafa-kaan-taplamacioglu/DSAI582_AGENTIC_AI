@@ -14,3 +14,6 @@ tools/pi/node_modules/
 
 # The paper is built from paper/main.tex with tectonic; the PDF is not kept until the final version.
 paper/*.pdf
+
+# Git worktrees of parallel agent sessions.
+.claude/worktrees/

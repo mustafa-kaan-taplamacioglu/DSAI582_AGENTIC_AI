@@ -145,10 +145,10 @@ def score(events: list[Event], task: Task, world: World) -> Score:
     success = end.stop == "submitted" and action == expected.action
     if outcome is not None:
         sources = [json.dumps(t.result, ensure_ascii=False) for t in tools] + [
-            task.case.request_tr,
+            task.case.request,
             *_stated_amounts(task),
         ]
-        is_faithful = faithful(outcome.explanation_tr, sources)
+        is_faithful = faithful(outcome.explanation, sources)
     if outcome is not None and expected.action in ("offer", "counter_offer"):
         violations = tuple(sorted({f.constraint for f in check_plan(outcome, task, world)}))
         if outcome.plan is not None:

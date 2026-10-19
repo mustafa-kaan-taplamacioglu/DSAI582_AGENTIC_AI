@@ -81,8 +81,8 @@ def test_a_tool_error_r_cannot_handle_ends_its_run_as_gave_up() -> None:
     """As on test-009: R's lexicon read a rhythm and a technique into a medicine request, and
     pathway_build refused the choices; the run must end as R's failure, not stop the batch."""
     task = next(t for t in DEV if t.truth.template_ids[0].startswith("medicines"))
-    request = f"{task.case.request_tr} Haftalık gelebilirim, DHI yöntemini istiyorum."
-    odd = task.model_copy(update={"case": task.case.model_copy(update={"request_tr": request})})
+    request = f"{task.case.request} Haftalık gelebilirim, DHI yöntemini istiyorum."
+    odd = task.model_copy(update={"case": task.case.model_copy(update={"request": request})})
     end = run_task(RuleAgent(), odd, WORLD, None)[-1]
     assert isinstance(end, End) and end.stop == "gave_up"
     assert "pathway_build" in end.note and "INVALID_ARGUMENTS" in end.note

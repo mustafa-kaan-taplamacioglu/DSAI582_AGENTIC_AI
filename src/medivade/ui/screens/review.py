@@ -33,12 +33,12 @@ def main() -> None:
         case = labels[st.selectbox(f"{len(waiting)} case(s) wait", list(labels), key="review_case")]
         request = cases().get(case.task_id)
         if request is not None:
-            st.markdown(f"**Request:** {plain(request.request_tr)}")
-            if request.health_note_tr:
-                st.markdown(f"**Health note:** {plain(request.health_note_tr)}")
+            st.markdown(f"**Request:** {plain(request.request)}")
+            if request.health_note:
+                st.markdown(f"**Health note:** {plain(request.health_note)}")
         if case.red_flags:
             st.markdown("**Red flags:** " + ", ".join(f"`{f}`" for f in case.red_flags))
-        st.markdown(f"**What the patient was told:** {plain(case.explanation_tr)}")
+        st.markdown(f"**What the patient was told:** {plain(case.explanation)}")
         with st.form("decision"):
             note = st.text_area("Note (needed to override)", key=f"note-{run}-{case.case}")
             left, right, _ = st.columns([1, 1, 3])

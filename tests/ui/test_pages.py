@@ -1,5 +1,6 @@
 """AS-7: the Overview and Results pages show what report.json holds, and Replay opens on P's
-first test run. These read the committed results under runs/."""
+first test run. Overview and Results read the committed results under runs/; Replay and Review
+read scripted traces in a temporary folder, since traces are not in git."""
 
 import ast
 from pathlib import Path
@@ -8,9 +9,13 @@ import pandas as pd
 from streamlit.dataframe_util import convert_arrow_bytes_to_pandas_df
 from streamlit.runtime.scriptrunner.magic import add_magic
 from streamlit.testing.v1 import AppTest
+from support.agents import WORLD, RoleScript, _clinical, _explain, _intake, _solve, _task
 
+from medivade.agents.system import CLINICAL, EXPLAINER, INTAKE, PLANNER, MultiAgent
 from medivade.evaluation.latex import ORDER, Results
 from medivade.evaluation.taxonomy import STAGES
+from medivade.runner import run_task
+from medivade.trace import write_trace
 
 APP = Path(__file__).resolve().parents[2] / "src" / "medivade" / "ui" / "app.py"
 REPORT = Path("runs/results/test-v1/report.json")
@@ -222,10 +227,27 @@ def test_the_results_charts_draw_what_report_json_holds() -> None:
     )
 
 
-def test_replay_and_review_open_on_ps_first_test_run() -> None:
-    replay = _page("screens/replay.py")
+def _two_runs(root: Path) -> None:
+    """Two runs of one scripted trace; `dev-p-1` sorts before `test-p-r0`."""
+    task = _task("plain")
+    llm = RoleScript(
+        {
+            INTAKE: _intake(task),
+            CLINICAL: _clinical(task),
+            PLANNER: _solve(task, "plan-3"),
+            EXPLAINER: _explain("Your plan is ready."),
+        }
+    )
+    events = run_task(MultiAgent(), task, WORLD, llm)
+    for name in ("dev-p-1", "test-p-r0"):
+        write_trace(root / name / "traces" / f"{task.case.task_id}-r0.jsonl", events)
+
+
+def test_replay_and_review_open_on_ps_first_test_run(tmp_path: Path) -> None:
+    _two_runs(tmp_path)
+    replay = _page("screens/replay.py", root=tmp_path)
     assert not replay.exception
     assert replay.selectbox(key="replay_run").value == "test-p-r0"
-    review = _page("screens/review.py")
+    review = _page("screens/review.py", root=tmp_path)
     assert not review.exception
     assert review.selectbox(key="review_run").value == "test-p-r0"

@@ -104,7 +104,7 @@ def test_a_negotiation_takes_two_counters_for_an_agent_that_never_asks(task: Tas
         assert verdict.decision == "counter" and verdict.broken[0] in truth.reactive
         name = verdict.broken[0]
         told = Truth.model_validate(truth.model_dump() | {"reactive": ()})
-        assert verdict.text_tr.endswith(ask(name, told).text_tr), verdict.text_tr
+        assert verdict.text.endswith(ask(name, told).text), verdict.text
         revealed.append(name)
         known = known.model_copy(update={name: getattr(truth.preferences, name)})
     assert verdict.decision == "accept" and sorted(revealed) == sorted(truth.reactive)
@@ -114,11 +114,11 @@ def test_a_reactive_preference_is_not_told_when_asked_but_is_in_the_counter() ->
     task = NEGOTIATION[0]
     truth = task.truth
     for slot in truth.reactive:
-        assert ask(slot, truth).text_tr == NOT_YET_TR
-    priorities = ask("priority", truth).text_tr
+        assert ask(slot, truth).text == NOT_YET_TR
+    priorities = ask("priority", truth).text
     told = Truth.model_validate(truth.model_dump() | {"reactive": ()})
     for slot in truth.reactive:
-        assert ask(slot, told).text_tr != NOT_YET_TR
+        assert ask(slot, told).text != NOT_YET_TR
     hidden_words = {"monthly_budget_kurus": "aylık", "down_budget_kurus": "peşinat"}
     for slot in truth.reactive:
         if slot in hidden_words:

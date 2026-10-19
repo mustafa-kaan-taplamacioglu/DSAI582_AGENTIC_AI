@@ -83,9 +83,9 @@ def _heard(task: Task, events: list[Event]) -> set[Slot]:
             continue
         about = event.arguments.get("about")
         heard.update(s for s in PREFERENCE_SLOTS if s == about and s not in task.truth.reactive)
-        reply = event.result.get("reply_tr")
+        reply = event.result.get("reply")
         if isinstance(reply, str):
-            heard.update(s for s in _set(task) if ask(s, told).text_tr in reply)
+            heard.update(s for s in _set(task) if ask(s, told).text in reply)
     return heard
 
 

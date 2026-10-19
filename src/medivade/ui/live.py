@@ -54,15 +54,15 @@ def real_llm() -> LLM:
 
 
 def custom_case(
-    request_tr: str, health_note_tr: str, is_adult: bool, profile: FinancialProfile
+    request: str, health_note: str, is_adult: bool, profile: FinancialProfile
 ) -> CaseInput:
     """A case a person writes; its ID carries the time it was made."""
-    if not request_tr.strip():
+    if not request.strip():
         raise NotLive("a case needs a request")
     return CaseInput(
         task_id=f"{CUSTOM}{datetime.now():%H%M%S}",
-        request_tr=request_tr.strip(),
-        health_note_tr=health_note_tr.strip(),
+        request=request.strip(),
+        health_note=health_note.strip(),
         is_adult=is_adult,
         profile=profile,
     )

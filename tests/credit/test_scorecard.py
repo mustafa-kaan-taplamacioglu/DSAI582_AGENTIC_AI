@@ -64,7 +64,7 @@ def test_a_weak_profile_is_declined_with_its_three_largest_reasons() -> None:
         ("RECENT_DELINQUENCY", 60),
         ("DEBT_TO_INCOME_HIGH", 35),
     ]
-    assert all(r.text_tr for r in envelope.reasons)
+    assert all(r.text for r in envelope.reasons)
 
 
 def test_a_minor_is_declined_whatever_the_profile() -> None:
@@ -114,7 +114,7 @@ def test_scorecard_bins_out_of_order_are_rejected() -> None:
             {
                 "name": "x",
                 "reason_code": "X",
-                "reason_tr": "x",
+                "reason": "x",
                 "bins": [{"upper": 50, "points": 0}, {"upper": 10, "points": 1}, {"points": 2}],
             }
         )

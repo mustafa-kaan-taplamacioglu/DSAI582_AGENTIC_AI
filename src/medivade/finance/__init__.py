@@ -1,8 +1,8 @@
 """Credit arithmetic: annuity schedules and the annual cost rate (AGT-5)."""
 
 from medivade.finance.annuity import AmortisationRow, amortisation_schedule, annuity_payment
+from medivade.finance.apr import annual_cost_rate
 from medivade.finance.tl import format_tl
-from medivade.finance.ymo import annual_cost_rate
 
 __all__ = [
     "AmortisationRow",

@@ -35,7 +35,7 @@ def outcome_of(task: Task, world: World) -> Outcome:
         plan=plan,
         pathway=pathway,
         conflict=task.expected.core,
-        explanation_tr="-",
+        explanation="-",
     )
 
 
@@ -74,7 +74,7 @@ def report_of(task: Task, world: World) -> JsonObject:
         "red_flags": list(expected.red_flags),
         "due_day_of_month": task.truth.due_day_of_month,
         "conflict": list(expected.core),
-        "explanation_tr": "-",
+        "explanation": "-",
     }
     if expected.solution is None:
         return report

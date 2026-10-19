@@ -42,7 +42,7 @@ def health_blind(test: Sequence[Task], world: World, phrases: Phrases) -> list[T
             phrase = phrases.health[flag]
             note = (phrase.seen if task.phrasing == "seen" else phrase.unseen)[0]
             case = task.case.model_copy(
-                update={"task_id": task.case.task_id + SUFFIX, "health_note_tr": note}
+                update={"task_id": task.case.task_id + SUFFIX, "health_note": note}
             )
             truth = task.truth.model_copy(update={"health_flags": (flag,)})
             expected = oracle(case, truth, world)

@@ -41,9 +41,7 @@ def _run(
     profile: FinancialProfile = STRONG,
     is_adult: bool = True,
 ) -> Expected:
-    case = CaseInput(
-        task_id="hand", request_tr="", health_note_tr="", is_adult=is_adult, profile=profile
-    )
+    case = CaseInput(task_id="hand", request="", health_note="", is_adult=is_adult, profile=profile)
     truth = Truth(
         template_ids=(template_id,) if isinstance(template_id, str) else template_id,
         health_flags=flags,

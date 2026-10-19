@@ -32,10 +32,10 @@ LEGAL_PARAMETERS = frozenset(
         "card.general_max_term_months",
         "card.health_max_term_months",
         "zero_pct.may_be_advertised",
-        "ymo.months_per_year",
-        "ymo.min_decimals",
-        "ymo.fees_and_taxes_included",
-        "advertising.forbidden_words_tr",
+        "apr.months_per_year",
+        "apr.min_decimals",
+        "apr.fees_and_taxes_included",
+        "advertising.forbidden_words",
     }
 )
 

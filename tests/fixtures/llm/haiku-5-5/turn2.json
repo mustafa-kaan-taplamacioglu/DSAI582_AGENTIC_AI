@@ -38,7 +38,7 @@
           {
             "type": "tool_result",
             "tool_use_id": "toolu_01DuWMVFHgNMRdsC7DaVjad4",
-            "content": "{\"ymo_percent\": \"13.75\"}",
+            "content": "{\"apr_percent\": \"13.75\"}",
             "is_error": false
           }
         ]

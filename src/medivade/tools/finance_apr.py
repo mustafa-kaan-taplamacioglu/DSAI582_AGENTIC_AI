@@ -25,7 +25,7 @@ class AprInput(Frozen):
 
 
 class AprOutput(Frozen):
-    ymo_percent: Decimal = Field(description="Annual cost rate in percent, 2 decimals.")
+    apr_percent: Decimal = Field(description="Annual cost rate in percent, 2 decimals.")
 
 
 def finance_apr(request: AprInput) -> AprOutput:
@@ -33,4 +33,4 @@ def finance_apr(request: AprInput) -> AprOutput:
         request.net_disbursed_kurus,
         [(month, request.instalment_kurus) for month in range(1, request.months + 1)],
     )
-    return AprOutput(ymo_percent=(rate * 100).quantize(Decimal("0.01")))
+    return AprOutput(apr_percent=(rate * 100).quantize(Decimal("0.01")))

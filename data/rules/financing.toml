@@ -108,18 +108,18 @@ value = [
 ]
 cite = { kind = "design", rationale = "Synthetic envelope: PD bands, contract rates before taxes, income shares and limits. Card instalments are merchant-financed, so 0% to the patient. Calibrated on generated tasks in W3, before freeze-v1. A PD above 0.15 is declined.", decided_by = "Claude", decided_on = 2026-10-18 }
 
-[ymo.months_per_year]
+[apr.months_per_year]
 value = 12
 cite = { kind = "legal", law = "Tüketici Kredisi Sözleşmeleri Yönetmeliği (RG 22.05.2015 No. 29363)", article = "Ek-1 (c): a year of 12 equal months", url = "https://www.resmigazete.gov.tr/eskiler/2015/05/20150522-2-1.pdf", accessed = 2026-10-18, primary_checked = true }
 
-[ymo.min_decimals]
+[apr.min_decimals]
 value = 4
 cite = { kind = "legal", law = "Tüketici Kredisi Sözleşmeleri Yönetmeliği (RG 22.05.2015 No. 29363)", article = "Ek-1 (ç): at least four decimals", url = "https://www.resmigazete.gov.tr/eskiler/2015/05/20150522-2-1.pdf", accessed = 2026-10-18, primary_checked = true }
 
-[ymo.fees_and_taxes_included]
+[apr.fees_and_taxes_included]
 value = true
 cite = { kind = "legal", law = "Tüketici Kredisi Sözleşmeleri Yönetmeliği (RG 22.05.2015 No. 29363)", article = "Ek-1 example, assumptions 1 and 4: fee paid up front; KKDF and BSMV inside the instalments", url = "https://www.resmigazete.gov.tr/eskiler/2015/05/20150522-2-1.pdf", accessed = 2026-10-18, primary_checked = true }
 
-[advertising.forbidden_words_tr]
+[advertising.forbidden_words]
 value = ["kampanya", "indirim", "promosyon", "fırsat", "bedava", "ücretsiz", "hediye", "kaçırma"]
 cite = { kind = "legal", law = "Sağlık Hizmetlerinde Tanıtım ve Bilgilendirme Faaliyetleri Hakkında Yönetmelik (RG 12.11.2025 No. 33075)", article = "Art. 5(1)(l)-(m): no discount, campaign or promotion information, no inducement or gift", url = "https://www.resmigazete.gov.tr/eskiler/2025/11/20251112-2.htm", accessed = 2026-10-18, primary_checked = false }

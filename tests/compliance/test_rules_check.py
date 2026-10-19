@@ -25,7 +25,7 @@ LOAN_TAXES = (RULES.linked_loan.kkdf_rate.value, RULES.linked_loan.bsmv_rate.val
 def _phase(id: str, cost: int, depends_on: tuple[str, ...] = ()) -> PathwayPhase:
     return PathwayPhase(
         id=id,
-        name_tr=id,
+        name=id,
         depends_on=depends_on,
         duration_days=1,
         cost_kurus=cost,

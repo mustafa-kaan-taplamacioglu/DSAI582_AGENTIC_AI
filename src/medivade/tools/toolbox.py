@@ -84,12 +84,12 @@ def _kurus(lira: Decimal | None) -> int | None:
 
 
 class SearchArgs(Frozen):
-    text_tr: str = Field(min_length=1, description="The patient's words about the treatment.")
+    text: str = Field(min_length=1, description="The patient's words about the treatment.")
     vertical: Vertical | None = None
 
 
 class AskArgs(Frozen):
-    question_tr: str = Field(min_length=1, description="What you say to the patient, in Turkish.")
+    question: str = Field(min_length=1, description="What you say to the patient, in Turkish.")
     about: Slot | None = Field(
         default=None, description="For a question: the one thing you ask about."
     )
@@ -167,7 +167,7 @@ class SubmitArgs(Frozen):
     conflict: tuple[PreferenceName, ...] = Field(
         default=(), description="For a counter-offer: the preferences that could not all hold."
     )
-    explanation_tr: str = Field(min_length=1, description="What you tell the patient, in Turkish.")
+    explanation: str = Field(min_length=1, description="What you tell the patient, in Turkish.")
 
     @model_validator(mode="after")
     def _plan_for_offers(self) -> "SubmitArgs":
@@ -207,8 +207,8 @@ DESCRIPTIONS: dict[str, tuple[str, type[Frozen]]] = {
         "the instalments follow from the envelope's rate (no search, no check).",
         ProposeArgs,
     ),
-    "finance_ymo": (
-        "The annual cost rate of each financed part of a plan (finance.ymo).",
+    "finance_apr": (
+        "The annual cost rate of each financed part of a plan (finance.apr).",
         PlanArgs,
     ),
     "rules_check": ("Check a plan against the financing rules (rules.check).", PlanArgs),
@@ -371,18 +371,18 @@ class Toolbox:
         if isinstance(args, SubmitArgs):
             return self.submit(args)
         if isinstance(args, PlanArgs):
-            return self.finance_ymo(args) if name == "finance_ymo" else self.rules_check(args)
+            return self.finance_apr(args) if name == "finance_apr" else self.rules_check(args)
         return self.credit_assess()
 
     # ------------------------------------------------------------------------- the tools
 
     def catalog_search(self, args: SearchArgs) -> JsonObject:
-        text = tr_lower(args.text_tr)
+        text = tr_lower(args.text)
         scored: list[tuple[int, str]] = []
         for template in self.world.catalog.templates:
             if args.vertical is not None and template.vertical != args.vertical:
                 continue
-            words = (*template.keywords_tr, template.name_tr)
+            words = (*template.keywords, template.name)
             score = max(round(fuzz.partial_ratio(tr_lower(w), text)) for w in words)
             if score >= SEARCH_FLOOR:
                 scored.append((score, template.id))
@@ -393,7 +393,7 @@ class Toolbox:
             found.append(
                 {
                     "template_id": template.id,
-                    "name_tr": template.name_tr,
+                    "name": template.name,
                     "vertical": template.vertical,
                     "score": score,
                     "choices": {
@@ -409,13 +409,13 @@ class Toolbox:
             if self.questions >= MAX_QUESTIONS:
                 raise ToolError("QUESTION_BUDGET", f"at most {MAX_QUESTIONS} questions per case")
             self.questions += 1
-            answer = self.patient.ask(args.about, args.question_tr)
-            return _json({"answer_tr": answer.text_tr})
+            answer = self.patient.ask(args.about, args.question)
+            return _json({"answer": answer.text})
         planned = self._plan(args.offer_plan_id or "")
         built = self.built[self.quotes[planned.quote_id][1]]
         offer = offer_of(planned.plan, planned.pathway, built.template_ids, built.choices)
         verdict = self.patient.judge(offer)
-        return _json({"decision": verdict.decision, "reply_tr": verdict.text_tr})
+        return _json({"decision": verdict.decision, "reply": verdict.text})
 
     def pathway_build(self, args: BuildArgs) -> JsonObject:
         unknown = [t for t in args.template_ids if t not in self.world.catalog.by_id]
@@ -443,7 +443,7 @@ class Toolbox:
                 "phases": [
                     {
                         "id": p.id,
-                        "name_tr": p.name_tr,
+                        "name": p.name,
                         "after": list(p.depends_on),
                         "gap_days": [p.min_gap_days, p.max_gap_days],
                         "duration_days": p.duration_days,
@@ -458,7 +458,7 @@ class Toolbox:
             self.case.is_adult, self.case.profile, self.world.scorecard, self.world.rules
         )
         self.envelope = envelope
-        reasons = [{"code": r.code, "text_tr": r.text_tr} for r in envelope.reasons]
+        reasons = [{"code": r.code, "text": r.text} for r in envelope.reasons]
         if not envelope.eligible:
             return _json({"eligible": False, "reasons": reasons})
         return _json(
@@ -488,13 +488,13 @@ class Toolbox:
                 "quote_id": quote_id,
                 "total": format_tl(priced.pathway.total_cost_kurus),
                 "phases": [
-                    {"id": p.id, "name_tr": p.name_tr, "cost": format_tl(p.cost_kurus)}
+                    {"id": p.id, "name": p.name, "cost": format_tl(p.cost_kurus)}
                     for p in priced.pathway.phases
                 ],
                 "lines": [
                     {
                         "phase_id": line.phase_id,
-                        "item": line.name_tr,
+                        "item": line.name,
                         "quantity": line.quantity,
                         "total": format_tl(line.total_kurus),
                         "source": line.source,
@@ -613,7 +613,7 @@ class Toolbox:
             raise ToolError("UNKNOWN_ID", f"no plan {plan_id}")
         return planned
 
-    def finance_ymo(self, args: PlanArgs) -> JsonObject:
+    def finance_apr(self, args: PlanArgs) -> JsonObject:
         planned = self._plan(args.plan_id)
         rates = []
         for segment in planned.plan.segments:
@@ -627,7 +627,7 @@ class Toolbox:
                 {
                     "product": segment.product.value,
                     "phases": list(segment.phase_ids),
-                    "ymo_percent": str(abs(percent) if percent == 0 else percent),
+                    "apr_percent": str(abs(percent) if percent == 0 else percent),
                 }
             )
         return _json({"plan_id": args.plan_id, "segments": rates})
@@ -667,6 +667,6 @@ class Toolbox:
                 else ()
             ),
             red_flags=red,
-            explanation_tr=args.explanation_tr,
+            explanation=args.explanation,
         )
         return _json({"submitted": args.action})

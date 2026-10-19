@@ -34,7 +34,7 @@ class SimulatedPatient:
     def __init__(self, task: Task) -> None:
         self._task = task
 
-    def ask(self, slot: Slot, question_tr: str) -> Answer:
+    def ask(self, slot: Slot, question: str) -> Answer:
         return ask(slot, self._task.truth)
 
     def judge(self, offer: Offer) -> Verdict:

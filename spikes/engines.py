@@ -70,7 +70,7 @@ def _tool_answer(arguments: dict[str, object]) -> str:
         rate = annual_cost_rate(net, [(m, instalment) for m in range(1, months + 1)])
     except (KeyError, ValueError) as error:
         return json.dumps({"error": str(error)})
-    return json.dumps({"ymo_percent": str((rate * 100).quantize(Decimal("0.01")))})
+    return json.dumps({"apr_percent": str((rate * 100).quantize(Decimal("0.01")))})
 
 
 def _record(engine: str, turn: int, response: LLMResponse) -> None:

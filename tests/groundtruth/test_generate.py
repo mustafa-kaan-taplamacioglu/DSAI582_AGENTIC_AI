@@ -58,7 +58,7 @@ def test_a_bundle_asks_for_both_treatments_of_one_vertical() -> None:
         assert len(ids) == (2 if task.kind in ("bundle", "compound") else 1)
         if task.kind in ("bundle", "compound"):
             assert ids[0].split(".")[0] == ids[1].split(".")[0] == task.vertical
-            assert " Ayrıca " in task.case.request_tr
+            assert " Ayrıca " in task.case.request
             assert task.expected.solution is not None
             assert {pid.split(".")[0] for pid in task.expected.solution.phase_starts} == {
                 i.split(".")[1] for i in ids
@@ -108,11 +108,11 @@ def _forms(kurus: int) -> set[str]:
 
 def test_no_request_states_the_patients_priorities() -> None:
     assert all("priority" not in t.truth.stated for t in DEV + TEST)
-    assert all("en önemlisi" not in t.case.request_tr for t in DEV + TEST)
+    assert all("en önemlisi" not in t.case.request for t in DEV + TEST)
 
 
 def test_amounts_and_distractors_vary_the_language() -> None:
-    requests = [t.case.request_tr for t in TEST]
+    requests = [t.case.request for t in TEST]
     distractors = [*PHRASES.distractors.seen, *PHRASES.distractors.unseen]
     assert 0.4 < sum(any(d in r for d in distractors) for r in requests) / len(requests) < 0.8
     assert any(" bin " in r and "lira" in r for r in requests)
@@ -120,7 +120,7 @@ def test_amounts_and_distractors_vary_the_language() -> None:
 
 def test_stated_slots_are_in_the_request_and_the_rest_are_left_to_ask_or_negotiate() -> None:
     for task in DEV + TEST:
-        request = task.case.request_tr
+        request = task.case.request
         for name, value in _amounts(task).items():
             if name in task.truth.stated:
                 assert any(form in request for form in _forms(value)), (task.case.task_id, name)
@@ -138,12 +138,12 @@ def test_stated_slots_are_in_the_request_and_the_rest_are_left_to_ask_or_negotia
 def test_health_information_stays_out_of_the_request() -> None:
     phrases = [p for s in PHRASES.health.values() for p in (*s.seen, *s.unseen)]
     for task in DEV + TEST:
-        assert not any(p in task.case.request_tr for p in phrases)
-        assert bool(task.case.health_note_tr) == bool(task.truth.health_flags)
+        assert not any(p in task.case.request for p in phrases)
+        assert bool(task.case.health_note) == bool(task.truth.health_flags)
 
 
 def test_unseen_phrasings_appear_in_test_only() -> None:
     unseen = [p for s in PHRASES.treatments.values() for p in s.unseen]
-    assert not any(p in task.case.request_tr for task in DEV for p in unseen)
+    assert not any(p in task.case.request for task in DEV for p in unseen)
     in_test = [t for t in TEST if t.phrasing == "unseen"]
-    assert all(any(p in t.case.request_tr for p in unseen) for t in in_test)
+    assert all(any(p in t.case.request for p in unseen) for t in in_test)

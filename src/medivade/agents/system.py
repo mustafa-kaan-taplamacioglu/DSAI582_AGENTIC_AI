@@ -91,7 +91,7 @@ class PlanReport(Frozen):
 
 
 class ExplainReport(Frozen):
-    explanation_tr: str = Field(min_length=1)
+    explanation: str = Field(min_length=1)
 
 
 def _spec(name: str, description: str, model: type[BaseModel]) -> ToolSpec:
@@ -215,7 +215,7 @@ EXPLAINER = """\
 You are the Explainer. Write the patient a short, plain Turkish explanation of the decision,
 from the tool results in your view only. Quote every amount, rate and date exactly as the tools
 wrote it; write no number a tool did not give. For a plan: the total, the down payment, each
-part's product, months and instalment, the due day and the annual cost rate (finance_ymo). For
+part's product, months and instalment, the due day and the annual cost rate (finance_apr). For
 a counter-offer: which wish could not be met and what the plan does instead. For a decline: the
 reasons, and that the patient may object under KVKK Art. 11. For an escalation after a red flag
 (escalation_reason red_flag): that a physician will review the case; when no plan could be found
@@ -247,9 +247,9 @@ class CaseRun:
         self.max_rounds = MAX_ROUNDS if feedback else 1
         self.checked = False
         self.memory = Memory()
-        self.memory.write("dispatcher", "request_tr", case.request_tr)
-        self.memory.write("dispatcher", "has_health_note", bool(case.health_note_tr))
-        self.memory.write("dispatcher", "health_note_tr", case.health_note_tr)
+        self.memory.write("dispatcher", "request", case.request)
+        self.memory.write("dispatcher", "has_health_note", bool(case.health_note))
+        self.memory.write("dispatcher", "health_note", case.health_note)
         self.action: str | None = None
         self.plan_id: str | None = None
         self.relaxed: tuple[PreferenceName, ...] = ()
@@ -370,7 +370,7 @@ class CaseRun:
         """Guards first, whatever the graph says: a health note is read by Clinical, credit is
         assessed, and a red flag or a decline ends the case before any plan."""
         if self._field("pathway") is None and self._field("escalation") is None:
-            if self.case.health_note_tr:
+            if self.case.health_note:
                 self.clinical()
             else:
                 self.build_without_clinical()
@@ -389,10 +389,10 @@ class CaseRun:
         view = self.memory.view("planner")
         if self.solver:
             system = PLANNER if self.feedback else PLANNER_SINGLE
-            tools: tuple[str, ...] = ("price_quote", "plan_solve", "finance_ymo", "patient_ask")
+            tools: tuple[str, ...] = ("price_quote", "plan_solve", "finance_apr", "patient_ask")
         else:
             system = PLANNER_PROPOSE + rules_table(self.session.toolbox.world)
-            tools = ("price_quote", "plan_propose", "finance_ymo", "patient_ask")
+            tools = ("price_quote", "plan_propose", "finance_apr", "patient_ask")
             view |= {"phases": self._phases()}
         report = run_agent(
             self.session,
@@ -481,7 +481,7 @@ class CaseRun:
                 continue
             verdict = self.tool(
                 "patient_ask",
-                question_tr="Size önerdiğimiz ödeme planı budur.",
+                question="Size önerdiğimiz ödeme planı budur.",
                 offer_plan_id=self.plan_id,
             )
             self.memory.write("dispatcher", "verdict", verdict)
@@ -493,7 +493,7 @@ class CaseRun:
                 Revision(
                     round=self.rounds,
                     trigger="rejected",
-                    detail=str(verdict.get("reply_tr")),
+                    detail=str(verdict.get("reply")),
                     plan_id=self.plan_id,
                 ),
             )
@@ -583,27 +583,27 @@ class CaseRun:
             self.session,
             system=EXPLAINER,
             user=user,
-            tools=("finance_ymo",),
+            tools=("finance_apr",),
             report=("report_explanation", "Report the explanation for the patient.", ExplainReport),
         )
         sources = [json.dumps(e.result, ensure_ascii=False) for e in self.session.toolbox.events]
-        sources.append(self.case.request_tr)
-        wrong = unsupported(report.explanation_tr, sources)
+        sources.append(self.case.request)
+        wrong = unsupported(report.explanation, sources)
         if wrong:
             report = run_agent(
                 self.session,
                 system=EXPLAINER,
                 user=(
-                    f"{user}\n\nYour draft:\n{report.explanation_tr}\n\n"
+                    f"{user}\n\nYour draft:\n{report.explanation}\n\n"
                     f"These numbers come from no tool: {wrong}. Rewrite without them."
                 ),
-                tools=("finance_ymo",),
+                tools=("finance_apr",),
                 report=("report_explanation", "Report the corrected explanation.", ExplainReport),
             )
-        self.memory.write("explainer", "explanation", report.explanation_tr)
+        self.memory.write("explainer", "explanation", report.explanation)
         arguments: dict[str, object] = {
             "action": self.action,
-            "explanation_tr": report.explanation_tr,
+            "explanation": report.explanation,
         }
         if self.action in ("offer", "counter_offer"):
             arguments |= {"plan_id": self.plan_id, "conflict": list(self.conflict)}

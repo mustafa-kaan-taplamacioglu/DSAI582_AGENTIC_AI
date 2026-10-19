@@ -10,9 +10,9 @@ from medivade.tools.finance_apr import AprInput, finance_apr
 from medivade.tools.mcp_server import build_server
 
 
-def test_finance_apr_gives_the_is_bankasi_ymo() -> None:
+def test_finance_apr_gives_the_is_bankasi_apr() -> None:
     result = finance_apr(AprInput(net_disbursed_kurus=995_000, instalment_kurus=88_849, months=12))
-    assert result.ymo_percent == Decimal("13.75")
+    assert result.apr_percent == Decimal("13.75")
 
 
 @pytest.mark.parametrize("months", [0, 121])

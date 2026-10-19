@@ -26,7 +26,7 @@ asks which preference matters most; no request states it (Kaan, 2026-10-18)."""
 
 class Answer(Frozen):
     slot: Slot
-    text_tr: str
+    text: str
 
 
 class Offer(Frozen):
@@ -46,11 +46,11 @@ class Verdict(Frozen):
     decision: Literal["accept", "counter", "reject"]
     broken: tuple[PreferenceName | Literal["choice"], ...]
     """What the offer breaks, most important first."""
-    text_tr: str
+    text: str
 
 
 class Patient(Protocol):
-    def ask(self, slot: Slot, question_tr: str) -> Answer:
+    def ask(self, slot: Slot, question: str) -> Answer:
         """The simulator answers from the slot; a person reads the question."""
         ...
 

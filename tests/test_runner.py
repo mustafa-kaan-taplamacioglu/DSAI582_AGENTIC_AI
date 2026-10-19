@@ -82,7 +82,7 @@ def _script(task: Task) -> list[list[tuple[str, JsonObject]] | str]:
         "down_budget_tl": p.down_budget_kurus / 100,
     }
     return [
-        [("catalog_search", {"text_tr": task.case.request_tr})],
+        [("catalog_search", {"text": task.case.request})],
         [
             (
                 "pathway_build",
@@ -95,8 +95,8 @@ def _script(task: Task) -> list[list[tuple[str, JsonObject]] | str]:
         "Let me price it.",
         [("price_quote", {"pathway_id": "pathway-1"}), ("credit_assess", {})],
         [("plan_solve", solve)],
-        [("patient_ask", {"question_tr": "Bu plan uygun mu?", "offer_plan_id": "plan-3"})],
-        [("submit", {"action": "offer", "plan_id": "plan-3", "explanation_tr": "Planınız hazır."})],
+        [("patient_ask", {"question": "Bu plan uygun mu?", "offer_plan_id": "plan-3"})],
+        [("submit", {"action": "offer", "plan_id": "plan-3", "explanation": "Planınız hazır."})],
     ]
 
 
@@ -168,7 +168,7 @@ def test_a_replay_from_the_trace_reproduces_the_outcome() -> None:
 def test_a_replay_that_diverges_stops() -> None:
     recorded = run_task(ReactAgent(), TASK, WORLD, ScriptedLLM(_script(TASK)), engine=ENGINE.name)
     responses = [e.response for e in recorded if isinstance(e, LLMStep)]
-    other = next(t for t in DEV if t.kind == "plain" and t.case.request_tr != TASK.case.request_tr)
+    other = next(t for t in DEV if t.kind == "plain" and t.case.request != TASK.case.request)
     with pytest.raises(ReplayDiverged):
         run_task(ReactAgent(), other, WORLD, ReplayLLM(ENGINE, responses), engine=ENGINE.name)
 
@@ -199,7 +199,7 @@ class Narrow:
 
     def run(self, case: CaseInput, session: Session) -> None:
         session.call(ToolCall(id="a", name="credit_assess", arguments={}))
-        session.call(ToolCall(id="b", name="catalog_search", arguments={"text_tr": "implant"}))
+        session.call(ToolCall(id="b", name="catalog_search", arguments={"text": "implant"}))
 
 
 def test_an_arm_reaches_only_the_tools_it_declares() -> None:

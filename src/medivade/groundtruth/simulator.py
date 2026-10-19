@@ -79,7 +79,7 @@ NOT_YET_TR = "Bunu şimdiden söyleyemem; planı görünce söylerim."
 
 def ask(slot: Slot, truth: Truth) -> Answer:
     if slot in truth.reactive:
-        return Answer(slot=slot, text_tr=NOT_YET_TR)
+        return Answer(slot=slot, text=NOT_YET_TR)
     return _answer(slot, truth)
 
 
@@ -120,7 +120,7 @@ def _answer(slot: Slot, truth: Truth) -> Answer:
             " ".join(OPTION_TR[option] for option in truth.choices.values())
             or "Bu konuda bir tercihim yok, doktor ne önerirse."
         )
-    return Answer(slot=slot, text_tr=text)
+    return Answer(slot=slot, text=text)
 
 
 def judge(offer: Offer, truth: Truth, expected: Expected) -> Verdict:
@@ -128,7 +128,7 @@ def judge(offer: Offer, truth: Truth, expected: Expected) -> Verdict:
         return Verdict(
             decision="reject",
             broken=(),
-            text_tr="Bu plan benim başvurduğum tedavi için değil.",
+            text="Bu plan benim başvurduğum tedavi için değil.",
         )
     p = truth.preferences
     landed: dict[PreferenceName, int] = {
@@ -155,8 +155,6 @@ def judge(offer: Offer, truth: Truth, expected: Expected) -> Verdict:
     if any(offer.choices.get(name) != option for name, option in truth.choices.items()):
         broken.append("choice")
     if not broken:
-        return Verdict(decision="accept", broken=(), text_tr="Bu plan bana uygun, kabul ediyorum.")
-    reason = _answer(broken[0], truth).text_tr
-    return Verdict(
-        decision="counter", broken=tuple(broken), text_tr=f"Bu plan bana uymuyor. {reason}"
-    )
+        return Verdict(decision="accept", broken=(), text="Bu plan bana uygun, kabul ediyorum.")
+    reason = _answer(broken[0], truth).text
+    return Verdict(decision="counter", broken=tuple(broken), text=f"Bu plan bana uymuyor. {reason}")

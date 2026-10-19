@@ -92,7 +92,7 @@ def test_a_run_whose_orchestrator_gave_no_valid_graph_says_so(tmp_path: Path) ->
 
 def test_a_plan_made_without_tools_is_not_called_no_plan(tmp_path: Path) -> None:
     task = next(t for t in DEV if t.kind == "plain" and t.expected.solution is not None)
-    report = report_of(task, WORLD) | {"explanation_tr": "Plan ![x](http://example.com/a.png)"}
+    report = report_of(task, WORLD) | {"explanation": "Plan ![x](http://example.com/a.png)"}
     llm = RoleScript({NOTOOLS: [[("submit_case", report)]]})
     events = run_task(NoTools(), task, WORLD, llm)
     write_trace(tmp_path / "dev-notools" / "traces" / f"{task.case.task_id}-r0.jsonl", events)
@@ -121,8 +121,8 @@ def _escalated(root: Path) -> None:
 
     flags = next(t for t in DEV if t.kind == "red_flag").expected.red_flags
     for task_id, outcome in (
-        ("dev-002", Outcome(action="escalate", red_flags=flags, explanation_tr="Hekim bakacak.")),
-        ("dev-003", Outcome(action="escalate", explanation_tr="Danışman arayacak.")),
+        ("dev-002", Outcome(action="escalate", red_flags=flags, explanation="Hekim bakacak.")),
+        ("dev-003", Outcome(action="escalate", explanation="Danışman arayacak.")),
     ):
         events: list[Event] = [
             Start(row="P", task_id=task_id, run=0, engine=None),

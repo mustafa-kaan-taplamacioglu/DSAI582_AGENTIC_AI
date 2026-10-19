@@ -49,7 +49,7 @@ OFFERED = Expected(action="offer")
     ],
 )
 def test_each_slot_is_answered_from_the_truth(slot: Slot, text: str) -> None:
-    assert ask(slot, TRUTH).text_tr == text
+    assert ask(slot, TRUTH).text == text
 
 
 def test_unset_preferences_are_answered_as_no_preference() -> None:
@@ -60,16 +60,16 @@ def test_unset_preferences_are_answered_as_no_preference() -> None:
             "choices": {},
         }
     )
-    assert ask("monthly_budget_kurus", open_truth).text_tr == (
+    assert ask("monthly_budget_kurus", open_truth).text == (
         "Aylık tutar konusunda belirli bir sınırım yok."
     )
-    assert ask("down_budget_kurus", open_truth).text_tr == (
+    assert ask("down_budget_kurus", open_truth).text == (
         "Peşin olarak en fazla 2.500,50 TL verebilirim."
     )
-    assert ask("avoid_product", open_truth).text_tr == (
+    assert ask("avoid_product", open_truth).text == (
         "Hangi ödeme yolu olduğu benim için fark etmez."
     )
-    assert ask("choice", open_truth).text_tr == "Bu konuda bir tercihim yok, doktor ne önerirse."
+    assert ask("choice", open_truth).text == "Bu konuda bir tercihim yok, doktor ne önerirse."
 
 
 def test_an_offer_within_every_preference_is_accepted() -> None:
@@ -86,14 +86,14 @@ def test_the_counter_names_the_most_important_broken_preference() -> None:
     verdict = judge(offer, TRUTH, OFFERED)
     assert verdict.decision == "counter"
     assert verdict.broken == ("monthly_budget_kurus", "avoid_product")
-    assert verdict.text_tr == "Bu plan bana uymuyor. Ayda en fazla 4.000 TL ödeyebilirim."
+    assert verdict.text == "Bu plan bana uymuyor. Ayda en fazla 4.000 TL ödeyebilirim."
 
 
 def test_a_different_material_is_countered() -> None:
     offer = OFFER.model_copy(update={"choices": {"crown_material": "metal_ceramic"}})
     verdict = judge(offer, TRUTH, OFFERED)
     assert (verdict.decision, verdict.broken) == ("counter", ("choice",))
-    assert verdict.text_tr.endswith("Zirkonyum kron istiyorum.")
+    assert verdict.text.endswith("Zirkonyum kron istiyorum.")
 
 
 def test_an_offer_for_another_treatment_is_rejected() -> None:

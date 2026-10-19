@@ -487,8 +487,8 @@ def make_task(
         note = " ".join(phrases.health[f].pick(rng, phrasing) for f in truth.health_flags)
         case = CaseInput(
             task_id=task_id,
-            request_tr=request,
-            health_note_tr=note,
+            request=request,
+            health_note=note,
             is_adult=is_adult,
             profile=profile,
         )

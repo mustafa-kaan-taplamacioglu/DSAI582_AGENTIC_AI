@@ -77,7 +77,7 @@ def _intake(task: Task) -> list[Turn]:
         "due_day_of_month": task.truth.due_day_of_month,
     }
     return [
-        [("catalog_search", {"text_tr": "x"})],
+        [("catalog_search", {"text": "x"})],
         [("report_intake", json.loads(json.dumps(report)))],
     ]
 
@@ -115,7 +115,7 @@ def _solve(task: Task, plan_id: str, quote: bool = True, **extra: object) -> lis
 
 
 def _explain(*texts: str) -> list[Turn]:
-    return [[("report_explanation", {"explanation_tr": text})] for text in texts]
+    return [[("report_explanation", {"explanation": text})] for text in texts]
 
 
 def _session(task: Task, llm: RoleScript, toolbox: Toolbox | None = None) -> Session:

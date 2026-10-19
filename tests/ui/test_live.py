@@ -53,7 +53,7 @@ def _asking_script() -> RoleScript:
             ORCHESTRATOR: [[("emit_graph", graph)]],
             INTAKE: [intake[0], [("report_intake", first)]],
             ASK: [
-                [("patient_ask", {"about": "monthly_budget_kurus", "question_tr": "Aylık kaç $?"})],
+                [("patient_ask", {"about": "monthly_budget_kurus", "question": "Aylık kaç $?"})],
                 [("report_intake", told | {"missing": []})],
             ],
             CLINICAL: _clinical(TASK),
@@ -134,8 +134,8 @@ def test_a_person_answers_a_question_then_accepts_the_offer(
         if isinstance(e, ToolStep) and e.event.name == "patient_ask"
     ]
     assert replies == [
-        {"answer_tr": "Ayda 2.000 TL, $ değil."},
-        {"decision": "accept", "reply_tr": "Kabul."},
+        {"answer": "Ayda 2.000 TL, $ değil."},
+        {"decision": "accept", "reply": "Kabul."},
     ]
     assert "**Accept.** Kabul." in _texts(app)
     assert "Ayda 2.000 TL, \\$ değil." in _texts(app)
@@ -148,9 +148,9 @@ def test_a_new_case_is_written_and_talked_through_with_p(
     script: LLM = _script(EXAMPLE, _solve(EXAMPLE, "plan-3", down_budget_tl=None))
     monkeypatch.setattr(live, "make_llm", lambda: script)
     app = _click(_page(tmp_path, "screens/new_case.py"), "Fill in an example")
-    assert app.text_area(key="new_request").value == EXAMPLE.case.request_tr
+    assert app.text_area(key="new_request").value == EXAMPLE.case.request
     app = _until(_click(app, "Send to P"), "P offers a plan")
-    assert EXAMPLE.case.request_tr in _texts(app)
+    assert EXAMPLE.case.request in _texts(app)
     app = _until(_click(app, "Accept"), "Trace written to")
     assert not app.exception
     assert len(list(tmp_path.glob("live-*/traces/custom-*-r0.jsonl"))) == 1

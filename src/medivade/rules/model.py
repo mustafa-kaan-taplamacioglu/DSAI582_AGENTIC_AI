@@ -143,14 +143,14 @@ class Envelope(Frozen):
     """Ordered by max_pd; a PD above the last tier's max_pd is declined."""
 
 
-class Ymo(Frozen):
+class Apr(Frozen):
     months_per_year: CitedInt
     min_decimals: CitedInt
     fees_and_taxes_included: CitedFlag
 
 
 class Advertising(Frozen):
-    forbidden_words_tr: CitedWords
+    forbidden_words: CitedWords
 
 
 class FinancingRules(Frozen):
@@ -160,5 +160,5 @@ class FinancingRules(Frozen):
     card: Card
     zero_pct: ZeroPct
     envelope: Envelope
-    ymo: Ymo
+    apr: Apr
     advertising: Advertising

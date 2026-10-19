@@ -48,16 +48,16 @@ from medivade.trace import End, ToolStep
 
 
 def test_only_clinical_reads_the_health_note_and_credit_reads_nothing() -> None:
-    assert [agent for agent, fields in READS.items() if "health_note_tr" in fields] == [
+    assert [agent for agent, fields in READS.items() if "health_note" in fields] == [
         "clinical",
         "dispatcher",
     ]
     assert READS["credit"] == frozenset()
     memory = Memory()
-    memory.write("dispatcher", "health_note_tr", "Sigara içiyorum.")
-    assert "health_note_tr" not in memory.view("planner")
+    memory.write("dispatcher", "health_note", "Sigara içiyorum.")
+    assert "health_note" not in memory.view("planner")
     with pytest.raises(AccessDenied):
-        memory.get("planner", "health_note_tr")
+        memory.get("planner", "health_note")
     with pytest.raises(AccessDenied):
         memory.write("clinical", "plan", {})
 
@@ -79,7 +79,7 @@ def test_a_malformed_graph_is_refused(steps: list[Step]) -> None:
 
 def test_the_fixed_pipeline_offers_a_plan_and_keeps_health_data_with_clinical() -> None:
     task = _task("modifier")
-    assert task.case.health_note_tr
+    assert task.case.health_note
     llm = RoleScript(
         {
             INTAKE: _intake(task),
@@ -103,7 +103,7 @@ def test_the_fixed_pipeline_offers_a_plan_and_keeps_health_data_with_clinical() 
         "submit",
     ]
     for request in llm.requests:
-        holds_note = task.case.health_note_tr in request.messages[0].text
+        holds_note = task.case.health_note in request.messages[0].text
         assert holds_note == request.system.startswith(CLINICAL[:40]), request.system[:40]
 
 
@@ -285,7 +285,7 @@ def test_an_explanation_with_an_invented_number_is_rewritten() -> None:
     session = _session(task, llm)
     MultiAgent().run(task.case, session)
     outcome = session.toolbox.outcome
-    assert outcome is not None and outcome.explanation_tr == "Planınız hazırdır."
+    assert outcome is not None and outcome.explanation == "Planınız hazırdır."
     repair = [r for r in llm.requests if r.system.startswith(EXPLAINER[:40])][1]
     assert "123.456" in repair.messages[0].text
 
@@ -341,7 +341,7 @@ def test_an_agent_reporting_a_pathway_it_never_built_gives_up_in_the_trace() -> 
 def test_the_planner_cannot_offer_before_compliance() -> None:
     task = _task("plain")
     planner = _solve(task, "plan-3")
-    early_offer: Turn = [("patient_ask", {"question_tr": "Uygun mu?", "offer_plan_id": "plan-3"})]
+    early_offer: Turn = [("patient_ask", {"question": "Uygun mu?", "offer_plan_id": "plan-3"})]
     llm = RoleScript(
         {
             INTAKE: _intake(task),

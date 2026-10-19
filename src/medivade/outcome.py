@@ -27,4 +27,4 @@ class Outcome(Frozen):
     """For a counter-offer, the preferences the arm reports as conflicting."""
     reason_codes: tuple[str, ...] = ()
     red_flags: tuple[HealthFlag, ...] = ()
-    explanation_tr: str
+    explanation: str

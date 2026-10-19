@@ -75,7 +75,7 @@ class Candidate(Frozen):
     violations: tuple[str, ...] | None = None
     """None when the plan was never checked."""
     decision: str | None = None
-    reply_tr: str | None = None
+    reply: str | None = None
 
 
 class Replay(Frozen):
@@ -175,7 +175,7 @@ def _signals(turns: list[Turn]) -> list[Signal]:
         plan_id = result.get("plan_id") or args.get("plan_id") or args.get("offer_plan_id")
         pid = str(plan_id) if plan_id is not None else None
         if turn.tool == "patient_ask" and "about" in args:
-            asked, answer = _texts(args.get("question_tr")), _texts(result.get("answer_tr"))
+            asked, answer = _texts(args.get("question")), _texts(result.get("answer"))
             found.append(Signal(kind="question", detail=f"{args['about']}: {asked} → {answer}"))
         elif turn.tool in PLAN_TOOLS and result.get("infeasible") is True:
             found.append(Signal(kind="core", detail=", ".join(_strings(result.get("core")))))
@@ -195,9 +195,7 @@ def _signals(turns: list[Turn]) -> list[Signal]:
         elif turn.tool == "patient_ask" and "offer_plan_id" in args:
             decided = DECISIONS.get(str(result.get("decision")))
             if decided is not None:
-                found.append(
-                    Signal(kind=decided, plan_id=pid, detail=_texts(result.get("reply_tr")))
-                )
+                found.append(Signal(kind=decided, plan_id=pid, detail=_texts(result.get("reply"))))
     return found
 
 
@@ -228,7 +226,7 @@ def _plans(turns: list[Turn]) -> list[Candidate]:
             made[plan_id] = made[plan_id].model_copy(
                 update={
                     "decision": _texts(result.get("decision")),
-                    "reply_tr": _texts(result.get("reply_tr")),
+                    "reply": _texts(result.get("reply")),
                 }
             )
     return list(made.values())

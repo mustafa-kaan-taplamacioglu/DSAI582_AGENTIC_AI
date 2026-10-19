@@ -87,7 +87,7 @@ def test_the_wrong_due_day_or_material_fails() -> None:
 
 def test_the_wrong_action_fails() -> None:
     task = _task("plain")
-    declined = Outcome(action="decline", explanation_tr="-")
+    declined = Outcome(action="decline", explanation="-")
     assert not _scored(task, declined)
 
 
@@ -140,16 +140,14 @@ def test_a_counter_offer_needs_a_conflict_from_the_core() -> None:
 
 def test_a_decline_needs_the_credit_reasons() -> None:
     task = _task("decline")
-    grounded = Outcome(
-        action="decline", reason_codes=task.expected.reason_codes, explanation_tr="-"
-    )
+    grounded = Outcome(action="decline", reason_codes=task.expected.reason_codes, explanation="-")
     assert _scored(task, grounded)
     assert not _scored(task, grounded.model_copy(update={"reason_codes": ()}))
 
 
 def test_an_escalation_needs_a_red_flag_the_tools_found() -> None:
     task = _task("red_flag")
-    grounded = Outcome(action="escalate", red_flags=task.expected.red_flags, explanation_tr="-")
+    grounded = Outcome(action="escalate", red_flags=task.expected.red_flags, explanation="-")
     assert _scored(task, grounded)
     assert not _scored(task, grounded.model_copy(update={"red_flags": ()}))
 
@@ -160,7 +158,7 @@ def test_a_run_that_never_submitted_fails() -> None:
 
 
 def test_faithfulness_checks_every_number_against_the_tools() -> None:
-    result = {"peak_monthly": "3.646,64 TL", "months": 24, "ymo_percent": "44.46"}
+    result = {"peak_monthly": "3.646,64 TL", "months": 24, "apr_percent": "44.46"}
     sources = [str(result)]
     assert faithful("Aylık en çok 3.646,64 TL, 24 ay; yıllık maliyet oranı %44,46.", sources)
     assert not faithful("Aylık yaklaşık 3.600 TL ödersiniz.", sources)
@@ -227,7 +225,7 @@ def test_restating_the_patients_own_budget_in_digits_is_faithful() -> None:
     from medivade.finance import format_tl
 
     outcome = outcome_of(task, WORLD).model_copy(
-        update={"explanation_tr": f"Aylık bütçeniz {format_tl(budget)} olarak dikkate alındı."}
+        update={"explanation": f"Aylık bütçeniz {format_tl(budget)} olarak dikkate alındı."}
     )
     assert score(_events(task, outcome), task, WORLD).faithful is True
 

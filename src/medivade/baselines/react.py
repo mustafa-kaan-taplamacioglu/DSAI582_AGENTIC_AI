@@ -46,8 +46,8 @@ Work like this:
 
 
 def render_case(case: CaseInput) -> str:
-    note = case.health_note_tr or "(none)"
-    return f"Patient request (Turkish): {case.request_tr}\nHealth note (Turkish): {note}"
+    note = case.health_note or "(none)"
+    return f"Patient request (Turkish): {case.request}\nHealth note (Turkish): {note}"
 
 
 class ReactAgent:

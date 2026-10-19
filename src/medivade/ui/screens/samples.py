@@ -18,9 +18,9 @@ def _start() -> None:
         st.info("No dev or pilot task under data/tasks.")
         return
     task = found[st.selectbox("Case", list(found), key="live_case")]
-    st.markdown(f"**Request:** {plain(task.case.request_tr)}")
-    if task.case.health_note_tr:
-        st.markdown(f"**Health note:** {plain(task.case.health_note_tr)}")
+    st.markdown(f"**Request:** {plain(task.case.request)}")
+    if task.case.health_note:
+        st.markdown(f"**Health note:** {plain(task.case.health_note)}")
     who = st.radio("Patient", PATIENTS, key="live_patient", horizontal=True)
     st.caption(live_budget())
     if st.button("Run P on this case", key="live_start", type="primary"):

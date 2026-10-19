@@ -31,7 +31,7 @@ def _random_case(rng: random.Random) -> tuple[Pathway, tuple[FinancingOption, ..
     phases = tuple(
         PathwayPhase(
             id=pid,
-            name_tr=pid,
+            name=pid,
             depends_on=(phase_ids[i - 1],) if i else (),
             duration_days=1,
             cost_kurus=rng.randrange(100_000, 6_000_000, 1_000),

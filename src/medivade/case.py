@@ -9,8 +9,8 @@ from medivade.domain.credit import FinancialProfile
 
 class CaseInput(Frozen):
     task_id: str
-    request_tr: str
-    health_note_tr: str
+    request: str
+    health_note: str
     """Health information in the patient's words; empty when there is none. Only the Clinical
     agent reads it."""
     is_adult: bool

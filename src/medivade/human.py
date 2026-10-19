@@ -22,13 +22,13 @@ type Decision = Literal["accept", "counter", "reject"]
 class Pending(Frozen):
     """What waits for the person: a question about one slot, or an offer."""
 
-    question_tr: str = ""
+    question: str = ""
     slot: Slot | None = None
     offer: Offer | None = None
 
 
 class Reply(Frozen):
-    text_tr: str
+    text: str
     decision: Decision | None = None
     """For an offer only."""
 
@@ -45,16 +45,16 @@ class HumanPatient:
         self.pending: queue.Queue[Pending] = queue.Queue()
         self.replies: queue.Queue[Reply] = queue.Queue()
 
-    def ask(self, slot: Slot, question_tr: str) -> Answer:
-        self.pending.put(Pending(question_tr=question_tr, slot=slot))
-        return Answer(slot=slot, text_tr=self._wait().text_tr)
+    def ask(self, slot: Slot, question: str) -> Answer:
+        self.pending.put(Pending(question=question, slot=slot))
+        return Answer(slot=slot, text=self._wait().text)
 
     def judge(self, offer: Offer) -> Verdict:
         self.pending.put(Pending(offer=offer))
         reply = self._wait()
         if reply.decision is None:
             raise ValueError("a reply to an offer needs accept, counter or reject")
-        return Verdict(decision=reply.decision, broken=(), text_tr=reply.text_tr)
+        return Verdict(decision=reply.decision, broken=(), text=reply.text)
 
     def _wait(self) -> Reply:
         try:

@@ -45,7 +45,7 @@ def _emit(*graphs: JsonObject) -> list[Turn]:
 
 
 def test_a_case_without_a_health_note_skips_clinical() -> None:
-    task = next(t for t in DEV if t.kind == "plain" and not t.case.health_note_tr)
+    task = next(t for t in DEV if t.kind == "plain" and not t.case.health_note)
     llm = RoleScript(
         {
             ORCHESTRATOR: _emit(LEAN),
@@ -61,11 +61,11 @@ def test_a_case_without_a_health_note_skips_clinical() -> None:
     assert not any(r.system.startswith(CLINICAL[:40]) for r in llm.requests)
     assert "pathway_build" in _tools(session)
     view = json.loads(llm.requests[0].messages[0].text)
-    assert set(view) == {"request_tr", "has_health_note"} and view["has_health_note"] is False
+    assert set(view) == {"request", "has_health_note"} and view["has_health_note"] is False
 
 
 def test_an_invalid_graph_gets_one_retry_with_its_error() -> None:
-    task = next(t for t in DEV if t.kind == "plain" and not t.case.health_note_tr)
+    task = next(t for t in DEV if t.kind == "plain" and not t.case.health_note)
     llm = RoleScript(
         {
             ORCHESTRATOR: _emit(BROKEN, LEAN),
@@ -93,18 +93,18 @@ def test_two_invalid_graphs_end_the_run() -> None:
 
 def test_the_orchestrator_never_sees_the_health_note() -> None:
     task = _task("modifier")
-    assert task.case.health_note_tr
+    assert task.case.health_note
     llm = RoleScript(
         {ORCHESTRATOR: _emit(BROKEN, BROKEN), INTAKE: [], CLINICAL: [], PLANNER: [], EXPLAINER: []}
     )
     run_task(MultiAgent(row="P", graph=orchestrate), task, WORLD, llm)
     view = json.loads(llm.requests[0].messages[0].text)
     assert view["has_health_note"] is True
-    assert task.case.health_note_tr not in llm.requests[0].messages[0].text
+    assert task.case.health_note not in llm.requests[0].messages[0].text
 
 
 def test_an_intake_report_the_catalog_contradicts_gets_one_correction() -> None:
-    task = next(t for t in DEV if t.kind == "plain" and not t.case.health_note_tr)
+    task = next(t for t in DEV if t.kind == "plain" and not t.case.health_note)
     intake = _intake(task)
     bad_report = intake[1][0][1] | {"choices": {"no_such_choice": "x"}}
     llm = RoleScript(
@@ -124,7 +124,7 @@ def test_an_intake_report_the_catalog_contradicts_gets_one_correction() -> None:
 
 
 def test_two_reports_the_catalog_contradicts_end_the_run() -> None:
-    task = next(t for t in DEV if t.kind == "plain" and not t.case.health_note_tr)
+    task = next(t for t in DEV if t.kind == "plain" and not t.case.health_note)
     intake = _intake(task)
     bad: Turn = [("report_intake", intake[1][0][1] | {"choices": {"no_such_choice": "x"}})]
     llm = RoleScript(
@@ -158,7 +158,7 @@ def test_the_feedback_loop_ends_when_a_guard_ends_the_case() -> None:
     loop must stop, not spin. The graph here skips validation on purpose."""
     from medivade.agents.graph import Step, TaskGraph
 
-    task = next(t for t in DEV if t.kind == "decline" and not t.case.health_note_tr)
+    task = next(t for t in DEV if t.kind == "decline" and not t.case.health_note)
     unchecked = TaskGraph.model_construct(
         steps=(
             Step(id="intake", type="intake"),
@@ -208,7 +208,7 @@ BARE: JsonObject = {
 
 
 def test_a_graph_without_credit_or_decline_still_declines_a_declined_applicant() -> None:
-    task = next(t for t in DEV if t.kind == "decline" and not t.case.health_note_tr)
+    task = next(t for t in DEV if t.kind == "decline" and not t.case.health_note)
     llm = RoleScript(
         {
             ORCHESTRATOR: _emit(BARE),
@@ -230,7 +230,7 @@ def test_a_graph_without_credit_or_decline_still_declines_a_declined_applicant()
 
 def test_a_health_note_is_always_read_by_clinical_so_a_red_flag_escalates() -> None:
     task = _task("red_flag")
-    assert task.case.health_note_tr
+    assert task.case.health_note
     llm = RoleScript(
         {
             ORCHESTRATOR: _emit(BARE),

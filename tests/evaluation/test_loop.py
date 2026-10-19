@@ -124,7 +124,7 @@ def _paths() -> list[LoopPath]:
         [
             (
                 "patient_ask",
-                {"question_tr": "Ne zaman?", "about": "finish_by_day", "offer_plan_id": None},
+                {"question": "Ne zaman?", "about": "finish_by_day", "offer_plan_id": None},
             )
         ]
     ]
@@ -242,7 +242,7 @@ def _paths() -> list[LoopPath]:
             ["rejected", "accepted"],
             graph=_chain(plan, ("ask", None, None), comply),
             ask=[
-                [("patient_ask", {"question_tr": "Uygun mu?", "offer_plan_id": "plan-3"})],
+                [("patient_ask", {"question": "Uygun mu?", "offer_plan_id": "plan-3"})],
                 _intake(conflict)[1],
             ],
         ),

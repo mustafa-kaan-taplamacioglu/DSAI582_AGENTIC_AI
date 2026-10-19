@@ -92,8 +92,8 @@ class Choice(Frozen):
 class Template(Frozen):
     id: str
     vertical: Vertical
-    name_tr: str
-    keywords_tr: tuple[str, ...] = Field(min_length=1)
+    name: str
+    keywords: tuple[str, ...] = Field(min_length=1)
     phases: tuple[CarePhase, ...] = Field(min_length=1)
     choices: dict[str, Choice] = Field(default_factory=dict)
     modifiers: dict[HealthFlag, tuple[Effect, ...]] = Field(default_factory=dict)
@@ -130,7 +130,7 @@ class Template(Frozen):
 
 class PriceItem(Frozen):
     id: str
-    name_tr: str
+    name: str
     price_kurus: int = Field(ge=0)
     source: PriceSource
     note: str = ""

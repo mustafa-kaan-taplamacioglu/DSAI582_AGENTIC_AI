@@ -100,9 +100,9 @@ cost (see counter-offer below).
 | Intake | LLM | `catalog.search`, `patient.ask` | the request, patient replies |
 | Clinical | LLM flags → code | `pathway.build` | health flags (the only agent that does) |
 | Credit | code | `credit.assess` | `is_adult` and the financial profile only |
-| Planner | LLM weights → code | `price.quote`, `plan.solve`, `finance.ymo`, `patient.ask` | pathway, envelope, preferences, revision log |
+| Planner | LLM weights → code | `price.quote`, `plan.solve`, `finance.apr`, `patient.ask` | pathway, envelope, preferences, revision log |
 | Compliance | code | `rules.check` | the plan and the facts it rests on |
-| Explainer | LLM | `finance.ymo` | the final plan, its provenance, reason codes |
+| Explainer | LLM | `finance.apr` | the final plan, its provenance, reason codes |
 
 **Working memory.** A shared state with per-agent read and write rules (context management),
 plus the Planner's revision log of past offers, cores and rejections.
@@ -146,7 +146,7 @@ revised graph.
 | `credit.assess` | `is_adult`, financial profile → envelope (eligible, tier, limits, monthly cap, rates) + reason codes | Credit |
 | `price.quote` | `CarePathway` → priced `Pathway`, with a source (TDB 2026 or synthetic) per line | Planner |
 | `plan.solve` | pathway, options, preferences (relaxed ones in the order given up), duration weight → `Plan` or `Infeasible{core}` | Planner |
-| `finance.ymo` | cash flows → annual cost rate (Regulation 29363 Ek-1) | Planner, Explainer |
+| `finance.apr` | cash flows → annual cost rate (Regulation 29363 Ek-1) | Planner, Explainer |
 | `rules.check` | plan, facts → violation codes with rule references | Compliance |
 
 Numbers in a plan come only from these tools.

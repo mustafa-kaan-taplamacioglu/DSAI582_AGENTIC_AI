@@ -12,7 +12,7 @@ from medivade.domain.base import Frozen
 class PriceLine(Frozen):
     phase_id: str
     item_id: str
-    name_tr: str
+    name: str
     quantity: int
     unit_kurus: int
     total_kurus: int
@@ -33,7 +33,7 @@ def quote(care: CarePathway, prices: PriceList) -> Quote:
         PriceLine(
             phase_id=phase.id,
             item_id=item,
-            name_tr=priced[item].name_tr,
+            name=priced[item].name,
             quantity=quantity,
             unit_kurus=priced[item].price_kurus,
             total_kurus=quantity * priced[item].price_kurus,

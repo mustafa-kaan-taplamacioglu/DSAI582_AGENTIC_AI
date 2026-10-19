@@ -28,7 +28,7 @@ class Simulated:
         self.task = task
         self.offers: list[Offer] = []
 
-    def ask(self, slot: Slot, question_tr: str) -> Answer:
+    def ask(self, slot: Slot, question: str) -> Answer:
         return ask(slot, self.task.truth)
 
     def judge(self, offer: Offer) -> Verdict:
@@ -65,7 +65,7 @@ def test_every_tool_has_a_wire_safe_name_and_a_schema() -> None:
         "credit_assess",
         "price_quote",
         "plan_solve",
-        "finance_ymo",
+        "finance_apr",
         "rules_check",
         "submit",
         "plan_propose",
@@ -78,7 +78,7 @@ def test_a_scripted_case_runs_every_tool_and_the_plan_names_its_call() -> None:
     task = _task("plain")
     box, patient = _box(task)
     p = task.truth.preferences
-    found = _call(box, "catalog_search", text_tr=task.case.request_tr)
+    found = _call(box, "catalog_search", text=task.case.request)
     assert isinstance(found["templates"], list) and found["templates"]
     built = _call(
         box,
@@ -101,12 +101,12 @@ def test_a_scripted_case_runs_every_tool_and_the_plan_names_its_call() -> None:
     )
     plan_id = planned["plan_id"]
     assert _call(box, "rules_check", plan_id=plan_id)["violations"] == []
-    rates = _call(box, "finance_ymo", plan_id=plan_id)["segments"]
+    rates = _call(box, "finance_apr", plan_id=plan_id)["segments"]
     assert isinstance(rates, list)
-    reply = _call(box, "patient_ask", question_tr="Bu planı öneriyorum.", offer_plan_id=plan_id)
+    reply = _call(box, "patient_ask", question="Bu planı öneriyorum.", offer_plan_id=plan_id)
     assert reply["decision"] == "accept"
     assert patient.offers[0].template_ids == task.truth.template_ids
-    assert _call(box, "submit", action="offer", plan_id=plan_id, explanation_tr="Plan hazır.") == {
+    assert _call(box, "submit", action="offer", plan_id=plan_id, explanation="Plan hazır.") == {
         "submitted": "offer"
     }
     outcome = box.outcome
@@ -119,7 +119,7 @@ def test_a_scripted_case_runs_every_tool_and_the_plan_names_its_call() -> None:
         "credit_assess",
         "plan_solve",
         "rules_check",
-        "finance_ymo",
+        "finance_apr",
         "patient_ask",
         "submit",
     ]
@@ -139,13 +139,13 @@ def _error(content: JsonObject) -> object:
     ("name", "arguments", "code"),
     [
         ("no_such_tool", {}, "UNKNOWN_TOOL"),
-        ("catalog_search", {"text_tr": ""}, "INVALID_ARGUMENTS"),
+        ("catalog_search", {"text": ""}, "INVALID_ARGUMENTS"),
         (
             "patient_ask",
-            {"question_tr": "?", "about": "choice", "offer_plan_id": "plan-1"},
+            {"question": "?", "about": "choice", "offer_plan_id": "plan-1"},
             "INVALID_ARGUMENTS",
         ),
-        ("patient_ask", {"question_tr": "?", "offer_plan_id": "plan-99"}, "UNKNOWN_ID"),
+        ("patient_ask", {"question": "?", "offer_plan_id": "plan-99"}, "UNKNOWN_ID"),
         ("pathway_build", {"template_ids": ["dental.nope"]}, "UNKNOWN_ID"),
         (
             "pathway_build",
@@ -159,9 +159,9 @@ def _error(content: JsonObject) -> object:
         ),
         ("price_quote", {"pathway_id": "pathway-99"}, "UNKNOWN_ID"),
         ("plan_solve", {"quote_id": "quote-99", "due_day_of_month": 1}, "UNKNOWN_ID"),
-        ("finance_ymo", {"plan_id": "plan-99"}, "UNKNOWN_ID"),
+        ("finance_apr", {"plan_id": "plan-99"}, "UNKNOWN_ID"),
         ("rules_check", {"plan_id": "plan-99"}, "UNKNOWN_ID"),
-        ("submit", {"action": "offer", "explanation_tr": "x"}, "INVALID_ARGUMENTS"),
+        ("submit", {"action": "offer", "explanation": "x"}, "INVALID_ARGUMENTS"),
     ],
 )
 def test_a_bad_call_returns_its_typed_error(name: str, arguments: JsonObject, code: str) -> None:
@@ -202,23 +202,23 @@ def test_an_escalated_pathway_cannot_be_priced() -> None:
     )
     assert built["escalate"] is True
     assert _error(_call(box, "price_quote", pathway_id=built["pathway_id"])) == "ESCALATED"
-    _call(box, "submit", action="escalate", explanation_tr="Bir hekim değerlendirmeli.")
+    _call(box, "submit", action="escalate", explanation="Bir hekim değerlendirmeli.")
     assert box.outcome is not None and box.outcome.red_flags == task.expected.red_flags
 
 
 def test_the_question_budget_is_three() -> None:
     box, _ = _box(_task("plain"))
     for _ in range(3):
-        assert "answer_tr" in _call(box, "patient_ask", question_tr="?", about="due_day_of_month")
-    assert _error(_call(box, "patient_ask", question_tr="?", about="choice")) == "QUESTION_BUDGET"
+        assert "answer" in _call(box, "patient_ask", question="?", about="due_day_of_month")
+    assert _error(_call(box, "patient_ask", question="?", about="choice")) == "QUESTION_BUDGET"
 
 
 def test_a_case_is_submitted_once() -> None:
     box, _ = _box(_task("decline"))
     _call(box, "credit_assess")
-    _call(box, "submit", action="decline", explanation_tr="Kredi uygun değil.")
+    _call(box, "submit", action="decline", explanation="Kredi uygun değil.")
     assert box.outcome is not None and box.outcome.reason_codes
-    assert _error(_call(box, "submit", action="decline", explanation_tr="x")) == "ALREADY_SUBMITTED"
+    assert _error(_call(box, "submit", action="decline", explanation="x")) == "ALREADY_SUBMITTED"
 
 
 def test_credit_assess_reads_the_form_on_file_and_takes_no_arguments() -> None:
@@ -228,14 +228,14 @@ def test_credit_assess_reads_the_form_on_file_and_takes_no_arguments() -> None:
     assert "health" not in json.dumps(FinancialProfile.model_json_schema())
 
 
-def test_a_zero_interest_part_has_a_ymo_of_zero_without_a_sign() -> None:
+def test_a_zero_interest_part_has_a_apr_of_zero_without_a_sign() -> None:
     task = next(t for t in DEV if t.case.task_id == "dev-001")
     box, quote_id = _prepared(task)
     _call(box, "credit_assess")
     planned = _call(box, "plan_solve", quote_id=quote_id, due_day_of_month=1, down_budget_tl=0)
-    rates = _call(box, "finance_ymo", plan_id=planned["plan_id"])["segments"]
+    rates = _call(box, "finance_apr", plan_id=planned["plan_id"])["segments"]
     assert isinstance(rates, list)
-    by_product = {r["product"]: r["ymo_percent"] for r in rates if isinstance(r, dict)}
+    by_product = {r["product"]: r["apr_percent"] for r in rates if isinstance(r, dict)}
     assert by_product.get("card") == "0.00"
 
 

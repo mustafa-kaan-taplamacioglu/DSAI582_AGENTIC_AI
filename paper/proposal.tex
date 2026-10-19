@@ -43,10 +43,10 @@ allowed fields of a shared memory and writes only its own.
 
 Each agent may call only its own typed tools: \texttt{catalog\_search}, \texttt{patient\_ask},
 \texttt{pathway\_build}, \texttt{credit\_assess}, \texttt{price\_quote}, \texttt{plan\_solve},
-\texttt{finance\_ymo}, \texttt{rules\_check} and \texttt{submit}. \texttt{plan\_solve} wraps a CP-SAT model
+\texttt{finance\_apr}, \texttt{rules\_check} and \texttt{submit}. \texttt{plan\_solve} wraps a CP-SAT model
 (Section~\ref{sec:problem}) solved with OR-Tools~\cite{ortools} on one worker with a fixed time
 budget, so the same input gives the same plan; when no plan exists it returns the infeasibility
-core, a minimal set of conflicting preferences. \texttt{finance\_ymo} computes the annual cost
+core, a minimal set of conflicting preferences. \texttt{finance\_apr} computes the annual cost
 rate by Annex~1 of Regulation~29363~\cite{reg29363}. A plan's amounts, dates and rates come
 from tools, never from a language model, and each names the tool call that made it. Every number
 in the Explainer's text is checked against the tool outputs and the request; a draft that fails

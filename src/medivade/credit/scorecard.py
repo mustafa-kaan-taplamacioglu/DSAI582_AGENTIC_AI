@@ -17,10 +17,10 @@ from medivade.domain.credit import CreditEnvelope, FinancialProfile, ReasonCode
 from medivade.domain.financing import ProductType
 from medivade.rules import FinancingRules
 
-NOT_ADULT = ReasonCode(code="NOT_ADULT", text_tr="Başvuru sahibi reşit değil", shortfall_points=0)
+NOT_ADULT = ReasonCode(code="NOT_ADULT", text="Başvuru sahibi reşit değil", shortfall_points=0)
 NO_CAPACITY = ReasonCode(
     code="NO_MONTHLY_CAPACITY",
-    text_tr="Mevcut borç ödemeleri yeni bir taksite yer bırakmıyor",
+    text="Mevcut borç ödemeleri yeni bir taksite yer bırakmıyor",
     shortfall_points=0,
 )
 
@@ -34,7 +34,7 @@ class Bin(Frozen):
 class Attribute(Frozen):
     name: str
     reason_code: str
-    reason_tr: str
+    reason: str
     bins: tuple[Bin, ...] = Field(min_length=2)
 
     @model_validator(mode="after")
@@ -110,7 +110,7 @@ def assess(
     pd = scorecard.pd(points)
     shortfalls = sorted(
         (
-            ReasonCode(code=a.reason_code, text_tr=a.reason_tr, shortfall_points=a.best_points - p)
+            ReasonCode(code=a.reason_code, text=a.reason, shortfall_points=a.best_points - p)
             for a, p in scored
             if p < a.best_points
         ),

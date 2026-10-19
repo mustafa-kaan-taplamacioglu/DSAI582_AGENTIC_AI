@@ -25,7 +25,7 @@ class FinancialProfile(Frozen):
 
 class ReasonCode(Frozen):
     code: str
-    text_tr: str
+    text: str
     shortfall_points: int
     """Points below the attribute's best bin; larger means a stronger reason."""
 

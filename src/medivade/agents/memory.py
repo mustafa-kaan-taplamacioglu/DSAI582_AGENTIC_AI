@@ -24,9 +24,9 @@ type Agent = Literal[
     "dispatcher",
 ]
 type FieldName = Literal[
-    "request_tr",
+    "request",
     "has_health_note",
-    "health_note_tr",
+    "health_note",
     "slots",
     "pathway",
     "escalation",
@@ -42,7 +42,7 @@ type FieldName = Literal[
 READS: dict[Agent, frozenset[FieldName]] = {
     "orchestrator": frozenset(
         {
-            "request_tr",
+            "request",
             "has_health_note",
             "slots",
             "escalation",
@@ -52,8 +52,8 @@ READS: dict[Agent, frozenset[FieldName]] = {
             "revisions",
         }
     ),
-    "intake": frozenset({"request_tr", "slots"}),
-    "clinical": frozenset({"health_note_tr", "slots"}),
+    "intake": frozenset({"request", "slots"}),
+    "clinical": frozenset({"health_note", "slots"}),
     "credit": frozenset(),
     "planner": frozenset(
         {"slots", "pathway", "envelope", "quote", "plan", "violations", "verdict", "revisions"}
@@ -62,9 +62,9 @@ READS: dict[Agent, frozenset[FieldName]] = {
     "explainer": frozenset({"slots", "escalation", "envelope", "quote", "plan", "verdict"}),
     "dispatcher": frozenset(
         {
-            "request_tr",
+            "request",
             "has_health_note",
-            "health_note_tr",
+            "health_note",
             "slots",
             "pathway",
             "escalation",
@@ -88,7 +88,7 @@ WRITES: dict[Agent, frozenset[FieldName]] = {
     "compliance": frozenset({"violations"}),
     "explainer": frozenset({"explanation"}),
     "dispatcher": frozenset(
-        {"request_tr", "has_health_note", "health_note_tr", "verdict", "violations", "revisions"}
+        {"request", "has_health_note", "health_note", "verdict", "violations", "revisions"}
     ),
 }
 """Credit reads nothing from memory: its tool reads the applicant's form, which has no health

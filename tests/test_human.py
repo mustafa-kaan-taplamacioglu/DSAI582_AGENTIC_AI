@@ -38,21 +38,21 @@ def test_a_person_accepts_the_offer_and_the_agents_hear_their_words() -> None:
     worker.start()
     pending = patient.pending.get(timeout=30)
     assert pending.offer is not None and pending.offer.peak_monthly_kurus > 0
-    patient.replies.put(Reply(text_tr="Uygun, kabul ediyorum.", decision="accept"))
+    patient.replies.put(Reply(text="Uygun, kabul ediyorum.", decision="accept"))
     worker.join(timeout=30)
     end = events[-1]
     assert isinstance(end, End) and end.stop == "submitted"
     assert end.outcome is not None and end.outcome.action == "offer"
     offers = [e.event for e in events if isinstance(e, ToolStep) and e.event.name == "patient_ask"]
-    assert offers[-1].result == {"decision": "accept", "reply_tr": "Uygun, kabul ediyorum."}
+    assert offers[-1].result == {"decision": "accept", "reply": "Uygun, kabul ediyorum."}
 
 
 def test_a_question_waits_for_the_persons_answer() -> None:
     patient = HumanPatient(timeout_s=30)
-    threading.Timer(0.05, lambda: patient.replies.put(Reply(text_tr="Ayda 2.000 TL."))).start()
+    threading.Timer(0.05, lambda: patient.replies.put(Reply(text="Ayda 2.000 TL."))).start()
     answer = patient.ask("monthly_budget_kurus", "Aylık ne kadar ödeyebilirsiniz?")
-    assert answer.text_tr == "Ayda 2.000 TL." and answer.slot == "monthly_budget_kurus"
-    assert patient.pending.get_nowait().question_tr == "Aylık ne kadar ödeyebilirsiniz?"
+    assert answer.text == "Ayda 2.000 TL." and answer.slot == "monthly_budget_kurus"
+    assert patient.pending.get_nowait().question == "Aylık ne kadar ödeyebilirsiniz?"
 
 
 def test_a_person_who_never_replies_ends_the_case_as_given_up() -> None:
@@ -72,7 +72,7 @@ def test_a_person_who_never_replies_ends_the_case_as_given_up() -> None:
 @pytest.mark.parametrize("decision", ["counter", "reject"])
 def test_a_persons_counter_or_rejection_reaches_the_agents(decision: Decision) -> None:
     patient = HumanPatient(timeout_s=30)
-    patient.replies.put(Reply(text_tr="Aylık taksit çok yüksek.", decision=decision))
+    patient.replies.put(Reply(text="Aylık taksit çok yüksek.", decision=decision))
     offer = Offer(
         template_ids=("dental.implant_single",),
         choices={},
@@ -82,5 +82,5 @@ def test_a_persons_counter_or_rejection_reaches_the_agents(decision: Decision) -
         last_day=200,
     )
     verdict = patient.judge(offer)
-    assert (verdict.decision, verdict.text_tr) == (decision, "Aylık taksit çok yüksek.")
+    assert (verdict.decision, verdict.text) == (decision, "Aylık taksit çok yüksek.")
     assert patient.pending.get_nowait().offer == offer

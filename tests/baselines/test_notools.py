@@ -38,7 +38,7 @@ def test_the_prompt_holds_the_catalog_rules_and_envelope_and_no_tool() -> None:
     assert request.max_output_tokens == 4_096
     assert '"tdb-1-2"' in request.system and '"term_bands"' in request.system
     assert "cite" not in request.system
-    assert task.case.request_tr in request.messages[0].text
+    assert task.case.request in request.messages[0].text
     envelope = json.loads(request.messages[0].text.split("Credit envelope: ", 1)[1])
     assert envelope["eligible"] is True and "monthly_cap" in envelope
     assert [e.event.name for e in events if isinstance(e, ToolStep)] == ["credit_assess"]

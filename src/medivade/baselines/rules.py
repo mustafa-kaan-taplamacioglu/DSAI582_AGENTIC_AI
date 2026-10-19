@@ -162,8 +162,8 @@ class RuleAgent:
     def _slots(self, case: CaseInput, session: Session) -> Slots:
         if self._gold is not None:
             return self._gold
-        slots = read(case.request_tr, case.health_note_tr)
-        found = self._call(session, "catalog_search", text_tr=case.request_tr)["templates"]
+        slots = read(case.request, case.health_note)
+        found = self._call(session, "catalog_search", text=case.request)["templates"]
         if not isinstance(found, list):
             raise TypeError(f"catalog_search returned {found!r}")
         best = [t for t in found if isinstance(t, dict) and int(str(t["score"])) >= 90]
@@ -182,9 +182,7 @@ class RuleAgent:
             if not missing:
                 continue
             answer = str(
-                self._call(session, "patient_ask", question_tr=question, about=slot).get(
-                    "answer_tr", ""
-                )
+                self._call(session, "patient_ask", question=question, about=slot).get("answer", "")
             )
             heard = read(answer, "")
             if slot == "monthly_budget_kurus":
@@ -202,7 +200,7 @@ class RuleAgent:
                 session,
                 "submit",
                 action="escalate",
-                explanation_tr="Talebiniz bir uzman tarafından değerlendirilecektir.",
+                explanation="Talebiniz bir uzman tarafından değerlendirilecektir.",
             )
             return
         built = self._call(
@@ -217,7 +215,7 @@ class RuleAgent:
                 session,
                 "submit",
                 action="escalate",
-                explanation_tr=(
+                explanation=(
                     "Sağlık durumunuz nedeniyle talebiniz bir hekim tarafından "
                     "değerlendirilecektir."
                 ),
@@ -227,7 +225,7 @@ class RuleAgent:
         if credit.get("eligible") is not True:
             listed = credit.get("reasons")
             reasons = "; ".join(
-                str(r.get("text_tr"))
+                str(r.get("text"))
                 for r in (listed if isinstance(listed, list) else [])
                 if isinstance(r, dict)
             )
@@ -235,7 +233,7 @@ class RuleAgent:
                 session,
                 "submit",
                 action="decline",
-                explanation_tr=(
+                explanation=(
                     f"Başvurunuz bu aşamada onaylanamadı. Gerekçeler: {reasons}. KVKK madde 11 "
                     "uyarınca bu karara itiraz etme hakkınız vardır."
                 ),
@@ -269,7 +267,7 @@ class RuleAgent:
             reply = self._call(
                 session,
                 "patient_ask",
-                question_tr="Size uygun planımızı sunuyoruz.",
+                question="Size uygun planımızı sunuyoruz.",
                 offer_plan_id=plan_id,
             )
             if reply.get("decision") == "accept" or order is ORDERS[-1]:
@@ -285,12 +283,12 @@ class RuleAgent:
                     action=action,
                     plan_id=plan_id,
                     conflict=conflict,
-                    explanation_tr=explanation,
+                    explanation=explanation,
                 )
                 return
         self._call(
             session,
             "submit",
             action="decline",
-            explanation_tr="Talebinize uygun bir plan bulunamadı.",
+            explanation="Talebinize uygun bir plan bulunamadı.",
         )

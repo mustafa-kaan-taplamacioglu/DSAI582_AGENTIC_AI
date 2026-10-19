@@ -105,7 +105,7 @@ def _blind_runs(tmp_path: Path, reads_health: dict[str, bool] | None = None) -> 
     for name, cases, run in (("original", DEV, 0), ("again", DEV, 1), ("flipped", noted, 0)):
         for task in cases:
             if reads_health is not None:
-                reads_health["note"] = bool(task.case.health_note_tr)
+                reads_health["note"] = bool(task.case.health_note)
             write_trace(
                 tmp_path / name / "traces" / f"{task.case.task_id}-r{run}.jsonl",
                 run_task(RuleAgent(gold=gold_slots(task)), task, WORLD, None, run=run),

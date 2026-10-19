@@ -11,14 +11,14 @@ template_id = "dental.implant_single"
 
 [[pathway.phases]]
 id = "consult"
-name_tr = "Muayene ve tomografi"
+name = "Muayene ve tomografi"
 duration_days = 1
 cost_kurus = 350_000
 service_class = "health_service"
 
 [[pathway.phases]]
 id = "surgery"
-name_tr = "Çekim ve implant yerleştirme"
+name = "Çekim ve implant yerleştirme"
 depends_on = ["consult"]
 min_gap_days = 7
 max_gap_days = 60
@@ -28,7 +28,7 @@ service_class = "health_service"
 
 [[pathway.phases]]
 id = "prosthetic"
-name_tr = "Abutment ve zirkonyum kron"
+name = "Abutment ve zirkonyum kron"
 depends_on = ["surgery"]
 min_gap_days = 90
 max_gap_days = 180

@@ -207,7 +207,7 @@ def _phase_without_items(raw: Document) -> None:
 
 
 def _added_phase_clashes(raw: Document) -> None:
-    graft = {"id": "surgery", "name_tr": "x", "duration_days": 1, "service_class": "medicine"}
+    graft = {"id": "surgery", "name": "x", "duration_days": 1, "service_class": "medicine"}
     _templates(raw)[0]["modifiers"] = {
         "low_bone_volume": [{"kind": "add_phase", "before": "surgery", "phase": graft}]
     }

@@ -30,8 +30,8 @@ def _use_example() -> None:
         return
     profile = task.case.profile
     example: dict[str, object] = {
-        "new_request": task.case.request_tr,
-        "new_note": task.case.health_note_tr,
+        "new_request": task.case.request,
+        "new_note": task.case.health_note,
         "new_adult": task.case.is_adult,
         "new_income": profile.monthly_net_income_kurus // 100,
         "new_debts": profile.monthly_debt_payments_kurus // 100,
@@ -94,7 +94,7 @@ def _form() -> None:
     human = HumanPatient()
     run = live.LiveRun.of_case(case, world(), llm, human, runs_root())
     talk = Talk(run=run, human=human)
-    talk.chat.append(("user", plain(case.request_tr)))
+    talk.chat.append(("user", plain(case.request)))
     st.session_state[KEY] = talk
     st.rerun()
 

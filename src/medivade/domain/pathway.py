@@ -18,7 +18,7 @@ type ServiceClass = Literal["health_service", "medicine"]
 
 class CarePhase(Frozen):
     id: str = Field(min_length=1)
-    name_tr: str
+    name: str
     depends_on: tuple[str, ...] = ()
     min_gap_days: int = Field(default=0, ge=0)
     """Days between the end of every phase in `depends_on` and the start of this one."""

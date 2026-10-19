@@ -256,7 +256,7 @@ def _decision_tab(replay: Replay, score: Score | None) -> None:
     if outcome.plan is not None:
         plan_view(outcome.plan)
     st.markdown("**Explanation to the patient**")
-    st.info(plain(outcome.explanation_tr))
+    st.info(plain(outcome.explanation))
     if score is not None:
         st.markdown("**Score** (`medivade score`, against the oracle)")
         missed = [name for name, met in score.preferences.items() if not met]
@@ -310,7 +310,7 @@ def _offer_text(offer: Offer) -> str:
 def _pending_text(pending: Pending) -> str:
     if pending.offer is not None:
         return _offer_text(pending.offer)
-    return f"**P asks:** {plain(pending.question_tr)}"
+    return f"**P asks:** {plain(pending.question)}"
 
 
 def conversation(key: str) -> None:
@@ -370,7 +370,7 @@ def _reply(key: str, talk: Talk) -> None:
         st.error("Write an answer to the question.")
         return
     decision = DECISIONS.get(choice)
-    talk.human.replies.put(Reply(text_tr=words, decision=decision))
+    talk.human.replies.put(Reply(text=words, decision=decision))
     said = words.strip() or "(no words)"
     talk.chat.append(("user", f"**{choice}.** {plain(said)}" if decision else plain(said)))
     talk.pending = None
@@ -390,7 +390,7 @@ def _result(talk: Talk) -> None:
     else:
         with st.chat_message("assistant"):
             st.markdown(f"**{ACTIONS[outcome.action]}**")
-            st.markdown(plain(outcome.explanation_tr))
+            st.markdown(plain(outcome.explanation))
         if outcome.plan is not None:
             st.markdown("**The plan**")
             plan_view(outcome.plan)

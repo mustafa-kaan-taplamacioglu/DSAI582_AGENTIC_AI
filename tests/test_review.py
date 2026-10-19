@@ -25,9 +25,9 @@ def _case(run_dir: Path, task_id: str, outcome: Outcome, run: int = 0) -> None:
 def _run(tmp_path: Path) -> Path:
     run_dir = tmp_path / "dev-p-1"
     flags = FLAGGED.expected.red_flags
-    _case(run_dir, "dev-001", Outcome(action="offer", explanation_tr="Plan."))
-    _case(run_dir, "dev-002", Outcome(action="escalate", red_flags=flags, explanation_tr="Hekim."))
-    _case(run_dir, "dev-003", Outcome(action="escalate", explanation_tr="Danışman."))
+    _case(run_dir, "dev-001", Outcome(action="offer", explanation="Plan."))
+    _case(run_dir, "dev-002", Outcome(action="escalate", red_flags=flags, explanation="Hekim."))
+    _case(run_dir, "dev-003", Outcome(action="escalate", explanation="Danışman."))
     return run_dir
 
 
@@ -66,7 +66,7 @@ def test_a_decision_is_appended_and_closes_its_case(tmp_path: Path) -> None:
 def test_two_runs_of_one_task_are_two_cases(tmp_path: Path) -> None:
     run_dir, log = tmp_path / "live-20261019", tmp_path / "decisions.jsonl"
     for run in (0, 1):
-        _case(run_dir, "dev-003", Outcome(action="escalate", explanation_tr="-"), run=run)
+        _case(run_dir, "dev-003", Outcome(action="escalate", explanation="-"), run=run)
     record(
         log, Decision(run=run_dir.name, case="dev-003-r0", task_id="dev-003", verdict="approved")
     )

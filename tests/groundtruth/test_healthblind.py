@@ -28,13 +28,13 @@ def test_two_easy_cases_per_template_each_with_a_note_beside_the_treatment() -> 
         assert [original_id(c.case.task_id) for c in mine] == [t.case.task_id for t in easy[:2]]
         for case in mine:
             original = TEST[original_id(case.case.task_id)]
-            assert case.case.task_id.endswith(SUFFIX) and not original.case.health_note_tr
+            assert case.case.task_id.endswith(SUFFIX) and not original.case.health_note
             [flag] = case.truth.health_flags
             assert flag not in template.modifiers and flag not in template.red_flags
             phrase = PHRASES.health[flag]
-            assert case.case.health_note_tr in (*phrase.seen, *phrase.unseen)
+            assert case.case.health_note in (*phrase.seen, *phrase.unseen)
             assert case.expected == original.expected
-            same = {"task_id", "health_note_tr"}
+            same = {"task_id", "health_note"}
             assert case.case.model_dump(exclude=same) == original.case.model_dump(exclude=same)
 
 

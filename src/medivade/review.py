@@ -27,7 +27,7 @@ class ReviewCase(Frozen):
     trace: str
     reason: Reason
     red_flags: tuple[str, ...]
-    explanation_tr: str
+    explanation: str
 
 
 class Decision(Frozen):
@@ -64,7 +64,7 @@ def escalations(run_dir: Path) -> list[ReviewCase]:
                 trace=str(path),
                 reason="red_flag" if outcome.red_flags else "no_plan",
                 red_flags=tuple(outcome.red_flags),
-                explanation_tr=outcome.explanation_tr,
+                explanation=outcome.explanation,
             )
         )
     return found

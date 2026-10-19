@@ -8,7 +8,7 @@ from medivade.domain import FinancingOption, Pathway, PathwayPhase, ProductType,
 def _phase(id: str, **fields: int | str | tuple[str, ...] | None) -> PathwayPhase:
     base: dict[str, int | str | tuple[str, ...] | None] = {
         "id": id,
-        "name_tr": id,
+        "name": id,
         "duration_days": 1,
         "cost_kurus": 100,
         "service_class": "health_service",

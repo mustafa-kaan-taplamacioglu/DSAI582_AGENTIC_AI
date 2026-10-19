@@ -106,7 +106,7 @@ class CaseReport(Frozen):
     conflict: tuple[PreferenceName, ...] = Field(
         default=(), description="For a counter-offer: the wishes that could not all hold."
     )
-    explanation_tr: str = Field(min_length=1)
+    explanation: str = Field(min_length=1)
 
     @model_validator(mode="after")
     def _plan_for_offers(self) -> "CaseReport":
@@ -179,9 +179,9 @@ def _pathway(report: CaseReport, world: World) -> Pathway | None:
 
 
 def render_case(case: CaseInput, envelope: str) -> str:
-    note = case.health_note_tr or "(none)"
+    note = case.health_note or "(none)"
     return (
-        f"Patient request (Turkish): {case.request_tr}\nHealth note (Turkish): {note}\n"
+        f"Patient request (Turkish): {case.request}\nHealth note (Turkish): {note}\n"
         f"Credit envelope: {envelope}"
     )
 
@@ -219,5 +219,5 @@ class NoTools:
                 else ()
             ),
             red_flags=report.red_flags if report.action == "escalate" else (),
-            explanation_tr=report.explanation_tr,
+            explanation=report.explanation,
         )

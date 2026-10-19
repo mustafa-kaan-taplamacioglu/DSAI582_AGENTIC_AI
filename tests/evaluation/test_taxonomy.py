@@ -100,7 +100,7 @@ def test_another_treatment_is_a_pathway_failure_whatever_the_action() -> None:
     other = next(t.id for t in WORLD.catalog.templates if (t.id,) != task.truth.template_ids)
     wrong = outcome_of(task, WORLD).model_copy(update={"template_ids": (other,)})
     assert _stage(task, wrong, _solved(task)) == "pathway"
-    escalated = Outcome(action="escalate", template_ids=(other,), explanation_tr="-")
+    escalated = Outcome(action="escalate", template_ids=(other,), explanation="-")
     assert _stage(task, escalated) == "pathway"
 
 
@@ -127,7 +127,7 @@ def test_a_stated_preference_read_wrongly_is_an_intake_slot_failure() -> None:
 def test_no_decision_or_a_plan_given_up_on_is_a_gave_up() -> None:
     task = _task("plain")
     assert _stage(task, None, stop="gave_up") == "gave_up"
-    declined = Outcome(action="decline", explanation_tr="-")
+    declined = Outcome(action="decline", explanation="-")
     assert _stage(task, declined) == "gave_up"
 
 
@@ -153,10 +153,10 @@ def test_a_kept_back_preference_never_heard_is_missed_and_one_heard_is_feedback(
     assert _stage(task, outcome, solved) == "missed_preference"
     counter = _step(
         "patient_ask",
-        {"question_tr": "Plan", "offer_plan_id": "oracle"},
+        {"question": "Plan", "offer_plan_id": "oracle"},
         {
             "decision": "counter",
-            "reply_tr": f"Bu plan bana uymuyor. {ask(slot, task.truth).text_tr}",
+            "reply": f"Bu plan bana uymuyor. {ask(slot, task.truth).text}",
         },
     )
     assert _stage(task, outcome, solved, counter) == "feedback_not_applied"
@@ -187,8 +187,8 @@ def test_the_right_plan_under_the_wrong_action_is_an_action_label() -> None:
     assert _stage(task, labelled, _solved(task)) == "action_label"
     declined_case = _task("decline")
     offered = Outcome(
-        action="offer", template_ids=declined_case.truth.template_ids, explanation_tr="-"
+        action="offer", template_ids=declined_case.truth.template_ids, explanation="-"
     )
     assert _stage(declined_case, offered) == "action_label"
-    escalated = Outcome(action="escalate", explanation_tr="-")
+    escalated = Outcome(action="escalate", explanation="-")
     assert _stage(declined_case, escalated) == "action_label"

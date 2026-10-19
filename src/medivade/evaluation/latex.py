@@ -300,6 +300,23 @@ def table_kinds(report: Report) -> str:
     return _tabular("@{}l" + "r" * len(n) + "@{}", head, _grouped(lines)) + "\n"
 
 
+def table_verticals(report: Report) -> str:
+    """Success by vertical (EV-6), in counts, with each vertical's number of tasks."""
+    first = report.rows[0]
+    verticals = sorted(first.by["vertical"])
+    lines: dict[str, str] = {}
+    for r in _rows(report):
+        if sorted(r.by["vertical"]) != verticals:
+            raise ValueError(f"{r.row} has verticals {sorted(r.by['vertical'])}")
+        cells = [str(r.by["vertical"][v].successes) for v in verticals]
+        lines[r.row] = " & ".join([NAMES[r.row], *cells]) + r" \\"
+    head = [
+        "Row & " + " & ".join(tex(v.capitalize()) for v in verticals) + r" \\",
+        "Tasks & " + " & ".join(str(first.by["vertical"][v].n) for v in verticals) + r" \\",
+    ]
+    return _tabular("@{}l" + "r" * len(verticals) + "@{}", head, _grouped(lines)) + "\n"
+
+
 def table_errors(report: Report) -> str:
     lines: dict[str, str] = {}
 
@@ -454,6 +471,7 @@ def generate(results: Results) -> dict[str, str]:
         "numbers.tex": numbers_tex(numbers(results)),
         "table-main.tex": table_main(report),
         "table-kinds.tex": table_kinds(report),
+        "table-verticals.tex": table_verticals(report),
         "table-errors.tex": table_errors(report),
         "table-blind.tex": table_blind(results.blindness),
         "table-graphs.tex": table_graphs(report),

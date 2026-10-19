@@ -7,7 +7,15 @@ from pathlib import Path
 import pytest
 from support.agents import REPO
 
-from medivade.evaluation.latex import Results, generate, numbers, table_main, tex
+from medivade.evaluation.latex import (
+    ORDER,
+    Results,
+    generate,
+    numbers,
+    table_main,
+    table_verticals,
+    tex,
+)
 
 RESULTS = REPO / "runs" / "results" / "test-v1" / "report.json"
 GENERATED = REPO / "paper" / "generated"
@@ -139,3 +147,13 @@ def test_the_paper_has_every_section_pa1_names_in_order() -> None:
         "sections/related.tex", "sections/intro.tex"
     )
     assert _missing(swapped.replace("X", "sections/related.tex")) == ["order"]
+
+
+def test_the_vertical_table_counts_each_rows_successes_per_vertical() -> None:
+    report = _results().report
+    lines = table_verticals(report).splitlines()
+    assert lines[2] == r"Row & Aesthetic & Dental & Medicines & Physiotherapy & Psychology \\"
+    p = next(r for r in report.rows if r.row == "P")
+    counts = [str(p.by["vertical"][v].successes) for v in sorted(p.by["vertical"])]
+    assert " & ".join(["P", *counts]) + r" \\" in lines
+    assert sum(1 for line in lines if line.endswith(r" \\")) == len(ORDER) + 2

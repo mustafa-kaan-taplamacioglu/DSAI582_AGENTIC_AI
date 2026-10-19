@@ -26,7 +26,7 @@ from medivade.human import Decision as HumanDecision
 from medivade.human import HumanPatient, Pending, Reply
 from medivade.llm.errors import MissingCredential
 from medivade.replay import Replay, SignalKind, Turn, graph_dot, load_scores, read_replay
-from medivade.review import Decision, Verdict, decisions, open_cases, record
+from medivade.review import AlreadyDecided, Decision, decisions, open_cases, record
 from medivade.ui import live
 from medivade.world import World, load_world
 
@@ -217,7 +217,6 @@ MODES = ("Replay", "Live", "Review")
 PATIENTS = ("Simulated patient", "I answer as the patient")
 DECISIONS: dict[str, HumanDecision] = {"Accept": "accept", "Counter": "counter", "Reject": "reject"}
 REASONS = {"red_flag": "red flag: a physician should see it", "no_plan": "no plan was found"}
-VERDICTS: dict[str, Verdict] = {"Approve the escalation": "approved", "Override it": "overridden"}
 
 
 def _runs(root: Path) -> list[str]:
@@ -335,16 +334,23 @@ def _live_progress() -> None:
                 f"**P offers a plan:** {_tl(offer.down_payment_kurus)} down, at most "
                 f"{_tl(offer.peak_monthly_kurus)} a month."
             )
-            decision = st.radio("Your decision", list(DECISIONS), key="live_decision")
+            decision = st.radio("Your decision", list(DECISIONS), index=None, key="live_decision")
         else:
             st.markdown(f"**P asks:** {_plain(pending.question_tr)}")
             decision = None
         text = st.text_input("Your words, in Turkish", key="live_words")
-        if st.form_submit_button("Send") and human is not None:
+        sent = st.form_submit_button("Send")
+    if sent and human is not None:
+        if pending.offer is not None and decision is None:
+            st.error("Choose accept, counter or reject.")
+        elif pending.offer is None and not text.strip():
+            st.error("Write an answer to the question.")
+        else:
             human.replies.put(
                 Reply(text_tr=text, decision=DECISIONS[decision] if decision else None)
             )
-            st.session_state["live_pending"] = None
+            for key in ("live_pending", "live_words", "live_decision"):
+                st.session_state.pop(key, None)
             st.rerun()
 
 
@@ -352,9 +358,15 @@ def _live_result(run: live.LiveRun) -> None:
     if run.error is not None or run.events is None:
         st.error(f"The live run failed: {run.error}")
     else:
-        found = score_events(run.events, run.task, _world("data"))
         st.caption(f"Trace written to {run.trace}; the Replay mode opens it too.")
-        _show(read_replay(run.trace), found)
+        if run.human:
+            st.caption(
+                "A person answered as the patient, so the case is not scored against the "
+                "simulator's hidden answers."
+            )
+            _show(read_replay(run.trace), None)
+        else:
+            _show(read_replay(run.trace), score_events(run.events, run.task, _world("data")))
     if st.button("Start another live run", key="live_again"):
         for key in ("live_run", "live_human", "live_pending"):
             st.session_state.pop(key, None)
@@ -374,7 +386,7 @@ def _review_mode(root: Path) -> None:
         "what it did on its own."
     )
     if waiting:
-        labels = {f"{c.task_id} · {REASONS[c.reason]}": c for c in waiting}
+        labels = {f"{c.case} · {REASONS[c.reason]}": c for c in waiting}
         case = labels[st.selectbox(f"{len(waiting)} case(s) wait", list(labels), key="review_case")]
         request = _cases("data").get(case.task_id)
         if request is not None:
@@ -384,28 +396,35 @@ def _review_mode(root: Path) -> None:
         if case.red_flags:
             st.markdown("**Red flags:** " + ", ".join(f"`{f}`" for f in case.red_flags))
         st.markdown(f"**What the patient was told:** {_plain(case.explanation_tr)}")
-        with st.form("decision", clear_on_submit=True):
-            verdict = st.radio("Decision", list(VERDICTS), key="verdict")
-            note = st.text_area("Note (needed to override)", key="note")
-            if st.form_submit_button("Record the decision"):
-                try:
-                    decided = Decision(
-                        run=run, task_id=case.task_id, verdict=VERDICTS[verdict], note=note
-                    )
-                except ValidationError:
-                    st.error("An override needs a note that says why.")
-                else:
-                    record(log, decided)
-                    st.rerun()
+        with st.form("decision"):
+            note = st.text_area("Note (needed to override)", key=f"note-{run}-{case.case}")
+            approve = st.form_submit_button("Approve the escalation")
+            override = st.form_submit_button("Override it")
+        if approve or override:
+            try:
+                record(
+                    log,
+                    Decision(
+                        run=run,
+                        case=case.case,
+                        task_id=case.task_id,
+                        verdict="overridden" if override else "approved",
+                        note=note,
+                    ),
+                )
+            except ValidationError:
+                st.error("An override needs a note that says why.")
+            except AlreadyDecided as error:
+                st.error(str(error))
+            else:
+                st.rerun()
     else:
         st.success(f"No escalated case of {run} waits for a decision.")
     done = [d for d in decisions(log) if d.run == run]
     if done:
         st.subheader("Decided")
         st.dataframe(
-            pd.DataFrame(
-                [{"case": d.task_id, "decision": d.verdict, "note": d.note} for d in done]
-            ),
+            pd.DataFrame([{"case": d.case, "decision": d.verdict, "note": d.note} for d in done]),
             hide_index=True,
         )
 

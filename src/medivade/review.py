@@ -21,6 +21,8 @@ type Verdict = Literal["approved", "overridden"]
 
 class ReviewCase(Frozen):
     run: str
+    case: str
+    """The trace's name, such as `dev-002-r1`: a task run twice is two cases."""
     task_id: str
     trace: str
     reason: Reason
@@ -30,6 +32,7 @@ class ReviewCase(Frozen):
 
 class Decision(Frozen):
     run: str
+    case: str
     task_id: str
     verdict: Verdict
     note: str = ""
@@ -56,6 +59,7 @@ def escalations(run_dir: Path) -> list[ReviewCase]:
         found.append(
             ReviewCase(
                 run=run_dir.name,
+                case=path.stem,
                 task_id=start.task_id,
                 trace=str(path),
                 reason="red_flag" if outcome.red_flags else "no_plan",
@@ -72,7 +76,13 @@ def decisions(log: Path) -> list[Decision]:
     return [Decision.model_validate_json(line) for line in log.read_text().splitlines() if line]
 
 
+class AlreadyDecided(ValueError):
+    """A case gets one decision."""
+
+
 def record(log: Path, decision: Decision) -> None:
+    if any((d.run, d.case) == (decision.run, decision.case) for d in decisions(log)):
+        raise AlreadyDecided(f"{decision.run}/{decision.case} is already decided")
     log.parent.mkdir(parents=True, exist_ok=True)
     with log.open("a") as out:
         out.write(decision.model_dump_json() + "\n")
@@ -80,5 +90,5 @@ def record(log: Path, decision: Decision) -> None:
 
 def open_cases(run_dir: Path, log: Path) -> list[ReviewCase]:
     """The escalations of a run that no one has decided yet."""
-    done = {(d.run, d.task_id) for d in decisions(log)}
-    return [c for c in escalations(run_dir) if (c.run, c.task_id) not in done]
+    done = {(d.run, d.case) for d in decisions(log)}
+    return [c for c in escalations(run_dir) if (c.run, c.case) not in done]

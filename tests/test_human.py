@@ -8,7 +8,8 @@ import pytest
 from support.agents import WORLD, RoleScript, _clinical, _explain, _intake, _solve, _task
 
 from medivade.agents.system import CLINICAL, EXPLAINER, INTAKE, PLANNER, MultiAgent
-from medivade.human import HumanPatient, PatientTimedOut, Reply
+from medivade.human import Decision, HumanPatient, PatientTimedOut, Reply
+from medivade.patient import Offer
 from medivade.runner import run_task
 from medivade.session import ArmGaveUp
 from medivade.trace import End, Event, ToolStep
@@ -63,3 +64,20 @@ def test_a_person_who_never_replies_ends_the_case_as_given_up() -> None:
     )
     end = events[-1]
     assert isinstance(end, End) and end.stop == "gave_up" and "no reply" in end.note
+
+
+@pytest.mark.parametrize("decision", ["counter", "reject"])
+def test_a_persons_counter_or_rejection_reaches_the_agents(decision: Decision) -> None:
+    patient = HumanPatient(timeout_s=30)
+    patient.replies.put(Reply(text_tr="Aylık taksit çok yüksek.", decision=decision))
+    offer = Offer(
+        template_ids=("dental.implant_single",),
+        choices={},
+        peak_monthly_kurus=500_000,
+        down_payment_kurus=0,
+        financed_by_product={},
+        last_day=200,
+    )
+    verdict = patient.judge(offer)
+    assert (verdict.decision, verdict.text_tr) == (decision, "Aylık taksit çok yüksek.")
+    assert patient.pending.get_nowait().offer == offer

@@ -127,9 +127,7 @@ def _escalated(root: Path) -> None:
         write_trace(root / "dev-p-1" / "traces" / f"{task_id}-r0.jsonl", events)
 
 
-def test_the_review_queue_records_a_decision_and_needs_a_note_to_override(
-    tmp_path: Path,
-) -> None:
+def test_the_review_queue_records_an_override_only_with_a_note(tmp_path: Path) -> None:
     _escalated(tmp_path)
     app = AppTest.from_file(str(APP), default_timeout=60)
     app.session_state["runs_folder"] = str(tmp_path)
@@ -138,17 +136,18 @@ def test_the_review_queue_records_a_decision_and_needs_a_note_to_override(
     assert not app.exception
     assert app.title[0].value == "Review queue"
     assert app.selectbox(key="review_case").options == [
-        "dev-002 · red flag: a physician should see it",
-        "dev-003 · no plan was found",
+        "dev-002-r0 · red flag: a physician should see it",
+        "dev-003-r0 · no plan was found",
     ]
-    app.radio(key="verdict").set_value("Override it")
-    app.button[0].click().run()
+    override = next(b for b in app.button if b.label == "Override it")
+    override.click().run()
     assert app.error[0].value == "An override needs a note that says why."
     log = tmp_path / "review" / "decisions.jsonl"
     assert not log.exists()
-    app.radio(key="verdict").set_value("Override it")
-    app.text_area(key="note").input("Kırmızı bayrak yanlış okunmuş.")
-    app.button[0].click().run()
+    app.text_area(key="note-dev-p-1-dev-002-r0").input("Kırmızı bayrak yanlış okunmuş.")
+    next(b for b in app.button if b.label == "Override it").click().run()
     assert not app.exception
-    assert len(log.read_text().splitlines()) == 1
-    assert app.selectbox(key="review_case").options == ["dev-003 · no plan was found"]
+    from medivade.review import decisions
+
+    assert [(d.case, d.verdict) for d in decisions(log)] == [("dev-002-r0", "overridden")]
+    assert app.selectbox(key="review_case").options == ["dev-003-r0 · no plan was found"]

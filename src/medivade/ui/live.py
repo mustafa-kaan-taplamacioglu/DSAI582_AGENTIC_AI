@@ -11,6 +11,7 @@ guard refuses past its cap. The API key is read from the environment and never s
 """
 
 import os
+import re
 import threading
 from collections.abc import Callable
 from datetime import date
@@ -29,6 +30,9 @@ from medivade.world import World
 LIVE_SPLITS = ("dev", "pilot")
 BUDGET = Path("budget.live.toml")
 ENGINE = "haiku-5-5"
+
+
+_RESERVING = threading.Lock()
 
 
 class NotLive(ValueError):
@@ -54,9 +58,8 @@ class LiveRun:
                 f"{task.case.task_id} is a {task.split} task; live mode runs dev and pilot"
             )
         self.task = task
-        out = root / f"live-{date.today():%Y%m%d}" / "traces"
-        k = len(list(out.glob(f"{task.case.task_id}-r*.jsonl")))
-        self.trace = out / f"{task.case.task_id}-r{k}.jsonl"
+        self.human = patient is not None
+        self.trace, k = _reserve(root / f"live-{date.today():%Y%m%d}" / "traces", task)
         self.events: list[Event] | None = None
         self.error: str | None = None
         self._thread = threading.Thread(
@@ -79,10 +82,24 @@ class LiveRun:
             self.events = events
         except Exception as error:  # shown on the page, not swallowed
             self.error = f"{type(error).__name__}: {error}"
+        finally:
+            self.trace.with_suffix(".running").unlink(missing_ok=True)
 
     @property
     def done(self) -> bool:
         return not self._thread.is_alive()
+
+
+def _reserve(out: Path, task: Task) -> tuple[Path, int]:
+    """The next free repeat number of a task, held by a `.running` file until the trace is
+    written, so two runs in flight never share a path."""
+    out.mkdir(parents=True, exist_ok=True)
+    name = re.compile(rf"{re.escape(task.case.task_id)}-r(\d+)\.(?:jsonl|running)")
+    with _RESERVING:
+        taken = [int(m.group(1)) for p in out.iterdir() if (m := name.fullmatch(p.name))]
+        k = max(taken, default=-1) + 1
+        (out / f"{task.case.task_id}-r{k}.running").touch(exist_ok=False)
+    return out / f"{task.case.task_id}-r{k}.jsonl", k
 
 
 make_llm: Callable[[], LLM] = real_llm

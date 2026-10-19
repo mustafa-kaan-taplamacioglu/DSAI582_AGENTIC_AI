@@ -2,57 +2,50 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **The paper is complete.** It has the abstract and §I–VIII, 8 pages, and compiles with
-  `uv run medivade paper && cd paper && tectonic -X compile main.tex`.
-  - Every result number is a `\res` key. `test_latex.py` checks:
-    - that regeneration is byte-identical;
-    - that no result is typed by hand (abstract included);
-    - that every PA-1 section is there, in order.
-  - Every reference was checked at its source (`paper/litsearch.md`).
-  - Four fresh verifiers checked the text. The last one's findings are fixed in `59f0c9e`;
-    those fixes were not re-verified.
-  - The author block stays empty for now (Kaan).
-- **AS-7 is complete** (`plan/live-and-review.md`): `uv run medivade app` has three modes.
-  - **Replay:** any trace.
-  - **Live:** P on a dev or pilot case, with the simulator or a person as the patient. It needs
-    the env key: `uv run --env-file .env medivade app`.
-  - **Review:** a person approves or overrides each escalation, with a note.
-  - The live budget is $2 (`budget.live.toml`, approved 2026-10-19); one real run cost $0.0053.
-  - A fresh verifier's findings are fixed in `3d7080d`:
-    - an override could be saved as approved;
-    - repeats shared a decision;
-    - two live runs could share a trace;
-    - an offer was sent without a decision;
-    - human runs were scored.
-  - The UI has not been looked at in a browser: the Chrome extension was not connected. Its
-    look is Kaan's call.
-- **Graph re-planning by the Orchestrator is not built** (Kaan, 2026-10-19). Spec §2.3, plan v2
-  and the paper's Discussion say why, and say that it may be needed.
-- **The evaluation is frozen** (`prereg.md`, tag `eval-v1`). The results are in
-  `runs/results/test-v1/`; P 185/200 against S 188/200 (p = 0.69).
-- `docs/rubric.md` maps each rubric line to code, tests and paper (PA-3).
-- **Backup (2026-10-19, Kaan's yes):**
-  - the private repo https://github.com/mustafa-kaan-taplamacioglu/DSAI582_AGENTIC_AI holds
-    `main` and the tag `eval-v1`; `git push` keeps it current;
-  - every run's traces (gitignored, 309 MB) are the release asset `traces-2026-10-19`
-    (`medivade-traces-2026-10-19.tar.gz`, 26.8 MB, sha256 `d35b3902…`). The download was
-    checked against that checksum. Extract it at the repo root.
-  - `.env` is in neither.
+- **The project is in its final state** (2026-10-19). What remains is Kaan's (see Next).
+- **The app** (`plan/app-final.md`):
+  - start it with `uv run --env-file .env medivade app`, at http://localhost:8501, from any
+    folder;
+  - six pages: Overview, New case (write a request, talk to P as the patient), Sample cases,
+    Results (from `report.json`), Replay, Review queue;
+  - checked in a real headless Chrome through the DevTools protocol (`websockets`; no new
+    dependency). That included one real New case run in which I typed the patient's replies:
+    `custom-133416`, $0.0053;
+  - `.claude/launch.json` is the Desktop app's preview config;
+  - README has a seven-minute demo script.
+- **The paper:**
+  - complete: the abstract and §I–VIII, 9 pages;
+  - every result number is a `\res` key;
+  - every reference was checked;
+  - the case study is `test-005`;
+  - Fig. 1 is tagged by rubric line, with human review drawn;
+  - success by vertical is in it;
+  - the health-blind mutant test exists;
+  - five fresh verifiers checked it, and their findings are fixed.
+- **The evaluation is frozen** (`prereg.md`, tag `eval-v1`). P 185/200 against S 188/200
+  (p = 0.69). The results are in `runs/results/test-v1/`.
+- **Backup:**
+  - the private repo https://github.com/mustafa-kaan-taplamacioglu/DSAI582_AGENTIC_AI;
+  - the traces are the release asset `traces-2026-10-19`.
+- **Graph re-planning after feedback is not built** (Kaan, 2026-10-19). Spec §2.3, plan v2 and
+  the paper say why, and that it may be needed.
+- **Live budget:** $2 (`budget.live.toml`); about $0.02 spent.
 
 ## Next
-- [ ] **W9–W10:**
-  - rehearse 3 live cases in the app;
-  - a final fresh verifier against plan v2 and `docs/rubric.md`.
-- [ ] **Waiting on Kaan:**
-  - the clinical and Turkish wording review;
-  - `/security-review` on `8e827fc` and `fcd33f2`;
-  - instructor questions: demo date, page limit, synthetic tasks;
-  - the author block.
+- [ ] **Kaan:** a demo rehearsal following the README, in a browser.
+- [ ] **Kaan:** the clinical and Turkish wording review (`data/catalog/*.toml`,
+  `data/tasks/phrases.toml`).
+- [ ] **Kaan:** `/security-review` on `8e827fc` and `fcd33f2`.
+- [ ] **Kaan:** instructor questions: the demo date, the page limit, synthetic tasks.
+- [ ] **Kaan:** the author block in `paper/main.tex`.
+- [ ] **Not needed for the rubric:** OpenAI or OpenRouter keys. They would only be for a second
+  engine, which is not planned.
 - [ ] **Unverified, small:**
   - ReAct's venue year and Holm's first name;
   - Newcombe against the 1998 worked example;
-  - `scoring.py:129` counts a null `offer_plan_id` as an offer (one call, in a run 2; no
-    reported number changes).
+  - `scoring.py:129` counts a null `offer_plan_id` as an offer (no reported number changes);
+  - P's explanation in `custom-133416` gives a confused reason for its counter-offer
+    (frozen agent; a note only).
 
 ## Open questions
 - **For the instructor (Kaan asks):** the demo date; the IEEE page limit; is a self-built

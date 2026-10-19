@@ -15,7 +15,9 @@ from pathlib import Path
 
 import streamlit as st
 
-PAGES = Path(__file__).resolve().parent / "pages"
+# The page scripts. Not `pages/`: Streamlit would run that folder as its own navigation on a
+# first visit to any address but `/`.
+PAGES = Path(__file__).resolve().parent / "screens"
 
 st.set_page_config(page_title="Medivade", page_icon=":material/medical_services:", layout="wide")
 st.session_state.setdefault("runs_folder", "runs")

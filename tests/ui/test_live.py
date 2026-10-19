@@ -69,7 +69,7 @@ def _page(root: Path, page: str) -> AppTest:
 
 
 def _start(root: Path, patient: str) -> AppTest:
-    app = _page(root, "pages/samples.py")
+    app = _page(root, "screens/samples.py")
     app.selectbox(key="live_case").set_value(LABEL)
     app.radio(key="live_patient").set_value(patient)
     return app.button(key="live_start").click().run()
@@ -142,7 +142,7 @@ def test_a_new_case_is_written_and_talked_through_with_p(
 ) -> None:
     script: LLM = _script(EXAMPLE, _solve(EXAMPLE, "plan-3", down_budget_tl=None))
     monkeypatch.setattr(live, "make_llm", lambda: script)
-    app = _click(_page(tmp_path, "pages/new_case.py"), "Fill in an example")
+    app = _click(_page(tmp_path, "screens/new_case.py"), "Fill in an example")
     assert app.text_area(key="new_request").value == EXAMPLE.case.request_tr
     app = _until(_click(app, "Send to P"), "P offers a plan")
     assert EXAMPLE.case.request_tr in _texts(app)
@@ -162,7 +162,7 @@ def test_without_an_approved_budget_a_live_run_does_not_start(
 
 
 def test_live_runs_take_dev_and_pilot_tasks_and_written_cases_only(tmp_path: Path) -> None:
-    app = _page(tmp_path, "pages/samples.py")
+    app = _page(tmp_path, "screens/samples.py")
     splits = {label.split(" · ")[1] for label in app.selectbox(key="live_case").options}
     assert splits == {"dev", "pilot"}
     test_task = load_tasks(Path("data/tasks/test.jsonl"))[0]

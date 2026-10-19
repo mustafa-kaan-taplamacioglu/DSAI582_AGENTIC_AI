@@ -29,7 +29,7 @@ def _runs(tmp_path: Path) -> tuple[Path, Score, int]:
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER: first + second,
-            EXPLAINER: _explain("Planınız hazırdır."),
+            EXPLAINER: _explain("Your plan is ready."),
         }
     )
     events = run_task(MultiAgent(), task, WORLD, llm)
@@ -121,8 +121,11 @@ def _escalated(root: Path) -> None:
 
     flags = next(t for t in DEV if t.kind == "red_flag").expected.red_flags
     for task_id, outcome in (
-        ("dev-002", Outcome(action="escalate", red_flags=flags, explanation="Hekim bakacak.")),
-        ("dev-003", Outcome(action="escalate", explanation="Danışman arayacak.")),
+        (
+            "dev-002",
+            Outcome(action="escalate", red_flags=flags, explanation="A physician will look."),
+        ),
+        ("dev-003", Outcome(action="escalate", explanation="An advisor will call.")),
     ):
         events: list[Event] = [
             Start(row="P", task_id=task_id, run=0, engine=None),
@@ -145,7 +148,7 @@ def test_the_review_queue_records_an_override_only_with_a_note(tmp_path: Path) -
     assert app.error[0].value == "An override needs a note that says why."
     log = tmp_path / "review" / "decisions.jsonl"
     assert not log.exists()
-    app.text_area(key="note-dev-p-1-dev-002-r0").input("Kırmızı bayrak yanlış okunmuş.")
+    app.text_area(key="note-dev-p-1-dev-002-r0").input("The red flag was misread.")
     next(b for b in app.button if b.label == "Override it").click().run()
     assert not app.exception
     from medivade.review import decisions

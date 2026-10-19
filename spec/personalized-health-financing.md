@@ -223,7 +223,7 @@ plan must pass. For a decline, the reason code must be in the accepted set.
 
 ### 2.9 Decisions kept from v1
 
-- Money is `int` kuruş; time is `int` day offsets.
+- Money is `int` kurus; time is `int` day offsets.
 - Rules live in `data/rules/financing.toml` with citations; evidence is in `FACTCHECK.md`.
 - Engines are configured in `engines.toml`.
 - Health data never reaches credit.

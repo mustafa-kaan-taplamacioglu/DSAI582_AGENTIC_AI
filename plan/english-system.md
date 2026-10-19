@@ -14,8 +14,8 @@ Done when:
    nothing (the brackets keep this file from matching itself).
 2. No tracked text file holds Turkish-language text. This covers requests, phrasings, prompts,
    patient replies, reason codes, UI, tests and docs. Check: a new test scans every tracked text
-   file for Turkish letters (c and s with cedilla, g with breve, dotted and dotless i, o and u with umlaut) and for a list of common Turkish words written
-   without them (e.g. *taksit*, *lira* in a Turkish sentence, *ayda*, *bin*). Its only
+   file for Turkish letters (c and s with cedilla, g with breve, dotted and dotless i, o and u
+   with umlaut) and for a list of common Turkish words written without them. Its only
    exceptions are the proper names in Open question 1.
 3. The system runs in English from end to end:
    - the patient's request, P's questions and offers;

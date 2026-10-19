@@ -226,7 +226,7 @@ def test_restating_the_patients_own_budget_in_digits_is_faithful() -> None:
     from medivade.finance import format_tl
 
     outcome = outcome_of(task, WORLD).model_copy(
-        update={"explanation": f"Aylık bütçeniz {format_tl(budget)} olarak dikkate alındı."}
+        update={"explanation": f"Your monthly budget of {format_tl(budget)} was counted."}
     )
     assert score(_events(task, outcome), task, WORLD).faithful is True
 

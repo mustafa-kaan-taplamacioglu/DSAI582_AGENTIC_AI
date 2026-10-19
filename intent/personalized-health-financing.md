@@ -6,8 +6,7 @@ Project name: **Medivade**, adopted 2026-10-17.
 
 This supersedes the system design of the early feasibility report (approved 2026-10-16; removed
 from the tree on 2026-10-19 and kept in git history). The report's verdict still holds: a research prototype, not a real lender. What changed is the
-design, after Kaan's decisions of 2026-10-17 (plan file
-`~/.claude/plans/imdi-benim-yle-bir-eventual-clover.md`):
+design, after Kaan's decisions of 2026-10-17 (in the plan file of that session):
 - personalised plans for any healthcare purchase;
 - personalisation is the primary research question.
 
@@ -70,14 +69,14 @@ The spec (v2) and plan (v2) of 2026-10-18 carry the details.
   or clinic seldom knows which fits best. Legal details below are as of 2026-10-17. The
   in-house instalment details, 6701 and the KVKK guide are not yet checked against primary
   text; that happens in W1:
-  - **Clinic in-house instalment** (6502 Arts. 17–19, 4(5); Taksitle Satış Sözleşmeleri
-    Yönetmeliği).
+  - **Clinic in-house instalment** (6502 Arts. 17–19, 4(5); Regulation on Instalment
+    Sales Contracts).
     - Written contract.
     - 7-day withdrawal, lost once the service starts with the consumer's consent.
     - Acceleration only after ≥2 consecutive missed instalments of ≥1/10 of the price, or one of
       ≥1/4, with 30 days' notice — and only after the provider has performed all its
       obligations.
-    - Senet only registered and one per instalment.
+    - Promissory notes only made out to a named holder, and one per instalment.
   - **Partner-lender linked loan** (6502 Art. 30; 6361 Art. 39). BDDK decision 11152 caps the
     term by amount: ≤125k TL → 36 months, 125–250k → 24, >250k → 12.
   - **Card instalments.** BDDK caps them by merchant class.

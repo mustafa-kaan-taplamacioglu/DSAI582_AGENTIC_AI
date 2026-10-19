@@ -39,8 +39,8 @@ FIXTURES = REPO / "tests" / "fixtures" / "llm"
 TOOL = ToolSpec(
     name="finance_apr",
     description=(
-        "Yıllık maliyet oranını (YMO) hesaplar. Girdi: kullandırılan net tutar (kuruş) ve "
-        "aylık taksit tutarı (kuruş) ile taksit sayısı."
+        "Computes the annual cost rate. Input: the net amount disbursed (kurus), the monthly "
+        "instalment (kurus) and the number of instalments."
     ),
     parameters={
         "type": "object",
@@ -53,12 +53,12 @@ TOOL = ToolSpec(
     },
 )
 SYSTEM = (
-    "Sen bir sağlık hizmeti ödeme planı asistanısın. Sayıları asla kendin hesaplama; "
-    "her hesap için aracı çağır. Yanıtı Türkçe ve tek cümle ver."
+    "You are a payment plan assistant for health services. Never work out numbers yourself; "
+    "call the tool for every calculation. Answer in one English sentence."
 )
 QUESTION = (
-    "10.000 TL kredi, 50 TL dosya masrafı peşin kesiliyor, 12 ay boyunca aylık 888,49 TL "
-    "taksit. Yıllık maliyet oranı nedir?"
+    "A 10,000 TL loan, a 50 TL file fee deducted up front, and instalments of 888.49 TL a "
+    "month for 12 months. What is the annual cost rate?"
 )
 
 

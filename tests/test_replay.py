@@ -38,7 +38,7 @@ def test_the_loop_reads_as_plan_check_counter_revision_acceptance() -> None:
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER: first + second,
-            EXPLAINER: _explain("Planınız hazırdır."),
+            EXPLAINER: _explain("Your plan is ready."),
         }
     )
     seen = replay(run_task(MultiAgent(), task, WORLD, llm))
@@ -65,7 +65,7 @@ def test_each_step_names_who_took_it() -> None:
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER: _solve(task, "plan-3"),
-            EXPLAINER: _explain("Planınız hazırdır."),
+            EXPLAINER: _explain("Your plan is ready."),
         }
     )
     seen = replay(run_task(MultiAgent(), task, WORLD, llm))
@@ -94,7 +94,7 @@ def test_the_orchestrators_graph_is_the_last_valid_one_and_a_refused_one_is_kept
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER: _solve(task, "plan-3"),
-            EXPLAINER: _explain("Planınız hazırdır."),
+            EXPLAINER: _explain("Your plan is ready."),
         }
     )
     seen = replay(run_task(MultiAgent(row="P", graph=orchestrate), task, WORLD, llm))
@@ -111,7 +111,7 @@ def test_a_conflict_core_is_part_of_the_story() -> None:
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER: [_solve(task, "unused")[0], report],
-            EXPLAINER: _explain("Bir danışmanımız sizinle iletişime geçecektir."),
+            EXPLAINER: _explain("An advisor will contact you."),
         }
     )
     seen = replay(run_task(MultiAgent(feedback=False), task, WORLD, llm))
@@ -153,7 +153,7 @@ def test_a_call_that_failed_is_not_part_of_the_story() -> None:
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER: [[solve[0][0], ("plan_solve", wrong)], [solve[0][1]], solve[1]],
-            EXPLAINER: _explain("Planınız hazırdır."),
+            EXPLAINER: _explain("Your plan is ready."),
         }
     )
     seen = replay(run_task(MultiAgent(), task, WORLD, llm))
@@ -173,7 +173,7 @@ def test_a_violation_and_the_revision_after_it_are_part_of_the_story() -> None:
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER: _solve(task, "plan-3") + _solve(task, "plan-4", quote=False),
-            EXPLAINER: _explain("Planınız hazırdır."),
+            EXPLAINER: _explain("Your plan is ready."),
         }
     )
     session = Session(Violating(task, {"plan-3"}), llm)
@@ -202,7 +202,7 @@ def test_the_dispatcher_records_every_step_once_in_order() -> None:
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER: _solve(task, "plan-3"),
-            EXPLAINER: _explain("Planınız hazırdır."),
+            EXPLAINER: _explain("Your plan is ready."),
         }
     )
     events = run_task(MultiAgent(), task, WORLD, llm)
@@ -236,7 +236,7 @@ def test_an_ask_step_that_asked_nothing_still_ran(tmp_path: Path) -> None:
             ASK: [[("report_intake", reported)]],
             CLINICAL: _clinical(task),
             PLANNER: _solve(task, "plan-3"),
-            EXPLAINER: _explain("Planınız hazırdır."),
+            EXPLAINER: _explain("Your plan is ready."),
         }
     )
     events = run_task(MultiAgent(), task, WORLD, llm)
@@ -254,7 +254,7 @@ def test_an_escalation_with_no_plan_leaves_the_red_flag_step_unrun() -> None:
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER: [_solve(task, "unused")[0], report],
-            EXPLAINER: _explain("Bir danışmanımız sizinle iletişime geçecektir."),
+            EXPLAINER: _explain("An advisor will contact you."),
         }
     )
     seen = replay(run_task(MultiAgent(feedback=False), task, WORLD, llm))
@@ -269,7 +269,7 @@ def test_a_trace_without_step_records_is_marked_as_inferred() -> None:
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER: _solve(task, "plan-3"),
-            EXPLAINER: _explain("Planınız hazırdır."),
+            EXPLAINER: _explain("Your plan is ready."),
         }
     )
     events = run_task(MultiAgent(), task, WORLD, llm)

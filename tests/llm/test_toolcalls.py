@@ -9,7 +9,7 @@ from medivade.llm.types import JsonObject, Message, ToolCall
 
 
 def test_chat_reasoning_details_are_kept_and_echoed_on_the_next_turn() -> None:
-    details: list[JsonObject] = [{"type": "reasoning.text", "text": "önce faiz", "index": 0}]
+    details: list[JsonObject] = [{"type": "reasoning.text", "text": "interest first", "index": 0}]
     raw: JsonObject = {
         "model": "z-ai/glm-5.3-flash",
         "choices": [

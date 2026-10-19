@@ -119,7 +119,7 @@ def test_a_reactive_preference_is_not_told_when_asked_but_is_in_the_counter() ->
     told = Truth.model_validate(truth.model_dump() | {"reactive": ()})
     for slot in truth.reactive:
         assert ask(slot, told).text != NOT_YET
-    hidden_words = {"monthly_budget_kurus": "aylık", "down_budget_kurus": "peşinat"}
+    hidden_words = {"monthly_budget_kurus": "monthly", "down_budget_kurus": "down payment"}
     for slot in truth.reactive:
         if slot in hidden_words:
             assert hidden_words[slot] not in priorities

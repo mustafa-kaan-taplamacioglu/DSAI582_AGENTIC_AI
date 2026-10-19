@@ -8,7 +8,7 @@
 # An item ID starts with "tdb-" exactly when its source is the TDB tariff.
 
 tdb_url = "https://cdn.tdb.org.tr/tdborg/legislation/2026-yili-rehber-tarife-kitapcigi-2e4986c4-22e4-4172-b18c-442926e7475a.pdf"
-tdb_column = "KDV Dahil %10"
+tdb_column = "VAT included, 10%"
 
 # --- TDB 2026, parsed from the tariff text ---
 

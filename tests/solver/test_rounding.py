@@ -31,6 +31,6 @@ def test_the_margin_grows_with_term_rate_and_taxes() -> None:
     assert rounding_margin_kurus(349, 36, TAXES) > rounding_margin_kurus(349, 36)
     assert rounding_margin_kurus(349, 36) > rounding_margin_kurus(349, 12)
     # By hand: gross rate g = 3.49% x 1.25 = 4.3625%; per-month rounding 0.5 x 1.25 + 2 x 0.5
-    # = 1.625 kuruş; sum of g^j for j = 1..35 is about 82.71; (0.5 + 1.625) x 82.71 + 1.625 is
-    # about 177.38, so 178 kuruş.
+    # = 1.625 kurus; sum of g^j for j = 1..35 is about 82.71; (0.5 + 1.625) x 82.71 + 1.625 is
+    # about 177.38, so 178 kurus.
     assert rounding_margin_kurus(349, 36, TAXES) == 178

@@ -30,12 +30,12 @@ REPO = Path(__file__).resolve().parents[1]
 PI_BIN = REPO / "tools" / "pi" / "node_modules" / ".bin" / "pi"
 TRACES = REPO / "runs" / "spikes" / "traces" / "pi"
 SYSTEM = (
-    "Sen bir sağlık hizmeti ödeme planı asistanısın. Sayıları asla kendin hesaplama; her hesap "
-    "için aracı çağır. Yanıtı Türkçe ve tek cümle ver."
+    "You are a payment plan assistant for health services. Never work out numbers yourself; "
+    "call the tool for every calculation. Answer in one English sentence."
 )
 QUESTION = (
-    "10.000 TL kredi, 50 TL dosya masrafı peşin kesiliyor (net 9.950 TL), 12 ay boyunca aylık "
-    "888,49 TL taksit. Yıllık maliyet oranı nedir?"
+    "A 10,000 TL loan, a 50 TL file fee deducted up front (9,950 TL net), and instalments of "
+    "888.49 TL a month for 12 months. What is the annual cost rate?"
 )
 TIMEOUT_S = 240
 PASSED_THROUGH_ENV = ("PATH", "HOME", "LANG", "TMPDIR")

@@ -103,10 +103,10 @@ def test_a_scripted_case_runs_every_tool_and_the_plan_names_its_call() -> None:
     assert _call(box, "rules_check", plan_id=plan_id)["violations"] == []
     rates = _call(box, "finance_apr", plan_id=plan_id)["segments"]
     assert isinstance(rates, list)
-    reply = _call(box, "patient_ask", question="Bu planı öneriyorum.", offer_plan_id=plan_id)
+    reply = _call(box, "patient_ask", question="I propose this plan.", offer_plan_id=plan_id)
     assert reply["decision"] == "accept"
     assert patient.offers[0].template_ids == task.truth.template_ids
-    assert _call(box, "submit", action="offer", plan_id=plan_id, explanation="Plan hazır.") == {
+    assert _call(box, "submit", action="offer", plan_id=plan_id, explanation="It is ready.") == {
         "submitted": "offer"
     }
     outcome = box.outcome
@@ -202,7 +202,7 @@ def test_an_escalated_pathway_cannot_be_priced() -> None:
     )
     assert built["escalate"] is True
     assert _error(_call(box, "price_quote", pathway_id=built["pathway_id"])) == "ESCALATED"
-    _call(box, "submit", action="escalate", explanation="Bir hekim değerlendirmeli.")
+    _call(box, "submit", action="escalate", explanation="A physician should review it.")
     assert box.outcome is not None and box.outcome.red_flags == task.expected.red_flags
 
 
@@ -216,7 +216,7 @@ def test_the_question_budget_is_three() -> None:
 def test_a_case_is_submitted_once() -> None:
     box, _ = _box(_task("decline"))
     _call(box, "credit_assess")
-    _call(box, "submit", action="decline", explanation="Kredi uygun değil.")
+    _call(box, "submit", action="decline", explanation="The credit is not eligible.")
     assert box.outcome is not None and box.outcome.reason_codes
     assert _error(_call(box, "submit", action="decline", explanation="x")) == "ALREADY_SUBMITTED"
 

@@ -30,7 +30,7 @@ UPSTREAM_REPLY: JsonObject = {
             "finish_reason": "tool_calls",
             "message": {
                 "role": "assistant",
-                "content": "Hesaplıyorum.",
+                "content": "Calculating.",
                 "tool_calls": [
                     {
                         "id": "call_7",
@@ -47,8 +47,8 @@ UPSTREAM_REPLY: JsonObject = {
 PI_REQUEST: JsonObject = {
     "model": "glm",
     "messages": [
-        {"role": "system", "content": "Sen bir ödeme planı asistanısın."},
-        {"role": "user", "content": [{"type": "text", "text": "YMO nedir?"}]},
+        {"role": "system", "content": "You are a payment plan assistant."},
+        {"role": "user", "content": [{"type": "text", "text": "What is the annual cost rate?"}]},
     ],
     "tools": [
         {
@@ -137,7 +137,7 @@ def test_pi_request_reaches_upstream_with_routing_fields(proxy: Running) -> None
     assert "temperature" not in payload
     reply = json.loads(body)
     message = reply["choices"][0]["message"]
-    assert message["content"] == "Hesaplıyorum."
+    assert message["content"] == "Calculating."
     assert message["tool_calls"][0]["function"] == {
         "name": "finance_apr",
         "arguments": '{"months": 12}',
@@ -158,7 +158,7 @@ def test_streamed_reply_reassembles_to_the_same_message(proxy: Running) -> None:
         tc for c in chunks if c["choices"] for tc in c["choices"][0]["delta"].get("tool_calls", [])
     ]
     finishes = [c["choices"][0]["finish_reason"] for c in chunks if c["choices"]]
-    assert text == "Hesaplıyorum."
+    assert text == "Calculating."
     assert [(c["id"], c["function"]["name"], c["function"]["arguments"]) for c in calls] == [
         ("call_7", "finance_apr", '{"months": 12}')
     ]

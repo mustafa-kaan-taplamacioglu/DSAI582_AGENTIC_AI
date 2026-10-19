@@ -2,14 +2,14 @@
   "request": {
     "model": "claude-haiku-5-5",
     "max_tokens": 512,
-    "system": "Sen bir sağlık hizmeti ödeme planı asistanısın. Sayıları asla kendin hesaplama; her hesap için aracı çağır. Yanıtı Türkçe ve tek cümle ver.",
+    "system": "You are a payment plan assistant for health services. Never work out numbers yourself; call the tool for every calculation. Answer in one English sentence.",
     "messages": [
       {
         "role": "user",
         "content": [
           {
             "type": "text",
-            "text": "10.000 TL kredi, 50 TL dosya masrafı peşin kesiliyor, 12 ay boyunca aylık 888,49 TL taksit. Yıllık maliyet oranı nedir?"
+            "text": "A 10,000 TL loan, a 50 TL file fee deducted up front, and instalments of 888.49 TL a month for 12 months. What is the annual cost rate?"
           }
         ]
       }
@@ -20,7 +20,7 @@
     "tools": [
       {
         "name": "finance_apr",
-        "description": "Yıllık maliyet oranını (YMO) hesaplar. Girdi: kullandırılan net tutar (kuruş) ve aylık taksit tutarı (kuruş) ile taksit sayısı.",
+        "description": "Computes the annual cost rate. Input: the net amount disbursed (kurus), the monthly instalment (kurus) and the number of instalments.",
         "input_schema": {
           "type": "object",
           "properties": {
@@ -51,7 +51,7 @@
     "content": [
       {
         "type": "text",
-        "text": "Net kullandırılan tutar: 10.000 TL − 50 TL = 9.950 TL = 995.000 kuruş. Taksit: 888,49 TL = 88.849 kuruş. Vade: 12 ay."
+        "text": "Net amount disbursed: 10,000 TL − 50 TL = 9,950 TL = 995,000 kurus. Instalment: 888.49 TL = 88,849 kurus. Term: 12 months."
       },
       {
         "type": "tool_use",

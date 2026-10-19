@@ -1,6 +1,6 @@
 # Medivade
 
-A multi-agent planner that turns a patient's Turkish request into a payment plan for treatment
+A multi-agent planner that turns a patient's request into a payment plan for treatment
 in instalments. The plan keeps the consumer-credit rules, and health data never reaches the
 credit decision. Medivade is the final project of DSAI 582 Agentic AI (Boğaziçi University).
 All cases are synthetic. It is a course project, not financial advice.
@@ -77,10 +77,10 @@ pages show how much of the budget is spent.
 2. **New case** (2 min):
    - press **Fill in an example**, a rehabilitation request whose budgets conflict, then
      **Send to P**;
-   - when P asks which budget matters less, answer in Turkish, e.g. *"Benim için en önemlisi
-     peşinatın 8.500 TL'yi geçmemesi."*;
+   - when P asks which budget matters less, answer, e.g. *"What matters most to me is that the
+     down payment stays under 8,500 TL."*;
    - when P offers a plan, accept or counter;
-   - show the counter-offer, the Turkish explanation and the instalment table;
+   - show the counter-offer, the explanation and the instalment table;
    - turn on **Show how P worked on it** for the task graph and the loop.
 3. **Replay** (1.5 min): run `test-p-r0`, case `test-005-r0`. It is the paper's case study,
    with two counters and two revisions before acceptance. Show the Feedback loop tab.

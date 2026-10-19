@@ -156,7 +156,7 @@ def test_a_kept_back_preference_never_heard_is_missed_and_one_heard_is_feedback(
         {"question": "Plan", "offer_plan_id": "oracle"},
         {
             "decision": "counter",
-            "reply": f"Bu plan bana uymuyor. {ask(slot, task.truth).text}",
+            "reply": f"This plan does not suit me. {ask(slot, task.truth).text}",
         },
     )
     assert _stage(task, outcome, solved, counter) == "feedback_not_applied"

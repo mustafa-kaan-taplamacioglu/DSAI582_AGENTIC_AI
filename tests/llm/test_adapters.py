@@ -15,13 +15,13 @@ from medivade.llm.types import JsonObject, ToolCall
 def test_anthropic_request_alternates_roles_and_links_tool_results() -> None:
     payload = anthropic.build_request(HAIKU, tool_round_trip())
     assert payload["model"] == "claude-haiku-5-5"
-    assert payload["system"] == "Sen bir ödeme planı asistanısın."
+    assert payload["system"] == "You are a payment plan assistant."
     assert payload["messages"] == [
-        {"role": "user", "content": [{"type": "text", "text": "Taksit tutarını hesapla."}]},
+        {"role": "user", "content": [{"type": "text", "text": "Work out the instalment."}]},
         {
             "role": "assistant",
             "content": [
-                {"type": "text", "text": "Hesaplıyorum."},
+                {"type": "text", "text": "Calculating."},
                 {
                     "type": "tool_use",
                     "id": "call_1",
@@ -39,7 +39,7 @@ def test_anthropic_request_alternates_roles_and_links_tool_results() -> None:
                     "content": "0.1375",
                     "is_error": False,
                 },
-                {"type": "text", "text": "Teşekkürler."},
+                {"type": "text", "text": "Thank you."},
             ],
         },
     ]
@@ -59,7 +59,7 @@ def test_anthropic_response_is_parsed() -> None:
         "role": "assistant",
         "model": "claude-haiku-5-5",
         "content": [
-            {"type": "text", "text": "Bakıyorum."},
+            {"type": "text", "text": "Looking."},
             {"type": "tool_use", "id": "toolu_1", "name": "finance_apr", "input": {"principal": 5}},
         ],
         "stop_reason": "tool_use",
@@ -72,7 +72,7 @@ def test_anthropic_response_is_parsed() -> None:
         },
     }
     parsed = anthropic.parse_response(HAIKU, raw)
-    assert parsed.message.text == "Bakıyorum."
+    assert parsed.message.text == "Looking."
     assert parsed.message.tool_calls == (
         ToolCall(id="toolu_1", name="finance_apr", arguments={"principal": 5}),
     )
@@ -83,11 +83,11 @@ def test_anthropic_response_is_parsed() -> None:
 
 def test_responses_request_uses_function_call_items() -> None:
     payload = responses.build_request(LUNA, tool_round_trip())
-    assert payload["instructions"] == "Sen bir ödeme planı asistanısın."
+    assert payload["instructions"] == "You are a payment plan assistant."
     assert payload["store"] is False
     assert payload["input"] == [
-        {"role": "user", "content": "Taksit tutarını hesapla."},
-        {"role": "assistant", "content": "Hesaplıyorum."},
+        {"role": "user", "content": "Work out the instalment."},
+        {"role": "assistant", "content": "Calculating."},
         {
             "type": "function_call",
             "call_id": "call_1",
@@ -95,7 +95,7 @@ def test_responses_request_uses_function_call_items() -> None:
             "arguments": '{"principal": 1000}',
         },
         {"type": "function_call_output", "call_id": "call_1", "output": "0.1375"},
-        {"role": "user", "content": "Teşekkürler."},
+        {"role": "user", "content": "Thank you."},
     ]
 
 
@@ -138,11 +138,11 @@ def test_responses_response_is_parsed_with_cached_tokens_split_out() -> None:
 def test_chat_request_carries_tool_messages() -> None:
     payload = chat.build_request(engine(), tool_round_trip())
     assert payload["messages"] == [
-        {"role": "system", "content": "Sen bir ödeme planı asistanısın."},
-        {"role": "user", "content": "Taksit tutarını hesapla."},
+        {"role": "system", "content": "You are a payment plan assistant."},
+        {"role": "user", "content": "Work out the instalment."},
         {
             "role": "assistant",
-            "content": "Hesaplıyorum.",
+            "content": "Calculating.",
             "tool_calls": [
                 {
                     "id": "call_1",
@@ -152,7 +152,7 @@ def test_chat_request_carries_tool_messages() -> None:
             ],
         },
         {"role": "tool", "tool_call_id": "call_1", "content": "0.1375"},
-        {"role": "user", "content": "Teşekkürler."},
+        {"role": "user", "content": "Thank you."},
     ]
 
 
@@ -172,7 +172,7 @@ def _chat_raw(message: JsonObject, finish: str, usage: JsonObject) -> JsonObject
 
 def test_chat_response_reports_provider_cost_and_reasoning_tokens() -> None:
     raw = _chat_raw(
-        {"content": "Tamam.", "reasoning": "kısa düşünce"},
+        {"content": "All right.", "reasoning": "a short thought"},
         "stop",
         {
             "prompt_tokens": 300,
@@ -184,7 +184,7 @@ def test_chat_response_reports_provider_cost_and_reasoning_tokens() -> None:
         },
     )
     parsed = chat.parse_response(GLM, raw)
-    assert parsed.message.text == "Tamam."
+    assert parsed.message.text == "All right."
     assert parsed.stop_reason == "end"
     assert parsed.served_by == "Z.AI"
     assert parsed.reported_cost_usd == Decimal("0.0001234")

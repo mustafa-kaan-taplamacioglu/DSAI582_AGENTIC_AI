@@ -48,13 +48,9 @@ warn_required_dynamic_aliases = true
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-# The proposal-deck builders predate Medivade and are kept unchanged.
-extend-exclude = ["proposals"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "ANN", "RUF"]
-# Patient-facing text is Turkish; the dotless ı is a letter, not a look-alike.
-allowed-confusables = ["ı"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

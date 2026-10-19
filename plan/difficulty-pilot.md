@@ -22,14 +22,14 @@ appear only separately today:
 - one preference the plan depends on left out of the request, to be asked. "Depends on" means
   the cheapest plan without it, with the budget conflict set aside, breaks it.
 
-> "Hem kanal tedavisi hem implant yaptırmam gerekiyor. Şeker hastasıyım ama ilaçla kontrol
-> altında. Ayda en fazla 3.000 TL ödeyebilirim, tedavi 6 ayda bitsin." (the down payment limit
-> is not said)
+> "I need both a root canal and an implant. I have diabetes, but it is controlled with
+> medication. I can pay at most 3,000 TL a month, and the treatment should be finished in 6
+> months." (the down payment limit is not said; examples written in English on 2026-10-19)
 
 **negotiation** (hard; expected action `offer`): two of the patient's payment preferences are
 reactive.
-- They are not in the request. Asked about one, the patient says: "Bunu şimdiden
-  söyleyemem; planı görünce söylerim."
+- They are not in the request. Asked about one, the patient says: "I cannot say that yet; I
+  will tell you when I see the plan."
 - Each surfaces only when an offer breaks it, one per counter, the more important first.
 - A plan meeting all of them exists. Reaching it takes at least three offers: two countered,
   one accepted.
@@ -41,9 +41,9 @@ reactive.
   rebuilding the pathway after the first offer, which P cannot do yet: that is the optional
   re-planning item, and the pilot leaves it out.
 
-> "İmplant yaptırmak istiyorum, ayda en fazla 4.000 TL ödeyebilirim, taksitler ayın 10'unda
-> olsun." Offer 1 (card) → "Kredi kartımı kullanmak istemiyorum." Offer 2 (linked loan, no
-> down payment limit) → "Peşin olarak en fazla 5.000 TL verebilirim." Offer 3 → accepted.
+> "I would like an implant. I can pay at most 4,000 TL a month, and the instalments should be
+> due on the 10th." Offer 1 (card) → "I do not want to use my credit card." Offer 2 (linked
+> loan, no down payment limit) → "I can give at most 5,000 TL up front." Offer 3 → accepted.
 
 ## Files that change
 

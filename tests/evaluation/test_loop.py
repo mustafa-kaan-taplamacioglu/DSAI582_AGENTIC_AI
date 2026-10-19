@@ -242,7 +242,7 @@ def _paths() -> list[LoopPath]:
             ["rejected", "accepted"],
             graph=_chain(plan, ("ask", None, None), comply),
             ask=[
-                [("patient_ask", {"question": "Uygun mu?", "offer_plan_id": "plan-3"})],
+                [("patient_ask", {"question": "Does it suit you?", "offer_plan_id": "plan-3"})],
                 _intake(conflict)[1],
             ],
         ),
@@ -263,7 +263,7 @@ def test_each_path_of_the_loop_reads_as_the_revision_log(path: LoopPath) -> None
             INTAKE: _intake(path.task),
             CLINICAL: _clinical(path.task),
             **path.planner,
-            EXPLAINER: _explain("Planınız hazırdır.", "Planınız hazırdır."),
+            EXPLAINER: _explain("Your plan is ready.", "Your plan is ready."),
             **({ASK: path.ask} if path.ask is not None else {}),
         }
     )

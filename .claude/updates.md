@@ -44,7 +44,7 @@ _Where this project stands. CLAUDE.md holds how it works._
 - [ ] **Kaan:** a demo rehearsal following the README, in a browser. He has step-by-step
   instructions. He should report back any text lost while typing in the patient form, and any
   look he dislikes.
-- [ ] **Kaan:** the clinical and Turkish wording review (`data/catalog/*.toml`,
+- [ ] **Kaan:** the clinical and wording review (`data/catalog/*.toml`,
   `data/tasks/phrases.toml`).
 - [ ] **Kaan:** `/security-review` on `8e827fc` and `fcd33f2`.
 - [ ] **Kaan:** instructor questions: the demo date, the page limit, synthetic tasks.
@@ -119,7 +119,7 @@ from the repo root on port 8662.
 - **The backup:** a private GitHub repo, with the traces as a release asset.
 - **`.claude/launch.json`:** for the Desktop app's preview.
 
-**Why** Kaan found the app thin ("app şeklinde değil") and asked for the final state.
+**Why** Kaan found the app thin ("not like an app", translated) and asked for the final state.
 
 **Didn't work**
 - **The Claude in Chrome extension:** not connected, since it is signed in to another
@@ -357,7 +357,7 @@ loop, an exit on action, and a schema check. The tests hung before the fix.
 
 ### Earlier (W1–W3, 2026-10-18)
 - **Built:**
-  - finance, with Regulation 29363 Ek-1 reproduced to the kuruş;
+  - finance, with Regulation 29363, Annex 1 reproduced to the kurus;
   - the CP-SAT solver: assumption literals, a minimal core by deletion, softened relaxation;
   - the catalog (10 templates, 33 prices, TDB 2026 for dental);
   - the oracle and the brute-force check;
@@ -382,7 +382,7 @@ loop, an exit on action, and a schema check. The tests hung before the fix.
     unseen against 115/120 seen: a threat to validity for the paper.
 - **Bugs worth remembering:**
   - linked loans were once priced without KKDF and BSMV;
-  - the last instalment carries kuruş rounding, hence `rounding_margin_kurus`;
+  - the last instalment carries kurus rounding, hence `rounding_margin_kurus`;
   - CP-SAT's assumption core is not minimal;
   - the MONTHLY_CAP bypass through deferred months, fixed in `8e827fc`.
 - **Security fixes,** each from a review whose title alone reached the session: `c3ada57` (Pi

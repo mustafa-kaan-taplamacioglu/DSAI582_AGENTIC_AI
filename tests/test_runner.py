@@ -95,8 +95,13 @@ def _script(task: Task) -> list[list[tuple[str, JsonObject]] | str]:
         "Let me price it.",
         [("price_quote", {"pathway_id": "pathway-1"}), ("credit_assess", {})],
         [("plan_solve", solve)],
-        [("patient_ask", {"question": "Bu plan uygun mu?", "offer_plan_id": "plan-3"})],
-        [("submit", {"action": "offer", "plan_id": "plan-3", "explanation": "Planınız hazır."})],
+        [("patient_ask", {"question": "Does this plan suit you?", "offer_plan_id": "plan-3"})],
+        [
+            (
+                "submit",
+                {"action": "offer", "plan_id": "plan-3", "explanation": "Your plan is ready."},
+            )
+        ],
     ]
 
 

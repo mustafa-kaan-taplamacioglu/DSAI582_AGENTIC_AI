@@ -54,7 +54,7 @@ def test_only_clinical_reads_the_health_note_and_credit_reads_nothing() -> None:
     ]
     assert READS["credit"] == frozenset()
     memory = Memory()
-    memory.write("dispatcher", "health_note", "Sigara içiyorum.")
+    memory.write("dispatcher", "health_note", "I smoke.")
     assert "health_note" not in memory.view("planner")
     with pytest.raises(AccessDenied):
         memory.get("planner", "health_note")
@@ -85,7 +85,7 @@ def test_the_fixed_pipeline_offers_a_plan_and_keeps_health_data_with_clinical() 
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER: _solve(task, "plan-3"),
-            EXPLAINER: _explain("Planınız hazırdır."),
+            EXPLAINER: _explain("Your plan is ready."),
         }
     )
     session = _session(task, llm)
@@ -118,7 +118,7 @@ def test_a_tool_outside_an_agents_list_is_refused() -> None:
             INTAKE: intake,
             CLINICAL: _clinical(task),
             PLANNER: _solve(task, "plan-3"),
-            EXPLAINER: _explain("Planınız hazırdır."),
+            EXPLAINER: _explain("Your plan is ready."),
         }
     )
     session = _session(task, llm)
@@ -159,7 +159,7 @@ def test_clinical_and_credit_run_in_parallel() -> None:
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER: _solve(task, "plan-3"),
-            EXPLAINER: _explain("Planınız hazırdır."),
+            EXPLAINER: _explain("Your plan is ready."),
         },
         delay={CLINICAL: 0.15},
     )
@@ -183,7 +183,7 @@ def test_a_counter_starts_a_revision_that_is_logged() -> None:
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER: first + second,
-            EXPLAINER: _explain("Planınız hazırdır."),
+            EXPLAINER: _explain("Your plan is ready."),
         }
     )
     session = _session(task, llm)
@@ -240,7 +240,7 @@ def test_violations_start_a_revision_before_any_offer() -> None:
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER: _solve(task, "plan-3") + _solve(task, "plan-4", quote=False),
-            EXPLAINER: _explain("Planınız hazırdır."),
+            EXPLAINER: _explain("Your plan is ready."),
         }
     )
     session = _session(task, llm, Violating(task, {"plan-3"}))
@@ -260,7 +260,7 @@ def test_the_same_violations_twice_stop_the_loop() -> None:
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER: _solve(task, "plan-3") + _solve(task, "plan-4", quote=False),
-            EXPLAINER: _explain("Bir uzman değerlendirecektir."),
+            EXPLAINER: _explain("A specialist will review it."),
         }
     )
     session = _session(task, llm, Violating(task, {"plan-3", "plan-4"}))
@@ -279,15 +279,15 @@ def test_an_explanation_with_an_invented_number_is_rewritten() -> None:
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER: _solve(task, "plan-3"),
-            EXPLAINER: _explain("Aylık yaklaşık 123.456 TL ödersiniz.", "Planınız hazırdır."),
+            EXPLAINER: _explain("You pay about 123,456 TL a month.", "Your plan is ready."),
         }
     )
     session = _session(task, llm)
     MultiAgent().run(task.case, session)
     outcome = session.toolbox.outcome
-    assert outcome is not None and outcome.explanation == "Planınız hazırdır."
+    assert outcome is not None and outcome.explanation == "Your plan is ready."
     repair = [r for r in llm.requests if r.system.startswith(EXPLAINER[:40])][1]
-    assert "123.456" in repair.messages[0].text
+    assert "123,456" in repair.messages[0].text
 
 
 def test_a_red_flag_escalates_without_planning() -> None:
@@ -297,7 +297,7 @@ def test_a_red_flag_escalates_without_planning() -> None:
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER: [],
-            EXPLAINER: _explain("Bir hekim değerlendirecektir."),
+            EXPLAINER: _explain("A physician will review it."),
         }
     )
     session = _session(task, llm)
@@ -316,7 +316,7 @@ def test_a_decline_ends_before_planning() -> None:
             CLINICAL: _clinical(task),
             PLANNER: [],
             EXPLAINER: _explain(
-                "Başvurunuz onaylanamadı; KVKK madde 11 uyarınca itiraz edebilirsiniz."
+                "Your application was not approved; you may object under KVKK Article 11."
             ),
         }
     )
@@ -341,13 +341,15 @@ def test_an_agent_reporting_a_pathway_it_never_built_gives_up_in_the_trace() -> 
 def test_the_planner_cannot_offer_before_compliance() -> None:
     task = _task("plain")
     planner = _solve(task, "plan-3")
-    early_offer: Turn = [("patient_ask", {"question": "Uygun mu?", "offer_plan_id": "plan-3"})]
+    early_offer: Turn = [
+        ("patient_ask", {"question": "Does it suit you?", "offer_plan_id": "plan-3"})
+    ]
     llm = RoleScript(
         {
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER: [planner[0], early_offer, planner[1]],
-            EXPLAINER: _explain("Planınız hazırdır."),
+            EXPLAINER: _explain("Your plan is ready."),
         }
     )
     session = _session(task, llm)
@@ -368,7 +370,7 @@ def test_a_plan_that_breaks_nothing_is_an_offer_whatever_the_planner_says() -> N
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER: planner,
-            EXPLAINER: _explain("Planınız hazırdır."),
+            EXPLAINER: _explain("Your plan is ready."),
         }
     )
     session = _session(task, llm)
@@ -384,7 +386,7 @@ def test_a_plan_that_breaks_a_preference_is_a_counter_offer() -> None:
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER: planner,
-            EXPLAINER: _explain("Planınız hazırdır."),
+            EXPLAINER: _explain("Your plan is ready."),
         }
     )
     session = _session(task, llm)
@@ -411,7 +413,7 @@ def test_without_feedback_a_counter_ends_the_case() -> None:
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER: _solve(task, "plan-3", down_budget_tl=None),
-            EXPLAINER: _explain("Planınız hazırdır."),
+            EXPLAINER: _explain("Your plan is ready."),
         }
     )
     session = _session(task, llm)
@@ -441,7 +443,7 @@ def test_without_feedback_a_second_plan_is_refused() -> None:
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER: [infeasible, retry, report],
-            EXPLAINER: _explain("Bir danışmanımız sizinle iletişime geçecektir."),
+            EXPLAINER: _explain("An advisor will contact you."),
         }
     )
     session = _session(task, llm)
@@ -463,7 +465,7 @@ def test_without_feedback_a_call_that_failed_is_not_the_one_plan() -> None:
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER: [[solve[0][0], ("plan_solve", wrong)], [solve[0][1]], solve[1]],
-            EXPLAINER: _explain("Planınız hazırdır."),
+            EXPLAINER: _explain("Your plan is ready."),
         }
     )
     session = _session(task, llm)
@@ -495,7 +497,7 @@ def test_without_feedback_a_graph_that_plans_again_does_not_revise_a_violation()
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER: _solve(task, "plan-3") + _solve(task, "plan-4", quote=False),
-            EXPLAINER: _explain("Bir danışmanımız sizinle iletişime geçecektir."),
+            EXPLAINER: _explain("An advisor will contact you."),
         }
     )
     session = _session(task, llm, Violating(task, {"plan-3"}))
@@ -514,7 +516,7 @@ def test_without_feedback_a_graph_that_plans_again_does_not_answer_a_counter() -
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER: first + second,
-            EXPLAINER: _explain("Planınız hazırdır."),
+            EXPLAINER: _explain("Your plan is ready."),
         }
     )
     session = _session(task, llm)
@@ -533,7 +535,7 @@ def test_without_feedback_violations_end_the_case() -> None:
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER: _solve(task, "plan-3"),
-            EXPLAINER: _explain("Bir danışmanımız sizinle iletişime geçecektir."),
+            EXPLAINER: _explain("An advisor will contact you."),
         }
     )
     session = _session(task, llm, Violating(task, {"plan-3"}))
@@ -564,7 +566,7 @@ def test_without_the_solver_the_planner_proposes_and_compliance_verifies() -> No
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER_PROPOSE: planner,
-            EXPLAINER: _explain("Planınız hazırdır."),
+            EXPLAINER: _explain("Your plan is ready."),
         }
     )
     events = run_task(MultiAgent(row="P-solver", solver=False), task, WORLD, llm)
@@ -596,7 +598,7 @@ def test_a_preference_learned_after_intake_still_makes_a_counter_offer() -> None
             INTAKE: [intake[0], unaware],
             CLINICAL: _clinical(task),
             PLANNER: _solve(task, "plan-3", relaxed=list(task.expected.relaxed)),
-            EXPLAINER: _explain("Planınız hazırdır."),
+            EXPLAINER: _explain("Your plan is ready."),
         }
     )
     session = _session(task, llm)

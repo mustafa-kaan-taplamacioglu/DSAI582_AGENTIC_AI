@@ -73,19 +73,19 @@ LOOKUP = ToolSpec(
 def tool_round_trip(state: JsonObject | None = None) -> LLMRequest:
     """user → assistant tool call → tool result → user, the shape every engine must carry."""
     return LLMRequest(
-        system="Sen bir ödeme planı asistanısın.",
+        system="You are a payment plan assistant.",
         messages=(
-            Message(role="user", text="Taksit tutarını hesapla."),
+            Message(role="user", text="Work out the instalment."),
             Message(
                 role="assistant",
-                text="Hesaplıyorum.",
+                text="Calculating.",
                 tool_calls=(
                     ToolCall(id="call_1", name="finance_apr", arguments={"principal": 1000}),
                 ),
                 provider_state=state,
             ),
             Message(role="tool", tool_results=(ToolResult(call_id="call_1", content="0.1375"),)),
-            Message(role="user", text="Teşekkürler."),
+            Message(role="user", text="Thank you."),
         ),
         tools=(LOOKUP,),
         max_output_tokens=256,

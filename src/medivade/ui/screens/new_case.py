@@ -51,10 +51,10 @@ def _form() -> None:
     st.button("Fill in an example", on_click=_use_example, key="new_example")
     with st.form("new_case"):
         request = st.text_area(
-            "Your request, in Turkish",
+            "Your request",
             key="new_request",
-            placeholder="Örn. Tek diş implantı yaptırmak istiyorum. Aylık en fazla 2.000 TL "
-            "ödeyebilirim, peşinatım 10.000 TL.",
+            placeholder="e.g. I would like a single tooth implant. I can pay at most 2,000 TL a "
+            "month, and my down payment is 10,000 TL.",
             height=120,
         )
         note = st.text_area(

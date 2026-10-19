@@ -1,4 +1,4 @@
-"""AGT-5: annuity instalments and amortisation schedules in whole kuruş."""
+"""AGT-5: annuity instalments and amortisation schedules in whole kurus."""
 
 from decimal import Decimal
 
@@ -7,7 +7,7 @@ import pytest
 from medivade.finance import amortisation_schedule, annuity_payment
 
 
-def test_is_bankasi_instalment_is_888_49() -> None:
+def test_isbank_instalment_is_888_49() -> None:
     assert annuity_payment(principal=1_000_000, monthly_rate=Decimal("0.01"), months=12) == 88_849
 
 
@@ -41,10 +41,10 @@ def test_invalid_terms_are_rejected(principal: int, rate: str, months: int) -> N
         amortisation_schedule(principal=principal, monthly_rate=Decimal(rate), months=months)
 
 
-# Regulation 29363 (RG 22.05.2015), Ek-1 example: 10,000 TL, 12 months, 1% a month, KKDF 15%,
-# BSMV 5% (gross 1.20%), 50 TL fee paid up front. Rows: (instalment, interest, KKDF + BSMV,
-# principal, balance after), in kuruş, as printed in the "ÖDEME PLANI" table.
-EK1_TABLE = [
+# Regulation 29363 (Official Gazette 22.05.2015), Annex 1 example: 10,000 TL, 12 months, 1% a
+# month, KKDF 15%, BSMV 5% (gross 1.20%), 50 TL fee paid up front. Rows: (instalment, interest,
+# KKDF + BSMV, principal, balance after), in kurus, as printed in the payment plan table.
+ANNEX1_TABLE = [
     (89_975, 10_000, 1_500 + 500, 77_975, 922_025),
     (89_975, 9_220, 1_383 + 461, 78_911, 843_114),
     (89_975, 8_431, 1_265 + 422, 79_857, 763_257),
@@ -64,7 +64,7 @@ TAXES = (Decimal("0.15"), Decimal("0.05"))
 def test_regulation_ek1_payment_plan_is_reproduced_to_the_kurus() -> None:
     rows = amortisation_schedule(1_000_000, Decimal("0.01"), 12, TAXES)
     got = [(r.payment, r.interest, r.taxes, r.principal, r.balance_after) for r in rows]
-    assert got == EK1_TABLE
+    assert got == ANNEX1_TABLE
     assert sum(r.payment for r in rows) == 1_079_706
 
 

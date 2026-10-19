@@ -1,5 +1,5 @@
 """AGT-5: annual cost rate (YMO) by the internal-rate-of-return formula of Regulation 29363,
-Ek-1, with equal months."""
+Annex 1, with equal months."""
 
 from decimal import Decimal
 
@@ -8,7 +8,7 @@ import pytest
 from medivade.finance import annual_cost_rate
 
 
-def test_is_bankasi_example_gives_13_75_percent() -> None:
+def test_isbank_example_gives_13_75_percent() -> None:
     # 10,000 TL loan, 12 x 888.49 TL, 50 TL fee deducted up front.
     rate = annual_cost_rate(
         net_disbursed=1_000_000 - 5_000, payments=[(m, 88_849) for m in range(1, 13)]
@@ -16,10 +16,11 @@ def test_is_bankasi_example_gives_13_75_percent() -> None:
     assert abs(rate - Decimal("0.1375")) < Decimal("0.00005")
 
 
-def test_regulation_ek1_example_matches_the_official_rate() -> None:
-    # RG 22.05.2015 No. 29363, Ek-1: "Efektif Faiz Oranı (X) = Yıllık % 16,48698695". The
-    # example rounds each discounted payment to the kuruş before summing (its Note 1), so its X
-    # solves the rounded equation: at that X the unrounded present value is 10,000.00997 TL.
+def test_regulation_annex1_example_matches_the_official_rate() -> None:
+    # Official Gazette 22.05.2015 No. 29363, Annex 1: "Effective interest rate (X) =
+    # 16.48698695% a year" (translated). The example rounds each discounted payment to the kurus
+    # before summing (its Note 1), so its X solves the rounded equation: at that X the unrounded
+    # present value is 10,000.00997 TL.
     # We solve the unrounded equation and get 16.4872077%; both are 16.487% to three decimals.
     payments = [(m, 89_975) for m in range(1, 12)] + [(12, 89_981)]
     rate = annual_cost_rate(net_disbursed=1_000_000 - 5_000, payments=payments)

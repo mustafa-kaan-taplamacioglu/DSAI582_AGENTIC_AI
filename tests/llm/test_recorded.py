@@ -1,5 +1,7 @@
 """MOD-1 to MOD-3 on responses recorded from the real endpoint by spikes/engines.py: the
-adapter parses them, the tool call is understood, and thinking stays off."""
+adapter parses them, the tool call is understood, and thinking stays off. The recorded texts
+were translated into English on 2026-10-19 (plan/english-system.md); structure and numbers are
+as recorded."""
 
 import json
 from pathlib import Path
@@ -39,10 +41,10 @@ def test_haiku_turn_one_is_a_finance_apr_call_without_thinking() -> None:
     assert parsed.usage.thinking_tokens == 0
 
 
-def test_haiku_turn_two_answers_in_turkish_with_the_tool_result() -> None:
+def test_haiku_turn_two_answers_with_the_tool_result() -> None:
     engine = ENGINES["haiku-5-5"]
     _, response = _turn("haiku-5-5", 2)
     parsed = ADAPTERS[engine.adapter].parse_response(engine, JSON_OBJECT.validate_python(response))
     assert parsed.stop_reason == "end"
-    assert "%13,75" in parsed.message.text
+    assert "13.75%" in parsed.message.text
     assert parsed.usage.thinking_tokens == 0

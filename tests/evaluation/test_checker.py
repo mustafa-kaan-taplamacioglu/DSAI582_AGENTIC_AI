@@ -44,7 +44,7 @@ def test_every_oracle_plan_passes_and_both_arithmetics_agree_on_cost() -> None:
 
 
 def test_the_schedule_reproduces_the_regulation_example() -> None:
-    # Regulation 29363 Ek-1, as printed: 10,000 TL, 12 months, 1% a month, KKDF 15% and BSMV 5%
+    # Regulation 29363 Annex 1, as printed: 10,000 TL, 12 months, 1% a month, KKDF 15% and BSMV 5%
     # on the interest; eleven instalments of 899.75 TL and a last one of 899.81 TL.
     payments = schedule(1_000_000, 100, 12, (Fraction(15, 100), Fraction(5, 100)))
     assert payments == [89_975] * 11 + [89_981]
@@ -286,7 +286,7 @@ def _mutants() -> list[Mutant]:
         return lambda: (loan, loan_task.model_copy(update={"case": case}))
 
     def poorer(below: int) -> Callable[[], tuple[Outcome, Task]]:
-        """Raise the applicant's other debts until the cap is `below` kuruş under the peak."""
+        """Raise the applicant's other debts until the cap is `below` kurus under the peak."""
         envelope = assess(True, loan_task.case.profile, WORLD.scorecard, WORLD.rules)
         extra = envelope.monthly_cap_kurus - peak_month(_plan(loan)) + below
         profile = loan_task.case.profile

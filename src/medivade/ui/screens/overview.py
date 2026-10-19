@@ -17,7 +17,7 @@ digraph {
   rankdir=TB; nodesep=0.4; ranksep=0.35;
   node [shape=box, style="rounded,filled", fillcolor=white, fontname=Helvetica, fontsize=11];
   edge [fontname=Helvetica, fontsize=10];
-  request [label="Turkish request", shape=note, fillcolor="#f5f5f5"];
+  request [label="Patient's request", shape=note, fillcolor="#f5f5f5"];
   orch [label="Orchestrator (LLM)\\nplans a task graph"];
   intake [label="Intake (LLM)\\nreads, asks"];
   clinical [label="Clinical (LLM)\\nonly reader of health data"];
@@ -47,7 +47,7 @@ def _pct(successes: int, n: int) -> str:
 def main() -> None:
     st.title("Medivade")
     st.markdown(
-        "**A multi-agent planner that turns a patient's Turkish request into a payment plan "
+        "**A multi-agent planner that turns a patient's request into a payment plan "
         "that keeps the consumer-credit rules**, without letting health data reach the credit "
         "decision. DSAI 582 Agentic AI, final project."
     )
@@ -57,7 +57,7 @@ def main() -> None:
         "- reads the request and asks for what is missing\n"
         "- builds the treatment pathway and checks credit\n"
         "- solves a plan, has it checked, offers it, and revises it after a counter\n"
-        "- explains the decision in Turkish, every number from a tool"
+        "- explains the decision in plain English, every number from a tool"
     )
     how.markdown(
         "**How it is built**\n\n"

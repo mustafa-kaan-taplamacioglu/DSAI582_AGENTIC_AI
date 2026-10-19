@@ -13,7 +13,7 @@ result goes back → the model gives a Turkish answer. The raw exchanges are rec
 | Model ID returned | `claude-haiku-5-5` |
 | Thinking | `{"type": "disabled"}` accepted; 0 thinking tokens on both turns |
 | Turn 1 | `tool_use`: `finance_apr(net_disbursed_kurus=995000, instalment_kurus=88849, months=12)`. The arguments are correct: 9,950 TL net, 888.49 TL, 12 months. |
-| Turn 2 | `end`: "Peşin kesilen 50 TL dosya masrafı dahil edildiğinde, bu kredinin yıllık maliyet oranı %13,75'tir." |
+| Turn 2 | `end`: "With the 50 TL file fee deducted up front included, the annual cost rate of this loan is 13.75%." (translated) |
 | Latency | 1.66 s, then 1.13 s |
 | Tokens | 1,482 in and 243 out, over 2 calls |
 | Cost | $0.00027 |

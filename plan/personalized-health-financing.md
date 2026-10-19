@@ -1,6 +1,6 @@
 # Medivade v2 — a rubric-first plan
 
-Spec: spec/personalized-health-financing.md (v2) · Status: approved 2026-10-18; replaces plan v1 (`398c82e`) · Decided by Kaan 2026-10-18: "Rubrik odaklı yalın plan"
+Spec: spec/personalized-health-financing.md (v2) · Status: approved 2026-10-18; replaces plan v1 (`398c82e`) · Decided by Kaan 2026-10-18: "a lean, rubric-first plan" (translated)
 
 ## Context
 

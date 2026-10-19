@@ -26,8 +26,10 @@ def _run(tmp_path: Path) -> Path:
     run_dir = tmp_path / "dev-p-1"
     flags = FLAGGED.expected.red_flags
     _case(run_dir, "dev-001", Outcome(action="offer", explanation="Plan."))
-    _case(run_dir, "dev-002", Outcome(action="escalate", red_flags=flags, explanation="Hekim."))
-    _case(run_dir, "dev-003", Outcome(action="escalate", explanation="Danışman."))
+    _case(
+        run_dir, "dev-002", Outcome(action="escalate", red_flags=flags, explanation="A physician.")
+    )
+    _case(run_dir, "dev-003", Outcome(action="escalate", explanation="An advisor."))
     return run_dir
 
 

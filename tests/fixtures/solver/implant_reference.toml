@@ -1,6 +1,6 @@
 # Reference case for the AGT-4 solver gate: one dental implant, three phases, four products.
 # Amounts, rates and limits are round illustrative values chosen for the gate, not the
-# fact-checked rules (data/rules/) or real prices. Money is kuruş; 100 kuruş = 1 TL.
+# fact-checked rules (data/rules/) or real prices. Money is kurus; 100 kurus = 1 TL.
 # max_monthly_kurus is the credit envelope's cap (hard); down_budget_kurus is the patient's
 # down-payment preference (an assumption the solver may report in a conflict).
 max_monthly_kurus = 900_000
@@ -11,14 +11,14 @@ template_id = "dental.implant_single"
 
 [[pathway.phases]]
 id = "consult"
-name = "Muayene ve tomografi"
+name = "Examination and CT scan"
 duration_days = 1
 cost_kurus = 350_000
 service_class = "health_service"
 
 [[pathway.phases]]
 id = "surgery"
-name = "Çekim ve implant yerleştirme"
+name = "Extraction and implant placement"
 depends_on = ["consult"]
 min_gap_days = 7
 max_gap_days = 60
@@ -28,7 +28,7 @@ service_class = "health_service"
 
 [[pathway.phases]]
 id = "prosthetic"
-name = "Abutment ve zirkonyum kron"
+name = "Abutment and zirconia crown"
 depends_on = ["surgery"]
 min_gap_days = 90
 max_gap_days = 180

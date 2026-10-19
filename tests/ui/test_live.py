@@ -36,7 +36,7 @@ def _script(task: Task = TASK, planner: list[Turn] | None = None) -> RoleScript:
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER: planner or _solve(task, "plan-3"),
-            EXPLAINER: _explain("Planınız hazırdır."),
+            EXPLAINER: _explain("Your plan is ready."),
         }
     )
 
@@ -53,12 +53,12 @@ def _asking_script() -> RoleScript:
             ORCHESTRATOR: [[("emit_graph", graph)]],
             INTAKE: [intake[0], [("report_intake", first)]],
             ASK: [
-                [("patient_ask", {"about": "monthly_budget_kurus", "question": "Aylık kaç $?"})],
+                [("patient_ask", {"about": "monthly_budget_kurus", "question": "How much $?"})],
                 [("report_intake", told | {"missing": []})],
             ],
             CLINICAL: _clinical(TASK),
             PLANNER: _solve(TASK, "plan-3"),
-            EXPLAINER: _explain("Planınız $ cinsinden değil, TL ile hazırdır."),
+            EXPLAINER: _explain("Your plan is ready in TL, not in $."),
         }
     )
 
@@ -119,12 +119,12 @@ def test_a_person_answers_a_question_then_accepts_the_offer(
     script: LLM = _asking_script()
     monkeypatch.setattr(live, "make_llm", lambda: script)
     app = _until(_start(tmp_path, "I answer as the patient"), "P asks:")
-    assert "**P asks:** Aylık kaç \\$?" in _texts(app)
+    assert "**P asks:** How much \\$?" in _texts(app)
     app = _click(app, "Send")
     assert "Write an answer to the question." in [e.value for e in app.error]
-    app.text_input(key="sample_talk-words").input("Ayda 2.000 TL, $ değil.")
+    app.text_input(key="sample_talk-words").input("2,000 TL a month, not $.")
     app = _until(_click(app, "Send"), "P offers a plan")
-    app.text_input(key="sample_talk-words").input("Kabul.")
+    app.text_input(key="sample_talk-words").input("I accept.")
     app = _until(_click(app, "Accept"), "not scored")
     assert not app.exception
     trace = next(tmp_path.glob("live-*/traces/*.jsonl"))
@@ -134,12 +134,12 @@ def test_a_person_answers_a_question_then_accepts_the_offer(
         if isinstance(e, ToolStep) and e.event.name == "patient_ask"
     ]
     assert replies == [
-        {"answer": "Ayda 2.000 TL, $ değil."},
-        {"decision": "accept", "reply": "Kabul."},
+        {"answer": "2,000 TL a month, not $."},
+        {"decision": "accept", "reply": "I accept."},
     ]
-    assert "**Accept.** Kabul." in _texts(app)
-    assert "Ayda 2.000 TL, \\$ değil." in _texts(app)
-    assert "Planınız \\$ cinsinden değil, TL ile hazırdır." in _texts(app)
+    assert "**Accept.** I accept." in _texts(app)
+    assert "2,000 TL a month, not \\$." in _texts(app)
+    assert "Your plan is ready in TL, not in \\$." in _texts(app)
 
 
 def test_a_new_case_is_written_and_talked_through_with_p(
@@ -185,9 +185,9 @@ def test_a_reply_after_p_stopped_waiting_is_not_taken_and_the_page_says_why(
         if list(tmp_path.glob("live-*/traces/*.jsonl")):
             break
         time.sleep(0.1)
-    app.text_input(key="sample_talk-words").input("Ayda 2.000 TL.")
+    app.text_input(key="sample_talk-words").input("2,000 TL a month.")
     app = _click(app, "Send")
-    assert not any("Ayda 2.000 TL." in t for t in _texts(app))
+    assert not any("2,000 TL a month." in t for t in _texts(app))
     assert any("no reply from the patient in 1 s" in e.value for e in app.error)
 
 

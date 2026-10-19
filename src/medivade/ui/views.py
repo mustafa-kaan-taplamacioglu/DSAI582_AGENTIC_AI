@@ -349,7 +349,7 @@ def _reply(key: str, talk: Talk) -> None:
         return
     with st.form(f"{key}-reply", clear_on_submit=True):
         words = st.text_input(
-            "Your words, in Turkish" if pending.offer is None else "Your words (optional)",
+            "Your words" if pending.offer is None else "Your words (optional)",
             key=f"{key}-words",
         )
         if pending.offer is None:

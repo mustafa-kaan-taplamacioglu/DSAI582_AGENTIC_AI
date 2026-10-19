@@ -62,14 +62,12 @@ this case.
 2. **Intake:**
    - it matches the request to `psychology.psychiatry_followup`;
    - it asks for a monthly budget and a down payment;
-   - both answers: "Bunu şimdiden söyleyemem; planı görünce söylerim." ("I can't say that yet;
-     I'll tell you when I see the plan.")
+   - both answers: "I can't say that yet; I'll tell you when I see the plan."
 3. **Credit:** eligible, tier A. The pathway is priced at 13,500 TL.
 4. **Round 1.** `plan-3` (due day 20, no card) puts everything up front. `rules_check` → no
-   violations. The dispatcher's offer brings a counter: "Peşin olarak en fazla 2.000 TL
-   verebilirim." ("I can pay at most 2,000 TL up front.")
+   violations. The dispatcher's offer brings a counter: "I can pay at most 2,000 TL up front."
 5. **Round 2.** `plan-5` has 2,000 TL down and a peak of 2,366.72 TL a month. No violations.
-   Counter: "Ayda en fazla 1.000 TL ödeyebilirim." ("I can pay at most 1,000 TL a month.")
+   Counter: "I can pay at most 1,000 TL a month."
 6. **Round 3.** `plan-7` has 2,000 TL down and a peak of 999.13 TL a month. Its parts:
    - a linked loan for the first visit;
    - the clinic's own credit for the follow-ups.

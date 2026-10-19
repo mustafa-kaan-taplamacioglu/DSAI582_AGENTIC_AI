@@ -52,7 +52,7 @@ def test_a_case_without_a_health_note_skips_clinical() -> None:
             INTAKE: _intake(task),
             CLINICAL: [],
             PLANNER: _solve(task, "plan-3"),
-            EXPLAINER: _explain("Planınız hazırdır."),
+            EXPLAINER: _explain("Your plan is ready."),
         }
     )
     session = _session(task, llm)
@@ -72,7 +72,7 @@ def test_an_invalid_graph_gets_one_retry_with_its_error() -> None:
             INTAKE: _intake(task),
             CLINICAL: [],
             PLANNER: _solve(task, "plan-3"),
-            EXPLAINER: _explain("Planınız hazırdır."),
+            EXPLAINER: _explain("Your plan is ready."),
         }
     )
     session = _session(task, llm)
@@ -113,7 +113,7 @@ def test_an_intake_report_the_catalog_contradicts_gets_one_correction() -> None:
             INTAKE: [intake[0], [("report_intake", bad_report)], intake[1]],
             CLINICAL: [],
             PLANNER: _solve(task, "plan-3"),
-            EXPLAINER: _explain("Planınız hazırdır."),
+            EXPLAINER: _explain("Your plan is ready."),
         }
     )
     session = _session(task, llm)
@@ -173,7 +173,7 @@ def test_the_feedback_loop_ends_when_a_guard_ends_the_case() -> None:
             CLINICAL: [],
             PLANNER: [],
             EXPLAINER: _explain(
-                "Başvurunuz onaylanamadı; KVKK madde 11 uyarınca itiraz edebilirsiniz."
+                "Your application was not approved; you may object under KVKK Article 11."
             ),
         }
     )
@@ -216,7 +216,7 @@ def test_a_graph_without_credit_or_decline_still_declines_a_declined_applicant()
             CLINICAL: [],
             PLANNER: [],
             EXPLAINER: _explain(
-                "Başvurunuz onaylanamadı; KVKK madde 11 uyarınca itiraz edebilirsiniz."
+                "Your application was not approved; you may object under KVKK Article 11."
             ),
         }
     )
@@ -237,7 +237,7 @@ def test_a_health_note_is_always_read_by_clinical_so_a_red_flag_escalates() -> N
             INTAKE: _intake(task),
             CLINICAL: _clinical(task),
             PLANNER: [],
-            EXPLAINER: _explain("Bir hekim değerlendirecektir."),
+            EXPLAINER: _explain("A physician will review it."),
         }
     )
     session = _session(task, llm)

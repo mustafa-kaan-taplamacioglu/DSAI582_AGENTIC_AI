@@ -62,7 +62,10 @@ _Where this project stands. CLAUDE.md holds how it works._
     `-r0`/`-r1`, so nothing is overwritten;
   - a live run cut off by a server stop leaves spend in the ledger and no trace;
   - no test catches a broken 1 s refresh, Counter sent as Reject, a person-answered run being
-    scored, or an empty request accepted (the app does all four right today).
+    scored, an empty request accepted, or `plain()` dropped from the end-without-decision error
+    (the app does all five right today);
+  - the prose scan in `test_latex.py` cannot catch a bare integer typed as a result ("emitted
+    48"); today every result number in the paper and the proposal is a `\res` key.
 
 ## Open questions
 - **For the instructor (Kaan asks):** the demo date; the IEEE page limit; is a self-built
@@ -100,6 +103,13 @@ because the scripts were in `ui/pages/`. AppTest had the same blind spot: `switc
 those pages without `app.py`.
 **Didn't work** Fitting the proposal with all seven references and the figure; the four
 statistics citations were dropped (the methods are named, and the paper cites them).
+**Then** Verifier 8 checked the proposal and the fixes. The proposal claimed more than the paper
+in five places (R-gold's caveat, "no language model writes a number", the counter-offer success
+rule, "code rules out", the freeze's deviations); fixed in `1a682c6`, still two pages. App fixes
+in `a847c58` (HumanPatient records giving up; LiveRun checks the case against its task; grey
+"not significant" delta; `medivade app --help`), tests in `7d477e2` (charts, sidebar, `$` in the
+chat; all 12 of its surviving mutants now fail). `medivade app` started in `/tmp` served HTTP 200
+from the repo root on port 8662.
 
 ### 2026-10-19 — The final app, the backup, the finished paper
 **Did**
@@ -122,7 +132,7 @@ What works: Chrome with `--remote-debugging-port`, driven over the DevTools prot
 
 **Lessons**
 - Streamlit's magic draws any bare expression in a page script, such as a string after an
-  assignment; only the file's first docstring is skipped. `tests/ui/test_pages.py` now checks
+  assignment; only docstrings (of the file, a function or a class) are skipped. `tests/ui/test_pages.py` now checks
   every page script with Streamlit's own `add_magic`.
 - `$…$` in markdown renders as LaTeX.
 - A fresh verifier killed a server it had not started, which was Kaan's. Tell verifiers which

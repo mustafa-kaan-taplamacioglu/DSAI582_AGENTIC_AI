@@ -91,3 +91,19 @@ Turkish, as the system works. Kaan can overrule this.
 | Results equal `report.json` | AppTest compares the shown numbers with the file |
 | Evaluation path unchanged | `run_case`/`run_task` trace test; the full gate |
 | Starts from any folder | `medivade app` from `/tmp` serves HTTP 200 |
+
+## Changes after approval (2026-10-19)
+
+- **The page scripts live in `src/medivade/ui/screens/`, not `ui/pages/`** (`3185a67`). Streamlit
+  runs a `pages/` folder beside the entry script as its old page system until `st.navigation`
+  has run once, so a first visit to a fresh server at e.g. `/results` showed file names and no
+  sidebar. Found by verifier 7.
+- **"Starts from any folder"** holds for the installed command: `medivade app` started in
+  `/tmp` runs Streamlit in the repo root and serves HTTP 200 (checked on port 8662 on
+  2026-10-19). `uv run --env-file .env medivade app` must be started in the repo root, since `uv`
+  finds the project and the `.env` file from the current folder; the README says so.
+- **The reply box is a form with a text box and buttons, not `st.chat_input`.** The intent of
+  Risk 1 holds: the form sits outside the polling fragment, and text typed while P waits was
+  seen to survive in a real browser.
+- **Overview has a card for each ablation**, including P-plan, and marks a difference whose
+  Holm p is not below 0.05 as not significant.

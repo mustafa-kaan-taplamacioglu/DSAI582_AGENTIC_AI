@@ -191,7 +191,7 @@ VIEWER_OPTIONS = {
     "server.headless": "true",
     "client.toolbarMode": "viewer",
 }
-"""The replay viewer stays on this machine: no usage statistics, localhost only, no Deploy
+"""The app stays on this machine: no usage statistics, localhost only, no Deploy
 button. `.streamlit/config.toml` holds the same values for a plain `streamlit run` from the
 repo root; a test keeps the two equal."""
 

@@ -1,4 +1,4 @@
-# The replay viewer runs on this machine only and sends nothing out (Kaan's rule: code and
+# The Medivade app runs on this machine only and sends nothing out (Kaan's rule: code and
 # prompts do not leave the machine unasked). Read when `streamlit run` starts in the repo root.
 
 [browser]

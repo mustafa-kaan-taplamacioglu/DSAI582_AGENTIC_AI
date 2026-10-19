@@ -8,7 +8,8 @@
 \usepackage{booktabs}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
-\usetikzlibrary{patterns}
+\usetikzlibrary{patterns,positioning,fit}
+\usepackage{url}
 \input{generated/numbers.tex}
 
 \begin{document}
@@ -16,6 +17,12 @@
 \title{Medivade: A Multi-Agent Planner for Rule-Compliant Healthcare Payment Plans}
 \maketitle
 
+\input{sections/problem.tex}
+\input{sections/method.tex}
+\input{sections/setup.tex}
 \input{sections/results.tex}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
 
 \end{document}

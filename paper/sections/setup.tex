@@ -1,0 +1,74 @@
+% §V: the experimental setup (claims 25-34 of the claims list; prereg.md).
+\section{Experimental Setup}\label{sec:setup}
+
+\subsection{Tasks}
+
+A seeded generator builds every task from a cell: one of ten treatment templates (two in each of
+five verticals: dental, physiotherapy, psychology, aesthetic, medicines), a difficulty and a
+phrasing set. Each task holds the request a patient would write in Turkish, the applicant's
+profile, an optional health note, and the hidden truth the agents never see. The test set has
+200 tasks, 20 per template: 40 easy, 70 medium and 90 hard. The kind of a task follows its
+difficulty:
+\begin{itemize}
+\item easy (\emph{plain}): every preference is in the request and a plan exists;
+\item medium: \emph{ask}, two binding preferences are left out of the request, so the system
+must ask; or \emph{modifier}, a health flag changes the pathway;
+\item hard, 15 tasks of each kind: \emph{conflict}, the preferences cannot all hold;
+\emph{decline}, the credit envelope or the patient's age rules out credit; \emph{red flag}, a
+human must review; \emph{bundle}, both treatments of a vertical in one request;
+\emph{compound}, a bundle with a budget conflict and an unstated preference, and a health modifier where the vertical has one;
+and \emph{negotiation}, two payment preferences the patient reveals only in counters.
+\end{itemize}
+Half of each difficulty is written in phrasings that were never used while the systems were
+tuned.
+
+\subsection{The patient, the oracle and the checker}
+
+The patient is simulated by rules, so every row meets the same patient and the same input
+gets the same reply. A question names one preference and gets the true answer through a
+Turkish template. An offer is accepted when it honours every preference, or, where the oracle
+itself had to soften one, when it lands no worse than the oracle's plan; otherwise the patient
+counters with the most important preference the offer breaks. A negotiating patient will not
+answer a question about the preferences it keeps back and names each only in a counter.
+
+The oracle runs the code the tools wrap on the true slots: a red flag escalates, a credit
+decline declines, and otherwise the solver runs on all preferences; when they conflict, the
+least important preference in the core is softened until a plan exists. An independent checker
+scores plans with its own arithmetic: it recomputes every instalment with exact fractions under
+Annex~1 of Regulation~29363~\cite{reg29363} and rebuilds the true pathway from the hidden
+truth.
+
+\subsection{Rows}
+
+Eight rows run on the same tasks with the same caps of 30 LLM calls and 60 tool calls per case:
+\begin{itemize}
+\item \textbf{P}, the system of Section~\ref{sec:method}, with at most 1,536 output tokens per call;
+\item \textbf{S}, one ReAct agent~\cite{react} with every tool, which reads the whole case, health note included (2,048 output tokens per call);
+\item three ablations of P: \textbf{P$-$plan} runs a fixed pipeline instead of the
+Orchestrator's graph; \textbf{P$-$feedback} plans and checks once, with no revision;
+\textbf{P$-$solver} has the Planner propose the plan itself through a tool that turns its choice of start days, products, down payments and terms into instalments, in place of the solver, and Compliance then checks it;
+\item \textbf{NoTools}, one LLM with no tools and 4,096 output tokens: the catalog, the financing rules and the credit envelope, which the harness computes, are in its prompt; it computes every amount itself and cannot ask the patient;
+\item \textbf{R}, with no model: regular expressions and fuzzy matching read the request, a fixed list of at most three questions fills the gaps, and the same tools make the plan; and \textbf{R-gold}, R's policy given every slot from the hidden truth, including the preferences a patient keeps back and the true health flags. R-gold is a full-information row: it asks nothing and searches nothing.
+\end{itemize}
+Every LLM row uses the same model, Claude Haiku~5.5 (model ID \texttt{claude-haiku-5-5}), with
+thinking off and no sampling parameters.
+
+\subsection{Scoring and statistics}
+
+A task succeeds when the action is right and, by action: for an offer or a counter-offer, the
+submitted plan passes every hard constraint of the checker, meets every preference of the patient (a preference the oracle itself had to soften counts as met up to where the oracle's plan lands on it), and costs no more than the oracle's plan plus two per cent and one lira, and a counter-offer names a conflict that shares a preference with the oracle's core; for a decline, the reason codes are among the oracle's; for an escalation, a red flag the pathway tool found is among the oracle's. A run that gives up or hits a limit fails.
+
+The analysis was fixed in a pre-registration before any test run, together with the code, the
+model and the task file, which a git tag freezes. The primary test compares P with S on run~0
+with an exact two-sided McNemar test~\cite{mcnemar1947}. P is compared with each of the seven
+other rows by the same test, with Holm's adjustment~\cite{holm1979} over the seven. Success
+rates carry Wilson intervals~\cite{wilson1927}, and each paired difference carries Newcombe's
+interval~\cite{newcombe1998}, method~10. P and S run three times and every other row once.
+Every failure is assigned the first of seven stages that applies, by a rule written and checked on development traces before any test trace was read.
+
+A health-blind check takes 20 easy test cases, two per template, and adds a health note naming a flag the treatment does not depend on. P, S and NoTools run on them; we count the cases whose action and plan terms (products, months, rates and amounts) match run~0 of the original, and those whose credit envelope is unchanged. Two runs of the unchanged cases give the noise floor. All test runs shared a budget cap of 18 US dollars.
+
+\subsection{Tuning}
+
+Prompts and the harness were tuned on a 22-task development set and on a 20-task difficulty
+pilot, neither of which shares a task or an unseen phrasing with the test set. The pilot screened the two new hard kinds, compound and negotiation, against a rule fixed in advance: keep a kind if S solves between 4 and 8 of its 10 tasks. After seeing the results, the rule was amended to keep negotiation, on which S had solved 1 of 10; after its tuning step S solved 7 of 10, which the original rule keeps. P and S each got one tuning step after the pilot, both on the action label. The pre-registration lists three deviations: R's test run comes from a later commit in which a tool error R cannot handle ends its case as given up, instead of crashing; three rows' batches stopped at the provider's rate limit and resumed with only the missing tasks; and the health-blind runs come from a later commit that adds only analysis tooling.

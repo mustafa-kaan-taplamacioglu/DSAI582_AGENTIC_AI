@@ -1,0 +1,96 @@
+% §IV: the system as the code at tag eval-v1 runs it (claims 8-24 of the claims list).
+\section{Method}\label{sec:method}
+
+Medivade is a hierarchical multi-agent system (Fig.~\ref{fig:architecture}). An Orchestrator
+plans the work for each case as a task graph; four LLM agents and two code agents carry it out
+through typed tools; a dispatcher in plain Python runs the graph and the feedback loop. The amounts, dates and rates of a plan come from tools, never from a language model, and the Explainer's draft is checked against them.
+
+\begin{figure*}[t]
+\centering
+\input{figures/architecture.tex}
+\caption{The architecture of P. White boxes are LLM agents and grey boxes are code; the tools
+each may call are listed beside it. The Orchestrator emits the task graph that the dispatcher
+runs. The health note reaches Clinical alone. The rule-based patient has a dotted border. Dashed arrows are the feedback loop: violations from Compliance, and a counter or a rejection from the patient; a round with no plan also starts a new round. The solver's infeasibility core comes back to the Planner within a round, as the result of \texttt{plan\_solve}. A red flag or a credit decline ends the case at the Explainer before any plan (not drawn).}
+\label{fig:architecture}
+\end{figure*}
+
+\subsection{Agents and what each sees}
+
+The agents share a working memory, and it is their only channel. Each agent reads a view of the
+fields it is allowed and writes only its own; a write outside its fields fails. This is how the
+system keeps data where it belongs:
+\begin{itemize}
+\item the \emph{Orchestrator} (LLM) sees the request and whether a health note exists, never
+the note;
+\item \emph{Intake} (LLM) reads the request, searches the treatment catalog and asks the
+patient what is missing;
+\item \emph{Clinical} (LLM) is the only agent that reads the health note; it names the health
+flags and builds the treatment pathway, which may end in an escalation;
+\item \emph{Credit} (code) scores the applicant's form, which has no health field, and returns
+the credit envelope with its reason codes;
+\item the \emph{Planner} (LLM) prices the pathway and calls the solver with the preferences,
+choosing which preference to soften when they conflict;
+\item \emph{Compliance} (code) checks each plan against the financing rules;
+\item the \emph{Explainer} (LLM) writes the patient a Turkish explanation.
+\end{itemize}
+
+\subsection{Task graph and dispatcher}
+
+At the start of each case the Orchestrator emits a task graph in JSON: a list of steps, each
+with one of nine types (intake, ask, clinical, credit, plan, comply, explain, escalate,
+decline), the steps it follows, and an optional condition (credit eligible, red flag, slots
+missing, violations, infeasible, rejected) under which it runs or is skipped. A graph must contain an intake step, follow its first plan step with a comply step, and end with its one explain step.
+An invalid graph gets one retry that carries the error; a second invalid graph ends the run.
+The graph is emitted once per case; revisions happen inside the feedback loop, not by a new
+graph.
+
+The dispatcher runs a step once every step it follows has finished, and runs Clinical and
+Credit in parallel. Some guards hold whatever the graph says: before any plan, a health note is
+read by Clinical and the credit envelope exists; a red flag escalates and a credit decline
+declines; and a case that has not ended early is planned before the explanation. A graph may leave Clinical out; the pathway is then built from the treatment template alone, unless the case has a health note, which Clinical always reads. The fixed graph always runs Clinical. The
+fixed pipeline of the ablation P$-$plan runs one graph, the same for every case.
+
+\subsection{Tools}
+
+The agents act through typed tools, and each agent may call only its own:
+\begin{itemize}
+\item \texttt{catalog\_search}: the treatment templates that match a Turkish text;
+\item \texttt{patient\_ask}: a question about one preference, or an offer of a plan;
+\item \texttt{pathway\_build}: the treatment's phases, or an escalation on a red flag;
+\item \texttt{credit\_assess}: the credit envelope and its reason codes;
+\item \texttt{price\_quote}: the priced pathway;
+\item \texttt{plan\_solve}: a plan, or the infeasibility core;
+\item \texttt{finance\_ymo}: a plan's annual cost rate;
+\item \texttt{rules\_check}: the rule violations of a plan;
+\item \texttt{submit}: the decision and the explanation.
+\end{itemize}
+The solver tool wraps the CP-SAT model of
+Section~\ref{sec:problem}, solved with OR-Tools~\cite{ortools} on one worker with a fixed time
+budget, so the same input gives the same plan or core. A plan names the tool call that made
+each of its amounts.
+
+\subsection{The feedback loop}
+
+A round is one run of the Planner. The Planner prices the pathway and calls the solver; its
+prompt tells it, when the solver returns a core, to ask the patient once which preference
+matters least and to solve again with that one softened. The Planner cannot make an offer itself. The dispatcher then sends the plan to
+Compliance: a plan with violations goes back to the Planner, and a compliant plan is offered to
+the patient, who accepts it, rejects it or counters with the most important preference it
+breaks. A rejection or a counter also goes back to the Planner, and so does a round that ends with no plan, with a log of every past
+round's trigger, plan and outcome, so that it does not repeat an offer. The loop stops when the patient accepts a compliant plan, after four rounds, at the call cap, or when the same violations come back twice. At a stop, a plan that still breaks a rule is dropped, so the case is escalated with no plan; a plan the patient rejected in the last round is still submitted.
+
+The action is decided by code from the final state, not by an agent: a case with no plan is
+escalated, a plan that breaks a preference the system knows is a counter-offer, and any other
+plan is an offer.
+
+\subsection{Explanations and traces}
+
+The Explainer's text is checked number by number: every number must appear in a tool result
+or in the request, read the Turkish or the English way. If one does not, the Explainer rewrites once, told which numbers came from no tool; the rewrite is not checked again. The numbers of the Turkish data protection law and of its article on objection are always allowed, since a decline explains the credit reasons and the right to object. Every step of a run goes to a JSONL
+trace: each LLM call with its raw response, each tool call with its result, and each step of
+the task graph, run or skipped. A run can be replayed from its trace: the recorded responses are given
+back in order, and the replay stops if a request differs from the recorded one.
+
+\subsection{Limits}
+
+Each case has at most 30 LLM calls and 60 tool calls, and the patient at most three questions; each call of an agent has at most 8 turns.

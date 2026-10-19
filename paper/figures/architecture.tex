@@ -1,0 +1,50 @@
+% Fig. 1: the architecture of P (claims 8-22). Hand-written: it holds no result.
+\begin{tikzpicture}[
+    font=\footnotesize,
+    llm/.style={draw, rounded corners=2pt, minimum height=7mm, minimum width=17mm, align=center},
+    code/.style={llm, fill=black!10},
+    tool/.style={font=\scriptsize\ttfamily, align=center, text=black!75},
+    flow/.style={-latex, thick},
+    back/.style={-latex, thick, dashed},
+    lab/.style={font=\scriptsize, align=center},
+  ]
+  % The Orchestrator and the dispatcher.
+  \node[llm] (orch) at (0, 2.1) {Orchestrator};
+  \node[code, minimum width=40mm] (disp) at (5.2, 2.1) {Dispatcher: runs the graph,\\ the guards and the loop};
+  \draw[flow] (orch) -- node[lab, above] {task graph} (disp);
+
+  % The agents, in the order the dispatcher runs them.
+  \node[llm] (intake) at (0, 0) {Intake};
+  \node[llm] (clin) at (2.6, 0.5) {Clinical};
+  \node[code] (credit) at (2.6, -0.5) {Credit};
+  \node[llm] (plan) at (5.2, 0) {Planner};
+  \node[code] (comp) at (7.8, 0) {Compliance};
+  \node[llm] (expl) at (10.4, 0) {Explainer};
+  \draw[flow] (intake) -- (clin);
+  \draw[flow] (intake) -- (credit);
+  \draw[flow] (clin) -- (plan);
+  \draw[flow] (credit) -- (plan);
+  \draw[flow] (plan) -- node[lab, above] {plan} (comp);
+  \draw[flow] (comp) -- node[lab, above] {accepted\\ or stop} (expl);
+
+  % Their tools.
+  \node[tool, below=1mm of intake] {catalog\_search\\ patient\_ask};
+  \node[tool, above=1mm of clin] (clintool) {pathway\_build};
+  \node[tool, below=1mm of credit] {credit\_assess};
+  \node[tool, below=1mm of plan] {price\_quote\\ plan\_solve\\ finance\_ymo\\ patient\_ask};
+  \node[tool, anchor=north east] at ([xshift=4mm, yshift=-1mm]comp.south) {rules\_check};
+  \node[tool, below=1mm of expl] {finance\_ymo};
+
+  % The data boundary: the health note reaches Clinical alone.
+  \node[draw, dashed, rounded corners=2pt, fit=(clin) (clintool), inner sep=1.5mm,
+        label={[lab, anchor=south west]north west:health note only}] {};
+
+  % The patient and the feedback loop.
+  \node[draw, densely dotted, rounded corners=2pt, minimum height=7mm, minimum width=16mm, align=center] (pat)
+    at (9.3, -2.6) {Patient\\ (simulated)};
+  \draw[back] (comp.north) to[bend right=35] node[lab, above] {violations} (plan.north);
+  \coordinate (out) at ([xshift=-1.5mm]comp.south east);
+  \draw[flow] (out) -- node[lab, right] {offer} (out |- pat.north);
+  \draw[back] (pat.west) -| node[lab, below, pos=0.3] {counter or reject}
+    ([xshift=3mm]plan.south east) -- (plan.south east);
+\end{tikzpicture}

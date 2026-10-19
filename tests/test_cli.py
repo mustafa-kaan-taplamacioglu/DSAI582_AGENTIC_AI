@@ -124,3 +124,41 @@ def test_score_knows_the_pilot_tasks(tmp_path: Path) -> None:
     write_trace(tmp_path / "traces" / f"{task.case.task_id}-r0.jsonl", events)
     assert main(["score", str(tmp_path)]) == 0
     assert task.case.task_id in (tmp_path / "scores.jsonl").read_text()
+
+
+def test_report_writes_the_tables_from_named_run_directories(tmp_path: Path) -> None:
+    from medivade.baselines.rules import RuleAgent
+    from medivade.cli import main
+    from medivade.runner import gold_slots, run_task
+    from medivade.trace import write_trace
+    from medivade.world import load_world
+
+    world = load_world(Path("data"))
+    for slug, gold in (("p", True), ("r", False)):
+        for task in load_tasks(Path("data/tasks/dev.jsonl"))[:3]:
+            arm = RuleAgent(gold=gold_slots(task)) if gold else RuleAgent()
+            write_trace(
+                tmp_path / "runs" / f"x-{slug}-r0" / "traces" / f"{task.case.task_id}-r0.jsonl",
+                run_task(arm, task, world, None),
+            )
+    out = tmp_path / "results"
+    args = ["report", "--split", "dev", "--prefix", "x", "--runs", str(tmp_path / "runs")]
+    assert main([*args, "--out", str(out)]) == 0
+    text = (out / "report.md").read_text()
+    assert "| P |" in text and "| R |" in text and (out / "report.json").is_file()
+    assert (
+        main(
+            [
+                "report",
+                "--split",
+                "dev",
+                "--prefix",
+                "none",
+                "--runs",
+                str(tmp_path),
+                "--out",
+                str(out),
+            ]
+        )
+        == 2
+    )

@@ -208,6 +208,76 @@ def _app(args: argparse.Namespace) -> int:
     return subprocess.call(viewer_command())
 
 
+SLUGS = {
+    "P": "p",
+    "S": "s",
+    "P-plan": "pplan",
+    "P-feedback": "pfeedback",
+    "P-solver": "psolver",
+    "NoTools": "notools",
+    "R": "r",
+    "R-gold": "rgold",
+}
+"""How a row is written in a run directory's name: runs/<prefix>-<slug>-r<run>."""
+BLIND_ROWS = ("P", "S", "NoTools")
+
+
+def _report(args: argparse.Namespace) -> int:
+    import json
+
+    from medivade.evaluation.report import blindness, render, report
+    from medivade.groundtruth import load_tasks
+    from medivade.world import load_world
+
+    data, runs_root, out = Path(args.data), Path(args.runs), Path(args.out)
+    tasks = load_tasks(data / "tasks" / f"{args.split}.jsonl")
+    runs: dict[str, list[Path]] = {}
+    for row in ROWS:
+        found = [runs_root / f"{args.prefix}-{SLUGS[row]}-r{k}" for k in range(3)]
+        found = [d for d in found if (d / "traces").is_dir()]
+        if found:
+            runs[row] = found
+    if "P" not in runs:
+        print(f"refused: no run directory {args.prefix}-p-r0 under {runs_root}", file=sys.stderr)
+        return 2
+    found_report = report(runs, tasks, load_world(data))
+    blind = [
+        blindness(
+            row,
+            runs_root / f"{args.prefix}-{SLUGS[row]}-r0",
+            runs_root / f"{args.prefix}-{SLUGS[row]}-r1",
+            runs_root / f"hb-{SLUGS[row]}-r0",
+            1,
+        )
+        for row in BLIND_ROWS
+        if (runs_root / f"hb-{SLUGS[row]}-r0" / "traces").is_dir()
+        and (runs_root / f"{args.prefix}-{SLUGS[row]}-r1" / "traces").is_dir()
+    ]
+    text = render(found_report)
+    if blind:
+        text += "\n## Health-blind check\n\n| Row | Cases | Same with the note | "
+        text += "Same between two runs | Envelope unchanged |\n|---|---|---|---|---|\n"
+        text += "".join(
+            f"| {b.row} | {b.cases} | {b.same_with_note} | {b.same_between_runs} | "
+            f"{b.envelope_same} |\n"
+            for b in blind
+        )
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "report.json").write_text(
+        json.dumps(
+            {
+                "report": found_report.model_dump(mode="json"),
+                "blindness": [b.model_dump(mode="json") for b in blind],
+            },
+            indent=1,
+        )
+        + "\n"
+    )
+    (out / "report.md").write_text(text)
+    print(f"wrote {out / 'report.md'} and {out / 'report.json'} ({', '.join(runs)})")
+    return 0
+
+
 def _score(args: argparse.Namespace) -> int:
     from collections import defaultdict
 
@@ -316,6 +386,15 @@ def build_parser() -> argparse.ArgumentParser:
         "app", help="the replay viewer (AS-7), on localhost and with no usage statistics"
     )
     viewer.set_defaults(handler=_app)
+    reported = commands.add_parser(
+        "report", help="the tables of prereg.md from runs/<prefix>-<row>-r<k> (EV-6, EV-7, EV-8)"
+    )
+    reported.add_argument("--split", default="test", choices=["dev", "test", "pilot"])
+    reported.add_argument("--prefix", default="test")
+    reported.add_argument("--runs", default="runs")
+    reported.add_argument("--data", default="data")
+    reported.add_argument("--out", required=True, help="e.g. runs/results/test-v1")
+    reported.set_defaults(handler=_report)
     scored = commands.add_parser("score", help="score a run directory's traces (EV-5)")
     scored.add_argument("run_dir")
     scored.add_argument("--data", default="data")

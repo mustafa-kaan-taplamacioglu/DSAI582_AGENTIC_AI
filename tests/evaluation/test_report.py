@@ -8,6 +8,7 @@ from support.agents import DEV, WORLD
 from support.scores import score_of
 
 from medivade.baselines.rules import RuleAgent
+from medivade.evaluation.loop import TaskLoop
 from medivade.evaluation.report import compare, render, report, row_result
 from medivade.evaluation.scoring import score
 from medivade.runner import gold_slots, run_task
@@ -46,7 +47,8 @@ def test_a_rows_secondary_metrics_count_what_they_say() -> None:
             questions=3,
         ),
     ]
-    found = row_result("X", scores, [None, "plan_or_cost", None, "gave_up"])
+    no_planner = [TaskLoop(rounds=(), graph=None)] * 4
+    found = row_result("X", scores, [None, "plan_or_cost", None, "gave_up"], no_planner)
     assert found.success.successes == 2 and found.success.interval == wilson(2, 4)
     assert found.violation_rate == pytest.approx(1 / 3)
     assert found.preference_rate == pytest.approx(1 / 2)
@@ -56,6 +58,7 @@ def test_a_rows_secondary_metrics_count_what_they_say() -> None:
     assert found.means["questions"] == pytest.approx(0.75)
     assert found.stages["plan_or_cost"] == 1 and found.stages["gave_up"] == 1
     assert found.cost_usd == pytest.approx(0.04)
+    assert found.loop is None
 
 
 def test_a_report_from_traces_matches_scoring_them_directly(tmp_path: Path) -> None:

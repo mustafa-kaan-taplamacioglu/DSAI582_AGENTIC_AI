@@ -10,6 +10,9 @@
 The optimality gap is the cost of credit above the oracle's, in kuruş, averaged over the tasks
 where both made a plan. Escalation precision and recall count the action `escalate` against the
 oracle's.
+
+Each row with a Planner also gets its loop on run 0 (`evaluation/loop.py`): rounds, revisions by
+trigger and distinct emitted graphs. These are descriptive and not part of prereg.md.
 """
 
 from collections import defaultdict
@@ -17,6 +20,7 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 
 from medivade.domain.base import Frozen
+from medivade.evaluation.loop import TRIGGERS, Loop, TaskLoop, loop_of, task_loop
 from medivade.evaluation.scoring import Score, score
 from medivade.evaluation.taxonomy import STAGES, Stage, stage
 from medivade.groundtruth import Task
@@ -49,6 +53,8 @@ class RowResult(Frozen):
     """Per task: questions, offers, repeated offers, LLM and tool calls, tokens, latency."""
     cost_usd: float
     stages: dict[Stage, int]
+    loop: Loop | None
+    """None for a row without a Planner."""
 
 
 class Comparison(Frozen):
@@ -94,7 +100,9 @@ def _by(scores: Sequence[Score], key: Callable[[Score], str]) -> dict[str, Rate]
     return {name: _rate(found) for name, found in sorted(groups.items())}
 
 
-def row_result(row: str, scores: Sequence[Score], stages: Sequence[Stage | None]) -> RowResult:
+def row_result(
+    row: str, scores: Sequence[Score], stages: Sequence[Stage | None], loops: Sequence[TaskLoop]
+) -> RowResult:
     planned = [s for s in scores if s.expected_action in ("offer", "counter_offer")]
     gaps = [
         s.cost_kurus - s.oracle_cost_kurus
@@ -136,6 +144,7 @@ def row_result(row: str, scores: Sequence[Score], stages: Sequence[Stage | None]
         },
         cost_usd=float(sum(s.cost_usd for s in scores)),
         stages={st: sum(1 for found in stages if found == st) for st in STAGES},
+        loop=loop_of(scores, loops),
     )
 
 
@@ -167,17 +176,19 @@ def compare(primary: Sequence[bool], others: Mapping[str, Sequence[bool]]) -> li
 
 def scored_run(
     run_dir: Path, tasks: dict[str, Task], world: World
-) -> tuple[list[Score], list[Stage | None]]:
-    """Every trace of a run, scored and given its stage."""
+) -> tuple[list[Score], list[Stage | None], list[TaskLoop]]:
+    """Every trace of a run, scored and given its stage and its loop."""
     scores: list[Score] = []
     stages: list[Stage | None] = []
+    loops: list[TaskLoop] = []
     for path in sorted((run_dir / "traces").glob("*.jsonl")):
         events = read_trace(path)
         task = tasks[path.name.rsplit("-r", 1)[0]]
         found = score(events, task, world)
         scores.append(found)
         stages.append(stage(task, events, found))
-    return scores, stages
+        loops.append(task_loop(events))
+    return scores, stages, loops
 
 
 def report(runs: dict[str, list[Path]], tasks: Sequence[Task], world: World) -> Report:
@@ -186,9 +197,9 @@ def report(runs: dict[str, list[Path]], tasks: Sequence[Task], world: World) -> 
     first: dict[str, list[Score]] = {}
     results: list[RowResult] = []
     for row, dirs in runs.items():
-        scores, stages = scored_run(dirs[0], by_id, world)
+        scores, stages, loops = scored_run(dirs[0], by_id, world)
         first[row] = scores
-        results.append(row_result(row, scores, stages))
+        results.append(row_result(row, scores, stages, loops))
     primary = _ordered(first[PRIMARY], tasks)
     others = {row: _ordered(found, tasks) for row, found in first.items() if row != PRIMARY}
     spread = None
@@ -267,6 +278,28 @@ def render(found: Report) -> str:
             f"{_num(r.escalation_recall)} | {_num(r.means['questions'])} | "
             f"{_num(r.means['llm_calls'], '.1f')} | {_num(r.means['tool_calls'], '.1f')} | "
             f"{r.cost_usd:.2f} |"
+        )
+    if any(r.loop is not None for r in found.rows):
+        lines += [
+            "",
+            "## Feedback loop and graphs (run 0; descriptive, not in prereg.md)",
+            "",
+            "Tasks and successes by the rounds they used (0-4); revisions and unanswered signals "
+            "by trigger (" + ", ".join(TRIGGERS) + "); distinct emitted graphs.",
+            "",
+            "| Row | Tasks by rounds | Successes by rounds | Revisions | Unanswered | Graphs |",
+            "|---|---|---|---|---|---|",
+        ]
+    for r in found.rows:
+        if r.loop is None:
+            continue
+        lp = r.loop
+        graphs = "fixed" if lp.distinct_graphs is None else str(lp.distinct_graphs)
+        lines.append(
+            f"| {r.row} | {'/'.join(str(n) for n in lp.rounds.values())} | "
+            f"{'/'.join(str(n) for n in lp.solved.values())} | "
+            f"{'/'.join(str(n) for n in lp.revisions.values())} | "
+            f"{'/'.join(str(n) for n in lp.unanswered.values())} | {graphs} |"
         )
     if found.spread is not None:
         sp = found.spread

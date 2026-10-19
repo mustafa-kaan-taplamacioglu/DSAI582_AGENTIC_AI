@@ -1,15 +1,15 @@
 """The results of prereg.md come from scores and traces alone: P against each row with Holm
 over the family, Wilson intervals, the secondary metrics and the stages."""
 
-from decimal import Decimal
 from pathlib import Path
 
 import pytest
 from support.agents import DEV, WORLD
+from support.scores import score_of
 
 from medivade.baselines.rules import RuleAgent
 from medivade.evaluation.report import compare, render, report, row_result
-from medivade.evaluation.scoring import Score, score
+from medivade.evaluation.scoring import score
 from medivade.runner import gold_slots, run_task
 from medivade.stats.inference import holm, mcnemar_exact, pair, wilson
 from medivade.trace import read_trace, write_trace
@@ -25,51 +25,18 @@ def test_p_against_each_row_is_holm_adjusted_over_the_family() -> None:
     assert [c.difference for c in found] == [k / 20 for k in range(7)]
 
 
-def _score(task_id: str, **fields: object) -> Score:
-    base: dict[str, object] = {
-        "task_id": task_id,
-        "row": "X",
-        "run": 0,
-        "kind": "plain",
-        "difficulty": "easy",
-        "vertical": "dental",
-        "phrasing": "seen",
-        "expected_action": "offer",
-        "action": "offer",
-        "stop": "submitted",
-        "success": True,
-        "violations": (),
-        "preferences": {},
-        "cost_kurus": 100,
-        "oracle_cost_kurus": 100,
-        "conflict_ok": None,
-        "grounded": None,
-        "faithful": True,
-        "questions": 0,
-        "offers": 1,
-        "repeated_offers": 0,
-        "llm_calls": 2,
-        "tool_calls": 4,
-        "input_tokens": 10,
-        "output_tokens": 5,
-        "cost_usd": Decimal("0.01"),
-        "latency_s": 1.0,
-    }
-    return Score.model_validate(base | fields)
-
-
 def test_a_rows_secondary_metrics_count_what_they_say() -> None:
     scores = [
-        _score("a", preferences={"monthly_budget_kurus": True, "down_budget_kurus": False}),
-        _score("b", success=False, violations=("timing",), cost_kurus=500, faithful=False),
-        _score(
+        score_of("a", preferences={"monthly_budget_kurus": True, "down_budget_kurus": False}),
+        score_of("b", success=False, violations=("timing",), cost_kurus=500, faithful=False),
+        score_of(
             "c",
             expected_action="escalate",
             action="escalate",
             cost_kurus=None,
             oracle_cost_kurus=None,
         ),
-        _score(
+        score_of(
             "d",
             expected_action="offer",
             action="escalate",

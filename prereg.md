@@ -160,3 +160,16 @@ tag. The design is unchanged:
 ## Deviations
 
 Any change after the tag is listed here with its date and reason before results are read.
+
+- **2026-10-19 17:57 UTC, every running batch:** the Anthropic account's credit balance ran out
+  (HTTP 400, "credit balance is too low"); every LLM run stopped. Our budget guard was not the
+  cause: $3.83 of the $15 cap had been spent.
+  - **Where the runs stood:** run 0 of P, P − plan, P − feedback, R and R-gold complete (200
+    tasks each); S run 0 at 94 tasks, P − solver at 42, NoTools at 121; runs 1–2 of P and S, the
+    health-blind runs and NoTools' second run not started. No trace holds the error: a refused
+    call ends the process before its task's trace is written.
+  - **Read so far:** no result was analysed. Per-task progress lines in the run logs were seen
+    while monitoring.
+  - **The resume:** as this page provides, once Kaan adds credit the stopped runs resume on the
+    tasks with no trace, then the runs not started run in full, in the order above.
+  - **Unchanged:** no code, prompt or rule.

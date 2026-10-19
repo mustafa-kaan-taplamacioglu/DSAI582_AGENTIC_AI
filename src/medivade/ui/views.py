@@ -52,7 +52,7 @@ PRODUCTS = {
     ProductType.CARD: "credit card instalments",
     ProductType.ZERO_PCT: "0% clinic plan",
 }
-RESULTS = Path("results") / "test-v1" / "report.json"
+RESULTS = Path("results") / "test-v2" / "report.json"
 
 
 def plain(text: str) -> str:

@@ -18,7 +18,7 @@ from medivade.runner import run_task
 from medivade.trace import write_trace
 
 APP = Path(__file__).resolve().parents[2] / "src" / "medivade" / "ui" / "app.py"
-REPORT = Path("runs/results/test-v1/report.json")
+REPORT = Path("runs/results/test-v2/report.json")
 
 
 def _page(page: str | None = None, root: Path = Path("runs")) -> AppTest:
@@ -69,9 +69,9 @@ def test_the_app_opens_on_the_overview_with_the_headline_results() -> None:
     assert [(m.label, m.value, m.delta) for m in app.metric] == [
         ("P, the multi-agent system", pct("P"), ""),
         ("S, one ReAct agent", pct("S"), ""),
-        ("A fixed pipeline", pct("P-plan"), "-4.0 pts, not significant"),
-        ("Without the feedback loop", pct("P-feedback"), "-23.0 pts"),
-        ("Without the solver", pct("P-solver"), "-56.5 pts"),
+        ("A fixed pipeline", pct("P-plan"), "-3.0 pts, not significant"),
+        ("Without the feedback loop", pct("P-feedback"), "-17.5 pts"),
+        ("Without the solver", pct("P-solver"), "-55.0 pts"),
     ]
     s = vs["S"]
     summary = next(c.value for c in app.caption if c.value.startswith("P solved"))
@@ -98,14 +98,14 @@ def test_the_overview_says_significant_when_p_is_below_the_level(tmp_path: Path)
     changed = found.model_copy(
         update={"report": found.report.model_copy(update={"comparisons": comparisons})}
     )
-    path = tmp_path / "results" / "test-v1" / "report.json"
+    path = tmp_path / "results" / "test-v2" / "report.json"
     path.parent.mkdir(parents=True)
     path.write_text(changed.model_dump_json())
     app = _page(root=tmp_path)
     assert not app.exception
     summary = next(c.value for c in app.caption if c.value.startswith("P solved"))
     assert "exact McNemar p = 0.01, so significant." in summary
-    assert {m.label: m.delta for m in app.metric}["A fixed pipeline"] == "-4.0 pts"
+    assert {m.label: m.delta for m in app.metric}["A fixed pipeline"] == "-3.0 pts"
 
 
 def _p(value: float) -> str:
@@ -140,7 +140,7 @@ def test_the_results_page_shows_every_table_as_report_json_has_it() -> None:
         }
         for name in order
     ]
-    assert tables[0][3]["P - row (pts)"] == "+23.0" and tables[0][3]["Holm p"] == "<0.001"
+    assert tables[0][3]["P - row (pts)"] == "+17.5" and tables[0][3]["Holm p"] == "<0.001"
     for table, group in zip(tables[1:4], ("kind", "vertical", "phrasing"), strict=True):
         for record in table:
             by = rows[str(record.pop("row"))].by[group]

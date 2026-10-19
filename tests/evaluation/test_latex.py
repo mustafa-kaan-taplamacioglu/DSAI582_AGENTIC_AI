@@ -17,7 +17,7 @@ from medivade.evaluation.latex import (
     tex,
 )
 
-RESULTS = REPO / "runs" / "results" / "test-v1" / "report.json"
+RESULTS = REPO / "runs" / "results" / "test-v2" / "report.json"
 GENERATED = REPO / "paper" / "generated"
 PROSE = REPO / "paper" / "sections"
 PROPOSAL = REPO / "paper" / "proposal.tex"
@@ -107,10 +107,10 @@ def test_the_prose_types_no_result_number_and_cites_only_known_keys() -> None:
 
 def test_minus_signs_are_typeset_as_minus() -> None:
     found = numbers(_results())
-    assert found["S.diff"] == "$-$1.5"
-    assert found["P.gap"] == "$-$299"
-    assert found["NoTools.gap"] == "178,728"
-    assert Path(GENERATED / "table-main.tex").read_text().count("$-$1.5 [$-$6.7, +3.6]") == 1
+    assert found["S.diff"] == "$-$3.0"
+    assert found["P.gap"] == "$-$396"
+    assert found["NoTools.gap"] == "20,970"
+    assert Path(GENERATED / "table-main.tex").read_text().count("$-$3.0 [$-$9.2, +3.1]") == 1
 
 
 SECTIONS = (

@@ -408,12 +408,12 @@ def build_parser() -> argparse.ArgumentParser:
     reported.add_argument("--prefix", default="test")
     reported.add_argument("--runs", default="runs")
     reported.add_argument("--data", default="data")
-    reported.add_argument("--out", required=True, help="e.g. runs/results/test-v1")
+    reported.add_argument("--out", required=True, help="e.g. runs/results/test-v2")
     reported.set_defaults(handler=_report)
     paper = commands.add_parser(
         "paper", help="the paper's tables, figures and numbers from report.json (PA-2)"
     )
-    paper.add_argument("--results", default="runs/results/test-v1")
+    paper.add_argument("--results", default="runs/results/test-v2")
     paper.add_argument("--out", default="paper/generated")
     paper.set_defaults(handler=_paper)
     scored = commands.add_parser("score", help="score a run directory's traces (EV-5)")

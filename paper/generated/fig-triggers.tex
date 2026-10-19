@@ -6,15 +6,15 @@
   ylabel={Signals over 200 tasks}, ymajorgrids, legend pos=north west,
   legend cell align=left, legend style={font=\footnotesize},
   tick label style={font=\footnotesize}, label style={font=\footnotesize}]
-\addplot[fill=black!45, draw=black] coordinates {(P,8) (Pplan,5) (Pfeedback,0) (Psolver,2)};
+\addplot[fill=black!45, draw=black] coordinates {(P,8) (Pplan,9) (Pfeedback,0) (Psolver,2)};
 \addlegendentry{infeasible}
-\addplot[fill=black!80, draw=black] coordinates {(P,0) (Pplan,0) (Pfeedback,0) (Psolver,49)};
+\addplot[fill=black!80, draw=black] coordinates {(P,0) (Pplan,0) (Pfeedback,0) (Psolver,40)};
 \addlegendentry{violations}
-\addplot[fill=black!15, draw=black] coordinates {(P,77) (Pplan,73) (Pfeedback,0) (Psolver,158)};
+\addplot[fill=black!15, draw=black] coordinates {(P,84) (Pplan,75) (Pfeedback,0) (Psolver,177)};
 \addlegendentry{rejected}
-\addplot[fill=white, draw=black, forget plot, postaction={pattern=north east lines, pattern color=black!45}] coordinates {(P,0) (Pplan,0) (Pfeedback,23) (Psolver,2)};
-\addplot[fill=white, draw=black, forget plot, postaction={pattern=north east lines, pattern color=black!80}] coordinates {(P,0) (Pplan,0) (Pfeedback,0) (Psolver,9)};
-\addplot[fill=white, draw=black, forget plot, postaction={pattern=north east lines, pattern color=black!15}] coordinates {(P,12) (Pplan,12) (Pfeedback,38) (Psolver,25)};
+\addplot[fill=white, draw=black, forget plot, postaction={pattern=north east lines, pattern color=black!45}] coordinates {(P,8) (Pplan,2) (Pfeedback,21) (Psolver,1)};
+\addplot[fill=white, draw=black, forget plot, postaction={pattern=north east lines, pattern color=black!80}] coordinates {(P,0) (Pplan,0) (Pfeedback,0) (Psolver,5)};
+\addplot[fill=white, draw=black, forget plot, postaction={pattern=north east lines, pattern color=black!15}] coordinates {(P,6) (Pplan,14) (Pfeedback,32) (Psolver,27)};
 \addlegendimage{area legend, fill=white, draw=black,
   postaction={pattern=north east lines}}
 \addlegendentry{at a stop}

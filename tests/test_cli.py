@@ -174,7 +174,7 @@ def test_paper_writes_the_generated_files_from_report_json(tmp_path: Path) -> No
     out = tmp_path / "generated"
     assert main(["paper", "--results", str(tmp_path), "--out", str(out)]) == 2
     assert not out.exists()
-    assert main(["paper", "--results", "runs/results/test-v1", "--out", str(out)]) == 0
+    assert main(["paper", "--results", "runs/results/test-v2", "--out", str(out)]) == 0
     written = sorted(p.name for p in out.iterdir())
     assert written == sorted(p.name for p in Path("paper/generated").iterdir())
 

@@ -1,5 +1,5 @@
 """Results: the pre-registered evaluation on 200 test tasks, from
-runs/results/test-v1/report.json, as `medivade report` wrote it. Every number here is read from
+runs/results/test-v2/report.json, as `medivade report` wrote it. Every number here is read from
 that file."""
 
 import altair as alt
@@ -24,7 +24,7 @@ def main() -> None:
     st.title("Results")
     found = results(runs_root())
     if found is None:
-        st.info("No results under the runs folder yet (results/test-v1/report.json).")
+        st.info("No results under the runs folder yet (results/test-v2/report.json).")
         return
     report = found.report
     rows = {r.row: r for r in report.rows}

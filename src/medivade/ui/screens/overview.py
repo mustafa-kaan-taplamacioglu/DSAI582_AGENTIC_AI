@@ -1,5 +1,5 @@
 """Overview: what Medivade is, how it is built, and what the evaluation found, read from
-runs/results/test-v1/report.json."""
+runs/results/test-v2/report.json."""
 
 import streamlit as st
 
@@ -77,7 +77,7 @@ def main() -> None:
     st.graphviz_chart(ARCHITECTURE)
     found = results(runs_root())
     if found is None:
-        st.info("No results under the runs folder yet (results/test-v1/report.json).")
+        st.info("No results under the runs folder yet (results/test-v2/report.json).")
         return
     rows = {r.row: r for r in found.report.rows}
     vs = {c.other: c for c in found.report.comparisons}

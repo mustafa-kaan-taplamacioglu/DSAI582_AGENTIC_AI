@@ -3,7 +3,7 @@
 - Overview: what Medivade is, its architecture and its headline results.
 - New case: write a request and talk to P as the patient.
 - Sample cases: run P on a dev or pilot task, with the simulated patient or a person.
-- Results: the evaluation, from runs/results/test-v1/report.json.
+- Results: the evaluation, from runs/results/test-v2/report.json.
 - Replay: any run's trace, step by step.
 - Review queue: a person approves or overrides each escalated case.
 

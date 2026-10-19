@@ -162,3 +162,14 @@ def test_report_writes_the_tables_from_named_run_directories(tmp_path: Path) -> 
         )
         == 2
     )
+
+
+def test_paper_writes_the_generated_files_from_report_json(tmp_path: Path) -> None:
+    from medivade.cli import main
+
+    out = tmp_path / "generated"
+    assert main(["paper", "--results", str(tmp_path), "--out", str(out)]) == 2
+    assert not out.exists()
+    assert main(["paper", "--results", "runs/results/test-v1", "--out", str(out)]) == 0
+    written = sorted(p.name for p in out.iterdir())
+    assert written == sorted(p.name for p in Path("paper/generated").iterdir())

@@ -278,6 +278,18 @@ def _report(args: argparse.Namespace) -> int:
     return 0
 
 
+def _paper(args: argparse.Namespace) -> int:
+    from medivade.evaluation.latex import Results, write
+
+    source = Path(args.results) / "report.json"
+    if not source.is_file():
+        print(f"refused: no {source}; run medivade report first", file=sys.stderr)
+        return 2
+    written = write(Results.model_validate_json(source.read_text()), Path(args.out))
+    print(f"wrote {len(written)} files to {args.out} from {source}")
+    return 0
+
+
 def _score(args: argparse.Namespace) -> int:
     from collections import defaultdict
 
@@ -395,6 +407,12 @@ def build_parser() -> argparse.ArgumentParser:
     reported.add_argument("--data", default="data")
     reported.add_argument("--out", required=True, help="e.g. runs/results/test-v1")
     reported.set_defaults(handler=_report)
+    paper = commands.add_parser(
+        "paper", help="the paper's tables, figures and numbers from report.json (PA-2)"
+    )
+    paper.add_argument("--results", default="runs/results/test-v1")
+    paper.add_argument("--out", default="paper/generated")
+    paper.set_defaults(handler=_paper)
     scored = commands.add_parser("score", help="score a run directory's traces (EV-5)")
     scored.add_argument("run_dir")
     scored.add_argument("--data", default="data")

@@ -1,0 +1,472 @@
+"""The paper's results as LaTeX, generated from report.json alone (PA-2).
+
+`generate` gives each file of paper/generated/: the tables' tabular bodies, the figures'
+tikzpictures, and numbers.tex, which defines `\\res{<key>}` for every number the prose cites. The
+captions and the prose live in paper/sections/, so the words are written and the numbers are
+not. An unknown key stops the compile with an error rather than printing nothing.
+
+Percentages have one decimal; differences are in percentage points; p-values have three
+decimals, or read "<0.001".
+"""
+
+from collections.abc import Callable
+from pathlib import Path
+
+from medivade.domain.base import Frozen
+from medivade.evaluation.loop import TRIGGERS, Loop
+from medivade.evaluation.report import Blindness, Comparison, Rate, Report, RowResult
+from medivade.evaluation.taxonomy import STAGES
+
+ORDER = ("P", "S", "P-plan", "P-feedback", "P-solver", "NoTools", "R", "R-gold")
+"""P, its rival, its ablations, then the baselines; a rule is drawn after S and P - solver."""
+NAMES = {
+    "P": "P",
+    "S": "S",
+    "P-plan": "P$-$plan",
+    "P-feedback": "P$-$feedback",
+    "P-solver": "P$-$solver",
+    "NoTools": "NoTools",
+    "R": "R",
+    "R-gold": "R-gold",
+}
+KINDS = {
+    "easy": ("plain",),
+    "medium": ("ask", "modifier"),
+    "hard": ("conflict", "decline", "red_flag", "bundle", "compound", "negotiation"),
+}
+PHRASINGS = ("seen", "unseen")
+STAGE_HEADS = {
+    "pathway": "Path.",
+    "intake_slot": "Slot",
+    "gave_up": "Gave up",
+    "missed_preference": "Missed",
+    "feedback_not_applied": "Feedb.",
+    "plan_or_cost": "Plan",
+    "action_label": "Label",
+}
+TRIGGER_STYLE = {
+    "infeasible": "black!45",
+    "violations": "black!80",
+    "rejected": "black!15",
+}
+SPECIAL = {
+    "\\": r"\textbackslash{}",
+    "&": r"\&",
+    "%": r"\%",
+    "$": r"\$",
+    "#": r"\#",
+    "_": r"\_",
+    "{": r"\{",
+    "}": r"\}",
+    "~": r"\textasciitilde{}",
+    "^": r"\textasciicircum{}",
+}
+
+
+class Results(Frozen):
+    """report.json as `medivade report` writes it."""
+
+    report: Report
+    blindness: list[Blindness]
+
+
+def tex(text: str) -> str:
+    """Plain text made safe for LaTeX."""
+    return "".join(SPECIAL.get(c, c) for c in text)
+
+
+def _minus(text: str) -> str:
+    return f"$-${text[1:]}" if text.startswith("-") else text
+
+
+def pct(share: float) -> str:
+    return _minus(f"{100 * share:.1f}")
+
+
+def points(share: float) -> str:
+    """A difference of two rates, in percentage points with its sign."""
+    return _minus(f"{100 * share:+.1f}")
+
+
+def pvalue(p: float) -> str:
+    return "$<$0.001" if p < 0.001 else f"{p:.3f}"
+
+
+def kilo(tokens: float) -> str:
+    return "0" if tokens == 0 else f"{tokens / 1000:.1f}k"
+
+
+def lira(kurus: float) -> str:
+    return _minus(f"{kurus / 100:,.0f}")
+
+
+def _ci(low: float, high: float, form: Callable[[float], str]) -> str:
+    return f"[{form(low)}, {form(high)}]"
+
+
+def _rows(report: Report) -> list[RowResult]:
+    by = {r.row: r for r in report.rows}
+    if set(by) != set(ORDER):
+        raise ValueError(f"report rows {sorted(by)} are not the rows {sorted(ORDER)}")
+    return [by[name] for name in ORDER]
+
+
+def _kinds(report: Report) -> list[str]:
+    kinds = [k for group in KINDS.values() for k in group]
+    found = {k for r in report.rows for k in r.by["kind"]}
+    if found != set(kinds):
+        raise ValueError(f"report kinds {sorted(found)} are not the kinds {sorted(kinds)}")
+    return kinds
+
+
+def _count(rate: Rate) -> str:
+    return f"{rate.successes}/{rate.n}"
+
+
+def numbers(results: Results) -> dict[str, str]:
+    """Every number the prose may cite, by key."""
+    report = results.report
+    vs = {c.other: c for c in report.comparisons}
+    found: dict[str, str] = {}
+    for r in _rows(report):
+        key = r.row
+        found |= {
+            f"{key}.success": f"{pct(r.success.successes / r.success.n)}\\%",
+            f"{key}.of": _count(r.success),
+            f"{key}.failures": str(r.success.n - r.success.successes),
+            f"{key}.ci": _ci(r.success.interval.low, r.success.interval.high, pct),
+            f"{key}.cost": f"\\${r.cost_usd:.2f}",
+            f"{key}.tokensIn": kilo(r.means["input_tokens"]),
+            f"{key}.tokensOut": kilo(r.means["output_tokens"]),
+            f"{key}.latency": f"{r.means['latency_s']:.1f}",
+            f"{key}.llmCalls": f"{r.means['llm_calls']:.1f}",
+            f"{key}.toolCalls": f"{r.means['tool_calls']:.1f}",
+            f"{key}.questions": f"{r.means['questions']:.2f}",
+            f"{key}.offers": f"{r.means['offers']:.2f}",
+            f"{key}.repeated": f"{r.means['repeated_offers']:.2f}",
+        }
+        for name, share in (
+            ("faithful", r.faithful_rate),
+            ("violations", r.violation_rate),
+            ("preferences", r.preference_rate),
+            ("escPrecision", r.escalation_precision),
+            ("escRecall", r.escalation_recall),
+        ):
+            if share is not None:
+                found[f"{key}.{name}"] = f"{pct(share)}\\%"
+        if r.optimality_gap_kurus is not None:
+            found[f"{key}.gap"] = lira(r.optimality_gap_kurus)
+        for group, rates in r.by.items():
+            for name, rate in rates.items():
+                found[f"{key}.{group}.{name}"] = _count(rate)
+        for stage in STAGES:
+            found[f"{key}.stage.{stage}"] = str(r.stages[stage])
+        c = vs.get(r.row)
+        if c is not None:
+            found |= {
+                f"{key}.diff": points(c.difference),
+                f"{key}.diffci": _ci(c.interval.low, c.interval.high, points),
+                f"{key}.p": pvalue(c.p),
+                f"{key}.holm": pvalue(c.p_holm),
+                f"{key}.onlyP": str(c.primary_only),
+                f"{key}.onlyOther": str(c.other_only),
+            }
+        if r.loop is not None:
+            lp = r.loop
+            within = 0
+            for k, solved in lp.solved.items():
+                within += solved
+                found[f"{key}.within.{k}"] = f"{pct(within / r.success.n)}\\%"
+                found[f"{key}.rounds.{k}"] = str(lp.rounds[k])
+                found[f"{key}.solved.{k}"] = str(solved)
+            for g in TRIGGERS:
+                found[f"{key}.revisions.{g}"] = str(lp.revisions[g])
+                found[f"{key}.unanswered.{g}"] = str(lp.unanswered[g])
+            found[f"{key}.revisions"] = str(sum(lp.revisions.values()))
+            found[f"{key}.unprompted"] = str(lp.unprompted)
+            found[f"{key}.unanswered"] = str(sum(lp.unanswered.values()))
+            if lp.distinct_graphs is not None and lp.graphs is not None:
+                found[f"{key}.graphs"] = str(lp.distinct_graphs)
+                for vertical, n in lp.graphs.items():
+                    found[f"{key}.graphs.{vertical}"] = str(n)
+    if report.spread is not None:
+        sp = report.spread
+        for name, runs in (("P", sp.primary), ("S", sp.s)):
+            for k, share in enumerate(runs):
+                found[f"spread.{name}.{k}"] = f"{pct(share)}\\%"
+        for k, p in enumerate(sp.p_by_run):
+            found[f"spread.p.{k}"] = pvalue(p)
+    for b in results.blindness:
+        found |= {
+            f"blind.{b.row}.cases": str(b.cases),
+            f"blind.{b.row}.same": f"{b.same_with_note}/{b.cases}",
+            f"blind.{b.row}.floor": f"{b.same_between_runs}/{b.cases}",
+            f"blind.{b.row}.envelope": f"{b.envelope_same}/{b.cases}",
+        }
+    return found
+
+
+def numbers_tex(found: dict[str, str]) -> str:
+    lines = [
+        r"\makeatletter",
+        r"\newcommand{\res}[1]{\@ifundefined{mv@#1}"
+        r"{\PackageError{results}{Unknown result key #1}{It is not in report.json.}}"
+        r"{\@nameuse{mv@#1}}}",
+        *(f"\\@namedef{{mv@{key}}}{{{value}}}" for key, value in sorted(found.items())),
+        r"\makeatother",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def _tabular(spec: str, head: list[str], body: list[str]) -> str:
+    begin = f"\\begin{{tabular}}{{{spec}}}"
+    return "\n".join(
+        [begin, r"\toprule", *head, r"\midrule", *body, r"\bottomrule", r"\end{tabular}"]
+    )
+
+
+def _grouped(lines: dict[str, str]) -> list[str]:
+    """The rows in ORDER, with a rule after S and after P - solver."""
+    body: list[str] = []
+    for name in ORDER:
+        body.append(lines[name])
+        if name in ("S", "P-solver"):
+            body.append(r"\midrule")
+    return body
+
+
+def table_main(report: Report) -> str:
+    vs: dict[str, Comparison] = {c.other: c for c in report.comparisons}
+    lines: dict[str, str] = {}
+    for r in _rows(report):
+        c = vs.get(r.row)
+        paired = (
+            ["---", "---", "---"]
+            if c is None
+            else [
+                f"{points(c.difference)} {_ci(c.interval.low, c.interval.high, points)}",
+                pvalue(c.p),
+                pvalue(c.p_holm),
+            ]
+        )
+        by = r.by["difficulty"]
+        cells = [
+            NAMES[r.row],
+            f"{pct(r.success.successes / r.success.n)} "
+            f"{_ci(r.success.interval.low, r.success.interval.high, pct)}",
+            *paired,
+            *(pct(by[d].successes / by[d].n) for d in KINDS),
+            f"{r.cost_usd:.2f}",
+            kilo(r.means["input_tokens"]),
+            kilo(r.means["output_tokens"]),
+            f"{r.means['latency_s']:.1f}",
+        ]
+        lines[r.row] = " & ".join(cells) + r" \\"
+    n = {d: report.rows[0].by["difficulty"][d].n for d in KINDS}
+    head = [
+        r"& Success & P $-$ row & McNemar & Holm & \multicolumn{3}{c}{Success by difficulty}"
+        r" & Cost & \multicolumn{2}{c}{Tokens per task} & Latency \\",
+        r"\cmidrule(lr){6-8}\cmidrule(lr){10-11}",
+        r"Row & \% [95\% CI] & pp [95\% CI] & $p$ & $p$ & "
+        + " & ".join(f"{d.capitalize()} ({n[d]})" for d in KINDS)
+        + r" & (\$) & In & Out & (s) \\",
+    ]
+    return _tabular("@{}lllllrrrrrrr@{}", head, _grouped(lines)) + "\n"
+
+
+def table_kinds(report: Report) -> str:
+    kinds = _kinds(report)
+    first = report.rows[0]
+    lines: dict[str, str] = {}
+    for r in _rows(report):
+        cells = [str(r.by["kind"][k].successes) for k in kinds]
+        cells += [str(r.by["phrasing"][p].successes) for p in PHRASINGS]
+        lines[r.row] = " & ".join([NAMES[r.row], *cells]) + r" \\"
+    groups = [*((d.capitalize(), len(k)) for d, k in KINDS.items()), ("Phrasing", 2)]
+    spans, column = [], 2
+    for _, size in groups:
+        spans.append(f"\\cmidrule(lr){{{column}-{column + size - 1}}}")
+        column += size
+    n = [first.by["kind"][k].n for k in kinds] + [first.by["phrasing"][p].n for p in PHRASINGS]
+    head = [
+        "& "
+        + " & ".join(f"\\multicolumn{{{size}}}{{c}}{{{name}}}" for name, size in groups)
+        + r" \\",
+        "".join(spans),
+        "Row & " + " & ".join(tex(k.replace("_", " ")) for k in (*kinds, *PHRASINGS)) + r" \\",
+        "Tasks & " + " & ".join(str(size) for size in n) + r" \\",
+    ]
+    return _tabular("@{}l" + "r" * len(n) + "@{}", head, _grouped(lines)) + "\n"
+
+
+def table_errors(report: Report) -> str:
+    lines: dict[str, str] = {}
+
+    def share(value: float | None) -> str:
+        return "---" if value is None else pct(value)
+
+    for r in _rows(report):
+        gap = "---" if r.optimality_gap_kurus is None else lira(r.optimality_gap_kurus)
+        cells = [
+            NAMES[r.row],
+            str(r.success.n - r.success.successes),
+            *(str(r.stages[s]) for s in STAGES),
+            share(r.faithful_rate),
+            share(r.violation_rate),
+            share(r.preference_rate),
+            gap,
+            share(r.escalation_precision),
+            share(r.escalation_recall),
+            f"{r.means['repeated_offers']:.2f}",
+        ]
+        lines[r.row] = " & ".join(cells) + r" \\"
+    head = [
+        r"& & \multicolumn{7}{c}{Failures by stage} & \multicolumn{3}{c}{Rates (\%)} & Gap"
+        r" & \multicolumn{2}{c}{Escalation (\%)} & Repeated \\",
+        r"\cmidrule(lr){3-9}\cmidrule(lr){10-12}\cmidrule(lr){14-15}",
+        "Row & Fail. & "
+        + " & ".join(STAGE_HEADS[s] for s in STAGES)
+        + r" & Faithful & Viol. & Pref. & (TL) & Prec. & Recall & offers \\",
+    ]
+    return _tabular("@{}l" + "r" * 15 + "@{}", head, _grouped(lines)) + "\n"
+
+
+def table_blind(blind: list[Blindness]) -> str:
+    body = [
+        f"{NAMES[b.row]} & {b.cases} & {b.same_with_note} & {b.same_between_runs} & "
+        f"{b.envelope_same} \\\\"
+        for b in sorted(blind, key=lambda b: ORDER.index(b.row))
+    ]
+    head = [
+        r"& & Same with & Same between & Envelope \\",
+        r"Row & Cases & the note & two runs & unchanged \\",
+    ]
+    return _tabular("@{}lrrrr@{}", head, body) + "\n"
+
+
+def _loops(report: Report) -> list[tuple[str, Loop]]:
+    """The rows with a Planner, in ORDER, with their loops."""
+    return [(r.row, r.loop) for r in _rows(report) if r.loop is not None]
+
+
+def table_graphs(report: Report) -> str:
+    emitted = [
+        (row, lp.graphs, lp.distinct_graphs)
+        for row, lp in _loops(report)
+        if lp.graphs is not None and lp.distinct_graphs is not None
+    ]
+    first = report.rows[0]
+    body = [
+        f"{tex(v.capitalize())} ({rate.n}) & "
+        + " & ".join(str(graphs.get(v, 0)) for _, graphs, _ in emitted)
+        + r" \\"
+        for v, rate in first.by["vertical"].items()
+    ]
+    body.append(r"\midrule")
+    body.append(f"All ({first.success.n}) & " + " & ".join(str(n) for _, _, n in emitted) + r" \\")
+    head = ["Vertical (tasks) & " + " & ".join(NAMES[row] for row, _, _ in emitted) + r" \\"]
+    return _tabular("@{}l" + "r" * len(emitted) + "@{}", head, body) + "\n"
+
+
+PLOT_MARKS = {
+    "P": "mark=*, solid",
+    "P-plan": "mark=square*, mark options={fill=white}, dashed",
+    "P-solver": "mark=triangle*, mark options={fill=white}, dotted",
+    "P-feedback": "only marks, mark=diamond*, mark size=3pt",
+}
+SINGLE_PASS = "P-feedback"
+"""Plans once, so it is one point at k = 1."""
+
+
+def fig_rounds(report: Report) -> str:
+    """Tasks solved using at most k rounds, for each row with a Planner. These are rounds used,
+    not a cap: a run limited to k rounds could end differently."""
+    loops = dict(_loops(report))
+    n = report.rows[0].success.n
+    lines = [
+        r"\begin{tikzpicture}",
+        r"\begin{axis}[width=\columnwidth, height=5.2cm, xmin=0.7, xmax=4.3, ymin=0, ymax=100,",
+        r"  xtick={1,2,3,4}, xlabel={Rounds used, $k$},",
+        r"  ylabel={Solved within $k$ rounds (\%)}, ymajorgrids,",
+        r"  legend columns=4, legend style={at={(0.5,1.03)}, anchor=south,",
+        r"  /tikz/every even column/.append style={column sep=6pt}},",
+        r"  legend cell align=left, legend style={font=\footnotesize},",
+        r"  tick label style={font=\footnotesize}, label style={font=\footnotesize}]",
+    ]
+    for row, style in PLOT_MARKS.items():
+        solved = loops[row].solved
+        last = 1 if row == SINGLE_PASS else max(solved)
+        coordinates = " ".join(
+            f"({k},{100 * sum(solved[j] for j in solved if j <= k) / n:.1f})"
+            for k in range(1, last + 1)
+        )
+        lines.append(f"\\addplot[black, {style}] coordinates {{{coordinates}}};")
+        lines.append(f"\\addlegendentry{{{NAMES[row]}}}")
+    lines += [r"\end{axis}", r"\end{tikzpicture}"]
+    return "\n".join(lines) + "\n"
+
+
+def fig_triggers(report: Report) -> str:
+    """Every signal of the loop by trigger, for each row with a Planner: solid when a revision
+    answered it, hatched when a stop rule ended the loop there."""
+    loops = _loops(report)
+    n = report.rows[0].success.n
+    names = [row.replace("-", "") for row, _ in loops]
+    lines = [
+        r"\begin{tikzpicture}",
+        r"\begin{axis}[ybar stacked, width=\columnwidth, height=5.2cm, bar width=18pt, ymin=0,",
+        f"  symbolic x coords={{{','.join(names)}}}, xtick=data,",
+        f"  xticklabels={{{', '.join('{' + NAMES[row] + '}' for row, _ in loops)}}},",
+        f"  ylabel={{Signals over {n} tasks}}, ymajorgrids, legend pos=north west,",
+        r"  legend cell align=left, legend style={font=\footnotesize},",
+        r"  tick label style={font=\footnotesize}, label style={font=\footnotesize}]",
+    ]
+    for answered in (True, False):
+        for g in TRIGGERS:
+            counts = [(lp.revisions if answered else lp.unanswered)[g] for _, lp in loops]
+            coordinates = " ".join(f"({x},{c})" for x, c in zip(names, counts, strict=True))
+            color = TRIGGER_STYLE[g]
+            style = (
+                f"fill={color}, draw=black"
+                if answered
+                else "fill=white, draw=black, forget plot, "
+                f"postaction={{pattern=north east lines, pattern color={color}}}"
+            )
+            lines.append(f"\\addplot[{style}] coordinates {{{coordinates}}};")
+            if answered:
+                lines.append(f"\\addlegendentry{{{g}}}")
+    lines += [
+        r"\addlegendimage{area legend, fill=white, draw=black,",
+        r"  postaction={pattern=north east lines}}",
+        r"\addlegendentry{at a stop}",
+        r"\end{axis}",
+        r"\end{tikzpicture}",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def generate(results: Results) -> dict[str, str]:
+    """Each file of paper/generated/, by name."""
+    report = results.report
+    header = "% Generated by `medivade paper` from report.json. Do not edit.\n"
+    files = {
+        "numbers.tex": numbers_tex(numbers(results)),
+        "table-main.tex": table_main(report),
+        "table-kinds.tex": table_kinds(report),
+        "table-errors.tex": table_errors(report),
+        "table-blind.tex": table_blind(results.blindness),
+        "table-graphs.tex": table_graphs(report),
+        "fig-rounds.tex": fig_rounds(report),
+        "fig-triggers.tex": fig_triggers(report),
+    }
+    return {name: header + text for name, text in files.items()}
+
+
+def write(results: Results, out: Path) -> list[Path]:
+    out.mkdir(parents=True, exist_ok=True)
+    written = []
+    for name, text in generate(results).items():
+        path = out / name
+        path.write_text(text)
+        written.append(path)
+    return written

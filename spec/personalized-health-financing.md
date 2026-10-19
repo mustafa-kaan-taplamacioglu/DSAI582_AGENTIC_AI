@@ -15,7 +15,7 @@ Every requirement names the rubric line it serves and its proof. The rubric give
 
 | ID | Requirement | Proof |
 |---|---|---|
-| AS-1 | The orchestrator emits a schema-valid task graph per case (§2.3), and the graph depends on the case. It may re-plan after feedback. An invalid graph gets one retry carrying the error, then `error`. | Schema test; a fake LLM sends two bad graphs and the run ends in `error`; distinct graphs counted on dev |
+| AS-1 | The orchestrator emits a schema-valid task graph per case (§2.3), and the graph depends on the case. It may re-plan after feedback. An invalid graph gets one retry carrying the error, then `error`. **Notes (2026-10-19):** re-planning after feedback was not built (§2.3); a second invalid graph ends the run as `gave_up`, not `error`. | Schema test; a fake LLM sends two bad graphs and the run ends in `error` (built: `gave_up`); distinct graphs counted on dev |
 | AS-2 | There are 6 agents, each with a tool allow-list (§2.2). Health data is visible only to Clinical. `credit.assess` takes no health argument. Clinical and Credit run in parallel. | Registry, access and signature tests |
 | AS-3 | 8 typed tools with typed errors (§2.4). Every amount in a plan names the tool call that produced it. | A contract test per tool, with a known-bad input; a provenance check |
 | AS-4 | Feedback loop: each of the three signals (§2.5) triggers a revision; the Planner keeps a revision log; the stop rules hold. | One scripted-LLM test per signal and per stop rule |

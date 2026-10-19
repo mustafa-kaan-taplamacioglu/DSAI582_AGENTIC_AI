@@ -11,8 +11,8 @@ root. Paper sections are named, since their numbers move as sections are added.
 | Rubric line | Code | Test | Paper |
 |---|---|---|---|
 | **Reasoning and planning pipeline.** An Orchestrator LLM emits a task graph per case; the dispatcher runs it, with guards. | `src/medivade/agents/orchestrator.py`, `agents/graph.py`, `agents/system.py` (`MultiAgent.run`, `CaseRun.plan`) | `tests/agents/test_orchestrator.py`: `test_a_case_without_a_health_note_skips_clinical`, `test_an_invalid_graph_gets_one_retry_with_its_error`, `test_two_invalid_graphs_end_the_run` | Method, "Task graph and dispatcher"; Results, Table "Distinct task graphs" |
-| **Tool integration.** Nine typed tools; numbers in a plan come only from tools. | `src/medivade/tools/toolbox.py`; the solver in `src/medivade/solver/model.py` (CP-SAT) | `tests/tools/test_toolbox.py`: `test_a_scripted_case_runs_every_tool_and_the_plan_names_its_call`, `test_a_bad_call_returns_its_typed_error` | Method, "Tools"; Problem Formulation; Results, P against P − solver and NoTools |
-| **Execution and feedback loop.** Violations, the solver's core and the patient's counter each start a revision, within four rounds. | `agents/system.py` (`CaseRun.comply`), `agents/memory.py` (revision log) | `tests/agents/test_system.py`: `test_a_counter_starts_a_revision_that_is_logged`, `test_violations_start_a_revision_before_any_offer`, `test_the_loop_stops_after_four_rounds`, `test_the_same_violations_twice_stop_the_loop` | Method, "The feedback loop"; Results, Figs. "rounds" and "signals", P against P − feedback |
+| **Tool integration.** Nine typed tools in every P row (`STANDARD`, `submit` included); P − solver has `plan_propose` in place of `plan_solve`. Numbers in a plan come only from tools. | `src/medivade/tools/toolbox.py`; the solver in `src/medivade/solver/model.py` (CP-SAT) | `tests/tools/test_toolbox.py`: `test_a_scripted_case_runs_every_tool_and_the_plan_names_its_call`, `test_a_bad_call_returns_its_typed_error` | Method, "Tools"; Problem Formulation; Results, P against P − solver and NoTools |
+| **Execution and feedback loop.** A revision, a new Planner round, follows rule violations, the patient's counter or rejection, or a round that reported no plan, within four rounds. The solver's infeasibility core is not a revision trigger: it goes back to the Planner within the same round, whose prompt tells it to ask which preference matters least and solve again. | `agents/system.py` (`CaseRun.comply`), `agents/memory.py` (revision log); the core in `solver/model.py` | The loop: `tests/agents/test_system.py`: `test_a_counter_starts_a_revision_that_is_logged`, `test_violations_start_a_revision_before_any_offer`, `test_the_loop_stops_after_four_rounds`, `test_the_same_violations_twice_stop_the_loop`; the no-plan round: `tests/evaluation/test_loop.py::test_each_path_of_the_loop_reads_as_the_revision_log` (path "no plan"). The core: `tests/solver/test_preferences.py`: `test_conflicting_preferences_give_a_minimal_core`. No test checks the Planner's in-round re-solve, which only its prompt asks for. | Method, "The feedback loop"; Results, Figs. "rounds" and "signals", P against P − feedback |
 
 ### 2. Experimental evaluation
 
@@ -50,24 +50,33 @@ p < 0.001; P against P − plan is not significant.
 
 ## A trace, in short
 
-Task `test-000`, row P, run 0 (`runs/test-p-r0/traces/test-000-r0.jsonl`, kept locally; traces
-are not in git). It is a conflict: the patient's monthly and down-payment budgets cannot both
-hold.
+Task `test-005`, row P, run 0. It is a negotiation in an unseen phrasing: the patient keeps a
+monthly and a down-payment budget back and names each only in a counter. The trace is
+`runs/test-p-r0/traces/test-005-r0.jsonl`; traces are kept beside git, and the release
+`traces-2026-10-19` of the private repository holds them. The paper's Discussion translates
+this case.
 
 1. **Orchestrator** emits: intake → ask (when slots missing) → credit → decline (unless credit
    eligible) → plan (when credit eligible) → comply → explain. Clinical is left out, since the
    case has no health note.
-2. **Intake** asks about the avoided product. The answer (Turkish): any way of paying is fine.
-3. **Credit:** eligible, tier A.
-4. **Planner, round 1:**
-   - `plan_solve` with 1,000 TL a month and 18,000 TL down → infeasible, core
-     `[monthly_budget, down_budget]`;
-   - it asks the patient which matters more → the down payment, then the monthly instalment;
-   - `plan_solve` with the monthly budget relaxed → `plan-3`.
-5. **Compliance:** `rules_check(plan-3)` → no violations.
-6. **Dispatcher** offers `plan-3` → the patient accepts.
-7. **Submit:** `counter_offer`, decided by code because the plan goes past the monthly budget.
-   This is the oracle's action.
+2. **Intake:**
+   - it matches the request to `psychology.psychiatry_followup`;
+   - it asks for a monthly budget and a down payment;
+   - both answers: "Bunu şimdiden söyleyemem; planı görünce söylerim." ("I can't say that yet;
+     I'll tell you when I see the plan.")
+3. **Credit:** eligible, tier A. The pathway is priced at 13,500 TL.
+4. **Round 1.** `plan-3` (due day 20, no card) puts everything up front. `rules_check` → no
+   violations. The dispatcher's offer brings a counter: "Peşin olarak en fazla 2.000 TL
+   verebilirim." ("I can pay at most 2,000 TL up front.")
+5. **Round 2.** `plan-5` has 2,000 TL down and a peak of 2,366.72 TL a month. No violations.
+   Counter: "Ayda en fazla 1.000 TL ödeyebilirim." ("I can pay at most 1,000 TL a month.")
+6. **Round 3.** `plan-7` has 2,000 TL down and a peak of 999.13 TL a month. Its parts:
+   - a linked loan for the first visit;
+   - the clinic's own credit for the follow-ups.
+
+   The cost of credit is 2,298.97 TL. No violations, and the patient accepts.
+7. **Submit:** `offer`, decided by code since the plan breaks no stated preference. The scorer
+   counts it a success at the oracle's cost.
 
 ## How to re-check
 

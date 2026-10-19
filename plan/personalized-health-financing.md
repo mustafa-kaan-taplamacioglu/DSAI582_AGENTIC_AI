@@ -49,13 +49,13 @@ The R-gold row measures how much of the gap is parsing.
 ## System design
 
 ```
-Turkish request ──► Orchestrator (LLM) ── task graph per case ──► dispatcher (re-plan after feedback)
+Turkish request ──► Orchestrator (LLM) ── task graph per case ──► dispatcher (re-plan after feedback: not built)
    Intake (LLM) ── catalog.search, patient.ask (≤ 3 questions; simulator or a human)
    ┌ Clinical (LLM flags → code) ── pathway.build          [only agent that sees health data]
    └ Credit (code) ── credit.assess: points scorecard + reason codes   [no health inputs]   (parallel)
    Planner (LLM weights → code) ── price.quote, plan.solve (CP-SAT), finance.ymo ; revision log
    Compliance (code) ── rules.check → violation codes ─┐
-   Patient (simulator or human) ── accept / reject / counter ─┤ feedback → re-plan / revise
+   Patient (simulator or human) ── accept / reject / counter ─┤ feedback → re-plan (not built) / revise
    Solver infeasibility core ──────────────────────────┘
    Explainer (LLM) ── Turkish explanation; every number must match a tool output
    Escalation ──► human review queue (Streamlit)
@@ -69,7 +69,7 @@ Every step → JSONL trace (raw LLM responses cached) → Streamlit replay viewe
 
 | ID | Requirement | Proof |
 |---|---|---|
-| AS-1 | The orchestrator emits a schema-valid task graph per case, and the graph depends on the case. It may re-plan after feedback. An invalid graph gets one retry carrying the error, then `error`. | Schema test; a fake LLM sends two bad graphs and the run ends in `error`; distinct graphs counted on dev |
+| AS-1 | The orchestrator emits a schema-valid task graph per case, and the graph depends on the case. It may re-plan after feedback. An invalid graph gets one retry carrying the error, then `error`. **Notes (2026-10-19):** re-planning after feedback was not built (spec §2.3); a second invalid graph ends the run as `gave_up`, not `error`. | Schema test; a fake LLM sends two bad graphs and the run ends in `error` (built: `gave_up`, `tests/agents/test_orchestrator.py::test_two_invalid_graphs_end_the_run`); distinct graphs counted on dev |
 | AS-2 | There are 6 agents, each with a tool allow-list. Health data is visible only to Clinical. `credit.assess` takes no health argument. Clinical and Credit run in parallel. | Registry, access and signature tests |
 | AS-3 | 8 typed tools with typed errors. Every amount in a plan names the tool call that produced it. | A contract test per tool, with a known-bad input; a provenance check |
 | AS-4 | Feedback loop: each of the three signals triggers a revision; the revision log is kept; stop rules as in the design. | One scripted-LLM test per signal and per stop rule |
@@ -81,7 +81,7 @@ Every step → JSONL trace (raw LLM responses cached) → Streamlit replay viewe
 
 | ID | Requirement | Proof |
 |---|---|---|
-| EV-1 | 200 test + 20 dev tasks: 5 verticals × 2 templates × 3 difficulty levels, seeded. Request phrasings come in a seen set (dev and test) and an unseen set (test only), scored separately. Ground truth is out of the agents' reach. | Count and determinism tests; import contract |
+| EV-1 | 200 test + 20 dev tasks (22 since 2026-10-19, with a 20-task pilot; spec EV-1): 5 verticals × 2 templates × 3 difficulty levels, seeded. Request phrasings come in a seen set (dev and test) and an unseen set (test only), scored separately. Ground truth is out of the agents' reach. | Count and determinism tests; import contract |
 | EV-2 | A deterministic oracle with full information. On small cases it agrees with brute-force enumeration. | Oracle vs brute force; 10 hand-made cases |
 | EV-3 | An independent checker: constraint predicates with its own arithmetic. | Mutation selftest, 3 mutants per constraint |
 | EV-4 | Rows, all on Haiku 5.5 with equal caps and equal tuning budget. **P**. **S**: single ReAct agent, same tools including rules.check and patient.ask. **R**: rule-based, no LLM, same solver. **R-gold**: R given the true slots, so no parsing. **NoTools**: the LLM gets the catalog slice, rules table and credit envelope in its prompt and reasons step by step, but has no tools. Ablations: **P − plan** (fixed pipeline), **P − feedback** (single pass), **P − solver** (LLM proposes, rules.check verifies). P and S are run 3 times. | A runs audit: one trace per (row, task, run) |
@@ -185,6 +185,9 @@ LLM-chosen branches (skip, ask, escalate), and P − plan becomes the version wi
 - **Each step:** its tests, plus the three engineering checks.
 - **At W6:** `medivade audit runs` is complete; the tables regenerate identically from cached
   results.
+  - **Note (2026-10-19):** no `audit` command was built. The final verifier counted the traces
+    instead: one per row, task and run, all complete.
+  - The tables regenerate byte for byte (`medivade report`, `medivade paper`).
 - **Before the demo:** 3 cases run live in Streamlit.
 - **At the end:** a fresh-context verifier agent checks the repo against this plan and
   `docs/rubric.md`.

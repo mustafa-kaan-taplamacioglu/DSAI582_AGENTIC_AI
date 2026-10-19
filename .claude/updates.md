@@ -15,9 +15,6 @@ _Where this project stands. CLAUDE.md holds how it works._
 - **Graph re-planning after feedback is not built** (Kaan, 2026-10-19); the paper says why.
 
 ## Next
-- [ ] **Stopped at (2026-10-20 02:00 local):** verifier 10 was checking the fixes of `3cfad9f`,
-  `ac54bca` and `c8ceb78` against the report and traces. If its report is lost, run it again
-  (read and run only, no paid calls), then fix what it finds.
 - [ ] **Kaan:** restart a running app server once; read the regenerated paper and proposal; a
   demo rehearsal following the README; the wording review of the English phrase list and
   catalog; `/security-review` on `8e827fc` and `fcd33f2`; instructor questions (demo date, page
@@ -59,7 +56,10 @@ with its traces and live runs (`b56be81`, archive `ca9968e`); the main repo's v1
 `eval-v1` tag were deleted. Verifier 9 found five overstated paper claims (where P and S fail,
 "before any test run", unseen phrasings "never used for tuning", prompts "only translated");
 fixed in `3cfad9f`, with dated corrections in `prereg.md` (`ac54bca`) and the last renames
-(`c8ceb78`).
+(`c8ceb78`). Verifier 10 checked those fixes: the substance held, but it found a reassurance
+backed by the wrong count (intake-slot failures cannot show harm from questions about unstated
+budgets), 74 kurus questions, not 75, causes stated as fact, and "about equally often at the
+pathway" true only in run 0; fixed the same day.
 **Why** Kaan asked for nothing Turkish in the main places, with a copy kept apart for later
 comparison.
 **Lessons**
@@ -73,7 +73,7 @@ comparison.
 **Did** Kaan asked to remove the earlier working name and anything Turkish from the whole project
 and chose to make the system itself English. Steps 1–7 of `plan/english-system.md`:
 - the name and the early project-selection files out (`8c9dd1a`);
-- `_tr` fields and `finance_ymo` renamed (`3585e1a`);
+- `_tr` fields and the annual-cost-rate tool renamed (`3585e1a`);
 - English tasks, catalog, rules text, patient and R (`d17534f`); all 262 tasks identical to v1
   apart from their text; R-gold 200/200 on test;
 - English prompts and an English-only faithfulness check (`184e5e3`);

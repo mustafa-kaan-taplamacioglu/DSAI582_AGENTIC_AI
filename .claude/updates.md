@@ -13,8 +13,17 @@ _Where this project stands. CLAUDE.md holds how it works._
   asset is `traces-v2-2026-10-19`; git history is unchanged.
 - **The app:** six pages; `uv run --env-file .env medivade app` (http://localhost:8501).
 - **Graph re-planning after feedback is not built** (Kaan, 2026-10-19); the paper says why.
+- **Nothing is running and nothing is uncommitted** (2026-10-20, `c63aabe`, pushed). Verifiers 9
+  and 10 are closed.
 
 ## Next
+- [ ] **Paper wording on P vs S** (found 2026-10-20; Kaan: "later", no change yet). The
+  discussion never mentions the ceiling and the low power: both solved 160 of 200, so McNemar
+  rests on 38 tasks (16 only P, 22 only S), and the dev ceiling rule had fired (P and S 21/22).
+  "P and S are level" and the conclusion's "about as many" read as equivalence, but no
+  equivalence test was run; the CI [−9.2, +3.1] only rules out a P advantage above about 3
+  points. Proposed: one or two sentences in `discussion.tex` and a softer heading ("do not
+  differ detectably"); keep the proposal at 2 pages.
 - [ ] **Kaan:** restart a running app server once; read the regenerated paper and proposal; a
   demo rehearsal following the README; the wording review of the English phrase list and
   catalog; `/security-review` on `8e827fc` and `fcd33f2`; instructor questions (demo date, page
@@ -36,6 +45,11 @@ _Where this project stands. CLAUDE.md holds how it works._
   sent as Reject, a person-answered run being scored or an empty request; the prose scan cannot
   catch a bare integer typed as a result; `scoring.py:129` counts a null `offer_plan_id` as an
   offer (frozen code).
+
+- **Proposed global CLAUDE.md lines, awaiting Kaan's yes:** "Update `.claude/updates.md` in the
+  same push as any commit that changes where the project stands; never leave it for the end of a
+  session." (the context ran out before the log was updated on 2026-10-20), and never pipe the
+  gate into `tail`, which hid its exit code twice (`184e5e3`, `abae61c`).
 
 ## Maybe for CLAUDE.md
 - **Rubric line:** "Every planned item names its rubric line and its evidence; anything else is
@@ -68,6 +82,11 @@ comparison.
   apart from, anything that matches it.
 - R-gold is not an oracle: its fixed relaxation order fails `dev-020` (v1 too).
 - In zsh, `echo ======` is a filename expansion error; quote it.
+**Checked for Kaan** Only `claude-haiku-5-5` was ever called (every spend ledger; `ui/live.py`
+hard-codes it); the other seven engines in `engines.toml` were never used. P's Holm p is absent
+because P is the reference row; P − plan's 0.345 × 2 = 0.690, and S's 0.418 is raised to 0.690
+because Holm values may not fall along the sorted order.
+**Stopped at** Clean: Kaan clears the context and resumes on 2026-10-21 with Next above.
 
 ### 2026-10-19 — Medivade in English; eval-v2
 **Did** Kaan asked to remove the earlier working name and anything Turkish from the whole project

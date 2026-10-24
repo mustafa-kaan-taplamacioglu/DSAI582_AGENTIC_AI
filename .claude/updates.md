@@ -25,8 +25,6 @@ _Where this project stands. CLAUDE.md holds how it works._
 ## Open questions
 - **For the instructor (Kaan asks):** the demo date; the IEEE page limit; is a self-built
   synthetic task set acceptable?
-- **Spec v2 §2.10:** a plain-Python dispatcher instead of LangGraph (built that way). Kaan may
-  overrule.
 - **FACTCHECK:** whether the TDB 2026 tariff is a binding minimum stays open. No rubric line
   depends on it.
 - **Not fixed, noted (2026-10-20):** P asks some patients for amounts in kurus (Kaan: leave the
@@ -56,7 +54,7 @@ _Where this project stands. CLAUDE.md holds how it works._
 
 ## Log
 
-### 2026-10-24 — The P vs S null is called weak evidence
+### 2026-10-24 — The P vs S null is called weak evidence; the dispatcher stays
 **Did** `discussion.tex` now says the null is weak evidence of parity: both rows solved most
 tasks (as on dev), McNemar rests on the 16 + 22 tasks one row alone solved, and no equivalence
 test was run, so the interval still allows S a lead of several points. The heading reads "do
@@ -66,6 +64,12 @@ said only "not significant" and was not touched.
 **Why** "Level" and "about as many" read as an equivalence claim the study did not test.
 **Checked** No app server listens on 8501, so the "restart a running server" item was dropped.
 All 49,745 spend-ledger rows are `haiku-5-5` via Anthropic ($25.61 in all).
+**Decided** Kaan keeps the plain-Python dispatcher over LangGraph (spec v2 §2.10). LangGraph was
+pinned in v1 but never imported by any commit; switching now would need a new prereg and test run.
+**Checked** OpenRouter lists `deepseek/deepseek-v4.1-flash-1017` (created 2026-10-17); DeepSeek's
+own endpoint is up, supports tools, and costs $0.15 / $0.60 per Mtok, as in `engines.toml`.
+Never called: no OpenRouter row in any ledger, and `budget.approved.toml` funds Anthropic only.
+Whether that endpoint accepts `data_collection: "deny"` is still unchecked (intent A1's W1 spike).
 
 ### 2026-10-20 — eval-v2 reported; verifier 9's findings closed; v1 archived
 **Did** The eval-v2 results went into the report, the app, the paper and the proposal

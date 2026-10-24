@@ -236,6 +236,7 @@ plan must pass. For a decline, the reason code must be in the accepted set.
 - **Why:** the graph is ours, traces and replay stay simple, and there is one dependency fewer.
 - LangGraph is removed from the dependencies.
 - **Alternative:** keep LangGraph for P, S and P − plan.
+- **Kaan kept the dispatcher (2026-10-24).**
 
 ## 3. Dependencies
 

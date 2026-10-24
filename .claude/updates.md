@@ -16,16 +16,21 @@ _Where this project stands. CLAUDE.md holds how it works._
 - **Nothing is running and nothing is uncommitted** (2026-10-24, `6cab19b`, pushed). Verifiers 9
   and 10 are closed.
 - **Next piece of work: a model study** (Kaan, 2026-10-24). Re-run the whole eval-v2 protocol on
-  six other engines, one model at a time, then compare all seven with Haiku.
-  `intent/model-study.md` is drafted and uncommitted, awaiting Kaan's approval; nothing is
-  installed or spent.
+  six other engines, one model at a time, then compare all seven with Haiku. **On hold**
+  (Kaan, 2026-10-24) until Kaan has asked the instructor about the project proposal.
+  `intent/model-study.md` is committed as a draft, with the stage outline at its end; nothing
+  is approved, installed or spent.
+- **The proposal is being rewritten** (Kaan, 2026-10-24) into the instructor's six-part format
+  (title, introduction and literature review, methodology and rationale, dataset, expected
+  results, references), up to 3 pages, with the model study as a further development.
 
 ## Next
-- [ ] **Kaan:** read and correct or approve `intent/model-study.md`. Approving it also answers
-  four of its open questions: the `.gitignore` change, at most three rows at once inside a model,
-  the caps, and whether the 2026-10-17 data-egress approval still holds.
-- [ ] **Claude, after that:** commit the intent, then draft `spec/model-study.md`,
-  `prereg-models.md` and `plan/model-study.md`, each approved before the next.
+- [ ] **Claude:** the proposal rewrite above, before Kaan meets the instructor.
+- [ ] **Kaan:** ask the instructor about the proposal, including the model study.
+- [ ] **After that:** Kaan approves or corrects `intent/model-study.md`. Approving it also
+  answers four of its open questions: the `.gitignore` change, at most three rows at once inside
+  a model, the caps, and whether the 2026-10-17 data-egress approval still holds. Claude then
+  drafts the spec, `prereg-models.md` and the plan, each approved before the next.
 - [ ] **Kaan:** read the paper (the P vs S wording changed on 2026-10-24) and the proposal; a
   demo rehearsal following the README; the wording review of the English phrase list and
   catalog; `/security-review` on `8e827fc` and `fcd33f2`; instructor questions (demo date, page
@@ -114,7 +119,11 @@ still on.
 **Estimated** Haiku's mean tokens per row in `runs/results/test-v2/report.json`, times the 2,212
 task-runs of the full protocol (85.0M input, 6.1M output), predict $11.54 for Haiku against
 the $11.42 it spent. For the six engines: $72.93 expected, caps proposed at 1.4 × that ($108).
-**Stopped at** `intent/model-study.md` drafted, uncommitted, waiting for Kaan.
+**Decided** Kaan put the model study on hold and asked for two things: rewrite the proposal into
+the instructor's format (up to 3 pages), with the model study as a further development, before
+asking the instructor about it; and save the study's planning now. The draft intent was
+committed with its stage outline so it survives the session.
+**Stopped at** The proposal rewrite: not started.
 
 ### 2026-10-20 — eval-v2 reported; verifier 9's findings closed; v1 archived
 **Did** The eval-v2 results went into the report, the app, the paper and the proposal

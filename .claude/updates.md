@@ -6,27 +6,31 @@ _Where this project stands. CLAUDE.md holds how it works._
   `tests/test_english_only.py` keeps tracked text English; its exceptions are the university's
   name, one cited author's name and the scan's own file, which lists the Turkish it looks for.
 - **eval-v2 is complete and reported.** Tag `eval-v2`; `runs/results/test-v2/report.{json,md}`;
-  P 176/200, S 182/200 (difference not significant). The paper (10 pages) and the proposal (2
-  pages) read it through `\res` keys. `prereg.md` ends with dated corrections (2026-10-20).
+  P 176/200, S 182/200 (difference not significant). The paper (10 pages) and the proposal read
+  it through `\res` keys. `prereg.md` ends with dated corrections (2026-10-20).
 - **v1 lives apart:** `~/Desktop/Medivade-v1-archive/` and the private repo
   `Medivade-v1-archive` (snapshot `34a36ab`, `traces-v1` asset, `live/`). The main repo's traces
   asset is `traces-v2-2026-10-19`; git history is unchanged.
 - **The app:** six pages; `uv run --env-file .env medivade app` (http://localhost:8501).
 - **Graph re-planning after feedback is not built** (Kaan, 2026-10-19); the paper says why.
-- **Nothing is running and nothing is uncommitted** (2026-10-24, `6cab19b`, pushed). Verifiers 9
-  and 10 are closed.
+- **Nothing is running and nothing is uncommitted** (2026-10-24, pushed). Verifiers 9, 10 and
+  11 are closed.
 - **Next piece of work: a model study** (Kaan, 2026-10-24). Re-run the whole eval-v2 protocol on
   six other engines, one model at a time, then compare all seven with Haiku. **On hold**
   (Kaan, 2026-10-24) until Kaan has asked the instructor about the project proposal.
   `intent/model-study.md` is committed as a draft, with the stage outline at its end; nothing
   is approved, installed or spent.
-- **The proposal is being rewritten** (Kaan, 2026-10-24) into the instructor's six-part format
-  (title, introduction and literature review, methodology and rationale, dataset, expected
-  results, references), up to 3 pages, with the model study as a further development.
+- **The proposal is in the instructor's six-part format** (`plan/proposal-format.md`, done
+  2026-10-24):
+  - the parts: title, introduction and literature review, methodology and rationale, dataset,
+    expected results, references;
+  - the model study is subsection II-G, as planned work;
+  - the body takes 3 pages and the references a fourth, which Kaan ruled do not count;
+  - the PDF is gitignored, so build it with `cd paper && tectonic -X compile proposal.tex`.
 
 ## Next
-- [ ] **Claude:** the proposal rewrite above, before Kaan meets the instructor.
-- [ ] **Kaan:** ask the instructor about the proposal, including the model study.
+- [ ] **Kaan:** read `paper/proposal.pdf`, then ask the instructor about it, including the
+  model study and whether references count toward the page limit.
 - [ ] **After that:** Kaan approves or corrects `intent/model-study.md`. Approving it also
   answers four of its open questions: the `.gitignore` change, at most three rows at once inside
   a model, the caps, and whether the 2026-10-17 data-egress approval still holds. Claude then
@@ -47,6 +51,15 @@ _Where this project stands. CLAUDE.md holds how it works._
   frozen system, disclosed in the paper); the English-only scan misses Turkish made only of
   unlisted words (a dictionary pass found none today); the offer summary's "Paid by: linked
   loan" amount includes the down payment while the plan table's financed column does not.
+- **Not fixed, noted (2026-10-24, from verifier 11; the paper, outside the proposal's scope):**
+  - **Dental prices:** `discussion.tex` says the dental prices follow a published tariff, but
+    three implant items in `prices.toml` are synthetic.
+  - **Health-blind check:** `conclusion.tex:5` says the envelope "never moved with a health
+    note"; what the data support is "no envelope computed twice ever differed".
+  - **Faithfulness:** `results.tex:157` reads per number, but the measure counts per
+    explanation.
+
+  The proposal was corrected on all three.
 - **Not fixed, noted:** two written cases made in the same second share an ID; a live run cut
   off by a server stop leaves spend and no trace; no test catches a broken 1 s refresh, Counter
   sent as Reject, a person-answered run being scored or an empty request; the prose scan cannot
@@ -126,7 +139,42 @@ committed with its stage outline so it survives the session.
 **Decided** Kaan approved `plan/proposal-format.md`, including its one test change:
 `test_latex.py`'s typed-number scan reads the "5.3" of GLM-5.3-Flash as a result, so `GLM-`
 joins the `Haiku~` exception.
-**Stopped at** Building the plan, from step 1.
+**Did** The proposal in the instructor's format (`plan/proposal-format.md`, all steps):
+- `proposal.tex` rewritten:
+  - the brief's eight items as subsections of the methodology;
+  - a literature review drawn from `related.tex`;
+  - a dataset section;
+  - the model study as II-G, planned and not approved.
+- `refs.bib` gained three dataset sources, each opened at its URL with TLS verification on: the
+  TDB 2026 tariff, Law 6502 and BDDK 11152.
+- `test_latex.py`'s typed-number scan gained a `GLM-` exception; its new assertions failed before
+  the change.
+
+**Decided** Kaan: references do not count toward the 3 pages. Measured cuts on temporary copies
+could not fit them without losing the equations or the limitations.
+
+**Verifier 11** (fresh context, read-only) found claims stronger than their sources, all fixed in
+the proposal:
+- dental prices said to follow the tariff, though three implant items are synthetic;
+- "no public dataset" stated without a hedge;
+- pre-registration "before the test runs", which holds only for this version's runs;
+- "the best plan", where the source has the cheapest plan the solver finds;
+- the ablations said to isolate the loop;
+- the health-blind envelope and KVKK sentences;
+- a generalisation from one benchmark;
+- four model-study details against the intent.
+
+**Checked**
+- The body ends on page 3, and the references fill page 4.
+- No overfull box and no undefined reference.
+- The paper still builds at 10 pages with the new `refs.bib`.
+- Gate: 576 passed; mypy, ruff and format all clean.
+
+**Didn't work**
+- mevzuat.gov.tr hung on a plain `curl`. With `-A 'Mozilla/5.0'` and `--max-time` it answered
+  at once.
+- Parallel Bash calls share one shell, and a `cd` in one of them broke a build in another. Use
+  absolute paths.
 
 ### 2026-10-20 — eval-v2 reported; verifier 9's findings closed; v1 archived
 **Did** The eval-v2 results went into the report, the app, the paper and the proposal

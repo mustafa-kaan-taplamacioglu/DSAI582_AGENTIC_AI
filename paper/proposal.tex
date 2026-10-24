@@ -1,5 +1,8 @@
-% Medivade: the DSAI 582 final project proposal (IEEE conference format, at most two pages).
-% One section per item of the project brief, in the brief's order.
+% Medivade: the DSAI 582 final project proposal (IEEE conference format). The body takes at most
+% three pages; the references do not count and may run onto a fourth (Kaan, 2026-10-24).
+% The sections follow the instructor's proposal format (plan/proposal-format.md): title,
+% introduction and literature review, methodology and rationale, dataset, expected results,
+% references. The items of the project brief are the subsections of the methodology.
 % Build: cd paper && tectonic -X compile proposal.tex   (writes paper/proposal.pdf)
 % Every result number is \res{<key>} from generated/numbers.tex, as in main.tex
 % (tests/evaluation/test_latex.py checks this).
@@ -9,23 +12,74 @@
 \usepackage{booktabs}
 \usepackage{tikz}
 \usetikzlibrary{positioning,fit}
-\usepackage{url}
+\usepackage[hyphens]{url}
 \input{generated/numbers.tex}
 
 \begin{document}
 
-\title{Medivade: A Multi-Agent Planner for Rule-Compliant Healthcare Payment Plans}
+\title{Medivade: A Multi-Agent Planner with a Constraint Solver for Rule-Compliant Healthcare
+Payment Plans}
 \author{\IEEEauthorblockN{DSAI 582 Final Project Proposal}}
 \maketitle
 
-\begin{abstract}
-Medivade is a hierarchical multi-agent system that turns a patient's request into a
-payment plan meeting the patient's stated and unstated preferences and the consumer-credit
-rules, without health data reaching the credit decision. Sections~\ref{sec:planning}--\ref{sec:results}
-answer the eight items of the project brief in its order.
-\end{abstract}
+\section{Introduction and Literature Review}\label{sec:intro}
 
-\section{Reasoning and Planning Pipeline}\label{sec:planning}
+We consider clinics in Turkey that let patients pay in instalments for care they pay for
+themselves, such as dental work, physiotherapy, psychotherapy, aesthetic procedures and some
+medicines. A payment can
+be split four ways, each under its own rules: the clinic's own instalments, a partner lender's
+loan linked to the treatment, card instalments, or an interest-free plan the clinic pays for. The
+clinic must turn a request into a plan that fits the patient's budget and wishes, its financing
+products and the consumer-credit rules, without letting health data, which Turkish data
+protection law (KVKK, Law 6698) protects, shape the credit decision. Patients rarely state
+everything that matters; some preferences surface only when a plan breaks them. The task has
+what motivates agentic systems: language to understand, missing information to ask for, a
+constrained plan to compute, rules to check and feedback to act on. We ask whether a multi-agent
+planner, in which language models plan the work and talk to the patient while a solver and code
+make every number, does better than a single tool-using agent and simpler baselines.
+
+Real planning with constraints is hard for language models alone: on TravelPlanner, GPT-4
+succeeded on under one per cent of the tasks~\cite{travelplanner}. Hao et al.\ translate such tasks into
+constraints for sound and complete satisfiability solvers, which solves most of them where
+o1-preview alone solves few, and repair queries that cannot be met with unsatisfiable
+cores~\cite{hao2025}; LLM-Modulo argues for pairing language models with external model-based
+verifiers~\cite{llmmodulo}. Whether several agents beat one is open: Kim et al.\ find that
+architectures without centralized verification tend to propagate errors more than those with
+centralized coordination, with relative gains that depend on the task~\cite{kim2025}; Tran and Kiela find that single agents match or outperform
+multi-agent systems on multi-hop reasoning at equal reasoning tokens~\cite{trankiela2026};
+Cemri et al.\ catalogue how multi-agent systems fail~\cite{mast}. PrefEval tests whether models
+infer, remember and follow user preferences in long-context conversations~\cite{prefeval}; in our tasks the binding preferences
+are often absent from the request. Information-flow control enforces security policies on
+labelled data deterministically~\cite{fides}; Medivade uses a simpler, static form. To our
+knowledge, no prior evaluation combines these elements in a multi-agent system against
+single-agent and solver-only baselines on healthcare payment planning.
+
+\section{Proposed Methodology and Rationale}\label{sec:method}
+
+Each item of the project brief on the system and its evaluation has a subsection.
+
+\subsection{Problem Formulation}\label{sec:problem}
+
+A case is a request, the applicant's financial profile, an optional health note and
+preferences the request may leave out. The answer is an \emph{offer} meeting every preference, a
+\emph{counter-offer} (the closest plan when they conflict), a \emph{decline} with credit reason
+codes, or an \emph{escalation} on a red flag. The treatment is a pathway of phases $i$ with
+durations $d_i$, prices $c_i$ and precedence gaps; credit gives options $j$ with terms $t$,
+principal caps $\bar p_{jt}$ and a monthly cap $\bar M$. A plan chooses start days $s_i$, an
+option per phase $x_{ij}$, terms $y_{jt}$, down payments $\delta_j$ and principals $p_{jt}$ to
+\begin{align}
+\min\ C &= \textstyle\sum_{j,t} (a_{jt}\,t - 1)\, p_{jt} + w \max_i (s_i + d_i)\\
+\text{s.t.}\ \textstyle\sum_t p_{jt} &= \textstyle\sum_i c_i x_{ij} - \delta_j, \quad
+0 \le p_{jt} \le \bar p_{jt}\, y_{jt},\\
+M &= \textstyle\sum_{j,t} (a_{jt}\, p_{jt} + m_{jt}\, y_{jt}) \le \bar M,
+\end{align}
+and the pathway constraints, with annuity factors $a_{jt}$, rounding bounds $m_{jt}$ and a
+duration weight $w$. The preferences, a monthly budget ($M \le B_m$), a down-payment budget
+($\sum_j \delta_j \le B_d$), a product to avoid and a finish day, enter as assumptions; on a
+conflict the solver returns the core, and a counter-offer softens the least important first.
+Missing preferences must be asked for, with at most three questions per case.
+
+\subsection{Reasoning and Planning Pipeline}\label{sec:planning}
 
 An \emph{Orchestrator} (LLM) plans each case as a JSON task graph: steps of nine types (intake,
 ask, clinical, credit, plan, comply, explain, escalate, decline), their dependencies, and run
@@ -39,7 +93,7 @@ health field; the \emph{Planner} chooses which preference to soften; \emph{Compl
 checks each plan; the \emph{Explainer} writes an explanation. Each agent reads only its
 allowed fields of a shared memory and writes only its own.
 
-\section{Tool Integration}\label{sec:tools}
+\subsection{Tool Integration}\label{sec:tools}
 
 Each agent may call only its own typed tools: \texttt{catalog\_search}, \texttt{patient\_ask},
 \texttt{pathway\_build}, \texttt{credit\_assess}, \texttt{price\_quote}, \texttt{plan\_solve},
@@ -52,7 +106,7 @@ from tools, never from a language model, and each names the tool call that made 
 in the Explainer's text is checked against the tool outputs and the request; a draft that fails
 is rewritten once. Every LLM and tool call goes to a JSONL trace that replays offline.
 
-\section{Execution and Feedback Loop}\label{sec:loop}
+\subsection{Execution and Feedback Loop}\label{sec:loop}
 
 A round is one run of the Planner: it prices the pathway and calls the solver, and on a core
 its prompt tells it to ask the patient which preference matters least and solve again. Compliance checks the plan;
@@ -60,7 +114,7 @@ violations send it back, and a compliant plan is offered to the patient, who acc
 counters. A rejection, a counter or a round with no plan starts a new round, with a log of past
 rounds so that it does not repeat an offer. The loop stops at acceptance, after four rounds, at the cap of
 30 LLM and 60 tool calls, or when the same violations recur; code then sets the action from the
-final state. On the test set P revised \res{P.revisions} times, \res{P.revisions.rejected} after
+final state. In run~0 P revised \res{P.revisions} times, \res{P.revisions.rejected} after
 a counter or a rejection and \res{P.revisions.infeasible} after a round with no plan. In the
 Streamlit application, a person reviews escalated cases, can answer P in the patient's place,
 and can replay any run step by step.
@@ -73,22 +127,18 @@ the feedback loop, and dotted boxes wait for a person.}
 \label{fig:architecture}
 \end{figure*}
 
-\section{Quantitative and Task-Based Evaluation}\label{sec:eval}
+\subsection{Evaluation and Comparison with Baselines}\label{sec:eval}
 
-A seeded generator builds 200 test tasks from ten treatment templates in five verticals: 40 easy, 70 medium and 90 hard. Kinds include
-missing preferences, health modifiers, conflicts, declines, red flags, bundles, and negotiation with a patient who reveals preferences only by countering; half use
-phrasings unseen in development. Each task's hidden truth is out of the agents' reach: a
-rule-based patient answers from it, an oracle with full information gives the best action and
-plan, and an independent checker re-scores plans with exact arithmetic of its own. A task
-succeeds when the action is right and a plan passes every hard constraint, meets every
-preference (one the oracle itself had to soften counts as met up to where the oracle's plan
-lands) and costs at most the oracle's plus two per cent and one lira; a counter-offer must name
-a conflict that shares a preference with the oracle's core, and declines and escalations must
-give reasons among the oracle's. We also measure explanation faithfulness, missing or
-rule-breaking plans, escalation precision and recall, health-blindness, cost and latency, and
-assign every failure to one of seven stages.
-
-\section{Comparison with Baseline Systems}\label{sec:baselines}
+A rule-based patient answers from each task's hidden truth, out of the agents' reach; an oracle
+with full information gives the right action and the cheapest plan the solver finds; an
+independent checker re-scores plans
+with exact arithmetic of its own. A task succeeds when the action is right and a
+plan passes every hard constraint, meets every preference (one the oracle itself had to soften
+counts as met up to where the oracle's plan lands) and costs at most the oracle's plus two per
+cent and one lira; a counter-offer must name a conflict that shares a preference with the
+oracle's core, and declines and escalations must give reasons among the oracle's. We also
+measure explanation faithfulness, missing or rule-breaking plans, escalation precision and
+recall, health-blindness, cost and latency, and assign every failure to one of seven stages.
 
 Eight rows share the tasks and caps, and every LLM row runs Claude Haiku~5.5 (Table~\ref{tab:main}):
 \textbf{P}, Medivade; \textbf{S}, one ReAct agent~\cite{react} with every tool; the ablations
@@ -97,7 +147,77 @@ Eight rows share the tasks and caps, and every LLM row runs Claude Haiku~5.5 (Ta
 credit envelope in its prompt; \textbf{R}, rule-based reading with no model and the same tools;
 and \textbf{R-gold}, R given the hidden truth. P is compared with S by an exact McNemar test
 and with all seven rows under Holm's adjustment; rates carry Wilson intervals and differences
-Newcombe's. P and S ran three times.
+Newcombe's. P and S run three times. The protocol: tune on the development set and the pilot;
+pre-register the analysis and freeze code, model and tasks at a git tag (two provider stops,
+each resumed on the tasks left, are deviations); run the test set within a cap of 15 US
+dollars; score with the checker; assign failures by a rule fixed on development traces; and
+generate the paper's numbers from the report file.
+
+\subsection{Rationale}\label{sec:rationale}
+
+Language models do what needs language (reading the request, asking, choosing which preference to
+give up, explaining); code does what rules fix (plans, checks, credit and the action). A solver
+makes the plans because on TravelPlanner language models alone rarely met every constraint,
+while a solver-backed method solved most tasks (Section~\ref{sec:intro}); its core names the
+conflicting preferences a counter-offer needs. The main baseline is a single agent with the same
+tools because whether several agents beat one is open; the ablations remove the task graph, the
+feedback loop (with the re-solve within a round) or the solver. Data boundaries live in code,
+not prompts, so the credit assessment cannot read the health note by construction.
+Pre-registration fixed the analysis before any test run of this version; an earlier, withdrawn
+evaluation had run on the same tasks.
+
+\subsection{Further Developments: Six More Models}\label{sec:further}
+
+Every LLM row so far runs Claude Haiku~5.5, and the ranking of P and S may differ with another
+model. We plan to repeat the evaluation on six more models, one at a time: GPT-6 Luna (OpenAI);
+DeepSeek-V4.1-Flash-1017, MiMo-V2.6-Flash, Qwen3.8-Flash and GLM-5.3-Flash (OpenRouter, each
+pinned to one provider); and \texttt{qwen3.5:4b}, a small model run locally with Ollama. Only
+the model changes, and no prompt is tuned for it; a bug in another provider's request adapter
+may be fixed, test first, and is listed as a deviation. Each model is planned to get the whole
+protocol: a one-task check, the development set, the first run of the six LLM rows on the test
+set, two more runs of P and S, and the health-blind check, with R and R-gold rerun alongside. A
+separate pre-registration fixes the analysis before the first run, including what happens to a
+model that solves nothing in development; each model has a spending cap, approved before it
+runs, and stops at it (proposed caps: 108 US dollars in all, against an estimate of about 73).
+A final table compares the seven models. The study is planned and awaits approval; none of it
+has run.
+
+\section{Proposed Dataset}\label{sec:dataset}
+
+We found no public dataset that pairs healthcare payment requests with credit rules and hidden
+preferences, and real cases would carry health data, so the tasks are synthetic. A seeded generator builds
+each task from one of ten treatment templates (two in each of five verticals: dental,
+physiotherapy, psychology, aesthetic, medicines), a difficulty and a phrasing set. A task holds
+the patient's request, the applicant's profile, an optional health note and the hidden truth.
+The test set has 200 tasks, 20 per template: 40 easy, 70 medium and 90 hard, with missing
+preferences, health modifiers, conflicts, declines, red flags, bundles, compound tasks, and
+negotiation with a patient who reveals preferences only by countering; half of each difficulty
+uses phrasings unseen in development. A 22-task development set and a 20-task pilot share no
+task or unseen phrasing with it. The health-blind check adds to 20 easy test cases, two per
+template, a health note naming a flag the treatment does not depend on.
+
+Most dental prices follow the 2026 tariff of the Turkish Dental Association~\cite{tdb2026}; the
+implant parts and all other prices are ours, set to look plausible. The financing rules encode, among others, Law~6502 on
+consumer protection~\cite{law6502}, the banking regulator's term limits by loan
+amount~\cite{bddk11152} and the annual cost rate of Regulation~29363~\cite{reg29363}, each
+sourced in the repository's fact-check file. One command regenerates the task files byte for
+byte from fixed seeds; the pre-registration records the hashes of the test and health-blind
+files, and the traces of every test run are a release asset. The data suit the project because
+the hidden truth lets an oracle plan with full information and a checker score plans exactly,
+the tasks span five verticals and every kind above, and no real patient is involved; their limit
+is that the requests, the prices not taken from the tariff and the patient are ours.
+
+\section{Expected Results}\label{sec:results}
+
+Success is the share of the 200 test tasks a row solves (Section~\ref{sec:eval}), with P against
+S as the primary test. The test runs are done (Table~\ref{tab:main}). P solved \res{P.success}
+(95\% CI \res{P.ci}) and S \res{S.success} (\res{S.ci}); the difference, \res{S.diff} points
+(95\% CI \res{S.diffci}, $p$ \res{S.p}), is not significant, nor is it in runs 1 and 2, in a
+test with little power since both solve most tasks. Removing the feedback loop, with the
+re-solve within a round, cost \res{P-feedback.diffabs} points and the solver
+\res{P-solver.diffabs} (Holm $p$ \res{P-feedback.holm}); a fixed pipeline did not differ
+significantly (Holm $p$ \res{P-plan.holm}). The gap between R and R-gold, which also knows what
+the patient keeps back, bounds what reading the request costs a rule-based system.
 
 \begin{table}[t]
 \caption{Success on the 200 test tasks (run~0); P$-$row in points.}
@@ -119,63 +239,30 @@ R-gold & \res{R-gold.of} & \res{R-gold.success} & \res{R-gold.diff} \res{R-gold.
 \end{tabular}
 \end{table}
 
-\section{Problem Formulation}\label{sec:problem}
-
-A case is a request, the applicant's financial profile, an optional health note and
-preferences the request may leave out. The answer is an \emph{offer} meeting every preference, a
-\emph{counter-offer} (the closest plan when they conflict), a \emph{decline} with credit reason
-codes, or an \emph{escalation} on a red flag. The treatment is a pathway of phases $i$ with
-durations $d_i$, prices $c_i$ and precedence gaps; credit gives options $j$ with terms $t$,
-principal caps $\bar p_{jt}$ and a monthly cap $\bar M$. A plan chooses start days $s_i$, an
-option per phase $x_{ij}$, terms $y_{jt}$, down payments $\delta_j$ and principals $p_{jt}$ to
-\begin{align}
-\min\ C &= \textstyle\sum_{j,t} (a_{jt}\,t - 1)\, p_{jt} + w \max_i (s_i + d_i)\\
-\text{s.t.}\ \textstyle\sum_t p_{jt} &= \textstyle\sum_i c_i x_{ij} - \delta_j, \quad
-0 \le p_{jt} \le \bar p_{jt}\, y_{jt},\\
-M &= \textstyle\sum_{j,t} (a_{jt}\, p_{jt} + m_{jt}\, y_{jt}) \le \bar M,
-\end{align}
-and the pathway constraints, with annuity factors $a_{jt}$, rounding bounds $m_{jt}$ and a
-duration weight $w$. The preferences, a monthly budget ($M \le B_m$), a down-payment budget
-($\sum_j \delta_j \le B_d$), a product to avoid and a finish day, enter as assumptions; on a
-conflict the solver returns the core, and a counter-offer softens the least important first.
-Missing preferences must be asked for, with at most three questions per case.
-
-\section{Methodology}\label{sec:method}
-
-Language models do what needs language (reading the request, asking, choosing which preference to
-give up, explaining); code does what rules fix (plans, checks, credit and the action). Data
-boundaries are enforced in code, not prompts: a write outside an agent's fields fails, and
-\texttt{credit\_assess} takes no health argument. The protocol: tune on a 22-task development set
-and a 20-task pilot; pre-register the analysis and freeze code, model and tasks at a git tag
-(two provider stops, each resumed on the tasks left, are listed as deviations); run the test
-set within a cap of 15 US dollars; score with the independent checker; assign failures
-by a rule fixed on development traces; and generate the paper's tables and numbers from the
-report file.
-
-\section{Results and Discussion}\label{sec:results}
-
-P solved \res{P.of} tasks (\res{P.success}, 95\% CI \res{P.ci}) and S \res{S.of}
-(\res{S.success}, \res{S.ci}); the difference, \res{S.diff} points (95\% CI \res{S.diffci},
-$p$ \res{S.p}), is not significant, nor is it in runs 1 and 2. Removing the feedback loop, with
-the re-solve within a round, cost \res{P-feedback.diffabs} points and the solver
-\res{P-solver.diffabs} (Holm $p$ \res{P-feedback.holm}); a fixed pipeline did not differ
-significantly (Holm $p$ \res{P-plan.holm}). R solved \res{R.of} and R-gold, which also knows what
-the patient keeps back, \res{R-gold.of}: the gap bounds what reading the request costs a rule-based
-system.
-
 In run~0 both fail at the pathway about equally often (\res{P.stage.pathway} and \res{S.stage.pathway});
 beyond it, \res{S.stage.action_label} of S's \res{S.failures} failures put a correct plan under
-the wrong action, P none (code sets its action), and \res{P.stage.gave_up} of P's
-\res{P.failures} end without a plan.
-The numbers in P's explanations matched a tool output or the request in \res{P.faithful} of them
-(against \res{S.faithful} for S; P runs this same check itself); P solved
+the wrong action, P \res{P.stage.action_label} (code sets its action), and
+\res{P.stage.gave_up} of P's \res{P.failures} end without a plan. In \res{P.faithful} of P's
+explanations every number matched a tool output or the request (against \res{S.faithful} for
+S; P runs this same check itself); P solved
 \res{P.kind.negotiation} negotiation tasks against \res{S.kind.negotiation} and cost
 \res{P.cost} against \res{S.cost} for the 200 tasks, at \res{P.latency}\,s per task against
 \res{S.latency}\,s. With an unrelated health note added, S kept action and plan terms on \res{blind.S.same}
-cases and P on \res{blind.P.same}; P's other runs ended at Intake, and no credit envelope moved. The tasks and the patient are synthetic, one model
-runs every LLM row, and the oracle shares the solver that P and S call; re-planning the task
-graph after feedback was planned but not built. Under Turkish data protection law (KVKK), the
-health note reaches one agent, red flags go to a human, and no plan is financial advice.
+cases and P on \res{blind.P.same}; in each of P's other cases one run ended at Intake, before the
+credit step, and no envelope computed twice ever differed.
+
+The model study (Section~\ref{sec:further}) predicts no direction. It should show whether the
+comparison of P with S, the cost of removing the loop or the solver and the commonest failures
+hold on other models, and what each model costs and takes per task. Its challenges: adapters
+that have never made a real call, tokenizers that change the cost, pinned providers that may
+refuse our request not to collect data, a model (GLM-5.3-Flash) that cannot switch its
+thinking off, and a local model with a 16k context and an unmeasured speed.
+
+The limitations of the present results: the tasks and the patient are synthetic, one model runs
+every LLM row, and the oracle shares the solver that P and S call; re-planning the task graph
+after feedback was planned but not built. Turkish data protection law (KVKK) protects health
+data; in Medivade the health note reaches one agent, every red flag the system detects goes to a
+human, and no plan is financial advice.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

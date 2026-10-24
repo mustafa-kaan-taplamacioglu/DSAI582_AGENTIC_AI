@@ -102,7 +102,10 @@ beyond it):
 3. Rewrite `proposal.tex` section by section, following the table above.
    - Check: `tectonic -X compile proposal.tex` exits 0, with no undefined reference or citation.
 4. Fit it to the pages.
-   - Check: the PDF is at most 3 pages, read from the PDF itself.
+   - Check: the body is at most 3 pages, read from the PDF itself. Kaan decided on 2026-10-24
+     that the references do not count toward the 3 pages and may run onto a fourth. Measured
+     cuts could not bring the references within 3 pages without losing the equations or the
+     limitations.
    - Look at every page rendered as an image: the figure, the table and the equations are in
      place, with nothing overflowing.
 5. The README line.
@@ -138,7 +141,7 @@ beyond it):
 | Requirement | Proof |
 |---|---|
 | The six headings, in the format's order | `grep` of the `\section` lines in `proposal.tex` |
-| At most 3 pages | the page count of `proposal.pdf`, from the PDF |
+| The body in at most 3 pages; the references may follow | the page on which the references begin, from the PDF |
 | It builds cleanly | tectonic's exit code; no undefined reference or citation in its log |
 | Every result is a `\res` key, and no number is typed | `tests/evaluation/test_latex.py` passes, and its new assertions were seen failing first |
 | The model study is described, as planned work only | the verifier's report |

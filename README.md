@@ -38,7 +38,7 @@ All cases are synthetic. It is a course project, not financial advice.
 | Rebuild the results | `uv run medivade report --prefix test --out runs/results/test-v2` (needs the traces, below) |
 | Rebuild the paper's tables and figures | `uv run medivade paper` |
 | Build the paper | `cd paper && tectonic -X compile main.tex` |
-| Build the two-page proposal | `cd paper && tectonic -X compile proposal.tex` |
+| Build the proposal | `cd paper && tectonic -X compile proposal.tex` |
 
 **Traces.** The run traces are not in git, because they are too large. The traces of every
 test, health-blind and English dev run of the evaluation are the release asset

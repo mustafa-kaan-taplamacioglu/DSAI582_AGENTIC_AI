@@ -76,7 +76,7 @@ pages show how much of the budget is spent.
 ## A demo in seven minutes (Week 14)
 
 1. **Overview** (1 min): the problem, the architecture diagram, and the result in one line: P
-   and S solve about as many tasks, and removing the loop or the solver costs P a great deal.
+   and S do not differ detectably in success, and removing the loop or the solver costs P a great deal.
 2. **New case** (2 min):
    - press **Fill in an example**, a rehabilitation request whose budgets conflict, then
      **Send to P**;

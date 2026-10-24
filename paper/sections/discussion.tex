@@ -6,8 +6,8 @@ This section gives our reading of the results. Where a claim was not tested, the
 
 \subsection{What the results say}
 
-\paragraph{P and S are level, and their commonest failures differ} The primary comparison is null: P and S
-solve almost the same share of tasks, and the interval of their difference contains zero. In
+\paragraph{P and S do not differ detectably, but their commonest failures do} The primary comparison is null: P and S
+solve almost the same share of tasks, and the interval of their difference contains zero. A null here is weak evidence that the two are equal. Both solve most tasks, as both did on the development set (Section~\ref{sec:setup}), so the McNemar test rests only on the tasks that one of them alone solved, \res{S.onlyP} for P and \res{S.onlyOther} for S. No equivalence test was run: the interval \res{S.diffci} rules out only a lead for P beyond its upper end, and still allows S a lead of several points. In
 run~0, at the pathway they fail about equally often (P \res{P.stage.pathway}, S \res{S.stage.pathway}); beyond it, their
 failures differ. Of S's \res{S.failures} failures, \res{S.stage.action_label} are action
 labels, and all of these are offers submitted as counter-offers with a plan that meets every

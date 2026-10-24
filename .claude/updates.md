@@ -29,8 +29,15 @@ _Where this project stands. CLAUDE.md holds how it works._
   - the PDF is gitignored, so build it with `cd paper && tectonic -X compile proposal.tex`.
 
 ## Next
-- [ ] **Kaan:** read `paper/proposal.pdf`, then ask the instructor about it, including the
-  model study and whether references count toward the page limit.
+- [ ] **Kaan:** read `paper/proposal.pdf` and email the instructor (Dr. Adnan Jafar, from the
+  course outline). The email asks about four things, by email or a short Zoom call:
+  - results reported in a proposal;
+  - whether the references count toward the page limit;
+  - the model study;
+  - the synthetic dataset.
+
+  **The proposal is due on the night of 2026-10-26 (Monday).** Claude drafted the email in the
+  conversation on 2026-10-24.
 - [ ] **After that:** Kaan approves or corrects `intent/model-study.md`. Approving it also
   answers four of its open questions: the `.gitignore` change, at most three rows at once inside
   a model, the caps, and whether the 2026-10-17 data-egress approval still holds. Claude then

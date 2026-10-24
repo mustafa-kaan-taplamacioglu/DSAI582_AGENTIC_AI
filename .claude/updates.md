@@ -13,18 +13,11 @@ _Where this project stands. CLAUDE.md holds how it works._
   asset is `traces-v2-2026-10-19`; git history is unchanged.
 - **The app:** six pages; `uv run --env-file .env medivade app` (http://localhost:8501).
 - **Graph re-planning after feedback is not built** (Kaan, 2026-10-19); the paper says why.
-- **Nothing is running and nothing is uncommitted** (2026-10-20, `c63aabe`, pushed). Verifiers 9
+- **Nothing is running and nothing is uncommitted** (2026-10-24, `d356142`, pushed). Verifiers 9
   and 10 are closed.
 
 ## Next
-- [ ] **Paper wording on P vs S** (found 2026-10-20; Kaan: "later", no change yet). The
-  discussion never mentions the ceiling and the low power: both solved 160 of 200, so McNemar
-  rests on 38 tasks (16 only P, 22 only S), and the dev ceiling rule had fired (P and S 21/22).
-  "P and S are level" and the conclusion's "about as many" read as equivalence, but no
-  equivalence test was run; the CI [−9.2, +3.1] only rules out a P advantage above about 3
-  points. Proposed: one or two sentences in `discussion.tex` and a softer heading ("do not
-  differ detectably"); keep the proposal at 2 pages.
-- [ ] **Kaan:** restart a running app server once; read the regenerated paper and proposal; a
+- [ ] **Kaan:** read the paper (the P vs S wording changed on 2026-10-24) and the proposal; a
   demo rehearsal following the README; the wording review of the English phrase list and
   catalog; `/security-review` on `8e827fc` and `fcd33f2`; instructor questions (demo date, page
   limit, synthetic tasks); the author block.
@@ -62,6 +55,17 @@ _Where this project stands. CLAUDE.md holds how it works._
 ---
 
 ## Log
+
+### 2026-10-24 — The P vs S null is called weak evidence
+**Did** `discussion.tex` now says the null is weak evidence of parity: both rows solved most
+tasks (as on dev), McNemar rests on the 16 + 22 tasks one row alone solved, and no equivalence
+test was run, so the interval still allows S a lead of several points. The heading reads "do
+not differ detectably"; the conclusion and the README's demo line no longer say "about as
+many" (`d356142`). The paper stays at 10 pages with the same TeX warnings; the proposal already
+said only "not significant" and was not touched.
+**Why** "Level" and "about as many" read as an equivalence claim the study did not test.
+**Checked** No app server listens on 8501, so the "restart a running server" item was dropped.
+All 49,745 spend-ledger rows are `haiku-5-5` via Anthropic ($25.61 in all).
 
 ### 2026-10-20 — eval-v2 reported; verifier 9's findings closed; v1 archived
 **Did** The eval-v2 results went into the report, the app, the paper and the proposal

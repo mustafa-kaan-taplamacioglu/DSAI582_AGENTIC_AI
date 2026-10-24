@@ -123,7 +123,10 @@ the $11.42 it spent. For the six engines: $72.93 expected, caps proposed at 1.4 
 the instructor's format (up to 3 pages), with the model study as a further development, before
 asking the instructor about it; and save the study's planning now. The draft intent was
 committed with its stage outline so it survives the session.
-**Stopped at** The proposal rewrite: not started.
+**Decided** Kaan approved `plan/proposal-format.md`, including its one test change:
+`test_latex.py`'s typed-number scan reads the "5.3" of GLM-5.3-Flash as a result, so `GLM-`
+joins the `Haiku~` exception.
+**Stopped at** Building the plan, from step 1.
 
 ### 2026-10-20 — eval-v2 reported; verifier 9's findings closed; v1 archived
 **Did** The eval-v2 results went into the report, the app, the paper and the proposal

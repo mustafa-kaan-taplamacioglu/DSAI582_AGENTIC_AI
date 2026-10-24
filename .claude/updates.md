@@ -16,13 +16,15 @@ _Where this project stands. CLAUDE.md holds how it works._
 - **Nothing is running and nothing is uncommitted** (2026-10-24, `6cab19b`, pushed). Verifiers 9
   and 10 are closed.
 - **Next piece of work: a model study** (Kaan, 2026-10-24). Re-run the whole eval-v2 protocol on
-  six other engines, one model at a time, then compare all seven with Haiku. Planned only:
-  nothing written, installed or spent yet.
+  six other engines, one model at a time, then compare all seven with Haiku.
+  `intent/model-study.md` is drafted and uncommitted, awaiting Kaan's approval; nothing is
+  installed or spent.
 
 ## Next
-- [ ] **Kaan:** answer question 2 of the model study (below), and confirm the `.gitignore`
-  exception and that inside one model at most three rows run at once, at most one of them S.
-- [ ] **Claude, after that answer:** draft `intent/model-study.md`, then `spec/model-study.md`,
+- [ ] **Kaan:** read and correct or approve `intent/model-study.md`. Approving it also answers
+  four of its open questions: the `.gitignore` change, at most three rows at once inside a model,
+  the caps, and whether the 2026-10-17 data-egress approval still holds.
+- [ ] **Claude, after that:** commit the intent, then draft `spec/model-study.md`,
   `prereg-models.md` and `plan/model-study.md`, each approved before the next.
 - [ ] **Kaan:** read the paper (the P vs S wording changed on 2026-10-24) and the proposal; a
   demo rehearsal following the README; the wording review of the English phrase list and
@@ -30,15 +32,8 @@ _Where this project stands. CLAUDE.md holds how it works._
   limit, synthetic tasks); the author block.
 
 ## Open questions
-- **Model study, question 2 (asked 2026-10-24, open):** what happens when an adapter bug stops a
-  model. (a) fix only `src/medivade/llm/adapters/` and `transport.py`, a failing test first,
-  `anthropic.py` untouched, logged as a dated deviation, the model restarts at its spike; (b) fix
-  nothing and report the model as not run; (c) stop and ask each time. Claude recommends (a). A
-  model's own behaviour, such as a malformed tool call, is never fixed; it scores as a failure.
-- **Model study, later questions:** the local model's time limit and its 16k context (after its
-  speed is measured on the spike and dev); whether results go into the paper, README or app
-  (after the results); per-model budget caps (proposed in the intent); whether the 2026-10-17
-  data-egress approval still holds; S-Pi and an app model selector, assumed out of scope.
+- **Model study:** its open questions, with who answers each and by when, live in
+  `intent/model-study.md`.
 - **For the instructor (Kaan asks):** the demo date; the IEEE page limit; is a self-built
   synthetic task set acceptable?
 - **FACTCHECK:** whether the TDB 2026 tariff is a binding minimum stays open. No rubric line
@@ -108,8 +103,18 @@ committed. Ollama and Pi are not installed.
 **Estimates, unmeasured** From Haiku's tokens times each engine's price: about $75 in all ($55 to
 $100, as tokenizers differ), about a day per remote model, three to five days for the local one.
 Each amount still needs Kaan's yes before anything is spent.
-**Stopped at** The step-by-step plan was given to Kaan (documents, preparation, seven steps per
-model, the local model, the comparison); question 2 is asked and not answered.
+**Decided** Adapter bugs, option (a): fix only `src/medivade/llm/adapters/chat.py`,
+`responses.py` or `src/medivade/llm/transport.py`, after a failing test, with `anthropic.py`
+untouched; each fix is a dated prereg deviation and the model restarts at its spike. Turned
+down: (b) fix nothing and report the model as not run; (c) stop and ask on each error. A
+model's own behaviour is never fixed.
+**Changed setting** Kaan turned off idle compaction: `"idleCompaction": false` in
+`~/.claude/settings.json` (backup in `~/.claude/backups/`). Compaction when the context fills is
+still on.
+**Estimated** Haiku's mean tokens per row in `runs/results/test-v2/report.json`, times the 2,212
+task-runs of the full protocol (85.0M input, 6.1M output), predict $11.54 for Haiku against
+the $11.42 it spent. For the six engines: $72.93 expected, caps proposed at 1.4 × that ($108).
+**Stopped at** `intent/model-study.md` drafted, uncommitted, waiting for Kaan.
 
 ### 2026-10-20 — eval-v2 reported; verifier 9's findings closed; v1 archived
 **Did** The eval-v2 results went into the report, the app, the paper and the proposal

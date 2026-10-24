@@ -13,16 +13,32 @@ _Where this project stands. CLAUDE.md holds how it works._
   asset is `traces-v2-2026-10-19`; git history is unchanged.
 - **The app:** six pages; `uv run --env-file .env medivade app` (http://localhost:8501).
 - **Graph re-planning after feedback is not built** (Kaan, 2026-10-19); the paper says why.
-- **Nothing is running and nothing is uncommitted** (2026-10-24, `d356142`, pushed). Verifiers 9
+- **Nothing is running and nothing is uncommitted** (2026-10-24, `6cab19b`, pushed). Verifiers 9
   and 10 are closed.
+- **Next piece of work: a model study** (Kaan, 2026-10-24). Re-run the whole eval-v2 protocol on
+  six other engines, one model at a time, then compare all seven with Haiku. Planned only:
+  nothing written, installed or spent yet.
 
 ## Next
+- [ ] **Kaan:** answer question 2 of the model study (below), and confirm the `.gitignore`
+  exception and that inside one model at most three rows run at once, at most one of them S.
+- [ ] **Claude, after that answer:** draft `intent/model-study.md`, then `spec/model-study.md`,
+  `prereg-models.md` and `plan/model-study.md`, each approved before the next.
 - [ ] **Kaan:** read the paper (the P vs S wording changed on 2026-10-24) and the proposal; a
   demo rehearsal following the README; the wording review of the English phrase list and
   catalog; `/security-review` on `8e827fc` and `fcd33f2`; instructor questions (demo date, page
   limit, synthetic tasks); the author block.
 
 ## Open questions
+- **Model study, question 2 (asked 2026-10-24, open):** what happens when an adapter bug stops a
+  model. (a) fix only `src/medivade/llm/adapters/` and `transport.py`, a failing test first,
+  `anthropic.py` untouched, logged as a dated deviation, the model restarts at its spike; (b) fix
+  nothing and report the model as not run; (c) stop and ask each time. Claude recommends (a). A
+  model's own behaviour, such as a malformed tool call, is never fixed; it scores as a failure.
+- **Model study, later questions:** the local model's time limit and its 16k context (after its
+  speed is measured on the spike and dev); whether results go into the paper, README or app
+  (after the results); per-model budget caps (proposed in the intent); whether the 2026-10-17
+  data-egress approval still holds; S-Pi and an app model selector, assumed out of scope.
 - **For the instructor (Kaan asks):** the demo date; the IEEE page limit; is a self-built
   synthetic task set acceptable?
 - **FACTCHECK:** whether the TDB 2026 tariff is a binding minimum stays open. No rubric line
@@ -37,10 +53,13 @@ _Where this project stands. CLAUDE.md holds how it works._
   catch a bare integer typed as a result; `scoring.py:129` counts a null `offer_plan_id` as an
   offer (frozen code).
 
-- **Proposed global CLAUDE.md lines, awaiting Kaan's yes:** "Update `.claude/updates.md` in the
-  same push as any commit that changes where the project stands; never leave it for the end of a
-  session." (the context ran out before the log was updated on 2026-10-20), and never pipe the
-  gate into `tail`, which hid its exit code twice (`184e5e3`, `abae61c`).
+- **Proposed global CLAUDE.md lines, awaiting Kaan's yes:** "Write each decision Kaan makes and
+  each plan Claude presents to `.claude/updates.md` in the same turn, committed or not; the
+  context can run out before the session ends." (the context ran out before the log was updated
+  on 2026-10-20, and again on 2026-10-24, when the model-study decisions lived only in the
+  conversation); never pipe the gate into `tail`, which hid its exit code twice (`184e5e3`,
+  `abae61c`); "Copy identifiers (model IDs, paths, commit hashes) verbatim from their source;
+  never shorten them." (2026-10-24, below).
 
 ## Maybe for CLAUDE.md
 - **Rubric line:** "Every planned item names its rubric line and its evidence; anything else is
@@ -70,6 +89,27 @@ pinned in v1 but never imported by any commit; switching now would need a new pr
 own endpoint is up, supports tools, and costs $0.15 / $0.60 per Mtok, as in `engines.toml`.
 Never called: no OpenRouter row in any ledger, and `budget.approved.toml` funds Anthropic only.
 Whether that endpoint accepts `data_collection: "deny"` is still unchecked (intent A1's W1 spike).
+**Corrected** Claude's stack summary shortened that ID to `deepseek/deepseek-v4.1-flash`, which
+is a different OpenRouter model; the repo already used the 1017 ID everywhere, so nothing changed.
+**Decided** Kaan starts a model study: the same work Haiku did, on the other engines, then a
+comparison. Option A, the full protocol for each model: dev untuned, run 0 of every row, runs
+1 and 2 of P and S, the health-blind check. Turned down: B (only P and S, one run each) and C (B
+on every model first, then the rest of A). One model finishes before the next starts, in this order:
+`gpt-6-luna`, `deepseek-v4-1-flash-1017`, `mimo-v2-6-flash`, `qwen3-8-flash`, `glm-5-3-flash`,
+`qwen3-5-4b-local`. The project itself must not change. This revives SC7, which A2 moved to
+stretch, so it needs its own intent and prereg.
+**Checked for the plan** `git diff eval-v2 HEAD -- src` changes only result-path strings
+(`test-v1` to `test-v2`). `refuse_test_run` checks only that `prereg.md` and the tag `eval-v2`
+exist. `_report` reads health-blind runs from `hb-<slug>-r0` under the runs root, so each model
+needs its own root (`runs/models/<engine>/`) or Haiku's folders mix in. `.gitignore`'s
+`runs/*/traces/` misses nested folders and would let about 250 MB of traces per model into git;
+`runs/**/traces/` is the one existing line the plan changes. The v2 run script was never
+committed. Ollama and Pi are not installed.
+**Estimates, unmeasured** From Haiku's tokens times each engine's price: about $75 in all ($55 to
+$100, as tokenizers differ), about a day per remote model, three to five days for the local one.
+Each amount still needs Kaan's yes before anything is spent.
+**Stopped at** The step-by-step plan was given to Kaan (documents, preparation, seven steps per
+model, the local model, the comparison); question 2 is asked and not answered.
 
 ### 2026-10-20 — eval-v2 reported; verifier 9's findings closed; v1 archived
 **Did** The eval-v2 results went into the report, the app, the paper and the proposal

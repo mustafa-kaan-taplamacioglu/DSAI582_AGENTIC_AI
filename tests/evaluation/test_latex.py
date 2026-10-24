@@ -24,7 +24,7 @@ PROPOSAL = REPO / "paper" / "proposal.tex"
 TYPED = re.compile(
     r"\d+(?:\.\d+)?\s*\\%(?!\s*(?:CI|interval))"  # a rate: 92.5\%
     r"|\b\d+/\d+\b"  # a count: 185/200
-    r"|(?<!Haiku~)\b\d+\.\d+(?!\d|\s*(?:pt|mm|cm|em)\b)"  # a decimal: 0.690 (no name or length)
+    r"|(?<!Haiku~)(?<!GLM-)\b\d+\.\d+(?!\d|\s*(?:pt|mm|cm|em)\b)"  # a decimal: 0.690, not a name
     r"|\\\$\d"  # a cost: \$0.97
     r"|\b\d+\s+times\b"  # a count of events: 85 times
 )
@@ -85,6 +85,8 @@ def test_the_scan_finds_a_typed_rate_and_count() -> None:
         "85 times",
     ]
     assert _typed(r"Claude Haiku~5.5, four rounds, 200 tasks, \setlength{\tabcolsep}{4.3pt}") == []
+    assert _typed("GLM-5.3-Flash and Qwen3.8-Flash") == []
+    assert _typed("GLM-5.3-Flash trails by 5.3 points") == ["5.3"]
 
 
 QUOTING = {"related.tex"}

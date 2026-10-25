@@ -166,21 +166,22 @@ not prompts, so the credit assessment cannot read the health note by constructio
 Pre-registration fixed the analysis before any test run of this version; an earlier, withdrawn
 evaluation had run on the same tasks.
 
-\subsection{Further Developments: Six More Models}\label{sec:further}
+\subsection{Further Developments: Self-Improvement on Seven Models}\label{sec:further}
 
-Every LLM row so far runs Claude Haiku~5.5, and the ranking of P and S may differ with another
-model. We plan to repeat the evaluation on six more models, one at a time: GPT-6 Luna (OpenAI);
-DeepSeek-V4.1-Flash-1017, MiMo-V2.6-Flash, Qwen3.8-Flash and GLM-5.3-Flash (OpenRouter, each
-pinned to one provider); and \texttt{qwen3.5:4b}, a small model run locally with Ollama. Only
-the model changes, and no prompt is tuned for it; a bug in another provider's request adapter
-may be fixed, test first, and is listed as a deviation. Each model is planned to get the whole
-protocol: a one-task check, the development set, the first run of the six LLM rows on the test
-set, two more runs of P and S, and the health-blind check, with R and R-gold rerun alongside. A
-separate pre-registration fixes the analysis before the first run, including what happens to a
-model that solves nothing in development; each model has a spending cap, approved before it
-runs, and stops at it (proposed caps: 108 US dollars in all, against an estimate of about 73).
-A final table compares the seven models. The study is planned and awaits approval; none of it
-has run.
+We plan to run the evaluation on seven models, one at a time, each with self-improvement off and
+on: Haiku~5.5, GPT-6 Luna, DeepSeek-V4.1-Flash-1017, MiMo-V2.6-Flash, Qwen3.8-Flash,
+GLM-5.3-Flash and \texttt{qwen3.5:4b}, run locally. \emph{Off} is the protocol of
+Section~\ref{sec:eval}, already run for Haiku~5.5, on which the prompts were tuned; the other
+models get no tuning. \emph{On} first runs a loop modelled on autoresearch~\cite{autoresearch}:
+the agents' prompts move verbatim into Markdown files; an Improver agent on the same model reads
+P's scored failures on training tasks and edits one file (the Orchestrator's file sets
+coordination); the edit is kept, as a git commit, only if P then does better on held-out tasks
+the Improver never sees, else reverted. Code, with the guards, data partitions and scorer, stays
+out of its reach, so the Improver can change only the files P loads. Still open: a loop for S,
+an Improver that also revises its own instructions (making the loop recursive), and the training
+and held-out sets. A separate pre-registration fixes the rounds, the margin an edit must clear
+and the analysis before any run, and each model has a spending cap approved before it runs. None
+of the new runs is approved or has run.
 
 \section{Proposed Dataset}\label{sec:dataset}
 
@@ -251,12 +252,11 @@ S; P runs this same check itself); P solved
 cases and P on \res{blind.P.same}; in each of P's other cases one run ended at Intake, before the
 credit step, and no envelope computed twice ever differed.
 
-The model study (Section~\ref{sec:further}) predicts no direction. It should show whether the
-comparison of P with S, the cost of removing the loop or the solver and the commonest failures
-hold on other models, and what each model costs and takes per task. Its challenges: adapters
-that have never made a real call, tokenizers that change the cost, pinned providers that may
-refuse our request not to collect data, a model (GLM-5.3-Flash) that cannot switch its
-thinking off, and a local model with a 16k context and an unmeasured speed.
+The study of Section~\ref{sec:further} predicts no direction. It should show whether
+self-improvement helps P on each model, which models can improve their own instructions, and
+whether the other findings hold. Its challenges: two runs of the same P already differ on some
+tasks, so a kept edit must beat that noise; an Improver may write hints that fit only its
+training tasks; untried adapters; and a local model's 16k context.
 
 The limitations of the present results: the tasks and the patient are synthetic, one model runs
 every LLM row, and the oracle shares the solver that P and S call; re-planning the task graph

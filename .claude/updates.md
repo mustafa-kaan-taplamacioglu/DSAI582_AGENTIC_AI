@@ -2,6 +2,45 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
+- **The instructor answered (received by 2026-10-26):** the proposal "looks good". He made two
+  requests:
+  1. **Verify the novelty claim** with Google Scholar, cross-checked with GPT and Claude.
+     - Kaan does this himself, with the Claude desktop app.
+     - When he pastes the answer, Claude opens every paper it names at its source before
+       anything enters the proposal.
+  2. **Consider recursive self-improvement (RSI):** updating prompts, agent instruction files or
+     coordination from evaluation feedback.
+
+  He had no concerns on questions 2–4 (the references, the model study, the synthetic data). The
+  demo date and the paper's page limit were not answered. The submission is due the night of
+  2026-10-26.
+- **A seven-model study, with self-improvement off and on, is planned and not approved**
+  (Kaan, 2026-10-26).
+  - **The design:**
+    - Seven models: Haiku 5.5 and the six of `intent/model-study.md`, run one at a time.
+    - Each model runs twice:
+      - *off*: the eval-v2 protocol, unchanged; for Haiku it is already done;
+      - *on*: P's instruction files are first improved by a loop in the style of Karpathy's
+        autoresearch, then frozen.
+    - That makes 14 conditions. The two conditions differ only in which instruction files P
+      loads.
+    - Nothing already run is rerun or overwritten.
+  - **Kaan's choice, which he may change: option A.** The Improver is an agent built into
+    Medivade. It runs on the same model as P, so each model improves itself. It is not Claude
+    Code and not a stronger model.
+  - **Still open:**
+    - a loop for S;
+    - the recursive level (the Improver revising its own instructions);
+    - the training and held-out sets;
+    - the rounds, the margin an edit must clear, the analysis;
+    - the caps.
+  - **Dev and the pilot cannot be the held-out set** (verifier 12, 2026-10-26). The prompts were
+    tuned on them, and P is near the ceiling there (dev 21/22, `prereg.md`; pilot 20/20 in v1).
+    An edit could gain at most about one task.
+  - **In the proposal as planned work:** II-G and the study paragraph of IV, plus `autoresearch`
+    in `refs.bib`.
+  - **Nothing is approved.** Before any step of this work, ask Kaan first (Kaan, 2026-10-26). That
+    covers the intent, spec, pre-registration, plan, code, installs and any spend.
 - **Medivade runs in English** (Kaan, 2026-10-19; `plan/english-system.md`, all 9 steps done).
   `tests/test_english_only.py` keeps tracked text English; its exceptions are the university's
   name, one cited author's name and the scan's own file, which lists the Turkish it looks for.
@@ -20,36 +59,30 @@ _Where this project stands. CLAUDE.md holds how it works._
   - The parts: title; introduction and literature review; methodology and rationale, with the
     brief's items as subsections; dataset; expected results; references.
   - The body takes 3 pages and the references a fourth, which Kaan ruled do not count.
-  - The model study is subsection II-G, as planned work.
+  - Subsection II-G holds the seven-model study with self-improvement, as planned work
+    (2026-10-26).
   - The PDF is gitignored: `cd paper && tectonic -X compile proposal.tex`.
-- **The model study is on hold** until the instructor has answered. `intent/model-study.md` is
-  a committed draft, with the protocol, caps, open questions and the stage outline; nothing is
-  approved, installed or spent.
-- **Nothing is running and nothing is uncommitted** (2026-10-24, pushed). Verifiers 9, 10 and
+- **The model study is on hold.**
+  - It is now the *off* condition of the seven-model study.
+  - `intent/model-study.md` is a committed draft written before the self-improvement arm. It
+    needs revising, with Kaan's yes, before any step.
+  - Nothing is approved, installed or spent.
+- **Nothing is running and nothing is uncommitted** (2026-10-26, pushed). Verifiers 9, 10 and
   11 are closed.
 
 ## Next
-- [ ] **Kaan, before the deadline: the proposal is due on the night of 2026-10-26 (Monday).**
-  Read `paper/proposal.pdf`, then email the instructor (Dr. Adnan Jafar,
-  adnan.jafar@bogazici.edu.tr, from the course outline) with the PDF attached, asking for a
-  reply or a short Zoom call on 25 or 26 October.
-  - The four questions:
-    1. Results already in a proposal: acceptable, or planned work only?
-    2. Do the references count toward the page limit?
-    3. Is the model study a good use of the remaining time?
-    4. Is a self-built synthetic dataset acceptable?
-  - Optional: the Week 14 demo date and the IEEE paper's page limit.
-  - Claude's draft of the email lived only in the 2026-10-24 conversation; re-draft it from
-    these points if it is lost.
-- [ ] **After the instructor answers:** apply any change to the proposal. Then Kaan approves or
-  corrects `intent/model-study.md`. Approving it also answers four of its open questions:
-  - the `.gitignore` change;
-  - at most three rows at once inside a model;
-  - the caps;
-  - whether the 2026-10-17 data-egress approval still holds.
-
-  Claude then drafts `spec/model-study.md`, `prereg-models.md` and `plan/model-study.md`,
-  each approved before the next.
+- [ ] **Kaan, today (2026-10-26):**
+  1. Check the novelty claim with the Claude desktop app and paste the answer here.
+  2. Claude opens every paper named. With Kaan's go, Claude rewrites the Section I sentence.
+     The same claim is in `paper/sections/related.tex`; it changes later.
+  3. Kaan reads `paper/proposal.pdf` and submits before midnight.
+- [ ] **After the submission, only when Kaan asks:**
+  - The seven-model study first needs an intent: `intent/model-study.md` revised for the
+    self-improvement arm, or a new one.
+  - Then spec, pre-registration and plan, each approved by Kaan.
+  - The model-study intent's own open questions are still open: the `.gitignore` change, at most
+    three rows at once, the caps, and the 2026-10-17 data-egress approval.
+- [ ] **Ask the instructor again:** the Week 14 demo date and the paper's page limit.
 - [ ] **Kaan, any time:**
   - read the paper (the P vs S wording changed on 2026-10-24);
   - a demo rehearsal following the README;
@@ -104,6 +137,42 @@ _Where this project stands. CLAUDE.md holds how it works._
 ---
 
 ## Log
+
+### 2026-10-26 — The instructor's feedback; a self-improvement study planned into the proposal
+**Did**
+- `proposal.tex` II-G became "Further Developments: Self-Improvement on Seven Models".
+- IV's study paragraph was rewritten.
+- `refs.bib` gained `autoresearch` (Karpathy, GitHub). Its README and `program.md` were read
+  on 2026-10-26.
+- The body still ends on page 3, with no other section changed.
+
+**Why**
+- The instructor suggested RSI as the answer to question 1: a proposal that already has results
+  in it.
+- Kaan wanted it as a further development that overwrites nothing, shaped like autoresearch, and
+  switched off and on across all seven models.
+
+**Rejected**
+- **Self-improvement during the test run.** Its feedback would come from the scorer's hidden
+  truth, which a real deployment does not have, and results would depend on task order.
+- **Claude's first plan:** RSI as the main development, the model study shortened, decisions
+  D1–D6 in `plan/proposal-feedback.md`. Kaan's 7×2 design replaced it; the draft was never
+  committed and was deleted.
+- **Option (b), Claude Code as the researcher:** not self-improvement, and hard to reproduce.
+- **Option (c), a stronger model as the Improver:** it weakens the "self".
+- **Giving Haiku's improved files to the other models:** cheaper, but not each model's own
+  improvement. It is an alternative, not the choice.
+
+**Measured** from the existing scores, with no spend:
+- P's three test runs solved 176, 177 and 174 tasks.
+- Two runs of the same P disagree on 13–19 of the 200 tasks; for S, 17–27.
+- So a keep rule must clear this noise. autoresearch's `val_bpb` has almost none.
+
+**Rough cost (unverified):**
+- the *off* condition: about $73 for the six models (from the intent);
+- the *on* condition: about $14–28 per API model, about $100–145 for six;
+- in all, about $175–220;
+- the local model's speed is unmeasured.
 
 ### 2026-10-24 — The proposal in the instructor's format, with the model study
 **Did** `plan/proposal-format.md`, all steps (`980d778`, `a6830f8`):

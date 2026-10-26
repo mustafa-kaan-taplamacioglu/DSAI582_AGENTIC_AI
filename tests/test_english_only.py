@@ -7,8 +7,9 @@ import subprocess
 
 from support.agents import REPO
 
-PROPER_NAMES = ("Boğaziçi", 'K\\"opf')
-"""Names that keep their letters: the university's official name, and a cited author's name."""
+PROPER_NAMES = ("Boğaziçi", 'K\\"opf', "Taplamac{\\i}o\\u{g}lu")
+"""Names that keep their letters: the university's official name, a cited author's name, and the
+proposal's author's name (Kaan, 2026-10-26)."""
 LETTERS = re.compile(r"[çğıİöşüÇĞÖŞÜ]")
 WORDS = re.compile(
     r"\b(merhaba|iyi günler|taksit\w*|pesin\w*|kabul|ayda|aylik|istiyorum|istemiyorum|odeme\w*"
@@ -42,6 +43,8 @@ def test_the_check_finds_turkish_and_passes_english() -> None:
     assert _turkish(escaped, latex=True) == ['\\"u', '\\"o', "\\c{s}", '\\"o', "\\u{g}", "\\^{\\i}"]
     assert _turkish(escaped) == []
     assert _turkish('Boris K\\"opf and the {"output": 1} JSON', latex=True) == []
+    assert _turkish("Mustafa Kaan Taplamac{\\i}o\\u{g}lu", latex=True) == []
+    assert _turkish("Taplamac{\\i}o\\u{g}lu de\\u{g}il", latex=True) == ["\\u{g}"]
 
 
 def test_no_tracked_file_holds_turkish() -> None:

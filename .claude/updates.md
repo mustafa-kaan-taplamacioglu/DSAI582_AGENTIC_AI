@@ -28,9 +28,13 @@ _Where this project stands. CLAUDE.md holds how it works._
   - **Kaan's choice, which he may change: option A.** The Improver is an agent built into
     Medivade. It runs on the same model as P, so each model improves itself. It is not Claude
     Code and not a stronger model.
+  - **The recursive level is in the plan:** every few rounds the Improver also rewrites its own
+    instructions from its record of kept edits.
+    - Kaan chose this on 2026-10-26, after the section title became "Recursive Self-Improvement"
+      at his request.
+    - It is provisional, like option A.
   - **Still open:**
     - a loop for S;
-    - the recursive level (the Improver revising its own instructions);
     - the training and held-out sets;
     - the rounds, the margin an edit must clear, the analysis;
     - the caps.

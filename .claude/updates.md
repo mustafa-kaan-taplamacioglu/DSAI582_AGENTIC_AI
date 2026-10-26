@@ -52,8 +52,11 @@ _Where this project stands. CLAUDE.md holds how it works._
   - **Nothing is approved.** Before any step of this work, ask Kaan first (Kaan, 2026-10-26). That
     covers the intent, spec, pre-registration, plan, code, installs and any spend.
 - **Medivade runs in English** (Kaan, 2026-10-19; `plan/english-system.md`, all 9 steps done).
-  `tests/test_english_only.py` keeps tracked text English; its exceptions are the university's
-  name, one cited author's name and the scan's own file, which lists the Turkish it looks for.
+  `tests/test_english_only.py` keeps tracked text English. Its exceptions:
+  - the university's name;
+  - one cited author's name;
+  - Kaan's surname as the proposal's author (added 2026-10-26, with Kaan's yes);
+  - the scan's own file, which lists the Turkish it looks for.
 - **eval-v2 is complete and reported.**
   - Tag `eval-v2`; results in `runs/results/test-v2/report.{json,md}`.
   - P 176/200, S 182/200; the difference is not significant.

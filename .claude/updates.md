@@ -127,11 +127,15 @@ _Where this project stands. CLAUDE.md holds how it works._
     scored, or an empty request.
   - The prose scan cannot catch a bare integer typed as a result.
   - `scoring.py:129` counts a null `offer_plan_id` as an offer (frozen code).
+- **Added to the global CLAUDE.md** (Kaan, 2026-10-26; backup in
+  `~/.claude/backups/CLAUDE.md.2026-10-26-before-tail-rule`): "Never pipe a check into `tail`
+  or any other filter: the pipe returns the filter's exit code, not the check's. Run it bare,
+  or redirect its output to a file and read that." The habit had hidden the gate's exit code
+  three times: `184e5e3`, `abae61c`, and mypy on 2026-10-26.
 - **Proposed global CLAUDE.md lines, awaiting Kaan's yes:**
   - "Write each decision Kaan makes and each plan Claude presents to `.claude/updates.md` in the
     same turn, committed or not; the context can run out before the session ends." The context
     ran out before the log was updated on 2026-10-20, and again on 2026-10-24.
-  - Never pipe the gate into `tail`; it hid the gate's exit code twice (`184e5e3`, `abae61c`).
   - "Copy identifiers (model IDs, paths, commit hashes) verbatim from their source; never
     shorten them." (2026-10-24)
 

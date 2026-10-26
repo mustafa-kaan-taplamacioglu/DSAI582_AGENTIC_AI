@@ -181,3 +181,39 @@ Extra quotes the paper uses, read on the same pages on 2026-10-19:
 | `holm1979` | Wikipedia's reference list: Scand. J. Statist. 6(2):65–70, 1979, JSTOR 4615733, MR 0538597. The JSTOR page did not load; the first name is not checked, so the entry gives "S. Holm". |
 | `ortools` | OR-Tools 9.15.6755, the installed version, released on PyPI on 2026-01-14. The project gives no citation of its own. |
 | `reg29363` | Regulation 29363, Annex 1, checked at the primary source in `data/rules/FACTCHECK.md` (2026-10-18) |
+
+## Re-checked after the instructor's comment (2026-10-26)
+
+The instructor asked us to verify the proposal's novelty sentence. That sentence read: "To our
+knowledge, no prior evaluation combines these elements in a multi-agent system against
+single-agent and solver-only baselines on healthcare payment planning." He asked for a Google
+Scholar search, double-checked with GPT and Claude.
+
+**How it was checked**
+- **The search:** Kaan ran it in the Claude desktop app. Its queries are not recorded in this
+  repository.
+- **The opening:** Claude Code opened each work that the search's answer cited, on 2026-10-26,
+  through its arXiv page or its Crossref record.
+- **Not done here:**
+  - Claude Code did not query Google Scholar itself.
+  - Whether another work does both things stays scoped by the wording "We found".
+
+| Key | Work, as the source shows it | Checked at | Does | Does not |
+|---|---|---|---|---|
+| `lawless2024` | Lawless et al., "I Want It That Way", ACM TiiS 14(3), 2024 | Crossref, DOI 10.1145/3685053 (pages 1–33, no article number in the record) | pairs LLMs with constraint programming to elicit preferences iteratively, for meeting scheduling | compare several agents with one; health or credit |
+| `ceyhan2026` | Ceyhan, "ParetoChat", arXiv 2610.23062 v1, 16 Oct 2026 | arXiv abstract page | invokes an optimization system and iteratively elicits feedback; is itself a multi-agent architecture | compare with a single-agent baseline (it benchmarks against DESDEO interactive methods); health or financing |
+| `ou2025` | Ou, Vaduguru, Fried, arXiv 2508.12981 v1, 18 Aug 2025 | arXiv abstract page | compares a multi-agent system with a single-agent baseline on TravelPlanner | use a solver; elicit preferences |
+| `xu2026` | Xu et al., "Rethinking the Value of Multi-Agent Workflow", arXiv 2601.12307 v1, 18 Jan 2026 | arXiv abstract page | compares multi-agent workflows with one agent on seven benchmarks | use a solver; elicit preferences |
+
+**Closest work:** ParetoChat. It shares three elements: several agents, an optimization solver,
+and preference elicitation. It has no single-agent comparison and no healthcare or payment
+domain.
+
+**Wording now in the proposal (Section I):**
+
+> We found studies that elicit preferences with a solver [lawless2024, ceyhan2026] or test
+> several agents against one [ou2025, xu2026], but none that does both, and none on healthcare
+> payment plans.
+
+**Still to do:** the paper's own version of the claim, in `sections/related.tex`, is unchanged.
+It is to be matched after the proposal is submitted.

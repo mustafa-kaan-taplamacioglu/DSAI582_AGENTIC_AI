@@ -50,9 +50,10 @@ multi-agent systems on multi-hop reasoning at equal reasoning tokens~\cite{trank
 Cemri et al.\ catalogue how multi-agent systems fail~\cite{mast}. PrefEval tests whether models
 infer, remember and follow user preferences in long-context conversations~\cite{prefeval}; in our tasks the binding preferences
 are often absent from the request. Information-flow control enforces security policies on
-labelled data deterministically~\cite{fides}; Medivade uses a simpler, static form. To our
-knowledge, no prior evaluation combines these elements in a multi-agent system against
-single-agent and solver-only baselines on healthcare payment planning.
+labelled data deterministically~\cite{fides}; Medivade uses a simpler, static form. We found
+studies that elicit preferences with a solver~\cite{lawless2024,ceyhan2026} or test several
+agents against one~\cite{ou2025,xu2026}, but none that does both, and none on healthcare payment
+plans.
 
 \section{Proposed Methodology and Rationale}\label{sec:method}
 

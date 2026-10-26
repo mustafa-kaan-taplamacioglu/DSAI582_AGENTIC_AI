@@ -2,111 +2,100 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **The instructor answered (received by 2026-10-26):** the proposal "looks good". He made two
-  requests:
-  1. **Verify the novelty claim** with Google Scholar, cross-checked with GPT and Claude. Done
-     on 2026-10-26:
-     - Kaan searched with the Claude desktop app.
-     - Claude Code opened the four works it cited at their source.
-     - Section I now reads: "We found studies that elicit preferences with a solver [9], [10]
-       or test several agents against one [11], [12], but none that does both, and none on
-       healthcare payment plans."
-     - The record is in `paper/litsearch.md`. The closest work is ParetoChat, from
-       2026-10-16: multi-agent, with a solver and elicitation, but no single-agent comparison
-       and no healthcare.
-  2. **Consider recursive self-improvement (RSI):** updating prompts, agent instruction files or
-     coordination from evaluation feedback.
-
-  He had no concerns on questions 2–4 (the references, the model study, the synthetic data). The
-  demo date and the paper's page limit were not answered. The submission is due the night of
-  2026-10-26.
-- **A seven-model study, with self-improvement off and on, is planned and not approved**
-  (Kaan, 2026-10-26).
-  - **The design:**
-    - Seven models: Haiku 5.5 and the six of `intent/model-study.md`, run one at a time.
-    - Each model runs twice:
-      - *off*: the eval-v2 protocol, unchanged; for Haiku it is already done;
-      - *on*: P's instruction files are first improved by a loop in the style of Karpathy's
-        autoresearch, then frozen.
-    - That makes 14 conditions. The two conditions differ only in which instruction files P
-      loads.
-    - Nothing already run is rerun or overwritten.
-  - **Kaan's choice, which he may change: option A.** The Improver is an agent built into
-    Medivade. It runs on the same model as P, so each model improves itself. It is not Claude
-    Code and not a stronger model.
-  - **The recursive level is in the plan:** every few rounds the Improver also rewrites its own
-    instructions from its record of kept edits.
-    - Kaan chose this on 2026-10-26, after the section title became "Recursive Self-Improvement"
-      at his request.
-    - It is provisional, like option A.
-  - **Still open:**
-    - a loop for S;
-    - the training and held-out sets;
-    - the rounds, the margin an edit must clear, the analysis;
-    - the caps.
-  - **Dev and the pilot cannot be the held-out set** (verifier 12, 2026-10-26). The prompts were
-    tuned on them, and P is near the ceiling there (dev 21/22, `prereg.md`; pilot 20/20 in v1).
-    An edit could gain at most about one task.
-  - **In the proposal as planned work:** II-G and the study paragraph of IV, plus `autoresearch`
-    in `refs.bib`.
-  - **Nothing is approved.** Before any step of this work, ask Kaan first (Kaan, 2026-10-26). That
-    covers the intent, spec, pre-registration, plan, code, installs and any spend.
-- **Medivade runs in English** (Kaan, 2026-10-19; `plan/english-system.md`, all 9 steps done).
-  `tests/test_english_only.py` keeps tracked text English. Its exceptions:
-  - the university's name;
-  - one cited author's name;
-  - Kaan's surname as the proposal's author (added 2026-10-26, with Kaan's yes);
-  - the scan's own file, which lists the Turkish it looks for.
+- **The proposal is final and ready to submit tonight** (due 2026-10-26, midnight).
+  - The file is `paper/proposal.pdf`. It is gitignored; build it with
+    `cd paper && tectonic -X compile proposal.tex`.
+  - It is in the instructor's six-part format: the body is 3 pages, and the references fill page
+    4, which do not count.
+  - The byline is "DSAI 582 Final Project Proposal by Mustafa Kaan `Taplamac{\i}o\u{g}lu`", written
+    here as LaTeX.
+  - Both of the instructor's comments are answered:
+    1. **Novelty claim:** verified on 2026-10-26.
+       - Section I now reads: "We found studies that elicit preferences with a solver [9], [10] or
+         test several agents against one [11], [12], but none that does both, and none on
+         healthcare payment plans."
+       - The record is in `paper/litsearch.md`. The closest work is ParetoChat: multi-agent, with
+         a solver and elicitation, but no single-agent comparison and no healthcare.
+    2. **Recursive self-improvement (RSI):** planned work in II-G, "Further Developments: Six New
+       Models, and Recursive Self-Improvement On and Off", and in IV's study paragraph.
+  - The instructor had no concerns about the references, the model study or the synthetic data.
+    He did not answer the demo date or the paper's page limit.
+- **The seven-model study, with RSI off and on, is planned and not approved** (Kaan,
+  2026-10-26).
+  - **Models:** Haiku 5.5 plus the six of `intent/model-study.md`, run one at a time.
+  - **Each model runs twice:**
+    - *off*: the eval-v2 protocol, unchanged (for Haiku it is already done);
+    - *on*: first an autoresearch-style loop improves P's instruction files, which are then
+      frozen.
+  - **The loop:**
+    1. An Improver on the same model reads P's scored failures on training tasks.
+    2. It edits one instruction file; coordination lives in the Orchestrator's file.
+    3. The edit is kept only if P does better on held-out tasks, and is reverted otherwise.
+    4. Every few rounds the Improver also rewrites its own instructions from the edits kept.
+       This is the recursive level.
+  - **Out of the Improver's reach:** all code, including the guards, data partitions and scorer.
+  - **What stays:** nothing already run is rerun or overwritten.
+  - **Kaan's provisional choices:**
+    - option A: the Improver is built into Medivade, on the same model, rather than Claude Code
+      or a stronger model;
+    - the recursive level.
+  - **Nothing is approved.** Ask Kaan before any step of this work: intent, spec,
+    pre-registration, plan, code, installs or any spend.
+  - The model study (`intent/model-study.md`, a draft from before RSI) is now the *off*
+    condition. It needs revising, with Kaan's yes.
 - **eval-v2 is complete and reported.**
   - Tag `eval-v2`; results in `runs/results/test-v2/report.{json,md}`.
   - P 176/200, S 182/200; the difference is not significant.
-  - The paper (10 pages) and the proposal read it through `\res` keys.
+  - The paper (10 pages) and the proposal read the results through `\res` keys.
   - `prereg.md` ends with dated corrections (2026-10-20).
-- **v1 lives apart:** `~/Desktop/Medivade-v1-archive/` and the private repo
-  `Medivade-v1-archive` (snapshot `34a36ab`, `traces-v1` asset, `live/`). The main repo's traces
-  asset is `traces-v2-2026-10-19`; git history is unchanged.
+- **Medivade runs in English** (`plan/english-system.md`).
+  - `tests/test_english_only.py` keeps tracked text English.
+  - Its exceptions: the university's name, one cited author's name, Kaan's surname (2026-10-26,
+    with his yes), and the scan's own file.
 - **The app:** six pages; `uv run --env-file .env medivade app` (http://localhost:8501).
 - **Graph re-planning after feedback is not built** (Kaan, 2026-10-19); the paper says why.
-- **The proposal is in the instructor's six-part format** (`plan/proposal-format.md`, done
-  2026-10-24; `a6830f8`).
-  - The parts: title; introduction and literature review; methodology and rationale, with the
-    brief's items as subsections; dataset; expected results; references.
-  - The body takes 3 pages and the references a fourth, which Kaan ruled do not count.
-  - Subsection II-G holds the seven-model study with self-improvement, as planned work
-    (2026-10-26).
-  - The PDF is gitignored: `cd paper && tectonic -X compile proposal.tex`.
-- **The model study is on hold.**
-  - It is now the *off* condition of the seven-model study.
-  - `intent/model-study.md` is a committed draft written before the self-improvement arm. It
-    needs revising, with Kaan's yes, before any step.
-  - Nothing is approved, installed or spent.
-- **Nothing is running and nothing is uncommitted** (2026-10-26, pushed). Verifiers 9, 10 and
-  11 are closed.
+- **v1 lives apart:**
+  - `~/Desktop/Medivade-v1-archive/` and the private repo `Medivade-v1-archive` (snapshot
+    `34a36ab`, the `traces-v1` asset, `live/`);
+  - the main repo's traces asset is `traces-v2-2026-10-19`.
+- **State:** nothing is running and nothing is uncommitted (2026-10-26, pushed). Verifiers 9–12
+  are closed.
 
 ## Next
-- [ ] **Kaan, today (2026-10-26):** read `paper/proposal.pdf` and submit before midnight.
-  - The novelty sentence and both instructor comments are done in the proposal.
-  - The paper's own novelty claim (`paper/sections/related.tex`) is unchanged. Match it after
-    the submission.
-- [ ] **After the submission, only when Kaan asks:**
-  - The seven-model study first needs an intent: `intent/model-study.md` revised for the
-    self-improvement arm, or a new one.
-  - Then spec, pre-registration and plan, each approved by Kaan.
-  - The model-study intent's own open questions are still open: the `.gitignore` change, at most
-    three rows at once, the caps, and the 2026-10-17 data-egress approval.
-- [ ] **Ask the instructor again:** the Week 14 demo date and the paper's page limit.
+- [ ] **Kaan, tonight:** read `paper/proposal.pdf` and submit it before midnight on 2026-10-26.
+- [ ] **After the submission, with Kaan's go:** match the paper's novelty paragraph to the
+  proposal's sentence.
+  - It is in `paper/sections/related.tex`, from line 31.
+  - It still says "single-agent and solver-only baselines".
+  - The four new references are already in `refs.bib`.
+- [ ] **Only when Kaan asks:** the seven-model study.
+  1. An intent: `intent/model-study.md` revised for the RSI arm, or a new one.
+  2. Then the spec, the pre-registration and the plan, each approved by Kaan.
+- [ ] **Ask the instructor:** the Week 14 demo date and the paper's page limit.
 - [ ] **Kaan, any time:**
   - read the paper (the P vs S wording changed on 2026-10-24);
   - a demo rehearsal following the README;
   - the wording review of the English phrase list and catalog;
   - `/security-review` on `8e827fc` and `fcd33f2`;
-  - the author block;
+  - the paper's author block (the proposal's byline is done);
   - whether Claude fixes the three overstated paper sentences below.
 
 ## Open questions
-- **Model study:** its open questions, with who answers each and by when, live in
-  `intent/model-study.md`.
-- **For the instructor:** in the email above.
+- **The seven-model study:**
+  - **Open:**
+    - a loop for S;
+    - the training and held-out sets;
+    - the rounds, the acceptance margin and the analysis;
+    - the caps.
+  - **The held-out set cannot be dev or the pilot** (verifier 12). The prompts were tuned there,
+    and P is near the ceiling (dev 21/22, `prereg.md`; pilot 20/20 in v1).
+  - **Noise:** two runs of the same P differ on 13–19 of the 200 test tasks, so a keep rule must
+    clear that.
+  - The model-study intent's own open questions also stand:
+    - the `.gitignore` change;
+    - at most three rows at once;
+    - the caps;
+    - the 2026-10-17 data-egress approval.
 - **FACTCHECK:** whether the TDB 2026 tariff is a binding minimum stays open. No rubric line
   depends on it.
 - **Not fixed, noted (2026-10-24, verifier 11):** three paper sentences say more than their
@@ -130,11 +119,6 @@ _Where this project stands. CLAUDE.md holds how it works._
     scored, or an empty request.
   - The prose scan cannot catch a bare integer typed as a result.
   - `scoring.py:129` counts a null `offer_plan_id` as an offer (frozen code).
-- **Added to the global CLAUDE.md** (Kaan, 2026-10-26; backup in
-  `~/.claude/backups/CLAUDE.md.2026-10-26-before-tail-rule`): "Never pipe a check into `tail`
-  or any other filter: the pipe returns the filter's exit code, not the check's. Run it bare,
-  or redirect its output to a file and read that." The habit had hidden the gate's exit code
-  three times: `184e5e3`, `abae61c`, and mypy on 2026-10-26.
 - **Proposed global CLAUDE.md lines, awaiting Kaan's yes:**
   - "Write each decision Kaan makes and each plan Claude presents to `.claude/updates.md` in the
     same turn, committed or not; the context can run out before the session ends." The context
@@ -145,14 +129,59 @@ _Where this project stands. CLAUDE.md holds how it works._
 ## Maybe for CLAUDE.md
 - **Rubric line:** "Every planned item names its rubric line and its evidence; anything else is
   stretch." This needs Kaan's yes.
-- **Commands:** checks `uv run pytest`, `uv run mypy --strict src tests`, `uv run ruff check .`;
-  tasks `uv run medivade tasks generate`; runs `uv run --env-file .env medivade run --row <row>
-  --split dev --budget budget.approved.toml --out runs/<name>` (R and R-gold need no budget),
-  then `uv run medivade score runs/<name>`; rules `uv run medivade rules validate`.
+- **Commands:**
+  - checks: `uv run pytest`, `uv run mypy --strict src tests`, `uv run ruff check .`;
+  - tasks: `uv run medivade tasks generate`;
+  - runs: `uv run --env-file .env medivade run --row <row> --split dev --budget
+    budget.approved.toml --out runs/<name>` (R and R-gold need no budget), then
+    `uv run medivade score runs/<name>`;
+  - rules: `uv run medivade rules validate`.
 
 ---
 
 ## Log
+
+### 2026-10-26 — The novelty claim verified; the proposal made final
+**Did**
+- **Section I's novelty sentence** now says only what the search found:
+  - Kaan searched in the Claude desktop app.
+  - Claude Code opened each of the four works it cited at its source: Lawless et al. 2024
+    (Crossref), ParetoChat 2026, Ou et al. 2025 and Xu et al. 2026 (arXiv).
+  - The four are in `refs.bib`, and `paper/litsearch.md` records the check.
+- **II-G was retitled at Kaan's request**, first to "Recursive Self-Improvement on Seven Models",
+  then to "Six New Models, and Recursive Self-Improvement On and Off".
+  - The recursive level (the Improver rewrites its own instructions) moved from "still open"
+    into the plan, so the title is true.
+  - "The *off*/*on* condition" replaced a bare italic *Off*/*On*, which read as a typo.
+  - autoresearch is credited "by Andrej Karpathy".
+- **The byline names Kaan.** The English-only scan gained his surname as a proper name; a new
+  assertion, seen failing first, shows that other Turkish letters are still caught.
+- **The global `~/.claude/CLAUDE.md` gained the no-pipe rule** for checks (backup:
+  `~/.claude/backups/CLAUDE.md.2026-10-26-before-tail-rule`). Piping into `tail` had hidden
+  mypy's exit code that day.
+
+**Verifier 12** (fresh, read-only) checked the RSI text. It found six problems, all fixed:
+- "no prompt tuned" was false for Haiku;
+- the "open" list hid the training set;
+- dev and the pilot are near the ceiling, so they cannot judge edits;
+- a grammar slip;
+- "the conditions differ only in the files" was false for Haiku's earlier runs;
+- McNemar with Holm was stated, though it was not Kaan's choice.
+
+**Didn't work**
+- The desktop app gave Lawless et al. as "art. 22", which is not in Crossref, so the entry leaves
+  it out.
+- Each addition pushed the body one line onto page 4. Each time, only Claude's own II-G phrases
+  were shortened, never Kaan's sections.
+- Git's `index.lock` appeared twice for a moment, probably an editor polling git. The retry
+  passed, and nothing was deleted.
+
+**Checked** in the final state:
+- tectonic exit 0; 4 pages, with the body ending on page 3;
+- `pytest` 576 passed; mypy, ruff and format all exit 0;
+- the paper builds at 10 pages.
+
+**Stopped at** the proposal is ready. Kaan submits it tonight.
 
 ### 2026-10-26 — The instructor's feedback; a self-improvement study planned into the proposal
 **Did**

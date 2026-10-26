@@ -166,17 +166,17 @@ not prompts, so the credit assessment cannot read the health note by constructio
 Pre-registration fixed the analysis before any test run of this version; an earlier, withdrawn
 evaluation had run on the same tasks.
 
-\subsection{Further Developments: Self-Improvement on Seven Models}\label{sec:further}
+\subsection{Further Developments: Recursive Self-Improvement on Seven Models}\label{sec:further}
 
-We plan to run the evaluation on seven models, one at a time, each with self-improvement off and
-on: Haiku~5.5, GPT-6 Luna, DeepSeek-V4.1-Flash-1017, MiMo-V2.6-Flash, Qwen3.8-Flash,
+We plan to evaluate seven models, one at a time, each with self-improvement off and on: Haiku~5.5, GPT-6 Luna, DeepSeek-V4.1-Flash-1017, MiMo-V2.6-Flash, Qwen3.8-Flash,
 GLM-5.3-Flash and \texttt{qwen3.5:4b}, run locally. \emph{Off} is the protocol of
 Section~\ref{sec:eval}, already run for Haiku~5.5, on which the prompts were tuned; the other
-models get no tuning. \emph{On} first runs a loop modelled on autoresearch~\cite{autoresearch}:
+models get no tuning. \emph{On} first runs a loop modelled on autoresearch by Andrej
+Karpathy~\cite{autoresearch}:
 the agents' prompts move verbatim into Markdown files; an Improver agent on the same model reads
 P's scored failures on training tasks and edits one file (the Orchestrator's file sets
-coordination); the edit is kept, as a git commit, only if P then does better on held-out tasks
-the Improver never sees, else reverted. Code, with the guards, data partitions and scorer, stays
+coordination); the edit is kept only if P then does better on held-out tasks the Improver never
+sees, else reverted. Code, with the guards, data partitions and scorer, stays
 out of its reach, so the Improver can change only the files P loads. Still open: a loop for S,
 an Improver that also revises its own instructions (making the loop recursive), and the training
 and held-out sets. A separate pre-registration fixes the rounds, the margin an edit must clear

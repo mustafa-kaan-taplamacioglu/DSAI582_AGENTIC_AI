@@ -4,10 +4,16 @@ _Where this project stands. CLAUDE.md holds how it works._
 ## Now
 - **The instructor answered (received by 2026-10-26):** the proposal "looks good". He made two
   requests:
-  1. **Verify the novelty claim** with Google Scholar, cross-checked with GPT and Claude.
-     - Kaan does this himself, with the Claude desktop app.
-     - When he pastes the answer, Claude opens every paper it names at its source before
-       anything enters the proposal.
+  1. **Verify the novelty claim** with Google Scholar, cross-checked with GPT and Claude. Done
+     on 2026-10-26:
+     - Kaan searched with the Claude desktop app.
+     - Claude Code opened the four works it cited at their source.
+     - Section I now reads: "We found studies that elicit preferences with a solver [9], [10]
+       or test several agents against one [11], [12], but none that does both, and none on
+       healthcare payment plans."
+     - The record is in `paper/litsearch.md`. The closest work is ParetoChat, from
+       2026-10-16: multi-agent, with a solver and elicitation, but no single-agent comparison
+       and no healthcare.
   2. **Consider recursive self-improvement (RSI):** updating prompts, agent instruction files or
      coordination from evaluation feedback.
 
@@ -75,11 +81,10 @@ _Where this project stands. CLAUDE.md holds how it works._
   11 are closed.
 
 ## Next
-- [ ] **Kaan, today (2026-10-26):**
-  1. Check the novelty claim with the Claude desktop app and paste the answer here.
-  2. Claude opens every paper named. With Kaan's go, Claude rewrites the Section I sentence.
-     The same claim is in `paper/sections/related.tex`; it changes later.
-  3. Kaan reads `paper/proposal.pdf` and submits before midnight.
+- [ ] **Kaan, today (2026-10-26):** read `paper/proposal.pdf` and submit before midnight.
+  - The novelty sentence and both instructor comments are done in the proposal.
+  - The paper's own novelty claim (`paper/sections/related.tex`) is unchanged. Match it after
+    the submission.
 - [ ] **After the submission, only when Kaan asks:**
   - The seven-model study first needs an intent: `intent/model-study.md` revised for the
     self-improvement arm, or a new one.

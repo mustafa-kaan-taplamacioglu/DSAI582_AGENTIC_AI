@@ -3,6 +3,7 @@ the prereg's order ("Models, accounts and order"), and what each exit does to th
 
 import importlib.util
 import json
+import subprocess
 import sys
 from collections.abc import Sequence
 from decimal import Decimal
@@ -50,16 +51,19 @@ class Fake:
         exits: dict[str, list[int]] | None = None,
         *,
         price: str | None = None,
-        commit: str = "committed abc1234",
+        commits: tuple[str, ...] = (),
         skip: tuple[str, ...] = (),
         interrupt: str = "",
+        copy_fails: str = "",
     ) -> None:
         self.root, self.exits, self.price_answer = root, exits or {}, price
-        self.commit_answer, self.skip, self.interrupt = commit, skip, interrupt
+        self.commit_answers, self.skip, self.interrupt = list(commits), skip, interrupt
+        self.copy_fails = copy_fails
         self.ran: list[str] = []
         self.groups: list[list[str]] = []
         self.commands: list[list[str]] = []
         self.messages: list[str] = []
+        self.committed: list[list[Path]] = []
         self.priced: list[str] = []
         self.paused: list[float] = []
 
@@ -84,6 +88,10 @@ class Fake:
                     (self.model(words[1]) / "skipped.json").write_text("{}\n")
             if code == 0 and words[0] == "improve":
                 (self.model(words[1]) / "instructions-on" / words[2]).mkdir(parents=True)
+            if k == self.copy_fails:
+                with (self.model(words[1]) / "steps.jsonl").open("a") as steps:
+                    steps.write(json.dumps({"note": "copied", "exit": 0, "out": "a"}) + "\n")
+                    steps.write(json.dumps({"note": "copied", "exit": 6, "out": "b"}) + "\n")
             if k == self.interrupt:
                 sq.STOP.set()
             codes.append(code)
@@ -93,7 +101,8 @@ class Fake:
     def commit(self, message: str, paths: Sequence[Path]) -> str:
         self.ran.append("commit")
         self.messages.append(message)
-        return self.commit_answer
+        self.committed.append(list(paths))
+        return self.commit_answers.pop(0) if self.commit_answers else "committed abc1234"
 
     def price(self, engine: str) -> str | None:
         self.priced.append(engine)
@@ -248,7 +257,8 @@ def test_a_restart_skips_finished_models_and_a_passed_spike(tmp_path: Path) -> N
     fake.model(mimo).mkdir(parents=True)
     (fake.model(mimo) / "spike.json").write_text('{"passed": true}\n')
     assert sq.run_queue("openrouter", tmp_path, fake.effects()) == 0
-    assert fake.ran[0] == f"run {mimo} off dev" and fake.priced[0] == mimo
+    assert fake.ran[:2] == ["commit", f"run {mimo} off dev"] and fake.priced[0] == mimo
+    assert "deepseek-v4-1-flash-1017's study runs and reports (done)" in fake.messages[0]
     assert not any(deepseek in step for step in fake.ran)
 
 
@@ -268,7 +278,7 @@ def test_a_changed_or_unread_price_stops_the_queue_before_any_paid_call(tmp_path
 
 
 def test_the_on_runs_wait_for_the_instructions_commit(tmp_path: Path) -> None:
-    fake = Fake(tmp_path, commit="failed: index.lock")
+    fake = Fake(tmp_path, commits=("failed: index.lock",))
     assert sq.run_queue("local", tmp_path, fake.effects()) == 1
     assert fake.ran[-1] == "commit" and not any(" on " in step for step in fake.ran)
 
@@ -289,9 +299,63 @@ def test_loops_that_leave_no_on_instructions_stop_the_queue(tmp_path: Path) -> N
 
 
 def test_nothing_to_commit_is_not_a_failure(tmp_path: Path) -> None:
-    fake = Fake(tmp_path, commit="nothing to commit")
+    fake = Fake(tmp_path, commits=("nothing to commit", "nothing to commit"))
     assert sq.run_queue("anthropic", tmp_path, fake.effects()) == 0
     assert ended(fake, "haiku-5-5") == "done"
+
+
+def test_a_failed_last_commit_stops_the_queue_and_a_restart_retries_it(tmp_path: Path) -> None:
+    fake = Fake(tmp_path, commits=("committed abc1234", "failed: index.lock"))
+    assert sq.run_queue("anthropic", tmp_path, fake.effects()) == 1
+    assert ended(fake, "haiku-5-5") == "done"
+    again = Fake(tmp_path)
+    assert sq.run_queue("anthropic", tmp_path, again.effects()) == 0
+    assert again.ran == ["commit"] and "(done)" in again.messages[0]
+
+
+def test_the_last_commit_holds_the_runs_reports_ledger_and_logs(tmp_path: Path) -> None:
+    fake = Fake(tmp_path)
+    sq.run_queue("anthropic", tmp_path, fake.effects())
+    names = {str(p.relative_to(tmp_path)) for p in fake.committed[-1]}
+    assert names == {
+        "runs/models/haiku-5-5",
+        "runs/results/models/haiku-5-5",
+        "runs/spend/models-haiku-5-5.jsonl",
+        "runs/models/queues/anthropic.log",
+        "runs/models/queues/haiku-5-5-improve-p.log",
+        "runs/models/queues/haiku-5-5-improve-s.log",
+    }
+    assert [str(p.relative_to(tmp_path)) for p in fake.committed[0]] == ["runs/models/haiku-5-5"]
+
+
+def test_a_copy_recorded_as_failed_stops_the_queue(tmp_path: Path) -> None:
+    mimo = OPENROUTER[1]
+    fake = Fake(tmp_path, copy_fails=f"run {mimo} on run0")
+    assert sq.run_queue("openrouter", tmp_path, fake.effects()) == 1
+    assert fake.ran[-1] == f"run {mimo} on run0" and ended(fake, mimo) is None
+
+
+def test_a_copy_failure_recorded_before_the_step_is_not_counted(tmp_path: Path) -> None:
+    deepseek = OPENROUTER[0]
+    fake = Fake(tmp_path)
+    fake.model(deepseek).mkdir(parents=True)
+    line = json.dumps({"note": "copied", "exit": 6, "out": "old"}) + "\n"
+    (fake.model(deepseek) / "steps.jsonl").write_text(line)
+    assert sq.run_queue("openrouter", tmp_path, fake.effects()) == 0
+
+
+def test_a_restart_after_a_recorded_skip_ends_the_model_as_skipped(tmp_path: Path) -> None:
+    deepseek = OPENROUTER[0]
+    fake = Fake(tmp_path)
+    (fake.model(deepseek) / "off").mkdir(parents=True)
+    (fake.model(deepseek) / "skipped.json").write_text("{}\n")
+    assert sq.run_queue("openrouter", tmp_path, fake.effects()) == 0
+    assert fake.ran[: fake.ran.index(f"spike {OPENROUTER[1]}")] == [
+        f"report {deepseek} off test",
+        f"report {deepseek} off dev",
+        "commit",
+    ]
+    assert ended(fake, deepseek) == "skipped" and deepseek not in fake.priced
 
 
 def test_a_stop_signal_starts_nothing_new(tmp_path: Path) -> None:
@@ -356,6 +420,16 @@ ENDPOINTS = {
                     "input_cache_read": "0.0000000028",
                 },
             },
+            {"tag": "some-host/fp4", "pricing": {"prompt": "0.0000001"}},
+            {
+                "tag": "alibaba",
+                "pricing": {
+                    "prompt": "0.000000113",
+                    "completion": "0.000000382",
+                    "input_cache_read": "0.000000014",
+                    "input_cache_write": "0.0000002",
+                },
+            },
         ]
     }
 }
@@ -369,14 +443,76 @@ def test_the_price_check_reads_the_pinned_endpoint() -> None:
     assert changed is not None and changed.startswith("price changed")
     missing = sq.match_price("glm-5-3-flash", "z-ai", body)
     assert missing is not None and "z-ai" in missing
+    cache_write = sq.match_price("qwen3-8-flash", "alibaba", body)
+    assert cache_write is not None and cache_write.startswith("price changed")
+    recorded = body.replace(
+        b'"input_cache_write": "0.0000002"', b'"input_cache_write": "0.000000177"'
+    )
+    assert sq.match_price("qwen3-8-flash", "alibaba", recorded) is None
 
 
 def test_the_recorded_prices_are_the_ones_checked_on_2026_12_08() -> None:
     """Per million tokens, as prereg-models.md records them (A14 and the checks after it)."""
-    per_million = {e: tuple(p * 1_000_000 for p in prices) for e, prices in sq.PRICES.items()}
-    assert per_million == {
-        "deepseek-v4-1-flash-1017": (Decimal("0.098"), Decimal("0.294"), Decimal("0.00294")),
-        "mimo-v2-6-flash": (Decimal("0.14"), Decimal("0.28"), Decimal("0.0028")),
-        "qwen3-8-flash": (Decimal("0.113"), Decimal("0.382"), Decimal("0.014")),
-        "glm-5-3-flash": (Decimal("0.15"), Decimal("0.50"), Decimal("0.03")),
+    per_million = {
+        e: tuple(None if p is None else p * 1_000_000 for p in prices)
+        for e, prices in sq.PRICES.items()
     }
+    assert per_million == {
+        "deepseek-v4-1-flash-1017": (
+            Decimal("0.098"),
+            Decimal("0.294"),
+            Decimal("0.00294"),
+            None,
+        ),
+        "mimo-v2-6-flash": (Decimal("0.14"), Decimal("0.28"), Decimal("0.0028"), None),
+        "qwen3-8-flash": (Decimal("0.113"), Decimal("0.382"), Decimal("0.014"), Decimal("0.177")),
+        "glm-5-3-flash": (Decimal("0.15"), Decimal("0.50"), Decimal("0.03"), None),
+    }
+
+
+def _git(root: Path, *args: str) -> str:
+    done = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    return done.stdout
+
+
+def test_git_commit_commits_only_its_paths_and_says_when_nothing_changed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _git(tmp_path, "init", "-q")
+    _git(tmp_path, "config", "user.name", "test")
+    _git(tmp_path, "config", "user.email", "test@example.invalid")
+    (tmp_path / ".gitignore").write_text("runs/**/traces/\n")
+    model = tmp_path / "runs" / "models" / "m"
+    (model / "traces").mkdir(parents=True)
+    (model / "traces" / "t-r0.jsonl").write_text("{}\n")
+    (model / "steps.jsonl").write_text("{}\n")
+    (tmp_path / "other.txt").write_text("staged elsewhere\n")
+    _git(tmp_path, "add", "other.txt")
+    result = sq.git_commit("chore(runs): m", [model, tmp_path / "runs" / "absent"], tmp_path)
+    assert result.startswith("committed ")
+    assert _git(tmp_path, "show", "--name-only", "--format=", "HEAD").split() == [
+        "runs/models/m/steps.jsonl"
+    ]
+    assert _git(tmp_path, "diff", "--cached", "--name-only").split() == ["other.txt"]
+    assert sq.git_commit("chore(runs): m", [model], tmp_path) == "nothing to commit"
+    (tmp_path / ".git" / "index.lock").write_text("")
+    (model / "steps.jsonl").write_text("{}\n{}\n")
+    monkeypatch.setattr(sq.time, "sleep", lambda seconds: None)
+    assert sq.git_commit("chore(runs): m", [model], tmp_path).startswith("failed: ")
+
+
+def test_jobs_side_by_side_start_a_stagger_apart(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert sq.STAGGER == 15
+    monkeypatch.setattr(sq, "STAGGER", 0.5)
+    (tmp_path / "runs" / "models" / "queues").mkdir(parents=True)
+    stamp = [sys.executable, "-c", "import time; print(time.time())"]
+    jobs = [sq.Job(stamp, "a.log"), sq.Job(stamp, "b.log")]
+    assert sq.launch(jobs, tmp_path) == [0, 0]
+    folder = tmp_path / "runs" / "models" / "queues"
+    a, b = (float((folder / n).read_text()) for n in ("a.log", "b.log"))
+    assert b - a >= 0.5
+    sq.STOP.set()
+    assert sq.launch(jobs, tmp_path) == [0, 130]

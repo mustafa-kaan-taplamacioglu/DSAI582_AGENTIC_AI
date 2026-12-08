@@ -17,8 +17,11 @@ other, A12), a commit of `runs/models/<E>` (the on instructions are committed be
 run), on dev and run0, off repeats and blind (not Haiku), on repeats and blind, then the reports,
 `queue.json` and a commit. Exit 3 (the cap) ends the model with its reports; exit 5 (the provider
 unreachable) reruns the step after 15 minutes, at most three times; any other non-zero exit stops
-the queue for triage. A restart skips models with `queue.json` and a passed spike; the rest
-resumes (`medivade run --resume`, the loops' logs).
+the queue for triage, and so does a copy the frozen runner records as failed (its stage still
+exits 0) or a commit that fails. A restart skips models with `queue.json` (retrying their last
+commit) or `skipped.json`, and a passed spike; the rest resumes (`medivade run --resume`, the
+loops' logs). After an adapter fix the prereg restarts that model at its spike: delete its
+`spike.json`, and set its runs aside, before starting the queue again.
 """
 
 import argparse
@@ -59,21 +62,37 @@ QUEUES: dict[str, tuple[str, ...]] = {
         "glm-5-3-flash",
     ),
 }
-PRICES: dict[str, tuple[Decimal, Decimal, Decimal]] = {
+type Price = tuple[Decimal | None, Decimal | None, Decimal | None, Decimal | None]
+PRICES: dict[str, Price] = {
     "deepseek-v4-1-flash-1017": (
         Decimal("0.000000098"),
         Decimal("0.000000294"),
         Decimal("0.00000000294"),
+        None,
     ),
-    "mimo-v2-6-flash": (Decimal("0.00000014"), Decimal("0.00000028"), Decimal("0.0000000028")),
-    "qwen3-8-flash": (Decimal("0.000000113"), Decimal("0.000000382"), Decimal("0.000000014")),
-    "glm-5-3-flash": (Decimal("0.00000015"), Decimal("0.0000005"), Decimal("0.00000003")),
+    "mimo-v2-6-flash": (
+        Decimal("0.00000014"),
+        Decimal("0.00000028"),
+        Decimal("0.0000000028"),
+        None,
+    ),
+    "qwen3-8-flash": (
+        Decimal("0.000000113"),
+        Decimal("0.000000382"),
+        Decimal("0.000000014"),
+        Decimal("0.000000177"),
+    ),
+    "glm-5-3-flash": (Decimal("0.00000015"), Decimal("0.0000005"), Decimal("0.00000003"), None),
 }
-"""USD per token (input, output, cache read) of each pinned OpenRouter endpoint, as OpenRouter
-lists them; prereg-models.md records them per million tokens (A14 and the checks after it)."""
+"""USD per token (input, output, cache read, cache write; None where none is listed) of each
+pinned OpenRouter endpoint, as OpenRouter lists them; prereg-models.md records them per million
+tokens (A14 and the checks after it)."""
 CAP, UNREACHABLE, INTERRUPTED = 3, 5, 130
 RETRIES = 3
 RETRY_WAIT = 900.0
+STAGGER = 15.0
+"""Seconds between jobs started side by side: the frozen account lock (guard.py) briefly takes
+the other models' lock files exclusively, and two loops doing that at once can refuse each other."""
 STOP = threading.Event()
 """Set by SIGINT: the running step finishes recording, and nothing new starts."""
 TRAILER = "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
@@ -174,7 +193,25 @@ def spike_passed(model: Path) -> bool:
     return record.is_file() and json.loads(record.read_text()).get("passed") is True
 
 
+def steps_seen(model: Path) -> int:
+    record = model / "steps.jsonl"
+    return len(record.read_text().splitlines()) if record.is_file() else 0
+
+
+def failed_copies(model: Path, seen: int) -> list[str]:
+    """Copies recorded as failed after line `seen` of `steps.jsonl`. The frozen runner records a
+    copy whose source is missing (exit 6) but lets its stage exit 0 (runner.py, `_one`)."""
+    record = model / "steps.jsonl"
+    if not record.is_file():
+        return []
+    lines = [json.loads(line) for line in record.read_text().splitlines()[seen:]]
+    return [str(r["out"]) for r in lines if r.get("note") == "copied" and r.get("exit") != 0]
+
+
 def run_model(queue: str, engine: str, model: Path, effects: Effects) -> Ended | Stopped:
+    if (model / "skipped.json").exists():
+        log(queue, f"{engine}: the dev skip rule was recorded before; every study command refuses")
+        return "skipped"
     if engine in PRICES:
         why = effects.price(engine)
         if why is not None:
@@ -197,11 +234,15 @@ def run_model(queue: str, engine: str, model: Path, effects: Effects) -> Ended |
             if result.startswith("failed"):
                 return Stopped(1, f"the commit of the on instructions {result}")
             continue
+        seen = steps_seen(model)
         code = attempt(queue, f"{engine} {label}", jobs, effects)
         if code == CAP:
             return "cap"
         if code != 0:
             return Stopped(code, f"{label} exit {code}")
+        copies = failed_copies(model, seen)
+        if copies:
+            return Stopped(1, f"{label}: copies recorded as failed (a missing source): {copies}")
         if label == "off dev" and (model / "skipped.json").exists():
             return "skipped"
     return "done"
@@ -225,6 +266,23 @@ def reports(queue: str, engine: str, model: Path, effects: Effects) -> None:
             log(queue, f"END {label}: {state}")
 
 
+def end_commit(queue: str, engine: str, ended: str, root: Path, effects: Effects) -> bool:
+    """Commit a finished model's runs, reports, ledger and logs; False when the commit failed."""
+    folder = root / QUEUE_DIR
+    paths = [
+        root / MODELS / engine,
+        root / "runs" / "results" / "models" / engine,
+        root / "runs" / "spend" / f"models-{engine}.jsonl",
+        folder / f"{queue}.log",
+        folder / f"{engine}-improve-p.log",
+        folder / f"{engine}-improve-s.log",
+    ]
+    subject = f"chore(runs): {engine}'s study runs and reports ({ended})"
+    result = effects.commit(subject + TRAILER, paths)
+    log(queue, f"{engine}: runs and reports {result}")
+    return not result.startswith("failed")
+
+
 def run_queue(queue: str, root: Path, effects: Effects) -> int:
     """0 when every model ended, 1 when a step stopped the queue for triage, 130 on a stop."""
     for engine in QUEUES[queue]:
@@ -234,7 +292,11 @@ def run_queue(queue: str, root: Path, effects: Effects) -> int:
         model = root / MODELS / engine
         marker = model / "queue.json"
         if marker.exists():
-            log(queue, f"{engine}: ended before ({marker.read_text().strip()}); skipped")
+            before = str(json.loads(marker.read_text())["ended"])
+            log(queue, f"{engine}: ended before ({before}); its last commit is retried")
+            if not end_commit(queue, engine, before, root, effects):
+                log(queue, f"STOPPED: {engine}'s last commit failed; the queue waits for triage")
+                return 1
             continue
         ended = run_model(queue, engine, model, effects)
         if isinstance(ended, Stopped):
@@ -251,27 +313,23 @@ def run_queue(queue: str, root: Path, effects: Effects) -> int:
         model.mkdir(parents=True, exist_ok=True)
         at = datetime.now().astimezone().isoformat(timespec="seconds")
         marker.write_text(json.dumps({"engine": engine, "ended": ended, "at": at}) + "\n")
-        paths = [
-            model,
-            root / "runs" / "results" / "models" / engine,
-            root / "runs" / "spend" / f"models-{engine}.jsonl",
-        ]
-        subject = f"chore(runs): {engine}'s study runs and reports ({ended})"
-        result = effects.commit(subject + TRAILER, paths)
-        log(queue, f"{engine}: runs and reports {result.replace('failed', 'COMMIT FAILED', 1)}")
+        if not end_commit(queue, engine, ended, root, effects):
+            log(queue, f"STOPPED: {engine}'s last commit failed; the queue waits for triage")
+            return 1
     log(queue, "queue done")
     return 0
 
 
 class _Pricing(BaseModel):
-    prompt: Decimal
-    completion: Decimal
-    input_cache_read: Decimal
+    prompt: Decimal | None = None
+    completion: Decimal | None = None
+    input_cache_read: Decimal | None = None
+    input_cache_write: Decimal | None = None
 
 
 class _Endpoint(BaseModel):
-    tag: str
-    pricing: _Pricing
+    tag: str = ""
+    pricing: _Pricing = _Pricing()
 
 
 class _Endpoints(BaseModel):
@@ -290,7 +348,7 @@ def match_price(engine: str, pin: str, body: bytes) -> str | None:
     if len(found) != 1:
         return f"{len(found)} endpoints match the pin {pin}"
     p = found[0].pricing
-    live = (p.prompt, p.completion, p.input_cache_read)
+    live = (p.prompt, p.completion, p.input_cache_read, p.input_cache_write)
     if live != PRICES[engine]:
         return f"price changed at {found[0].tag}: recorded {PRICES[engine]}, live {live}"
     return None
@@ -355,7 +413,9 @@ def launch(jobs: Sequence[Job], root: Path) -> list[int]:
     the waits go on while the children record their runs."""
     with ExitStack() as files:
         children: list[subprocess.Popen[bytes]] = []
-        for job in jobs:
+        for index, job in enumerate(jobs):
+            if index and STOP.wait(STAGGER):
+                break
             out: IO[bytes] | None = None
             if job.log is not None:
                 out = files.enter_context((root / QUEUE_DIR / job.log).open("ab"))
@@ -368,7 +428,8 @@ def launch(jobs: Sequence[Job], root: Path) -> list[int]:
                     stderr=subprocess.STDOUT if out is not None else None,
                 )
             )
-        return [child.wait() for child in children]
+        codes = [child.wait() for child in children]
+    return codes + [INTERRUPTED] * (len(jobs) - len(children))
 
 
 def _on_stop(signum: int, frame: FrameType | None) -> None:

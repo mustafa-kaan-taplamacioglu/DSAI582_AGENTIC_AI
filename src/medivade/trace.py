@@ -2,10 +2,11 @@
 tool call with its result, each step of P's task graph as the dispatcher took it, and an end
 line with the outcome. A trace replays offline."""
 
+import os
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import Field, TypeAdapter
+from pydantic import Field, TypeAdapter, ValidationError
 
 from medivade.agents.graph import StepType
 from medivade.domain.base import Frozen
@@ -64,9 +65,26 @@ EVENT: TypeAdapter[Event] = TypeAdapter(Event)
 
 
 def write_trace(path: Path, events: list[Event]) -> None:
+    """Write the whole trace to a side file, then rename it into place: a run stopped mid-write
+    leaves the old trace or none, never half of one (amendment A13)."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("".join(EVENT.dump_json(e).decode() + "\n" for e in events))
+    partial = path.with_name(path.name + ".partial")
+    partial.write_text("".join(EVENT.dump_json(e).decode() + "\n" for e in events))
+    os.replace(partial, path)
 
 
 def read_trace(path: Path) -> list[Event]:
     return [EVENT.validate_json(line) for line in path.read_text().splitlines()]
+
+
+def complete_start(path: Path) -> Start | None:
+    """The start line of a trace that exists, parses and ends with its end line; else None."""
+    if not path.is_file():
+        return None
+    try:
+        events = read_trace(path)
+    except (ValidationError, ValueError):
+        return None
+    if events and isinstance(events[0], Start) and isinstance(events[-1], End):
+        return events[0]
+    return None

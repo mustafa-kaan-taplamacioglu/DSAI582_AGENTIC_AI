@@ -196,7 +196,7 @@ def _run(args: argparse.Namespace) -> int:
     from medivade.groundtruth import load_tasks
     from medivade.runner import Arm, run_task
     from medivade.session import LLM
-    from medivade.trace import End, LLMStep, write_trace
+    from medivade.trace import End, LLMStep, Start, complete_start, write_trace
     from medivade.world import load_world
 
     if args.split in ("test", "healthblind"):
@@ -225,12 +225,37 @@ def _run(args: argparse.Namespace) -> int:
         budget = BudgetGuard.from_file(Path(args.budget))
         client = LLMClient(engine, make_transport(engine, os.environ), budget)
     out = Path(args.out)
+    name = engine.name if client is not None else None
+    prompt_hash = prompts.sha256 if prompts is not None else None
+    done: set[str] = set()
+    if args.resume:
+        for task in tasks:
+            path = out / "traces" / f"{task.case.task_id}-r{args.run}.jsonl"
+            found = complete_start(path)
+            if found is None:
+                continue
+            expected = Start(
+                row=args.row,
+                task_id=task.case.task_id,
+                run=args.run,
+                engine=name,
+                instructions=prompt_hash,
+            )
+            if found != expected:
+                print(
+                    f"refused: {path} is another run's trace ({found}); not resuming",
+                    file=sys.stderr,
+                )
+                return 2
+            done.add(task.case.task_id)
     spent_before = budget.spent_usd() if budget else Decimal(0)
     stopped = 0
     try:
         for task in tasks:
+            if task.case.task_id in done:
+                print(f"{task.case.task_id} skipped: its trace is complete", flush=True)
+                continue
             arm: Arm = make_arm(args.row, task, prompts)
-            name = engine.name if client is not None else None
             events = run_task(
                 arm,
                 task,
@@ -238,7 +263,7 @@ def _run(args: argparse.Namespace) -> int:
                 client,
                 run=args.run,
                 engine=name,
-                instructions=prompts.sha256 if prompts is not None else None,
+                instructions=prompt_hash,
             )
             write_trace(out / "traces" / f"{task.case.task_id}-r{args.run}.jsonl", events)
             end = events[-1]
@@ -473,6 +498,11 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--budget", help="budget TOML for an LLM row, e.g. budget.approved.toml")
     run.add_argument("--data", default="data")
     run.add_argument("--out", required=True, help="run directory, e.g. runs/dev-s-1")
+    run.add_argument(
+        "--resume",
+        action="store_true",
+        help="skip tasks whose trace is complete and was written by this same run (RN-2)",
+    )
     run.add_argument(
         "--instructions",
         help="prompt folder for P's rows or S (default: the eval-v2 files); spec IN-2",

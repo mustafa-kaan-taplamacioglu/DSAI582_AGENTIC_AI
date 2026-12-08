@@ -2,10 +2,18 @@
 a rejected request is a loud harness error; the response keeps what the trace needs."""
 
 import pytest
+from pydantic import ValidationError
 from support.llm import BudgetFactory, FakeTransport, engine, tool_round_trip
 
+from medivade.llm.ceiling import check_ceiling
 from medivade.llm.client import LLMClient, make_transport
-from medivade.llm.errors import InfraUnavailable, MissingCredential, RequestRejected, TransportError
+from medivade.llm.errors import (
+    InfraUnavailable,
+    MissingCredential,
+    ModelOutputError,
+    RequestRejected,
+    TransportError,
+)
 from medivade.llm.transport import AnthropicTransport, OpenAITransport
 from medivade.llm.types import JsonObject
 
@@ -79,3 +87,24 @@ def test_make_transport_reads_the_key_from_the_environment_only() -> None:
         openrouter_provider_order=(),
     )
     assert isinstance(make_transport(haiku, environ={"ANTHROPIC_API_KEY": "k"}), AnthropicTransport)
+
+
+def _two_choices() -> JsonObject:
+    choices = REPLY["choices"]
+    assert isinstance(choices, list)
+    return REPLY | {"choices": [*choices, *choices]}
+
+
+@pytest.mark.parametrize(
+    ("reply", "error"),
+    [(_two_choices(), ModelOutputError), (REPLY | {"choices": "none"}, ValidationError)],
+)
+def test_a_reply_that_does_not_parse_is_recorded_at_its_worst_case_cost(
+    budget: BudgetFactory, reply: JsonObject, error: type[Exception]
+) -> None:
+    """Amendment A3: the provider answered and charged, so the cap must count the call."""
+    guard, found, request = budget(), engine(), tool_round_trip()
+    with pytest.raises(error):
+        LLMClient(found, FakeTransport([reply]), guard).complete(request)
+    estimate = check_ceiling(request, found.request_ceiling)
+    assert guard.spent_usd() == found.worst_case_cost_usd(estimate, request.max_output_tokens)

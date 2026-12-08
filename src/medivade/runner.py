@@ -13,6 +13,7 @@ from medivade.baselines.rules import Slots
 from medivade.case import CaseInput
 from medivade.groundtruth import Task
 from medivade.groundtruth.simulator import ask, judge
+from medivade.llm.errors import ModelOutputError, RequestTooLarge
 from medivade.patient import Answer, Offer, Patient, Slot, Verdict
 from medivade.session import LLM, ArmGaveUp, CallCapReached, Session
 from medivade.tools.toolbox import CaseFile, Toolbox
@@ -39,6 +40,13 @@ class SimulatedPatient:
 
     def judge(self, offer: Offer) -> Verdict:
         return judge(offer, self._task.truth, self._task.expected)
+
+
+def _error_note(error: Exception) -> str:
+    """The error and what caused it (a parser's message quotes part of the reply), cut to a
+    length a trace line can carry."""
+    cause = f" ({error.__cause__})" if error.__cause__ is not None else ""
+    return (str(error) + cause)[:1000]
 
 
 def run_task(
@@ -95,6 +103,10 @@ def run_case(
         stop, note = "call_cap", str(reached)
     except ArmGaveUp as gave_up:
         stop, note = "gave_up", str(gave_up)
+    except ModelOutputError as error:
+        stop, note = "model_error", _error_note(error)
+    except RequestTooLarge as error:
+        stop, note = "too_large", str(error)
     start = Start(
         row=arm.row, task_id=case.task_id, run=run, engine=engine, instructions=instructions
     )

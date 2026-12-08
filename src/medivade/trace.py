@@ -13,7 +13,9 @@ from medivade.llm.types import LLMResponse
 from medivade.outcome import Outcome
 from medivade.tools.toolbox import ToolEvent
 
-type Stop = Literal["submitted", "no_submit", "call_cap", "gave_up"]
+type Stop = Literal["submitted", "no_submit", "call_cap", "gave_up", "model_error", "too_large"]
+"""`model_error`: the model's reply did not parse; `too_large`: a request passed the engine's
+ceiling (spec RN-1). Both end the task as a failure; neither stops the batch."""
 
 
 class Start(Frozen):

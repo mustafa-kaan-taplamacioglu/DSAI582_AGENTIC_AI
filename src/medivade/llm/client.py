@@ -9,11 +9,18 @@ import os
 import time
 from collections.abc import Callable, Mapping
 
+from pydantic import ValidationError
+
 from medivade.llm.adapters import ADAPTERS
 from medivade.llm.budget import BudgetGuard
 from medivade.llm.ceiling import check_ceiling
 from medivade.llm.engines import EngineConfig
-from medivade.llm.errors import InfraUnavailable, RequestRejected, TransportError
+from medivade.llm.errors import (
+    InfraUnavailable,
+    ModelOutputError,
+    RequestRejected,
+    TransportError,
+)
 from medivade.llm.secrets import api_key
 from medivade.llm.transport import AnthropicTransport, OpenAITransport, Transport
 from medivade.llm.types import LLMRequest, LLMResponse
@@ -46,9 +53,8 @@ class LLMClient:
         engine = self.engine
         estimate = check_ceiling(request, engine.request_ceiling)
         payload = self._adapter.build_request(engine, request)
-        self._budget.check(
-            engine.provider, engine.worst_case_cost_usd(estimate, request.max_output_tokens)
-        )
+        worst = engine.worst_case_cost_usd(estimate, request.max_output_tokens)
+        self._budget.check(engine.provider, worst)
         started = self._clock()
         attempts = 0
         while True:
@@ -74,7 +80,13 @@ class LLMClient:
                 )
                 self._sleep(delay)
         latency = self._clock() - started
-        parsed = self._adapter.parse_response(engine, raw)
+        try:
+            parsed = self._adapter.parse_response(engine, raw)
+        except (ModelOutputError, ValidationError):
+            # Amendment A3: the provider answered, so the call cost money. A reply that does not
+            # parse is recorded at the call's worst-case cost, so the cap never undercounts.
+            self._budget.record(engine.name, engine.provider, worst)
+            raise
         cost = engine.cost_usd(parsed.usage)
         if parsed.reported_cost_usd is not None:
             cost = max(cost, parsed.reported_cost_usd)

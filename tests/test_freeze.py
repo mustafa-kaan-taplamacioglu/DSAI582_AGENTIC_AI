@@ -37,6 +37,7 @@ ALLOWED = {
     "src/medivade/ui/screens/overview.py",
     "src/medivade/ui/screens/results.py",
     "src/medivade/ui/views.py",
+    "src/medivade/evaluation/latex.py",  # A15: written after the tag, it formats summary.json
     "data/tasks/train.jsonl",
     "data/tasks/heldout.jsonl",
     "engines.toml",

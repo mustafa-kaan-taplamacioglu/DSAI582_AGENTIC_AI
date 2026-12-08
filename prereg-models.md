@@ -219,10 +219,10 @@ this file or `spec/model-study.md`:
   the tag; A16 DeepSeek served by DeepInfra in FP8.
 
 **Steps done before the tag.**
-- **Engine spikes:** a two-turn tool exchange on each of the seven engines under
-  `budget.spike.toml`; all answered through their adapters, served by the pinned hosts, with no
-  thinking tokens where thinking is off. Spend $0.000666 (`runs/spend/w1-spike.jsonl`); the
-  recordings are in `tests/fixtures/llm/`.
+- **Engine spikes:** a two-turn tool exchange under `budget.spike.toml` on each of the six
+  engines not yet called (Haiku's ran on 2026-10-18); all answered through their adapters,
+  served by the pinned hosts, with no thinking tokens where thinking is off. Spend on 2026-12-08
+  $0.000666 (`runs/spend/w1-spike.jsonl`); the recordings are in `tests/fixtures/llm/`.
 - **The local model:** Ollama 0.40.21 with `OLLAMA_CONTEXT_LENGTH=16384` served a 44,649-token
   prompt whole, so no request under the 12,384-token ceiling is cut.
 - **Free runs:** R and R-gold on `train` and `heldout`; R-gold solved 50 of 50 on both.
@@ -231,9 +231,10 @@ this file or `spec/model-study.md`:
   was empty, and the Improver declined to edit. In the second, given R's ten training failures
   as its digest so that the edit path would run, it rewrote `clinical.md` with a general rule;
   the candidate ran from its own prompt folder, solved 4 of 5 held-out tasks against the
-  champion's 5, and was reverted. Spend $0.161 in all ($0.25 approved). Neither changed the
-  seed instructions or any code, and nothing of them carries into the study, whose loops start
-  from eval-v2's files.
+  champion's 5, and was reverted. Spend $0.161 in all ($0.25 approved). Neither led to a change
+  of the seed instructions or the code, and nothing of them carries into the study, whose loops
+  start from eval-v2's files. Afterwards, on the pre-tag verifier's finding, the seed's opening
+  sentences were reworded to describe S's single agent too; no rule in it changed.
 
 **Live prices (A14),** OpenRouter's endpoint list on 2026-12-08: Qwen3.8-Flash (Alibaba)
 $0.113/$0.382 per million tokens against `engines.toml`'s $0.15/$0.47; DeepSeek on DeepInfra
@@ -248,7 +249,7 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
 
 - `data/tasks/train.jsonl`: `e6b9d5a106b6f0f69db588a3d210e5030e0584440ebe30b183cc3c553e0a9eab`
 - `data/tasks/heldout.jsonl`: `f8869bd00e7f3ed7b809c4a6b21e0b408a9feaa6963ee9aed1342b55d3f1c967`
-- `src/medivade/instructions/improver.md`: `2ff2d70fc24c64e7f8c751ca50bc653369a721b7fe254a3d019fc5fafd6462d6`
+- `src/medivade/instructions/improver.md`: `385a5c09295b0de0a0d71ad315cec98162119811005644b970b3f8f7beab1360`
 - `src/medivade/instructions/eval-v2/p`: `4292ae94fd98a4f55f2024d718bb1857d49ffb927160b4daa4cce307a96dd7b5`
 - `src/medivade/instructions/eval-v2/s`: `75a024c5dd4c49184f2fe637c39fe427c4e484cd87d37174d8630e5605d0076d`
 - `runs/results/test-v2/report.json`: `7ad26c33ba3d122ba923203e3b4aea400292be61c8eeff571c2ced5abf21715d`

@@ -447,6 +447,60 @@ def _score(args: argparse.Namespace) -> int:
     return 0
 
 
+def _study_run(args: argparse.Namespace) -> int:
+    """One stage of one model's condition (prereg-models.md; spec RN-3, RN-5, RN-6)."""
+    import subprocess
+
+    from medivade.study import guard, protocol, runner, skip
+
+    if args.engine not in load_engines(Path(args.engines)):
+        print(f"refused: {args.engine} is not in {args.engines}", file=sys.stderr)
+        return 2
+    try:
+        jobs = protocol.jobs(
+            args.engine,
+            args.condition,
+            args.stage,
+            protocol.blind_originals(Path(args.data)),
+        )
+    except protocol.StudyError as error:
+        print(f"refused: {error}", file=sys.stderr)
+        return 2
+    if args.dry_run:
+        for job in jobs:
+            if job.copy_from is not None:
+                print(f"copy {job.copy_from} -> {job.out}")
+            else:
+                print(" ".join(protocol.command(job, args.engine, "python")))
+        return 0
+    refusal = guard.refusal(Path("."))
+    if refusal is not None:
+        print(f"refused: {refusal} (amendment A5)", file=sys.stderr)
+        return 2
+    if skip.marker(args.engine).exists():
+        print(f"refused: {skip.marker(args.engine).read_text().strip()}", file=sys.stderr)
+        return 2
+
+    def launch(command: list[str]) -> int:
+        return subprocess.run(command, check=False).returncode
+
+    code = runner.StageRunner(
+        args.engine,
+        args.condition,
+        args.stage,
+        launch=launch,
+        log=protocol.model_root(args.engine) / "steps.jsonl",
+        head=guard.head(Path(".")),
+        python=sys.executable,
+        retry_delay=args.retry_delay,
+    ).run(jobs)
+    if code == 0 and args.stage == "dev" and args.condition == "off":
+        reason = skip.apply_dev_rule(args.engine, Path(args.data))
+        if reason is not None:
+            print(f"skipped {args.engine}: {reason}")
+    return code
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="medivade", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -472,6 +526,18 @@ def build_parser() -> argparse.ArgumentParser:
         "--strict", action="store_true", help="also demand primary-text checks (freeze-v1)"
     )
     validate.set_defaults(handler=_rules_validate)
+    study = commands.add_parser("study", help="the model study of prereg-models.md")
+    study_commands = study.add_subparsers(dest="study_command", required=True)
+    about = "run one stage of one model's condition (spec RN-3)"
+    staged = study_commands.add_parser("run", help=about, description=about)
+    staged.add_argument("--engine", required=True)
+    staged.add_argument("--condition", required=True, choices=["off", "on"])
+    staged.add_argument("--stage", required=True, choices=["dev", "run0", "repeats", "blind"])
+    staged.add_argument("--dry-run", action="store_true", help="print the runs; start none")
+    staged.add_argument("--retry-delay", type=float, default=60.0)
+    staged.add_argument("--engines", default="engines.toml")
+    staged.add_argument("--data", default="data")
+    staged.set_defaults(handler=_study_run)
     tasks = commands.add_parser("tasks", help="generated evaluation tasks (EV-1)")
     tasks_commands = tasks.add_subparsers(dest="tasks_command", required=True)
     generate = tasks_commands.add_parser(

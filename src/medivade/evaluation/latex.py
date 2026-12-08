@@ -7,6 +7,10 @@ not. An unknown key stops the compile with an error rather than printing nothing
 
 Percentages have one decimal; differences are in percentage points; p-values have three
 decimals, or read "<0.001".
+
+The model study (prereg-models.md, A15) adds numbers-models.tex, which defines `models.*` keys for
+`\\res` from `medivade study compare`'s summary.json, and its two tables. Like the rest, they
+format what the summary holds and compute nothing.
 """
 
 from collections.abc import Callable
@@ -16,6 +20,7 @@ from medivade.domain.base import Frozen
 from medivade.evaluation.loop import TRIGGERS, Loop
 from medivade.evaluation.report import Blindness, Comparison, Rate, Report, RowResult
 from medivade.evaluation.taxonomy import STAGES
+from medivade.study.compare import Summary, Test
 
 ORDER = ("P", "S", "P-plan", "P-feedback", "P-solver", "NoTools", "R", "R-gold")
 """P, its rival, its ablations, then the baselines; a rule is drawn after S and P - solver."""
@@ -481,10 +486,154 @@ def generate(results: Results) -> dict[str, str]:
     return {name: header + text for name, text in files.items()}
 
 
-def write(results: Results, out: Path) -> list[Path]:
+MODEL_NAMES = {
+    "haiku-5-5": "Haiku 5.5",
+    "gpt-6-luna": "GPT-6 Luna",
+    "deepseek-v4-1-flash-1017": "DeepSeek-V4.1-Flash-1017",
+    "mimo-v2-6-flash": "MiMo-V2.6-Flash",
+    "qwen3-8-flash": "Qwen3.8-Flash",
+    "glm-5-3-flash": "GLM-5.3-Flash",
+    "qwen3-5-4b-local": "qwen3.5:4b (local)",
+}
+"""As the proposal names the models (Section II-G)."""
+TESTS = {
+    "P-on vs P-off": ("onoff.P", "onlyOn", "onlyOff"),
+    "S-on vs S-off": ("onoff.S", "onlyOn", "onlyOff"),
+    "P vs S (off)": ("off.PvsS", "onlyP", "onlyS"),
+    "P vs S (on)": ("on.PvsS", "onlyP", "onlyS"),
+}
+"""Each test `study compare` names: its key, and the names of its two discordant counts."""
+
+
+def _model(engine: str) -> str:
+    if engine not in MODEL_NAMES:
+        raise ValueError(f"{engine} is not a model of the study")
+    return MODEL_NAMES[engine]
+
+
+def _test_keys(test: Test) -> tuple[str, str, str]:
+    if test.name not in TESTS:
+        raise ValueError(f"{test.name} is not a test the study names")
+    key, first, second = TESTS[test.name]
+    return f"models.{test.engine}.{key}", first, second
+
+
+def models_numbers(summary: Summary) -> dict[str, str]:
+    """Every study number the prose may cite: `models.<engine>.<off|on>.<row>.<metric>`, P
+    against S in a condition, and the tests (`onoff.<P|S>`, `<off|on>.PvsS`)."""
+    found: dict[str, str] = {}
+    for cell in summary.cells:
+        if cell.status != "reported":
+            continue
+        base = f"models.{cell.engine}.{cell.condition}"
+        found[f"{base}.tasks"] = str(cell.tasks)
+        for row, (successes, n, low, high, cost) in cell.rows.items():
+            found |= {
+                f"{base}.{row}.success": f"{pct(successes / n)}\\%",
+                f"{base}.{row}.of": f"{successes:.0f}/{n:.0f}",
+                f"{base}.{row}.ci": _ci(low, high, pct),
+                f"{base}.{row}.cost": f"\\${cost:.2f}",
+            }
+        if cell.p_minus_s:
+            difference, low, high, p = cell.p_minus_s
+            found |= {
+                f"{base}.PminusS": points(difference),
+                f"{base}.PminusS.ci": _ci(low, high, points),
+                f"{base}.PminusS.p": pvalue(p),
+            }
+    for test in [*summary.self_improvement, *summary.p_vs_s]:
+        key, first, second = _test_keys(test)
+        found |= {
+            f"{key}.n": str(test.n),
+            f"{key}.{first}": str(test.first_only),
+            f"{key}.{second}": str(test.second_only),
+            f"{key}.p": pvalue(test.p),
+            f"{key}.holm": pvalue(test.p_holm),
+        }
+    return found
+
+
+def numbers_models_tex(found: dict[str, str]) -> str:
+    """The study's keys only: `\\res` is defined once, by numbers.tex."""
+    lines = [
+        r"\makeatletter",
+        *(f"\\@namedef{{mv@{key}}}{{{value}}}" for key, value in sorted(found.items())),
+        r"\makeatother",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def _rate(row: list[float]) -> str:
+    successes, n, low, high, _ = row
+    return f"{pct(successes / n)} {_ci(low, high, pct)}"
+
+
+def table_models(summary: Summary) -> str:
+    """Each model and condition: its tasks, P's and S's success, and P against S."""
+    head = [
+        r"Model & Cond. & Tasks & P [95\% CI] & S [95\% CI] & P$-$S [95\% CI] & $p$ \\",
+    ]
+    body: list[str] = []
+    named: set[str] = set()
+    for cell in summary.cells:
+        name = "" if cell.engine in named else tex(_model(cell.engine))
+        if name and named:
+            body.append(r"\midrule")
+        named.add(cell.engine)
+        if cell.status != "reported":
+            status = tex(cell.status.split(":")[0])
+            body.append(f"{name} & {cell.condition} & \\multicolumn{{5}}{{l}}{{{status}}} \\\\")
+            continue
+        s = _rate(cell.rows["S"]) if "S" in cell.rows else "--"
+        against, p = "--", "--"
+        if cell.p_minus_s:
+            difference, low, high, found = cell.p_minus_s
+            against = f"{points(difference)} {_ci(low, high, points)}"
+            p = pvalue(found)
+        cells = [name, cell.condition, str(cell.tasks), _rate(cell.rows["P"]), s, against, p]
+        body.append(" & ".join(cells) + r" \\")
+    return _tabular("llrrrrr", head, body) + "\n"
+
+
+def table_tests(summary: Summary) -> str:
+    """Both confirmatory families: the discordant counts, the exact McNemar p and Holm's."""
+    head = [r"Model & Test & $n$ & First only & Second only & $p$ & Holm $p$ \\"]
+    body: list[str] = []
+    for family in (summary.self_improvement, summary.p_vs_s):
+        if body and family:
+            body.append(r"\midrule")
+        for test in family:
+            _test_keys(test)
+            cells = [
+                tex(_model(test.engine)),
+                tex(test.name),
+                str(test.n),
+                str(test.first_only),
+                str(test.second_only),
+                pvalue(test.p),
+                pvalue(test.p_holm),
+            ]
+            body.append(" & ".join(cells) + r" \\")
+    return _tabular("llrrrrr", head, body) + "\n"
+
+
+def generate_models(summary: Summary) -> dict[str, str]:
+    """The study's files of paper/generated/, by name."""
+    header = "% Generated by `medivade paper` from summary.json. Do not edit.\n"
+    files = {
+        "numbers-models.tex": numbers_models_tex(models_numbers(summary)),
+        "table-models.tex": table_models(summary),
+        "table-tests.tex": table_tests(summary),
+    }
+    return {name: header + text for name, text in files.items()}
+
+
+def write(results: Results, out: Path, summary: Summary | None = None) -> list[Path]:
+    """eval-v2's files, and the study's when its summary is given."""
     out.mkdir(parents=True, exist_ok=True)
     written = []
-    for name, text in generate(results).items():
+    study = generate_models(summary) if summary is not None else {}
+    for name, text in (generate(results) | study).items():
         path = out / name
         path.write_text(text)
         written.append(path)

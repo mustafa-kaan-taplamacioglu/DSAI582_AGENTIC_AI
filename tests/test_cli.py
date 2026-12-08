@@ -185,6 +185,23 @@ def test_paper_writes_the_generated_files_from_report_json(tmp_path: Path) -> No
     assert written == sorted(p.name for p in Path("paper/generated").iterdir())
 
 
+def test_paper_writes_the_study_files_only_from_a_study_summary(tmp_path: Path) -> None:
+    from medivade.cli import main
+    from medivade.study.compare import Summary
+
+    out, study = tmp_path / "generated", tmp_path / "study"
+    study.mkdir()
+    args = ["paper", "--results", "runs/results/test-v2", "--out", str(out), "--study", str(study)]
+    assert main(args) == 0
+    assert not (out / "numbers-models.tex").exists()
+    (study / "summary.json").write_text(
+        Summary(cells=[], self_improvement=[], p_vs_s=[]).model_dump_json()
+    )
+    assert main(args) == 0
+    added = {"numbers-models.tex", "table-models.tex", "table-tests.tex"}
+    assert added <= {p.name for p in out.iterdir()}
+
+
 def test_the_app_starts_from_the_repo_root_whatever_the_folder(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

@@ -287,5 +287,9 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
    fails the `data_collection: "deny"` rule (Kaan, 2026-12-08; `spec/model-study.md`,
    section 5). The other OpenRouter models are served by the labs that made them.
 
-**During the runs:** none yet. Each is added here, dated, with its reason, before any result is
-read.
+**During the runs:** each is added here, dated, with its reason, before any result is read.
+1. 2026-12-08 23:54: the local queue was stopped with SIGINT during its off dev stage and
+   restarted at once, so that it runs on the queue launcher's fixed version (`a8ddae0`). It had
+   started at 23:34 on `5764c5d`. P had 10 of 22 dev tasks complete; the task in flight left no
+   trace and was rerun with `--resume`; the other rows had not started. The restart came from an
+   independent check of the launcher, not from any result.

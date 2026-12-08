@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 SRC = Path(__file__).resolve().parents[1] / "src"
-ARM_PACKAGES = ("agents", "graphs", "baselines", "llm", "tools", "pi", "instructions")
+ARM_PACKAGES = ("agents", "graphs", "baselines", "llm", "tools", "pi", "instructions", "improve")
 GROUNDTRUTH = "medivade.groundtruth"
 
 
@@ -98,3 +98,12 @@ def test_relative_import_from_package_init_resolves_to_its_own_package() -> None
 
 def test_arm_code_never_imports_ground_truth() -> None:
     assert violations(SRC, ARM_PACKAGES, GROUNDTRUTH) == []
+
+
+@pytest.mark.parametrize(
+    "forbidden", ["medivade.runner", "medivade.evaluation", "medivade.study", "medivade.cli"]
+)
+def test_the_improver_never_imports_what_reaches_the_ground_truth(forbidden: str) -> None:
+    """Amendment A8: the contract sees direct imports only, and these modules import the ground
+    truth, so the Improver's package may not import them either."""
+    assert violations(SRC, ("improve",), forbidden) == []

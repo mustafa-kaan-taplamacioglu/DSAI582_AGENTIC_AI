@@ -293,3 +293,15 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
    started at 23:34 on `5764c5d`. P had 10 of 22 dev tasks complete; the task in flight left no
    trace and was rerun with `--resume`; the other rows had not started. The restart came from an
    independent check of the launcher, not from any result.
+2. 2026-12-09, 02:20 (Kaan): **a model whose loops kept no edit does not run its on condition.**
+   - *Why:* the keep rule needs the champion's held-out count + 4, and the champion's count is
+     measured once. From 47 of 50 upward no candidate can be kept. Haiku's loops measured 48 (P)
+     and 47 (S). Then the on instructions are eval-v2's files, so the on condition would rerun
+     the off prompts: its two confirmatory tests would be null by construction, and they would
+     dilute family 1.
+   - *The rule:* the loops still run as registered. When both `instructions-on/p` and
+     `instructions-on/s` hash equal to eval-v2's `p` and `s` folders, the on stages are not run.
+     The off stages still run. When the model ends, `runs/models/<E>/skipped.json` records the
+     reason, so `study compare` lists the on condition as skipped. If either loop kept an edit,
+     the on condition runs in full.
+   - *Decided from:* the loops' held-out baselines only. No test run had been scored.

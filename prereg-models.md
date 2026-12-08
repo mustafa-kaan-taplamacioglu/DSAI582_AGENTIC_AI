@@ -1,0 +1,204 @@
+# Pre-registration — Medivade model study (seven models, self-improvement off and on)
+
+Status: approved by Kaan 2026-12-08 · Binding from the commit tagged `eval-models`.
+Intent: `intent/model-study.md` · Spec: `spec/model-study.md` (both approved 2026-12-08).
+`medivade study run` refuses test and health-blind runs without this file and that tag (RN-5).
+
+## What this adds to eval-v2
+
+- **`prereg.md` (v2) stays binding** for eval-v2. Haiku's eval-v2 results are this study's
+  Haiku off condition. Nothing already run is rerun or overwritten.
+- **This file fixes, before any run of the study:** the models and their order; the rows and
+  runs of each condition; the self-improvement loop and its parameters; the tests; the caps; and
+  the rules for problem cases.
+- **The proposal predicts no direction** (Section IV). Every test below is two-sided.
+
+## What is frozen
+
+- **Code:** the commit tagged `eval-models`.
+  - `git diff eval-v2 eval-models -- src` may touch only the paths the intent and the spec
+    allow: the instruction files and their loader; the three prompt-reading files;
+    `groundtruth/` (two splits); `cli.py`; `replay.py`, `runner.py`, `trace.py`,
+    `evaluation/taxonomy.py` (spec C1, C2); the adapters and the transport (adapter policy only);
+    the new packages `improve/` and `study/`; and `evaluation/latex.py` for the paper's new keys.
+  - The scoring rule, the checker, the oracle, the simulator, the tools, the solver and the
+    statistics code are unchanged.
+- **The off instructions:** `src/medivade/instructions/eval-v2/`, equal byte for byte to the
+  eval-v2 constants (IN-1). Its hash is recorded here in the freeze commit.
+- **The Improver's seed instructions:** `src/medivade/instructions/improver.md`, the same for
+  every model. Its sha256 is recorded here in the freeze commit.
+- **Tasks:**
+  - unchanged from eval-v2: `test.jsonl` (sha256 `a36a51076bada5abcf9b77f0ffa2f27f3b609e494abfb716429569dadbd17616`),
+    `healthblind.jsonl` (`cd2022532da147493cb09fa7d4f473da4b8fe8518e5527c96670de2f1e922da5`),
+    `dev.jsonl` (`efb0ea39f1d41edc5042288cc52d5902dbbef9a1bf24fd972debcd82adcba2c2`) and
+    `pilot.jsonl` (`66e549c4508e7206086e8a0657781e7d0ac3757ec8bb7b94bd04735dc37a3e27`);
+  - new: `train.jsonl` and `heldout.jsonl`, 50 tasks each (TK-1). Their sha256 values are
+    recorded here in the freeze commit.
+- **Limits per case, as eval-v2:** 30 LLM calls and 60 tool calls; in P, 8 turns per agent and
+  4 feedback rounds; 3 questions to the patient.
+- **Scoring:** as eval-v2. A task that ends in `model_error` or `too_large` (RN-1) is a failure,
+  in the stage "gave up or hit a limit".
+
+## Models, accounts and order
+
+| Engine | Model ID | Provider (pin) | Thinking | Account queue |
+|---|---|---|---|---|
+| `haiku-5-5` | `claude-haiku-5-5` | Anthropic | off | Anthropic (on only) |
+| `gpt-6-luna` | `gpt-6-luna` | OpenAI | off | OpenAI |
+| `deepseek-v4-1-flash-1017` | `deepseek/deepseek-v4.1-flash-1017` | OpenRouter (`deepseek`) | off | OpenRouter, 1st |
+| `mimo-v2-6-flash` | `xiaomi/mimo-v2.6-flash` | OpenRouter (`xiaomi`) | off | OpenRouter, 2nd |
+| `qwen3-8-flash` | `qwen/qwen3.8-flash` | OpenRouter (`alibaba`) | off | OpenRouter, 3rd |
+| `glm-5-3-flash` | `z-ai/glm-5.3-flash` | OpenRouter (`z-ai`) | low (cannot be off) | OpenRouter, 4th |
+| `qwen3-5-4b-local` | `qwen3.5:4b` | Ollama on this Mac | off | local, starts first |
+
+- **Identifiers** are copied from `engines.toml`.
+- **No sampling parameter** is sent to any model.
+- **Every OpenRouter request** pins its provider, allows no fallbacks and sets
+  `data_collection: "deny"`.
+- **Queues:** one model per account at a time; the four queues run side by side (Kaan,
+  2026-12-08).
+- **Each model's sequence**, with the runs both confirmatory families need (run 0) first, so
+  that a cap or the cut-off costs only descriptive runs:
+  1. the price check;
+  2. the spike (RN-8);
+  3. off: dev, then test run 0 of every row (not for Haiku);
+  4. the loops for P and S, side by side;
+  5. on: dev, then test run 0 of every rerun row;
+  6. off: runs 1–2 of P and S, and the health-blind check (not for Haiku);
+  7. on: runs 1–2 of P and S, and the health-blind check;
+  8. the reports.
+
+  Inside each condition this keeps eval-v2's order (dev, run 0, runs 1–2, health-blind).
+
+## Rows and runs
+
+**Off condition, for each of the six new models** (the eval-v2 protocol):
+1. dev: the 22 dev tasks on the six LLM rows, run 0, untuned;
+2. test, run 0 of P, S, P−plan, P−feedback, P−solver and NoTools;
+3. test, runs 1 and 2 of P and S;
+4. health-blind: P, S and NoTools on the 20 flipped cases, and NoTools' second run of the
+   originals;
+5. R and R-gold on dev and test, at no cost.
+
+**On condition, for all seven models:**
+- The same tasks and runs as off for P, P−plan, P−feedback, P−solver and S, each with its
+  model's improved instruction folder.
+- P−feedback and P−solver read P's improved shared files and their own eval-v2 Planner files
+  (spec C5).
+- NoTools, R and R-gold are not rerun; their off trace folders are copied (for Haiku, eval-v2's).
+
+**For every run:**
+- **Concurrency:** inside a model, at most three LLM rows at once, at most one of them S. The
+  local model runs one row at a time.
+- **No task is excluded.** A run that gives up, hits a limit, or ends in `model_error` or
+  `too_large` counts as a failure.
+- **Resuming:** a batch stopped by a provider error after the client's retries, a rejected
+  request or the cap is resumed with `--resume`. Only tasks with no complete trace are rerun,
+  and the stop is listed as a deviation.
+
+## The self-improvement loop
+
+**Parameters, the same for every model and for P and S:**
+- **Sets:** `train` (50 tasks) to show the Improver failures; `heldout` (50 tasks) to decide
+  keeps. Both are seen phrasings only, 10 easy, 20 medium and 20 hard, and share no request
+  with dev, pilot or test.
+- **Rounds:** at most 8.
+- **Keep rule:** a candidate is kept only if its held-out successes are at least the
+  champion's + 4. Otherwise it is restored.
+  - *Why +4:* two runs of the same P differed on 13–19 of 200 test tasks. On 50 tasks about 4
+    differ by chance, and +4 keeps an edit with no effect in about 4% of rounds.
+- **Recursion:** after rounds 3 and 6, the Improver rewrites its own instruction file from the
+  log of kept and reverted edits.
+- **The Improver's limits:** at most 12 LLM calls and one valid edit per round; at most 4,096
+  output tokens per call. Its digest is at most half the engine's request ceiling.
+- **What the Improver sees** of a failed train task: the score fields, the failure stage, the
+  end note and a condensed transcript; never the task's truth record (spec IM-4).
+- **Stops:**
+  - 8 rounds;
+  - the cap;
+  - three consecutive rounds that end with no valid edit (no edit, or refused);
+  - an error that stops a batch.
+- **The result:** the champion folder at the stop is that model's on instructions. It is
+  committed before any on run.
+
+## Hypotheses and tests
+
+- **Confirmatory family 1, self-improvement:**
+  - Tests: for each of the seven models, P-on against P-off and S-on against S-off. Each is an
+    exact two-sided McNemar test on test run 0, paired by task.
+  - Size: 14 tests, Holm-adjusted at α = 0.05.
+- **Confirmatory family 2, P against S across models:**
+  - Tests: the P − S exact McNemar test on test run 0 for each model, once in the off and once
+    in the on condition.
+  - Size: two families of 7, each Holm-adjusted at α = 0.05.
+  - Disclosed: Haiku's off result is eval-v2's and was known before this registration
+    (p = 0.418).
+- **Within each model and condition:** eval-v2's analysis, unchanged (`prereg.md`, "Hypotheses
+  and tests"):
+  - P against each other row, Holm over 7;
+  - Wilson and Newcombe intervals;
+  - the spread over runs 0–2 of P and S;
+  - breakdowns by difficulty, kind, vertical and phrasing;
+  - the secondary metrics;
+  - the error taxonomy;
+  - the health-blind check.
+- **Descriptive only:**
+  - per loop: the edits kept, by model and file; the Improver's two rewrites; the held-out
+    successes by round;
+  - the held-out gain against the test gain, as a check for overfitting;
+  - the shares of `model_error` and `too_large`;
+  - cost, latency and tokens by model and condition.
+
+## Rules for problem cases
+
+- **A model that cannot work:** if P and S both solve 0 of the 22 dev tasks in the off
+  condition, that model's off test runs and its whole on condition are skipped and recorded.
+- **`model_error` triage:** in each model's spike and dev run, every `model_error` note is
+  read.
+  - If our parse or request is wrong, the adapter policy applies: a failing test, then the fix
+    in `chat.py`, `responses.py` or `transport.py` (never `anthropic.py`), a dated deviation
+    here, and a restart at that model's spike.
+  - If the model's output is wrong, it stays a failure.
+- **`too_large`:** a request over the engine's ceiling fails its task; the share is reported
+  per model and row (spec C6). This mainly concerns the local model (12,384 input tokens).
+- **Prices:** before each model's first paid call, its price is checked on the provider's
+  page. A change is recorded here before the run. A cap is not raised without Kaan's yes.
+- **The cut-off, 2026-12-17 18:00:**
+  - Runs still going are stopped.
+  - Each report covers the tasks that finished, and each incomplete folder is reported with
+    its count.
+  - Whether the local model keeps running after the cut-off, for the viva, is Kaan's decision
+    at the cut-off; anything after it is not in the submitted paper.
+
+## Budget and stop rule
+
+Caps approved by Kaan on 2026-12-08 (intent, open question 1). One budget file and ledger per
+model (RN-4).
+
+| Engine | Budget file | Ledger | Cap |
+|---|---|---|---|
+| `haiku-5-5` | `budget.models-haiku-5-5.toml` | `runs/spend/models-haiku-5-5.jsonl` | $29 |
+| `gpt-6-luna` | `budget.models-gpt-6-luna.toml` | `runs/spend/models-gpt-6-luna.jsonl` | $45 |
+| `deepseek-v4-1-flash-1017` | `budget.models-deepseek-v4-1-flash-1017.toml` | `runs/spend/models-deepseek-v4-1-flash-1017.jsonl` | $64 |
+| `mimo-v2-6-flash` | `budget.models-mimo-v2-6-flash.toml` | `runs/spend/models-mimo-v2-6-flash.jsonl` | $53 |
+| `qwen3-8-flash` | `budget.models-qwen3-8-flash.toml` | `runs/spend/models-qwen3-8-flash.jsonl` | $61 |
+| `glm-5-3-flash` | `budget.models-glm-5-3-flash.toml` | `runs/spend/models-glm-5-3-flash.jsonl` | $65 |
+| `qwen3-5-4b-local` | `budget.models-qwen3-5-4b-local.toml` | `runs/spend/models-qwen3-5-4b-local.jsonl` | $0 |
+
+- **The estimate the caps rest on:** $223.30 in all (`intent/model-study.md`, Constraints). Spend
+  on the project before the study was $25.61.
+- **At a cap:** that model's runs stop, its reports cover what finished, and the stop is a
+  deviation. The sequence under "Models, accounts and order" puts the confirmatory runs first.
+
+## Deviations
+
+**From the proposal, known at registration:**
+1. The models run one per account at once, not one at a time (Kaan, 2026-12-08).
+2. S self-improves under the same loop as P. The proposal left "a loop for S" open.
+3. A model's malformed output and an over-ceiling request end the task as a failure instead
+   of stopping the batch (spec C2).
+4. Replay reads the system prompt from every adapter's wire format (spec C1). Haiku's report
+   is unchanged.
+
+**During the runs:** none yet. Each is added here, dated, with its reason, before any result is
+read.

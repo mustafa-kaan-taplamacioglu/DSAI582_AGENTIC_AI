@@ -38,6 +38,7 @@ from medivade.catalog import Escalation
 from medivade.domain import ProductType
 from medivade.domain.base import Frozen
 from medivade.faithfulness import unsupported
+from medivade.instructions import PInstructions, load_p
 from medivade.llm.types import (
     JSON_OBJECT,
     JsonObject,
@@ -155,72 +156,16 @@ def run_agent[Report: BaseModel](
     raise AgentGaveUp(f"{name}: no valid report in {MAX_AGENT_TURNS} turns")
 
 
-INTAKE = """\
-You are the Intake agent of the payment planner of a clinic in Turkey. Read the patient's
-request and report what it says. Use catalog_search to find the treatment template(s); two
-treatments of one kind make a bundle. Report amounts as lira numbers, whatever words the patient
-used ("three thousand seven hundred fifty lira" and "3.75k TL" are 3750). A finish date becomes
-days from today, 30 days a month. Report a material or rhythm choice only if the patient states
-one. List as missing each of monthly_budget_kurus, down_budget_kurus and due_day_of_month that
-the request does not state. Do not ask the patient anything; another step does that."""
-
-ASK = """\
-You are the Intake agent. Some of what a plan needs is missing. Ask the patient with
-patient_ask, one thing per question (about: the slot), in short polite English, then report
-everything known, the answers included, with nothing left missing that you asked about."""
-
-CLINICAL = """\
-You are the Clinical agent, the only one who reads the patient's health note. Map what it says
-to the health_flags of pathway_build (only flags the note supports; none when the note is
-empty), and build the pathway for the template(s) and choices you are given. Report the
-pathway_id. A red flag makes pathway_build escalate; report that pathway_id too."""
-
-PLANNER = """\
-You are the Planner agent. Turn the pathway, the credit envelope and the patient's preferences
-into a payment plan. Price the pathway with price_quote once, then call plan_solve with the
-preferences (lira amounts, due day). If plan_solve reports a conflict (a core), find out which
-of those preferences matters least to the patient (ask with patient_ask about priority, once)
-and solve again with it in relaxed, least important first. On a revision, read the patient's
-reply and the violations in your view: keep what the patient insists on, soften something else
-or change the plan, and never offer the same plan again. Report the plan_id, what you relaxed
-and the first conflict you met."""
-
-PLANNER_SINGLE = """\
-You are the Planner agent. Turn the pathway, the credit envelope and the patient's preferences
-into a payment plan, in a single pass. Price the pathway with price_quote once, then call
-plan_solve once with the preferences (lira amounts, due day). Report what it gives: its plan_id,
-or no plan and the conflict (the core) it reported. There is no revision."""
-
-PLANNER_PROPOSE = """\
-You are the Planner agent, working without a solver: you choose the payment plan yourself. Turn
-the pathway, the credit envelope and the patient's preferences into a plan. Price the pathway
-with price_quote once. Then make the plan with plan_propose: the day each phase starts (days
-from today; a phase ends duration_days after it starts, and starts between gap_days[0] and
-gap_days[1] days after each phase it comes after has ended), and for each group of phases the
-product that pays it, the down payment (lira) and the months. plan_propose works out the
-instalments from the envelope's rate; nothing checks the plan until Compliance does. Keep to
-the financing rules below and to the envelope (each product's limit; the monthly cap on all
-instalments due in one month), meet the patient's preferences (lira amounts, due day), and keep
-the cost of credit low: paying up front or at 0% costs nothing. If no plan can meet every
-preference, find out which matters least to the patient (ask with patient_ask about priority,
-once), give that one up as little as you can, and say so in relaxed and conflict. On a
-revision, read the patient's reply and the violations in your view: keep what the patient
-insists on, change the plan, and never offer the same plan again. Report the plan_id, what you
-relaxed and the conflict you met.
-
-Financing rules (values):
-"""
-
-EXPLAINER = """\
-You are the Explainer. Write the patient a short, plain English explanation of the decision,
-from the tool results in your view only. Quote every amount, rate and date exactly as the tools
-wrote it; write no number a tool did not give. For a plan: the total, the down payment, each
-part's product, months and instalment, the due day and the annual cost rate (finance_apr). For
-a counter-offer: which wish could not be met and what the plan does instead. For a decline: the
-reasons, and that the patient may object under KVKK Art. 11. For an escalation after a red flag
-(escalation_reason red_flag): that a physician will review the case; when no plan could be found
-(no_plan): that an advisor will contact them. Never give a reason your view does not hold. No
-advertising words (campaign, discount, bargain...)."""
+EVAL_V2_P = load_p()
+"""The eval-v2 prompts of P, read from `instructions/eval-v2/p` (spec IN-1). The names below
+alias them for tests and the app; every agent reads its prompt from `CaseRun.instructions`."""
+INTAKE = EVAL_V2_P.intake
+ASK = EVAL_V2_P.ask
+CLINICAL = EVAL_V2_P.clinical
+PLANNER = EVAL_V2_P.planner
+PLANNER_SINGLE = EVAL_V2_P.planner_single
+PLANNER_PROPOSE = EVAL_V2_P.planner_propose
+EXPLAINER = EVAL_V2_P.explainer
 
 
 def _kurus(lira: Decimal | None) -> int | None:
@@ -238,10 +183,17 @@ class CaseRun:
     """One case: the memory, the graph and what the loop has found so far."""
 
     def __init__(
-        self, case: CaseInput, session: Session, *, feedback: bool = True, solver: bool = True
+        self,
+        case: CaseInput,
+        session: Session,
+        *,
+        feedback: bool = True,
+        solver: bool = True,
+        instructions: PInstructions = EVAL_V2_P,
     ) -> None:
         self.case = case
         self.session = session
+        self.instructions = instructions
         self.feedback = feedback
         self.solver = solver
         self.max_rounds = MAX_ROUNDS if feedback else 1
@@ -327,15 +279,17 @@ class CaseRun:
         raise AgentGaveUp(f"Intake's report does not fit the catalog: {problems}")
 
     def intake(self) -> None:
-        self._read_slots(INTAKE, ("catalog_search",), "Report what the request says.")
+        self._read_slots(
+            self.instructions.intake, ("catalog_search",), "Report what the request says."
+        )
 
     def ask(self) -> None:
-        self._read_slots(ASK, ("patient_ask",), "Report everything known now.")
+        self._read_slots(self.instructions.ask, ("patient_ask",), "Report everything known now.")
 
     def clinical(self) -> None:
         report = run_agent(
             self.session,
-            system=CLINICAL,
+            system=self.instructions.clinical,
             user=json.dumps(self.memory.view("clinical"), ensure_ascii=False),
             tools=("pathway_build",),
             report=("report_clinical", "Report the pathway you built.", ClinicalReport),
@@ -388,10 +342,11 @@ class CaseRun:
         self.rounds += 1
         view = self.memory.view("planner")
         if self.solver:
-            system = PLANNER if self.feedback else PLANNER_SINGLE
+            prompts = self.instructions
+            system = prompts.planner if self.feedback else prompts.planner_single
             tools: tuple[str, ...] = ("price_quote", "plan_solve", "finance_apr", "patient_ask")
         else:
-            system = PLANNER_PROPOSE + rules_table(self.session.toolbox.world)
+            system = self.instructions.planner_propose + rules_table(self.session.toolbox.world)
             tools = ("price_quote", "plan_propose", "finance_apr", "patient_ask")
             view |= {"phases": self._phases()}
         report = run_agent(
@@ -581,7 +536,7 @@ class CaseRun:
         user = json.dumps(view, ensure_ascii=False, default=str)
         report = run_agent(
             self.session,
-            system=EXPLAINER,
+            system=self.instructions.explainer,
             user=user,
             tools=("finance_apr",),
             report=("report_explanation", "Report the explanation for the patient.", ExplainReport),
@@ -592,7 +547,7 @@ class CaseRun:
         if wrong:
             report = run_agent(
                 self.session,
-                system=EXPLAINER,
+                system=self.instructions.explainer,
                 user=(
                     f"{user}\n\nYour draft:\n{report.explanation}\n\n"
                     f"These numbers come from no tool: {wrong}. Rewrite without them."
@@ -621,8 +576,10 @@ class MultiAgent:
         *,
         feedback: bool = True,
         solver: bool = True,
+        instructions: PInstructions = EVAL_V2_P,
     ) -> None:
         self.row = row
+        self.instructions = instructions
         self.graph = graph or (lambda run: FIXED)
         self.feedback = feedback
         self.solver = solver
@@ -633,7 +590,13 @@ class MultiAgent:
         )
 
     def run(self, case: CaseInput, session: Session) -> None:
-        state = CaseRun(case, session, feedback=self.feedback, solver=self.solver)
+        state = CaseRun(
+            case,
+            session,
+            feedback=self.feedback,
+            solver=self.solver,
+            instructions=self.instructions,
+        )
         graph = self.graph(state)
         finished: set[str] = set()
         steps = list(graph.steps)

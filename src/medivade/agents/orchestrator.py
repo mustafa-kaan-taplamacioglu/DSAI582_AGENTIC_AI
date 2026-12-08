@@ -10,26 +10,11 @@ import json
 from pydantic import Field, JsonValue, ValidationError
 
 from medivade.agents.graph import TaskGraph
-from medivade.agents.system import AgentGaveUp, CaseRun, run_agent
+from medivade.agents.system import EVAL_V2_P, AgentGaveUp, CaseRun, run_agent
 from medivade.domain.base import Frozen
 
-ORCHESTRATOR = """\
-You are the Orchestrator of the payment planner of a clinic in Turkey. Plan the work for this
-case as a task graph and emit it with emit_graph. Steps run in order once the steps they come after
-have finished (run or skipped); a step with `when` runs only if its condition holds, with
-`unless` only if it does not.
-
-Step types:
-- intake: read the request (always first);
-- ask: ask the patient what the request leaves out (use when: slots_missing);
-- clinical: read the health note and build the pathway (needed when a health note exists;
-  without one the pathway is built from the treatment alone and clinical can be left out);
-- credit: assess the applicant (runs in parallel with clinical);
-- escalate (when: red_flag) and decline (unless: credit_eligible) end the case early;
-- plan, then comply: find the plan and check it, revising until the patient accepts;
-- explain: the explanation to the patient (always last).
-Conditions: credit_eligible, red_flag, slots_missing, violations, infeasible, rejected.
-Keep the graph as small as the case allows, and say in `reason` why it fits this case."""
+ORCHESTRATOR = EVAL_V2_P.orchestrator
+"""An alias for tests; `orchestrate` reads the prompt from `CaseRun.instructions`."""
 
 
 STEP_TYPES: list[JsonValue] = [
@@ -76,7 +61,7 @@ def orchestrate(state: CaseRun) -> TaskGraph:
         user = view if not error else f"{view}\n\nYour last graph was invalid: {error}"
         draft = run_agent(
             state.session,
-            system=ORCHESTRATOR,
+            system=state.instructions.orchestrator,
             user=user,
             tools=(),
             report=("emit_graph", "Emit the task graph for this case.", GraphDraft),

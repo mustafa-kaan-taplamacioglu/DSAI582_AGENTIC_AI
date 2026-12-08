@@ -219,6 +219,13 @@ nothing. Recheck the 46/355 NoTools count.
     - **After each model:** reports, then commit and push. The traces go up as a release
       asset only with your yes.
     - **Re-plan:** after the first OpenRouter dev run, from its seconds per task.
+    - > Note (2026-12-08, from the second pre-tag verifier): start each queue in its own
+      process group (`setsid`), run every paid command as
+      `env -u OPENAI_API_KEY uv run --env-file .env ...` while the session still exports the old
+      key, and stop a queue only with Ctrl-C in its terminal or `kill -INT -<pgid>`: that
+      records every started run in `steps.jsonl`, while `kill <pid>` leaves its runs orphaned
+      and unrecorded. Merge the paper worktree into `main` only after the local model has
+      stopped, since every run checks that the code equals the tag.
 
 **I. Paper code, during the runs, in a worktree (A15)**
 

@@ -171,7 +171,8 @@ Intent: `intent/model-study.md` · Spec: `spec/model-study.md` (both approved 20
 - **`too_large`:** a request over the engine's ceiling fails its task; the share is reported
   per model and row (spec C6). This mainly concerns the local model (12,384 input tokens).
 - **Prices:** before each model's first paid call, its price is checked on the provider's
-  page. A change is recorded here before the run. A cap is not raised without Kaan's yes.
+  page. A change is recorded here before the run. A cap is not raised without Kaan's yes; a raise
+  is a dated deviation here that names its commit, without which the study's gate refuses (A5).
 - **The cut-off, 2026-12-17 18:00:**
   - Runs still going are stopped.
   - Each report covers the tasks every row of that condition finished, and each incomplete

@@ -2,32 +2,44 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **The model study runs: four queues since 2026-12-08 23:34–23:55**, started from `main` by
-  `tools/study_queue.py`. The local queue was restarted at 23:54 on the fixed launcher
-  (`a8ddae0`); that restart is prereg deviation 1.
+- **The model study runs: four queues, all restarted at 02:14 on 2026-12-09** on the launcher
+  that applies prereg deviation 2 (`31224b9`).
 
-  | Queue | PGID | First steps (23:55) |
+  | Queue | PGID | At 02:15 |
   |---|---|---|
-  | `local` (`qwen3-5-4b-local`) | 40319 | spike passed; off dev (P resumed at dev-010) |
-  | `anthropic` (`haiku-5-5`, on only) | 40640 | spike passed; loops p and s (started 15 s apart) |
-  | `openai` (`gpt-6-luna`) | 40653 | spike passed; off dev |
-  | `openrouter` (DeepSeek → MiMo → Qwen → GLM) | 40667 | price as recorded; spike passed; DeepSeek off dev |
+  | `local` (`qwen3-5-4b-local`) | 54303 | off dev: P 22/22 done, P-plan resuming (about 7 min per task) |
+  | `anthropic` (`haiku-5-5`, on only) | 54321 | P loop in round 3; the S loop ended (futility) |
+  | `openai` (`gpt-6-luna`) | 54347 | off run0: P, P-plan and P-feedback 200/200; S, P-solver and NoTools resuming |
+  | `openrouter` (DeepSeek → MiMo → Qwen → GLM) | 54371 | DeepSeek off run0: P-feedback 200, P and P-plan 175 |
 
   - Logs: `runs/models/queues/<queue>.log`.
   - Stop a queue: `kill -INT -<pgid>`, never `kill <pid>`.
   - Restart a queue (it resumes): `uv run --env-file .env python tools/study_queue.py start
     <queue>`.
   - The launcher commits under `runs/` by itself. It does not push; Claude pushes at each check.
-- **Frozen code:** tag `eval-models` = `a13285f`, and the gate reports open. Gate at `a8ddae0`:
-  810 passed; mypy (`src tests`, and `tools/study_queue.py`), ruff check and format clean.
-- **Ollama:** `ollama serve`, PID 64850 (started 2026-12-08 15:30), `OLLAMA_CONTEXT_LENGTH=16384`,
-  log `~/.ollama/serve.log`. A reboot stops it and the queues. Restart Ollama with that variable
-  set (`brew services` would not pass it), then `start` each queue.
-- **Spent:**
-  - Preparation: spikes $0.000666, smoke rounds $0.161.
-  - Study ledgers at 23:56: a few cents in all, against the $317 of caps.
-  - OpenRouter key usage at 23:56: $0.001306 (limit $260). The DeepSeek ledger ($0.0032) errs
-    high, as designed.
+- **This Mac must stay on AC power, lid open.** On 2026-12-09 it hibernated at 1% battery from
+  00:33 to 01:43, and every queue paused (prereg deviation 3). `caffeinate` cannot prevent that.
+- **Kaan's decisions, 2026-12-09:**
+  - The queues stay parallel. One model end to end first would save no money (the caps are per
+    model) and would leave almost no time before the cut-off. The prereg also counts any change
+    made after seeing results as a deviation.
+  - **Deviation 2:** a model whose loops kept no edit does not run its on condition. Its off
+    stages still run, and `skipped.json` records why. The +4 keep rule cannot be met from 47/50
+    upward; Haiku measured 48 (P) and 47 (S).
+- **Frozen code:** tag `eval-models` = `a13285f`, and the gate reports open. Gate at `31224b9`:
+  814 passed; mypy (`src tests`, and `tools/study_queue.py`), ruff check and format clean.
+- **Ollama:** `ollama serve`, PID 64850 (it survived the hibernation),
+  `OLLAMA_CONTEXT_LENGTH=16384`, log `~/.ollama/serve.log`. A reboot stops it and the queues.
+  Restart Ollama with that variable set (`brew services` would not pass it), then `start` each
+  queue.
+- **Spent by 01:55 (recorded):**
+  - DeepSeek $0.73, GPT-6 Luna $0.78, Haiku $2.00, local $0.
+  - Per task: about $0.0011 for GPT-6 Luna, $0.0014 for DeepSeek and $0.005 for Haiku. All far
+    under the caps.
+- **Schedule estimate (2026-12-09, from measured seconds per task):**
+  - remote models: about 20 to 26 h each, end to end;
+  - OpenRouter queue: done about 12 to 13 December;
+  - local: off run0 about 14 December; its loops and on condition cannot finish by the cut-off.
 - **Deadline 2026-12-20:** a GitHub link (the repo is still private), a video of at most 5
   minutes, the IEEE article. Run cut-off for the paper: 2026-12-17 18:00. Viva date not announced.
 - **eval-v2** (tag `eval-v2`): P 176/200, S 182/200, not significant. The paper (10 pages) does
@@ -49,8 +61,8 @@ _Where this project stands. CLAUDE.md holds how it works._
    parse bug means: stop that queue, follow the adapter policy (worktree, failing test, fix,
    listing in the prereg back to back), delete that model's `spike.json`, set its runs aside,
    and restart the queue.
-3. [ ] **Re-plan** after DeepSeek's off dev run (the first OpenRouter dev run), from its seconds
-   per task.
+3. [x] **Re-plan** after DeepSeek's off dev run: done 2026-12-09 (Now, the schedule estimate).
+   MiMo's, Qwen's and GLM's speeds are still unmeasured.
 4. [ ] **A queue that stopped** (`STOPPED` in its log): read the reason, fix or record it (any
    stop of a batch is a prereg deviation), then `start` it again. A model ended at its cap
    resumes only after a cap raise Kaan approves, and only once its `queue.json` is deleted.
@@ -145,6 +157,32 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 ---
 
 ## Log
+
+### 2026-12-09, night — Deviation 2, the battery hibernation, and a restart
+**Did**
+- **Deviation 2** (Kaan): when neither loop keeps an edit, the on condition is not run.
+  - The prereg records it in `76e1122`, before the code that applies it.
+  - The launcher applies it in `31224b9`: 37 tests, and five new mutants each fail a test.
+  - `skipped.json` carries the reason, because the frozen `study compare` reports a missing on
+    report as `skipped: <reason>` only through that file.
+- **Deviation 3:**
+  - the 70-minute hibernation on an empty battery;
+  - the connection-error stops, which the runner and loops resumed on their own;
+  - GPT-6 Luna's HTTP 400 "Request blocked." on NoTools `test-110`, which passed on resume;
+  - all four queues restarted at 02:14 on `31224b9`.
+
+**Why**
+- Haiku's loops cannot keep an edit, because the champion's held-out count is never
+  re-measured and 48 + 4 is more than 50. An on condition with eval-v2's prompts would only
+  rerun off.
+
+**Found**
+- `study improve` has no stop for an unreachable keep: futility counts only rounds without an
+  edit.
+- Ruff now formats 254 files, not 229: the extra 25 are the loops' Markdown prompt files under
+  `runs/models/`.
+
+**Stopped at** The four queues run on `31224b9`. Next is step 28 (`latex.py`) in a worktree.
 
 ### 2026-12-08, evening — Access checks passed; the four queues run
 **Did**

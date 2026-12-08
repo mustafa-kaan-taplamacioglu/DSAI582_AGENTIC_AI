@@ -69,8 +69,17 @@ _Where this project stands. CLAUDE.md holds how it works._
 5. [ ] **At the cut-off, 2026-12-17 18:00:** stop each queue with Ctrl-C in its terminal or
    `kill -INT -<pgid>`, never `kill <pid>`; `study report` for every condition with runs; `study
    compare --cut-off`.
-6. [ ] **The paper (A15):** the study's keys and tables in `evaluation/latex.py`, written in a
-   worktree after the tag and merged only after the local model stops; the study in the setup,
+6. [ ] **The paper (A15):**
+   - **Built, not merged:** the study's keys and tables in `evaluation/latex.py` (plan step 28),
+     on branch `feat/paper-models` (`f543800`, worktree `.claude/worktrees/paper-models`).
+     - `medivade paper --study runs/results/models` also writes `numbers-models.tex` (`models.*`
+       keys), `table-models.tex` and `table-tests.tex` once `summary.json` exists.
+     - The worktree gate passed: 819 tests; mypy and ruff clean.
+     - Merge it only after the local model stops: every study run checks that the code equals the
+       tag.
+     - `test_freeze.py`'s allowed list gained `evaluation/latex.py`. Prereg A15 allows that file,
+       but the list had not carried it (Kaan to note).
+   - **Still to do:** `\input{generated/numbers-models.tex}` in `main.tex`; the study in the setup,
    results, threats (futility likely with +4 on 50 held-out tasks and P near 90%; the champion's
    score never re-measured; local NoTools `too_large` by construction; S near the local ceiling;
    DeepSeek on DeepInfra FP8) and reproducibility; the README.

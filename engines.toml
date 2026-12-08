@@ -63,7 +63,11 @@ provider = "openrouter"
 model_id = "deepseek/deepseek-v4.1-flash-1017"
 base_url = "https://openrouter.ai/api/v1"
 api_key_env = "OPENROUTER_API_KEY"
-openrouter_provider_order = ["deepseek"]  # "deepinfra/fp8" if DeepSeek fails the no-training rule.
+# DeepSeek's own host fails data_collection="deny" (OpenRouter, 2026-12-08: "Filter by Data
+# Policy removed deepseek"), so the model is served by DeepInfra in FP8, the fallback named
+# here on 2026-10-17 (Kaan, 2026-12-08; spec/model-study.md, provider routing). Prices stay at
+# DeepSeek's, above DeepInfra's $0.098/$0.294, so recorded spend errs high (amendment A14).
+openrouter_provider_order = ["deepinfra/fp8"]
 thinking = "off"
 context_window = 1_048_576
 timeout_s = 120

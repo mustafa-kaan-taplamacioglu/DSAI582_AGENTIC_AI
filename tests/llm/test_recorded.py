@@ -53,6 +53,7 @@ def test_haiku_turn_two_answers_with_the_tool_result() -> None:
 
 
 SPIKED = {
+    "deepseek-v4-1-flash-1017": "DeepInfra",
     "mimo-v2-6-flash": "Xiaomi",
     "qwen3-8-flash": "Alibaba",
     "glm-5-3-flash": "Z.AI",

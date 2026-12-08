@@ -250,3 +250,39 @@ def test_a_model_that_solves_nothing_on_dev_is_skipped(
         skip, "solved", lambda folder, data, split: 1 if "dev-s" in str(folder) else 0
     )
     assert skip.apply_dev_rule("m", DATA) is None and not skip.marker("m").exists()
+
+
+def test_the_gate_also_watches_the_budget_files(repo: Path) -> None:
+    (repo / "budget.models-m.toml").write_text('total_usd = "29"\n')
+    git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "add", ".")
+    git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "budget")
+    git(repo, "tag", "eval-models")
+    commit(repo, "budget.models-m.toml", 'total_usd = "999"\n')
+    assert "budget.models-m.toml" in str(guard.refusal(repo))
+
+
+def test_one_study_command_per_account_at_a_time(tmp_path: Path) -> None:
+    with guard.account_lock("openrouter", tmp_path):
+        with pytest.raises(guard.AccountBusy), guard.account_lock("openrouter", tmp_path):
+            pass
+        with guard.account_lock("openai", tmp_path):
+            pass
+    with guard.account_lock("openrouter", tmp_path):
+        pass
+
+
+def test_a_run_whose_gate_fails_is_not_started(tmp_path: Path) -> None:
+    launch = Fake()
+    runner = StageRunner(
+        "glm-5-3-flash",
+        "off",
+        "run0",
+        launch=launch,
+        log=tmp_path / "steps.jsonl",
+        head="abc",
+        python="py",
+        check=lambda: "the code differs from eval-models",
+    )
+    assert runner.run(many(2)) == 2 and launch.calls == []
+    notes = [json.loads(x)["note"] for x in (tmp_path / "steps.jsonl").read_text().splitlines()]
+    assert all("differs from eval-models" in n or "stopped" in n for n in notes)

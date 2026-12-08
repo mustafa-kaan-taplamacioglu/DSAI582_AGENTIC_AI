@@ -116,16 +116,29 @@ def _paired(engine: str, name: str, first: dict[str, bool], second: dict[str, bo
 
 
 def stop_recorded(models: Path, engine: str, condition: str) -> str | None:
-    """Why a condition has no report, when a skip or a stop was recorded."""
+    """Why a condition has no report, when a skip or a stop is recorded: the dev rule's skip, a
+    self-improvement loop that ended at the cap (for the on condition), or a run whose latest
+    record in `steps.jsonl` did not end well."""
     if (models / engine / "skipped.json").is_file():
         reason = json.loads((models / engine / "skipped.json").read_text())["reason"]
         return f"skipped: {reason}"
+    if condition == "on":
+        for system in ("p", "s"):
+            log = models / engine / f"improve-{system}" / "log.jsonl"
+            if log.is_file():
+                ends = [json.loads(x) for x in log.read_text().splitlines() if '"end"' in x]
+                if ends and str(ends[-1].get("stop", "")).startswith("budget"):
+                    return f"stopped: the {system.upper()} loop reached the cap"
     steps = models / engine / "steps.jsonl"
     if steps.is_file():
+        latest: dict[str, dict[str, object]] = {}
         for line in steps.read_text().splitlines():
             found = json.loads(line)
-            if found["condition"] == condition and (found["exit"] or 0) != 0:
-                return f"stopped: {found['out']} exited {found['exit']}"
+            if found["condition"] == condition:
+                latest[str(found["out"])] = found
+        for out, found in latest.items():
+            if found["exit"] != 0:
+                return f"stopped: {out} ended with exit {found['exit']}"
     return None
 
 
@@ -136,6 +149,7 @@ def summarize(
     models: Path,
     prereg: Path,
     scorer: Callable[[Path], dict[str, bool]],
+    cut_off: bool = False,
 ) -> Summary:
     """`scorer` gives a run folder's success per task (`successes` with the tasks and world)."""
     cells: list[Cell] = []
@@ -153,10 +167,14 @@ def summarize(
                 coverage_path = path.parent / "coverage.json"
                 if not path.is_file():
                     reason = stop_recorded(models, engine, condition)
+                    if reason is None and cut_off:
+                        reason = "not run by the cut-off"
                     if reason is None:
                         raise CompareError(f"{path} is missing and no skip or stop is recorded")
                     cells.append(Cell(engine=engine, condition=condition, status=reason))
                     continue
+                if not coverage_path.is_file():
+                    raise CompareError(f"{coverage_path} is missing: run `study report`")
                 coverage = Coverage.model_validate_json(coverage_path.read_text())
                 if coverage.report_sha256 != sha256(path):
                     raise CompareError(f"{path} was altered after `study report` wrote it")

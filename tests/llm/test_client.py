@@ -97,7 +97,7 @@ def _two_choices() -> JsonObject:
 
 @pytest.mark.parametrize(
     ("reply", "error"),
-    [(_two_choices(), ModelOutputError), (REPLY | {"choices": "none"}, ValidationError)],
+    [(_two_choices(), ModelOutputError), (REPLY | {"choices": "none"}, ModelOutputError)],
 )
 def test_a_reply_that_does_not_parse_is_recorded_at_its_worst_case_cost(
     budget: BudgetFactory, reply: JsonObject, error: type[Exception]
@@ -108,3 +108,14 @@ def test_a_reply_that_does_not_parse_is_recorded_at_its_worst_case_cost(
         LLMClient(found, FakeTransport([reply]), guard).complete(request)
     estimate = check_ceiling(request, found.request_ceiling)
     assert guard.spent_usd() == found.worst_case_cost_usd(estimate, request.max_output_tokens)
+
+
+def test_a_reply_the_adapters_schema_rejects_is_a_model_output_error(budget: BudgetFactory) -> None:
+    """Spec RN-1: such a reply fails its task as model_error; the parser's message is the cause."""
+    guard = budget()
+    with pytest.raises(ModelOutputError) as raised:
+        LLMClient(engine(), FakeTransport([REPLY | {"choices": "none"}]), guard).complete(
+            tool_round_trip()
+        )
+    assert isinstance(raised.value.__cause__, ValidationError)
+    assert len(guard.records()) == 1

@@ -484,16 +484,23 @@ def _study_run(args: argparse.Namespace) -> int:
     def launch(command: list[str]) -> int:
         return subprocess.run(command, check=False).returncode
 
-    code = runner.StageRunner(
-        args.engine,
-        args.condition,
-        args.stage,
-        launch=launch,
-        log=protocol.model_root(args.engine) / "steps.jsonl",
-        head=guard.head(Path(".")),
-        python=sys.executable,
-        retry_delay=args.retry_delay,
-    ).run(jobs)
+    provider = load_engines(Path(args.engines))[args.engine].provider
+    try:
+        with guard.account_lock(provider):
+            code = runner.StageRunner(
+                args.engine,
+                args.condition,
+                args.stage,
+                launch=launch,
+                log=protocol.model_root(args.engine) / "steps.jsonl",
+                head=guard.head(Path(".")),
+                python=sys.executable,
+                check=lambda: guard.refusal(Path(".")),
+                retry_delay=args.retry_delay,
+            ).run(jobs)
+    except guard.AccountBusy as error:
+        print(f"refused: {error}", file=sys.stderr)
+        return 2
     if code == 0 and args.stage == "dev" and args.condition == "off":
         reason = skip.apply_dev_rule(args.engine, Path(args.data))
         if reason is not None:
@@ -594,6 +601,7 @@ def _study_compare(args: argparse.Namespace) -> int:
             models=MODELS,
             prereg=Path("prereg-models.md"),
             scorer=lambda folder: compare.successes(folder, tasks, world),
+            cut_off=args.cut_off,
         )
     except compare.CompareError as error:
         print(f"refused: {error}", file=sys.stderr)
@@ -638,12 +646,23 @@ def _study_improve(args: argparse.Namespace) -> int:
         return subprocess.run(command, check=False).returncode
 
     evaluate = study_improve.evaluator(
-        args.engine, args.system, tasks, world, launch=launch, python=sys.executable
+        args.engine,
+        args.system,
+        tasks,
+        world,
+        launch=launch,
+        python=sys.executable,
+        check=lambda: guard.refusal(Path(".")),
     )
-    digest = study_improve.digester(tasks["train"], world, engine.request_ceiling)
-    stop = run_loop(paths, args.system, model, evaluate, digest)
-    print(f"{args.engine} {args.system}: {stop}")
-    return 5 if stop.startswith("stopped for now") else 0
+    digest = study_improve.digester(tasks["train"], world)
+    try:
+        with guard.account_lock(engine.provider):
+            outcome = run_loop(paths, args.system, model, evaluate, digest, engine.request_ceiling)
+    except guard.AccountBusy as error:
+        print(f"refused: {error}", file=sys.stderr)
+        return 2
+    print(f"{args.engine} {args.system}: {outcome.stop}")
+    return outcome.code
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -701,6 +720,11 @@ def build_parser() -> argparse.ArgumentParser:
     about = "the study's tables and its two test families (spec AN-4, amendment A11)"
     comparing = study_commands.add_parser("compare", help=about, description=about)
     comparing.add_argument("--data", default="data")
+    comparing.add_argument(
+        "--cut-off",
+        action="store_true",
+        help="at the cut-off: a report never made is listed as not run, not refused",
+    )
     comparing.set_defaults(handler=_study_compare)
     about = "run or resume one system's self-improvement loop on one model (spec IM)"
     improving = study_commands.add_parser("improve", help=about, description=about)

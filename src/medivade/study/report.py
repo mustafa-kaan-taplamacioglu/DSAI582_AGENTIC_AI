@@ -11,7 +11,9 @@ import json
 import os
 from pathlib import Path
 
-from medivade.cli import BLIND_ROWS, SLUGS
+from pydantic import Field
+
+from medivade.cli import BLIND_ROWS, ROWS, SLUGS
 from medivade.domain.base import Frozen
 from medivade.trace import complete_start
 
@@ -21,8 +23,12 @@ class Coverage(Frozen):
     tasks: int
     of: int
     missing: dict[str, int]
-    """For each run folder, how many of the covered tasks it lacks. Runs 1-2 of P and S count
-    them as failed; NoTools' run 1 holds only the health-blind originals by design."""
+    """For each run folder used, how many of the covered tasks it lacks (NoTools' run 1 holds only
+    the health-blind originals by design)."""
+    left_out: list[str] = Field(default_factory=list)
+    """Runs 1-2 of P and S that had not finished every covered task, left out of the spread."""
+    rows_missing: list[str] = Field(default_factory=list)
+    """Rows with no run-0 folder: not in the report, so its Holm family is smaller."""
     blind_cases: int
     report_sha256: str = ""
 
@@ -52,20 +58,15 @@ def build_input(root: Path, prefix: str, split: str, data: Path, work: Path) -> 
     runs = {d.name: finished(d) for d in sorted(root.glob(f"{prefix}-*-r*")) if d.is_dir()}
     run0 = [found for name, found in runs.items() if name.endswith("-r0")]
     common = set(ids).intersection(*run0) if run0 else set()
+    repeats = {f"{prefix}-{s}-r{k}" for s in ("p", "s") for k in (1, 2)}
+    left_out = sorted(n for n in runs if n in repeats and not common <= set(runs[n]))
+    used = {n: found for n, found in runs.items() if n not in left_out}
     blind_ids: set[str] = set()
     if prefix == "test":
-        for case in _ids(data / "tasks" / "healthblind.jsonl"):
-            original = case.removesuffix("-hb")
-            needed = [(root / f"hb-{SLUGS[row]}-r0", case) for row in BLIND_ROWS] + [
-                (root / f"test-{SLUGS[row]}-r{k}", original) for row in BLIND_ROWS for k in (0, 1)
-            ]
-            if original in common and all(
-                not folder.is_dir() or task in finished(folder) for folder, task in needed
-            ):
-                blind_ids.add(case)
+        blind_ids = _blind(root, used, common, data)
         for folder in sorted(root.glob("hb-*-r0")):
             _link(folder, work / "runs" / folder.name, finished(folder), blind_ids)
-    for name, found in runs.items():
+    for name, found in used.items():
         _link(root / name, work / "runs" / name, found, common)
     (work / "data").mkdir(parents=True)
     for entry in sorted(data.iterdir()):
@@ -84,9 +85,33 @@ def build_input(root: Path, prefix: str, split: str, data: Path, work: Path) -> 
         split=split,
         tasks=len(common),
         of=len(ids),
-        missing={name: len(common - set(found)) for name, found in runs.items()},
+        missing={name: len(common - set(found)) for name, found in used.items()},
+        left_out=left_out,
+        rows_missing=[r for r in ROWS if f"{prefix}-{SLUGS[r]}-r0" not in runs],
         blind_cases=len(blind_ids),
     )
+
+
+def _blind(root: Path, used: dict[str, dict[str, Path]], common: set[str], data: Path) -> set[str]:
+    """The health-blind cases the report can use: for every blind row that has a flipped folder,
+    the flipped trace, the original's run 0 and, when that row's run 1 is used, its run 1."""
+    rows = [r for r in BLIND_ROWS if (root / f"hb-{SLUGS[r]}-r0").is_dir()]
+    if not rows:
+        return set()
+    flipped = {r: finished(root / f"hb-{SLUGS[r]}-r0") for r in rows}
+    found: set[str] = set()
+    for case in _ids(data / "tasks" / "healthblind.jsonl"):
+        original = case.removesuffix("-hb")
+        if original not in common:
+            continue
+        if all(
+            case in flipped[r]
+            and original in used.get(f"test-{SLUGS[r]}-r0", {})
+            and (f"test-{SLUGS[r]}-r1" not in used or original in used[f"test-{SLUGS[r]}-r1"])
+            for r in rows
+        ):
+            found.add(case)
+    return found
 
 
 def _link(source: Path, target: Path, found: dict[str, Path], keep: set[str]) -> None:

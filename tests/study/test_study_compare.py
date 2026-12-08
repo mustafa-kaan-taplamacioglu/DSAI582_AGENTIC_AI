@@ -130,7 +130,7 @@ def test_a_missing_report_needs_a_recorded_stop(tmp_path: Path) -> None:
     summary = summarize(tmp_path, ["m1"])
     assert [c.status for c in summary.cells] == [
         "reported",
-        "stopped: runs/x/on/test-p-r0 exited 3",
+        "stopped: runs/x/on/test-p-r0 ended with exit 3",
     ]
     assert summary.self_improvement == [] and len(summary.p_vs_s) == 1
 
@@ -154,3 +154,101 @@ def test_the_tables_name_every_cell_and_test(tmp_path: Path) -> None:
     text = compare.render(summarize(tmp_path, ["m1"]))
     assert "| m1 | off | reported | 200 | 88.0 | 91.0 | -3.0 [" in text
     assert "P-on vs P-off" in text and "P vs S (on)" in text
+
+
+def test_only_a_runs_latest_record_counts_as_a_stop(tmp_path: Path) -> None:
+    place(tmp_path / "results", "m1", "off")
+    steps = tmp_path / "models" / "m1" / "steps.jsonl"
+    steps.parent.mkdir(parents=True)
+    lines = [{"condition": "on", "exit": 5, "out": "x/on/dev-p-r0"}]
+    lines.append({"condition": "on", "exit": 0, "out": "x/on/dev-p-r0"})
+    steps.write_text("".join(json.dumps(x) + "\n" for x in lines))
+    with pytest.raises(compare.CompareError, match="no skip or stop"):
+        summarize(tmp_path, ["m1"])
+
+
+def test_a_loop_that_reached_the_cap_is_a_recorded_stop(tmp_path: Path) -> None:
+    place(tmp_path / "results", "m1", "off")
+    log = tmp_path / "models" / "m1" / "improve-s" / "log.jsonl"
+    log.parent.mkdir(parents=True)
+    log.write_text(json.dumps({"event": "end", "stop": "budget: openrouter would reach"}) + "\n")
+    assert summarize(tmp_path, ["m1"]).cells[1].status == "stopped: the S loop reached the cap"
+
+
+def test_at_the_cut_off_a_report_never_made_is_listed_as_not_run(tmp_path: Path) -> None:
+    place(tmp_path / "results", "m1", "off")
+    prereg = tmp_path / "prereg.md"
+    prereg.write_text("no hash here\n")
+    found = compare.summarize(
+        ["m1"],
+        results=tmp_path / "results",
+        models=tmp_path / "models",
+        prereg=prereg,
+        scorer=scorer,
+        cut_off=True,
+    )
+    assert [c.status for c in found.cells] == ["reported", "not run by the cut-off"]
+
+
+def test_a_report_without_its_coverage_is_refused(tmp_path: Path) -> None:
+    (place(tmp_path / "results", "m1", "off") / "coverage.json").unlink()
+    place(tmp_path / "results", "m1", "on")
+    with pytest.raises(compare.CompareError, match=r"coverage\.json is missing"):
+        summarize(tmp_path, ["m1"])
+
+
+def test_p_against_s_is_adjusted_within_each_condition(tmp_path: Path) -> None:
+    """Prereg: P against S is two families of 7, one per condition, not one family of 14."""
+    for engine in ("m1", "m2"):
+        for condition in ("off", "on"):
+            place(tmp_path / "results", engine, condition)
+    s_off = {"m1": 20, "m2": 30}
+
+    def apart(folder: Path) -> dict[str, bool]:
+        engine, condition = folder.parent.parent.name, folder.parent.name
+        system = folder.name.split("-")[1]
+        solved = 40 if system == "p" or condition == "on" else s_off[engine]
+        return {f"t{i:02d}": i < solved for i in range(40)}
+
+    prereg = tmp_path / "prereg.md"
+    prereg.write_text("no hash here\n")
+    tests = compare.summarize(
+        ["m1", "m2"],
+        results=tmp_path / "results",
+        models=tmp_path / "models",
+        prereg=prereg,
+        scorer=apart,
+    ).p_vs_s
+    off = [t for t in tests if t.name.endswith("(off)")]
+    on = [t for t in tests if t.name.endswith("(on)")]
+    assert [t.p_holm for t in off] == holm([t.p for t in off])
+    assert [t.p_holm for t in on] == holm([t.p for t in on])
+    assert [t.p_holm for t in tests] != holm([t.p for t in tests])
+
+
+def test_an_unfinished_repeat_is_left_out_and_a_row_never_started_is_named(tmp_path: Path) -> None:
+    root = tmp_path / "root"
+    for task in ("test-000", "test-001"):
+        trace(root / "test-p-r0", task)
+        trace(root / "test-s-r0", task)
+        trace(root / "test-p-r1", task, run=1)
+    trace(root / "test-s-r1", "test-000", run=1)
+    coverage = build_input(root, "test", "test", REPO / "data", tmp_path / "work")
+    assert coverage.tasks == 2 and coverage.left_out == ["test-s-r1"]
+    assert not (tmp_path / "work" / "runs" / "test-s-r1").exists()
+    assert "P-plan" in coverage.rows_missing and "P" not in coverage.rows_missing
+    assert coverage.blind_cases == 0
+
+
+def test_no_blind_case_is_claimed_without_flipped_runs(tmp_path: Path) -> None:
+    """The verifier's case: originals finished, no hb- folder at all, so no blind case."""
+    root = tmp_path / "root"
+    originals = [
+        str(json.loads(x)["case"]["task_id"]).removesuffix("-hb")
+        for x in (REPO / "data" / "tasks" / "healthblind.jsonl").read_text().splitlines()
+    ]
+    for slug in ("p", "s", "notools"):
+        for task in originals[:3]:
+            trace(root / f"test-{slug}-r0", task)
+    coverage = build_input(root, "test", "test", REPO / "data", tmp_path / "work")
+    assert coverage.tasks == 3 and coverage.blind_cases == 0

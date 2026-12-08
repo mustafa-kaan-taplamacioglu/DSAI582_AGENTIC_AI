@@ -1,14 +1,22 @@
 """The study's gate (spec RN-5, amendment A5): `prereg-models.md` and the tag `eval-models` exist,
-and the code that runs is the tagged code. Nothing under src/, data/ or engines.toml may differ
-from the tag or be uncommitted, except adapter fixes whose commits the prereg lists by hash (the
-adapter policy of intent/model-study.md)."""
+and the code that runs is the tagged code. Nothing under src/ or data/, nor engines.toml, the
+budget files, pyproject.toml or uv.lock, may differ from the tag or be uncommitted, except
+adapter fixes whose commits the prereg lists by hash (the adapter policy of
+intent/model-study.md). The runners check it again before every run they start.
 
+One model per provider account runs at a time (Kaan, 2026-12-08; amendment A12 for the local
+model): a study command holds its account's lock while it runs, and a second one refuses."""
+
+import fcntl
 import subprocess
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 STUDY_TAG = "eval-models"
 PREREG = Path("prereg-models.md")
-WATCHED = ("src", "data", "engines.toml")
+WATCHED = ("src", "data", "engines.toml", "budget.*.toml", "pyproject.toml", "uv.lock")
+LOCKS = Path("runs") / "models" / "locks"
 ADAPTER_PATHS = frozenset(
     {
         "src/medivade/llm/adapters/chat.py",
@@ -48,3 +56,21 @@ def refusal(repo: Path) -> str | None:
 
 def head(repo: Path) -> str:
     return _git(repo, "rev-parse", "HEAD").strip()
+
+
+class AccountBusy(Exception):
+    """Another study command is running on the same provider account."""
+
+
+@contextmanager
+def account_lock(provider: str, locks: Path = LOCKS) -> Iterator[None]:
+    locks.mkdir(parents=True, exist_ok=True)
+    with (locks / f"{provider}.lock").open("w") as handle:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as error:
+            raise AccountBusy(f"another study command runs on the {provider} account") from error
+        try:
+            yield
+        finally:
+            fcntl.flock(handle, fcntl.LOCK_UN)

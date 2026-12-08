@@ -82,11 +82,18 @@ class LLMClient:
         latency = self._clock() - started
         try:
             parsed = self._adapter.parse_response(engine, raw)
-        except (ModelOutputError, ValidationError):
+        except ModelOutputError:
             # Amendment A3: the provider answered, so the call cost money. A reply that does not
             # parse is recorded at the call's worst-case cost, so the cap never undercounts.
             self._budget.record(engine.name, engine.provider, worst)
             raise
+        except ValidationError as error:
+            # A reply whose shape the adapter's schema rejects is a malformed reply as well
+            # (spec RN-1): the task fails as model_error and the batch goes on. The prereg's
+            # triage reads every such note on the spike and the dev runs, so an adapter bug
+            # still shows.
+            self._budget.record(engine.name, engine.provider, worst)
+            raise ModelOutputError(f"{engine.name} returned a reply the adapter rejects") from error
         cost = engine.cost_usd(parsed.usage)
         if parsed.reported_cost_usd is not None:
             cost = max(cost, parsed.reported_cost_usd)

@@ -66,3 +66,13 @@ def test_the_cap_ends_the_loop_and_an_unreachable_provider_gets_one_more_try(
     rejected = evaluator("e", "p", TASKS, WORLD, launch=Launches([4]), python="py")
     with pytest.raises(LoopStopped, match="exit 4"):
         rejected(tmp_path, "train", tmp_path / "o")
+
+
+def test_a_launch_the_gate_refuses_stops_the_loop_with_its_exit(tmp_path: Path) -> None:
+    launch = Launches([0])
+    refused = evaluator(
+        "e", "p", TASKS, WORLD, launch=launch, python="py", check=lambda: "dirty src"
+    )
+    with pytest.raises(LoopStopped) as raised:
+        refused(tmp_path, "train", tmp_path / "o")
+    assert raised.value.code == 2 and launch.commands == []

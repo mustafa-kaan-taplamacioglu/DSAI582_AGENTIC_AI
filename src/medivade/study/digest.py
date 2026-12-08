@@ -4,9 +4,10 @@ For each case P (or S) failed: the scorer's fields (the action expected and take
 rules broken, the preferences missed by name, the plan's cost of credit against the best plan's,
 the conflict and grounding flags), the failure stage, the run's end note, and a condensed
 transcript of what each agent said and which tools it called with what result. The task's truth
-record is never read into it: a preference the patient never stated appears nowhere. Cases are
-taken round-robin across failure stages, then in task-ID order, until the character budget is
-spent; the rest are counted as dropped."""
+record is never read into it: no value the patient never stated appears, though the scorer's
+names of missed preferences may name one. Cases are taken round-robin across failure stages,
+then in task-ID order, until the character budget the loop gives is spent; the rest are counted
+as dropped."""
 
 import json
 from collections import defaultdict
@@ -69,7 +70,7 @@ def case_text(task: Task, events: list[Event], found: Score, failure: str | None
         cost = f"{format_tl(found.cost_kurus)} against the best plan's {best}"
     return "\n".join(
         [
-            f"## Case {task.case.task_id} ({task.difficulty}, {task.kind})",
+            f"## Case {task.case.task_id}",
             f"Expected action: {found.expected_action}; action taken: {found.action}; "
             f"stop: {found.stop}",
             f"Rules broken: {', '.join(found.violations) or '-'}; "
@@ -121,9 +122,3 @@ def build(folder: Path, tasks: dict[str, Task], world: World, budget_chars: int)
         shown=len(shown),
         dropped=len(failed) - len(shown),
     )
-
-
-def budget_chars(request_ceiling: int) -> int:
-    """Half of the request ceiling, in the characters the ceiling's estimate counts (three to a
-    token): the rest is left for the prompt files, the log and the Improver's own turns (A7)."""
-    return 3 * request_ceiling // 2

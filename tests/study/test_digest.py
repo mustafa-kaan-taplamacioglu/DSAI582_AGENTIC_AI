@@ -1,6 +1,7 @@
 """IM-4, IM-5 and A7: the Improver sees the scorer's fields, the failure stage and a condensed
 transcript of each failed case, never the task's truth, within its character budget."""
 
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -10,7 +11,7 @@ from medivade.baselines.rules import RuleAgent
 from medivade.finance import format_tl
 from medivade.groundtruth import Task, load_tasks
 from medivade.runner import run_task
-from medivade.study.digest import budget_chars, build, round_robin
+from medivade.study.digest import build, round_robin
 from medivade.trace import write_trace
 
 DATA = Path(__file__).resolve().parents[2] / "data"
@@ -39,7 +40,7 @@ def test_a_value_the_patient_never_stated_never_reaches_the_digest(r_folder: Pat
     assert digest.failures > 0 and digest.shown == digest.failures and digest.dropped == 0
     checked = 0
     for case in digest.text.split("## Case ")[1:]:
-        task = TRAIN[case.split(" ", 1)[0]]
+        task = TRAIN[case.split()[0]]
         raw = (r_folder / "traces" / f"{task.case.task_id}-r0.jsonl").read_text()
         for value in amounts(task):
             if format_tl(value) not in raw and str(value) not in raw:
@@ -53,6 +54,8 @@ def test_each_case_carries_the_scorers_fields_and_a_transcript(r_folder: Path) -
     for field in ("Expected action:", "Rules broken:", "Stage where it went wrong:", "Transcript:"):
         assert field in text
     assert "truth" not in text and "hidden" not in text
+    for task in TRAIN.values():
+        assert f"## Case {task.case.task_id} (" not in text
 
 
 def test_cases_alternate_across_stages_then_go_in_task_order() -> None:
@@ -71,4 +74,18 @@ def test_the_digest_stays_within_its_budget(r_folder: Path) -> None:
     small = build(r_folder, TRAIN, WORLD, len(whole.text) // 3)
     assert small.dropped > 0 and len(small.text) <= len(whole.text) // 3
     assert small.shown + small.dropped == whole.failures
-    assert budget_chars(12_384) == 18_576
+
+
+def test_the_digest_alternates_across_failure_stages(r_folder: Path) -> None:
+    """A7: cases come one stage after another, so in the first (stages x fewest cases) cases
+    every stage appears equally often; task-ID order would bunch the commonest stage first."""
+    text = build(r_folder, TRAIN, WORLD, 10_000_000).text
+    stages = [
+        line.split(": ", 1)[1].split(";")[0]
+        for line in text.splitlines()
+        if line.startswith("Stage where")
+    ]
+    counts = Counter(stages)
+    fewest = min(counts.values())
+    assert len(counts) > 1
+    assert set(Counter(stages[: len(counts) * fewest]).values()) == {fewest}

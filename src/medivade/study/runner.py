@@ -58,6 +58,7 @@ class StageRunner:
         log: Path,
         head: str,
         python: str,
+        check: Callable[[], str | None] = lambda: None,
         retry_delay: float = 60.0,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
@@ -66,6 +67,7 @@ class StageRunner:
         self._log = log
         self._head = head
         self._python = python
+        self._check = check
         self._retry_delay = retry_delay
         self._sleep = sleep
         self._write = threading.Lock()
@@ -100,6 +102,11 @@ class StageRunner:
         with lock, rows:
             if self._stopped:
                 self._record(job, None, f"not started: the stage stopped (exit {self._stopped[0]})")
+                return
+            refusal = self._check()
+            if refusal is not None:
+                self._stopped.append(2)
+                self._record(job, 2, f"not started: {refusal} (amendment A5)")
                 return
             cmd = command(job, self.engine, self._python)
             code = self._launch(cmd)

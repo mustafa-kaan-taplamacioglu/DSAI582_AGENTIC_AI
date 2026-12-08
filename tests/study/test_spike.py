@@ -48,3 +48,19 @@ def test_a_malformed_reply_fails_the_adapter_check() -> None:
     assert isinstance(end, End)
     broken = [*TRACE[:-1], end.model_copy(update={"stop": "model_error", "outcome": None})]
     assert not checks(broken, ENGINES["haiku-5-5"])["adapter"]
+
+
+def test_the_data_rule_check_needs_deny_on_every_recorded_request() -> None:
+    mimo = ENGINES["mimo-v2-6-flash"]
+    plain = served(TRACE, "Xiaomi")
+    assert not checks(plain, mimo)["data_collection"]
+    denied: list[Event] = []
+    for e in plain:
+        if isinstance(e, LLMStep):
+            request = e.response.request | {"provider": {"data_collection": "deny"}}
+            e = e.model_copy(
+                update={"response": e.response.model_copy(update={"request": request})}
+            )
+        denied.append(e)
+    assert checks(denied, mimo)["data_collection"]
+    assert checks(plain, ENGINES["haiku-5-5"])["data_collection"]

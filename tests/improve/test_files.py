@@ -89,3 +89,15 @@ def test_the_seed_instructions_name_the_tools_and_the_rules() -> None:
     for phrase in ("write_file(name, text)", "finish", "first line", "three times", "reverted"):
         assert phrase in seed
     assert baseline_sizes("s")["improver.md"] == len(SEED.read_bytes())
+
+
+def test_the_size_limit_is_three_times_the_eval_v2_file(workspace: Workspace) -> None:
+    """IM-3's boundary: exactly three times the eval-v2 size is allowed, one byte more is not."""
+    limit = 3 * baseline_sizes("p")["planner.md"]
+    first = PLANNER_FIRST + "\n"
+    at_limit = first + "x" * (limit - len(first.encode()))
+    assert "at most" in workspace.write("planner.md", at_limit + "x")
+    assert workspace.write("planner.md", at_limit) == "written"
+
+
+PLANNER_FIRST = (EVAL_V2 / "p" / "planner.md").read_text().splitlines()[0]

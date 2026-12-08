@@ -2,50 +2,71 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **Building proposal II-G: seven models, self-improvement off and on.** `intent/model-study.md`
-  approved 2026-12-08 (scope: the full study; one model per account at once; S self-improves
-  too; caps $317 in all). `spec/model-study.md` approved the same day, conflicts C1–C7 as
-  option (a); `prereg-models.md` and `plan/model-study.md` approved the same day, the plan
-  with amendments A1–A15. Now: the build, step 0 (report cmp baseline).
-- **Deadline 2026-12-20** (instructor's announcement, `~/Desktop/DSAI582/announcements.md`): a
-  GitHub repository link, a video of at most 5 minutes, an IEEE article. Viva date not announced.
-  Cut-off for runs that go into the paper: 2026-12-17, 18:00.
-- **eval-v2 is complete and reported** (tag `eval-v2`; P 176/200, S 182/200, not significant).
-  The paper has 10 pages and does not mention II-G. The proposal was submitted 2026-10-26 (that
-  build is `~/Desktop/proposal.pdf`); `paper/proposal.pdf` at HEAD differs by one clause.
-- **Gate green at `e980d97`** (2026-12-08): `uv run pytest -q` 576 passed; mypy, ruff check and
-  ruff format exit 0. **The repo is private** (`gh repo view`), so the grader cannot open it yet.
+- **The model study (proposal II-G) is built and frozen; no study run has started.**
+  - Tag `eval-models` = `a13285f`, pushed and read back from GitHub; `prereg-models.md` binds
+    from it, and the study's gate reports open.
+  - Documents, all approved 2026-12-08: `intent/model-study.md`, `spec/model-study.md`,
+    `prereg-models.md`, `plan/model-study.md` (29 steps; amendments A1–A16).
+  - Gate at `87bdf69`: `uv run pytest -q` 777 passed; mypy, ruff check and format clean.
+- **Nothing runs except the Ollama server** (`ollama serve`, PID 64850 when started 2026-12-08
+  15:30, `OLLAMA_CONTEXT_LENGTH=16384`, log `~/.ollama/serve.log`). A reboot stops it; restart it
+  with that variable set (`brew services` would not pass it).
+- **Spent on preparation:** engine spikes $0.000666 (`budget.spike.toml`); two smoke rounds on
+  Haiku $0.161 (`budget.approved.toml`). The seven study budgets (`budget.models-*.toml`, $317 in
+  all) are untouched.
+- **Deadline 2026-12-20:** a GitHub link (the repo is still private), a video of at most 5
+  minutes, the IEEE article. Run cut-off for the paper: 2026-12-17 18:00. Viva date not announced.
+- **eval-v2** (tag `eval-v2`): P 176/200, S 182/200, not significant. The paper (10 pages) does
+  not yet mention II-G.
 
 ## Next
-- [ ] **Claude, on Kaan's go:** step 27, the runs (local queue first, then Anthropic, OpenAI
-  and OpenRouter side by side); a status each day; cut-off 2026-12-17 18:00.
-- [ ] **Roadmap to 2026-12-20:** spec and prereg (Dec 10) → plan (Dec 10) → build, tag
-  `eval-models` (Dec 11) → runs (Dec 12 to Dec 17, 18:00) → paper (Dec 17–18) → README, PDFs and
-  video script (Dec 19) → submit (Dec 20).
-- [ ] **Kaan:** repository access for the grader (public, or the instructor as collaborator).
-- [ ] **Kaan, before the freeze:** top up OpenAI (cap $45) and OpenRouter (caps $243 in all).
-- [ ] **Kaan:** record the video; Claude drafts its outline.
-- [ ] **Settle `paper/sections/repro.tex:19`:** "42 of the 264 regenerated tasks", but the four
-  task files hold 262 (22 + 200 + 20 + 20) and no record of the Linux run is in the repo.
-- [ ] **Still open from 2026-10-26:** match the novelty paragraph (`related.tex`, from line 31)
-  to the proposal's sentence; the three overstated paper sentences below; Kaan's list (read the
-  paper, a demo rehearsal, the wording review, `/security-review` on `8e827fc` and `fcd33f2`,
-  the paper's author block).
-- [ ] **Compact this log** (over 400 lines; every entry is older than a month).
+1. [ ] **Access checks before any paid run** (print no secret, only key names, last four
+   characters and status codes):
+   - `.env` holds `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and `OPENROUTER_API_KEY`;
+   - the shell exports no older key: on 2026-12-08 the session exported an `OPENAI_API_KEY`
+     ending `NWgA` (rejected), while `.env`'s ends `qcoA`. The shell wins over `--env-file`; if
+     it still exports one, prefix every paid command with `env -u OPENAI_API_KEY`;
+   - free key checks, status codes only: Anthropic `GET /v1/models`, OpenAI `GET /v1/models`,
+     OpenRouter `GET /api/v1/key` (it also shows the key's usage and limit);
+   - Ollama answers at `http://localhost:11434/api/version`;
+   - the study's gate is open and the four-command gate is green;
+   - Kaan confirms credit: OpenAI at least $45 with its monthly limit at or above it, OpenRouter
+     about $255, Anthropic $29 of headroom.
+2. [ ] **On Kaan's go: a launcher outside the frozen code, and the four queues**, each in its own
+   process group (`setsid`), under `caffeinate -dims`, logging to a file:
+   - local `qwen3-5-4b-local` first; Anthropic `haiku-5-5` (on condition only); OpenAI
+     `gpt-6-luna`; OpenRouter `deepseek-v4-1-flash-1017` → `mimo-v2-6-flash` → `qwen3-8-flash` →
+     `glm-5-3-flash`;
+   - each model, in the prereg's order: its price checked on the provider's page (a change goes
+     into the prereg before the run) → `medivade study spike --engine E` → `study run
+     --condition off --stage dev`, then `--stage run0` (not Haiku) → `study improve --system p`
+     and `--system s` side by side (the local model's one after the other) → `study run
+     --condition on --stage dev`, then `run0` → off `repeats` and `blind` (not Haiku) → on
+     `repeats` and `blind` → `study report --engine E --condition off|on` (and `--prefix dev`);
+   - exits: 0 done, 2 refused, 3 the cap, 4 a rejected request, 5 the provider unreachable;
+     every command is safe to rerun (`--resume`, the loop's log).
+3. [ ] **Each day:** trace counts per folder, ledger totals against the caps, the provider
+   dashboards reconciled; after each model, its reports committed and pushed (traces as a
+   release asset only with Kaan's yes).
+4. [ ] **Re-plan** after the first OpenRouter dev run, from its seconds per task.
+5. [ ] **At the cut-off, 2026-12-17 18:00:** stop each queue with Ctrl-C in its terminal or
+   `kill -INT -<pgid>`, never `kill <pid>`; `study report` for every condition with runs; `study
+   compare --cut-off`.
+6. [ ] **The paper (A15):** the study's keys and tables in `evaluation/latex.py`, written in a
+   worktree after the tag and merged only after the local model stops; the study in the setup,
+   results, threats (futility likely with +4 on 50 held-out tasks and P near 90%; the champion's
+   score never re-measured; local NoTools `too_large` by construction; S near the local ceiling;
+   DeepSeek on DeepInfra FP8) and reproducibility; the README.
+7. [ ] **Kaan:** repository access for the grader; the video (Claude drafts its outline); submit
+   by 2026-12-20.
+8. [ ] **Still open from October:** `repro.tex:19` says 264 regenerated tasks where the files hold
+   262; the novelty paragraph in `related.tex` (from line 31); the three overstated paper
+   sentences below; Kaan's list (read the paper, a demo rehearsal, the wording review,
+   `/security-review` on `8e827fc` and `fcd33f2`, the paper's author block).
 
 ## Open questions
-- **The model study, for the spec and prereg** (intent questions 6–11):
-  - P−feedback and P−solver in the on condition: P's improved shared files with their eval-v2
-    Planners (Claude recommends), since P never runs those Planners;
-  - what the Improver sees of a failure (Claude: the trace and the scorer's reason only);
-  - set sizes, rounds, keep margin, recursion interval, analysis;
-  - a model that solves nothing on dev;
-  - the local model's 12,384-token ceiling, and whether it runs past the cut-off for the viva;
-  - traces as release assets, per model.
-- **The held-out set cannot be dev or the pilot** (verifier 12): the prompts were tuned there,
-  and P is near the ceiling (dev 21/22, `prereg.md`; pilot 20/20 in v1).
-- **Noise:** two runs of the same P differ on 13–19 of the 200 test tasks, so a keep rule must
-  clear that.
+- Whether the local model keeps running past the cut-off, for the viva (Kaan, at the cut-off).
+- Traces as release assets, per model (Kaan's yes each time).
 - **FACTCHECK:** whether the TDB 2026 tariff is a binding minimum stays open. No rubric line
   depends on it.
 - **Not fixed, noted (2026-10-24, verifier 11):** three paper sentences say more than their
@@ -93,6 +114,10 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 - **Rules the tests enforce:** English only; no YAML; the agents never import
   `medivade.groundtruth`; no `pages/` folder; every paper number a `\res` key.
 - **Platform:** the task files regenerate byte for byte only on macOS on Apple silicon.
+- **The model study:** `medivade study run|spike|report|compare|improve`; a study command runs
+  only from code equal to the tag `eval-models` (`medivade.study.guard`), one model per
+  provider account at a time (locks under `runs/models/locks/`); paid commands read keys from
+  `.env`, and the shell's variables win over it.
 - **Standing facts:** Medivade runs in English (`plan/english-system.md`); the app is
   `uv run --env-file .env medivade app`; graph re-planning after feedback is not built (Kaan,
   2026-10-19); v1 lives in `~/Desktop/Medivade-v1-archive/` and the private repo
@@ -186,280 +211,53 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 - **How to stop a queue** (second verifier, measured): Ctrl-C in its terminal or
   `kill -INT -<pgid>` records every started run; `kill <pid>` orphans the runs unrecorded.
 
-**Stopped at** The code is frozen. Next is step 27, the runs: Kaan confirms the top-ups and
-says go; then the local queue starts first, and the three paid queues follow, each model with
-its spike first.
+**Stopped at** The code is frozen at `eval-models` (`a13285f`); no study run has started.
+The next session begins with the access checks (Next 1), then, on Kaan's go, the launcher and
+the four queues (Next 2).
 
-### 2026-10-26 — The novelty claim verified; the proposal made final
-**Did**
-- **Section I's novelty sentence** now says only what the search found:
-  - Kaan searched in the Claude desktop app.
-  - Claude Code opened each of the four works it cited at its source: Lawless et al. 2024
-    (Crossref), ParetoChat 2026, Ou et al. 2025 and Xu et al. 2026 (arXiv).
-  - The four are in `refs.bib`, and `paper/litsearch.md` records the check.
-- **II-G was retitled at Kaan's request**, first to "Recursive Self-Improvement on Seven Models",
-  then to "Six New Models, and Recursive Self-Improvement On and Off".
-  - The recursive level (the Improver rewrites its own instructions) moved from "still open"
-    into the plan, so the title is true.
-  - "The *off*/*on* condition" replaced a bare italic *Off*/*On*, which read as a typo.
-  - autoresearch is credited "by Andrej Karpathy".
-- **The byline names Kaan.** The English-only scan gained his surname as a proper name; a new
-  assertion, seen failing first, shows that other Turkish letters are still caught.
-- **The global `~/.claude/CLAUDE.md` gained the no-pipe rule** for checks (backup:
-  `~/.claude/backups/CLAUDE.md.2026-10-26-before-tail-rule`). Piping into `tail` had hidden
-  mypy's exit code that day.
-
-**Verifier 12** (fresh, read-only) checked the RSI text. It found six problems, all fixed:
-- "no prompt tuned" was false for Haiku;
-- the "open" list hid the training set;
-- dev and the pilot are near the ceiling, so they cannot judge edits;
-- a grammar slip;
-- "the conditions differ only in the files" was false for Haiku's earlier runs;
-- McNemar with Holm was stated, though it was not Kaan's choice.
-
-**Didn't work**
-- The desktop app gave Lawless et al. as "art. 22", which is not in Crossref, so the entry leaves
-  it out.
-- Each addition pushed the body one line onto page 4. Each time, only Claude's own II-G phrases
-  were shortened, never Kaan's sections.
-- Git's `index.lock` appeared twice for a moment, probably an editor polling git. The retry
-  passed, and nothing was deleted.
-
-**Checked** in the final state:
-- tectonic exit 0; 4 pages, with the body ending on page 3;
-- `pytest` 576 passed; mypy, ruff and format all exit 0;
-- the paper builds at 10 pages.
-
-**Stopped at** the proposal is ready. Kaan submits it tonight.
-
-### 2026-10-26 — The instructor's feedback; a self-improvement study planned into the proposal
-**Did**
-- `proposal.tex` II-G became "Further Developments: Self-Improvement on Seven Models".
-- IV's study paragraph was rewritten.
-- `refs.bib` gained `autoresearch` (Karpathy, GitHub). Its README and `program.md` were read
-  on 2026-10-26.
-- The body still ends on page 3, with no other section changed.
-
-**Why**
-- The instructor suggested RSI as the answer to question 1: a proposal that already has results
-  in it.
-- Kaan wanted it as a further development that overwrites nothing, shaped like autoresearch, and
-  switched off and on across all seven models.
-
-**Rejected**
-- **Self-improvement during the test run.** Its feedback would come from the scorer's hidden
-  truth, which a real deployment does not have, and results would depend on task order.
-- **Claude's first plan:** RSI as the main development, the model study shortened, decisions
-  D1–D6 in `plan/proposal-feedback.md`. Kaan's 7×2 design replaced it; the draft was never
-  committed and was deleted.
-- **Option (b), Claude Code as the researcher:** not self-improvement, and hard to reproduce.
-- **Option (c), a stronger model as the Improver:** it weakens the "self".
-- **Giving Haiku's improved files to the other models:** cheaper, but not each model's own
-  improvement. It is an alternative, not the choice.
-
-**Measured** from the existing scores, with no spend:
-- P's three test runs solved 176, 177 and 174 tasks.
-- Two runs of the same P disagree on 13–19 of the 200 tasks; for S, 17–27.
-- So a keep rule must clear this noise. autoresearch's `val_bpb` has almost none.
-
-**Rough cost (unverified):**
-- the *off* condition: about $73 for the six models (from the intent);
-- the *on* condition: about $14–28 per API model, about $100–145 for six;
-- in all, about $175–220;
-- the local model's speed is unmeasured.
-
-### 2026-10-24 — The proposal in the instructor's format, with the model study
-**Did** `plan/proposal-format.md`, all steps (`980d778`, `a6830f8`):
-- `proposal.tex` rewritten in the six-part format Kaan pasted:
-  - a literature review from `related.tex`;
-  - the brief's eight items as subsections of the methodology;
-  - a rationale;
-  - the model study as II-G;
-  - a dataset section;
-  - expected results with the results so far.
-- `refs.bib` gained the dataset's sources: the TDB 2026 tariff, Law 6502 and BDDK 11152. Each
-  was opened at its URL with TLS verification on.
-- `test_latex.py`'s typed-number scan got a `(?<!GLM-)` exception, approved by Kaan; its new
-  assertions failed first.
-
-**Decided** Kaan: the references do not count toward the 3 pages. Measured on temporary copies,
-no cut short of the equations or the limitations fitted them.
-
-**Verifier 11** (fresh context, read-only) found claims stronger than their sources, all
-checked and fixed in the proposal:
-- dental prices said to follow the tariff, though three implant items are synthetic;
-- "no public dataset" stated without a hedge;
-- "before the test runs", which holds only for this version's runs;
-- "the best plan", where the source has the cheapest plan the solver finds;
-- the ablations said to isolate the loop;
-- the health-blind and KVKK sentences;
-- a generalisation from one benchmark;
-- four model-study details against the intent.
-
-**Checked**
-- The body ends on page 3.
-- No overfull box and no undefined reference.
-- The paper still builds at 10 pages.
-- Gate: 576 passed; mypy, ruff and format all clean.
-- bddk.org.tr served a verifiable chain to a plain `curl` this time.
-
-**Didn't work**
-- mevzuat.gov.tr hung on a plain `curl`; with `-A 'Mozilla/5.0'` and `--max-time` it answered
-  at once.
-- Parallel Bash calls share one shell, and a `cd` in one broke a build in another. Use absolute
-  paths.
-
-**Stopped at** Clean. Kaan sends the instructor email; the proposal is due 2026-10-26.
-
-### 2026-10-24 — A model study planned, then put on hold
-**Decided** Kaan starts a model study: the same work Haiku did, on the other engines, then a
-comparison.
-- **Option A,** the full protocol for each model: dev untuned, run 0 of every row, runs 1 and 2
-  of P and S, and the health-blind check. Turned down: B (only P and S, one run each) and C (B
-  on every model first, then the rest of A).
-- **One model at a time, in this order:** `gpt-6-luna`, `deepseek-v4-1-flash-1017`,
-  `mimo-v2-6-flash`, `qwen3-8-flash`, `glm-5-3-flash`, `qwen3-5-4b-local`.
-- **The project itself must not change.** This revives SC7, which A2 moved to stretch.
-- **Adapter bugs, option (a):** fixes go only into `src/medivade/llm/adapters/chat.py`,
-  `responses.py` or `src/medivade/llm/transport.py`, after a failing test, with `anthropic.py`
-  untouched. Each fix is a dated prereg deviation, and the model restarts at its spike. Turned
-  down: (b) fix nothing; (c) stop and ask on each error. A model's own behaviour is never fixed.
-- **On hold:** Kaan then put the study on hold until the instructor sees the proposal. The draft
-  intent was committed with its stage outline (`9605b6b`).
-
-**Checked for the plan**
-- `git diff eval-v2 HEAD -- src` changes only result-path strings.
-- `refuse_test_run` checks only that `prereg.md` and the tag `eval-v2` exist.
-- `_report` reads health-blind runs from `hb-<slug>-r0` under the runs root, so each model needs
-  its own root (`runs/models/<engine>/`).
-- `.gitignore`'s `runs/*/traces/` misses nested folders (`git check-ignore` exit 1), while
-  `runs/**/traces/` matches them.
-- The v2 run script was never committed.
-- Ollama and Pi are not installed. Disk: 22 GiB free.
-
-**Estimated**
-- Haiku's mean tokens per row in `report.json`, times the 2,212 task-runs of the full protocol
-  (85.0M input, 6.1M output), predict $11.54 for Haiku against the $11.42 it spent.
-- For the six engines: $72.93 expected. Proposed caps are 1.4 × that ($108 in all; GLM gets $3
-  more for its reasoning tokens).
-- Not measured: about a day per remote model, three to five days for the local one.
-
-**Changed setting** Kaan turned off idle compaction: `"idleCompaction": false` in
-`~/.claude/settings.json` (backup in `~/.claude/backups/`). Compaction when the context fills
-is still on.
-
-### 2026-10-24 — The P vs S null is called weak evidence; the dispatcher stays
-**Did** `discussion.tex` now says the null is weak evidence of parity:
-- both rows solved most tasks (as on dev);
-- McNemar rests on the 16 + 22 tasks one row alone solved;
-- no equivalence test was run, so the interval still allows S a lead of several points.
-
-The heading reads "do not differ detectably"; the conclusion and the README's demo line no
-longer say "about as many" (`d356142`).
-**Why** "Level" and "about as many" read as an equivalence claim the study did not test.
-**Decided** Kaan keeps the plain-Python dispatcher over LangGraph (spec v2 §2.10). LangGraph was
-pinned in v1 but never imported by any commit.
-**Checked**
-- All 49,745 spend-ledger rows are `haiku-5-5` ($25.61).
-- OpenRouter lists `deepseek/deepseek-v4.1-flash-1017`. Its DeepSeek endpoint is up, supports
-  tools, and costs $0.15 / $0.60 per Mtok.
-- Whether it accepts `data_collection: "deny"` is still unchecked.
-
-**Corrected** Claude had shortened that ID to `deepseek/deepseek-v4.1-flash`, which is a
-different model. The repo was already right.
-
-### 2026-10-20 — eval-v2 reported; verifier 9's findings closed; v1 archived
-**Did** The eval-v2 results went into the report, the app, the paper and the proposal
-(`75df5ea`, `d405839`, `b685a14`). v1 moved to its own archive, local and a private GitHub repo,
-with its traces and live runs (`b56be81`, archive `ca9968e`); the main repo's v1 asset and the
-`eval-v1` tag were deleted. Verifier 9 found five overstated paper claims (where P and S fail,
-"before any test run", unseen phrasings "never used for tuning", prompts "only translated");
-fixed in `3cfad9f`, with dated corrections in `prereg.md` (`ac54bca`) and the last renames
-(`c8ceb78`). Verifier 10 checked those fixes: the substance held, but it found a reassurance
-backed by the wrong count (intake-slot failures cannot show harm from questions about unstated
-budgets), 74 kurus questions, not 75, causes stated as fact, and "about equally often at the
-pathway" true only in run 0; fixed the same day.
-**Why** Kaan asked for nothing Turkish in the main places, with a copy kept apart for later
-comparison.
-**Lessons**
-- The English catalog search words were written with the unseen test phrasings in view, so the
-  seen/unseen split is not held out for catalog search or R. Write held-out text after, and
-  apart from, anything that matches it.
-- R-gold is not an oracle: its fixed relaxation order fails `dev-020` (v1 too).
-- In zsh, `echo ======` is a filename expansion error; quote it.
-**Checked for Kaan** Only `claude-haiku-5-5` was ever called (every spend ledger; `ui/live.py`
-hard-codes it); the other seven engines in `engines.toml` were never used. P's Holm p is absent
-because P is the reference row; P − plan's 0.345 × 2 = 0.690, and S's 0.418 is raised to 0.690
-because Holm values may not fall along the sorted order.
-**Stopped at** Clean: Kaan clears the context and resumes on 2026-10-21 with Next above.
-
-### 2026-10-19 — Medivade in English; eval-v2
-**Did** Kaan asked to remove the earlier working name and anything Turkish from the whole project
-and chose to make the system itself English. Steps 1–7 of `plan/english-system.md`:
-- the name and the early project-selection files out (`8c9dd1a`);
-- `_tr` fields and the annual-cost-rate tool renamed (`3585e1a`);
-- English tasks, catalog, rules text, patient and R (`d17534f`); all 262 tasks identical to v1
-  apart from their text; R-gold 200/200 on test;
-- English prompts and an English-only faithfulness check (`184e5e3`);
-- English UI, tests and docs, and the English-only scan (`aaf63f4`);
-- English dev runs, untuned: P 21, S 21, R-gold 21, P-plan 20, R 18, P-feedback 16,
-  P-solver 8, NoTools 5 of 22 ($0.60). No tuning step was taken;
-- `prereg.md` v2 approved with a $15 test cap; tag `eval-v2`; v1's test run folders removed
-  after their traces were counted in the release asset.
-
-**Why** Kaan's request. The ceiling rule of the plan fired (P and S above 95% on dev); Kaan chose
-to run the same design.
-
-**Didn't work**
-- **Piping the gate into `tail`** hid its exit code, and `184e5e3` went in unformatted
-  (`ece6ae2` fixed it). Read the gate's own exit code.
-- **zsh does not split an unquoted variable:** a path list in one variable deleted nothing.
-  Loop over the names.
-- **The letter scan alone** missed Turkish written without Turkish letters (a two-word
-  question in a test); a pass of every word against `/usr/share/dict/words` found the rest.
-
-### 2026-10-19 — The app and the proposal, checked by verifiers 7 and 8
-**Did** The two-page proposal (`paper/proposal.tex`). The app's page scripts moved from
-`ui/pages/` to `ui/screens/`: Streamlit ran a `pages/` folder as its own navigation on a first
-visit to any address but `/`, and AppTest had the same blind spot. Verifier 8 found five claims
-in the proposal stronger than the paper's; fixed. Tests now compare every Results table and
-chart and every Overview card with `report.json`.
-
-**Lessons**
-- Streamlit's magic draws any bare expression in a page script; only docstrings are skipped.
-  `tests/ui/test_pages.py` checks every page script with Streamlit's own `add_magic`.
-- `$…$` in markdown renders as LaTeX; `plain()` escapes it.
-- Plain headless Chrome `--screenshot` captures only Streamlit's loading skeleton. Chrome with
-  `--remote-debugging-port`, driven over the DevTools protocol with `websockets`, works.
-- Tell verifiers which ports and PIDs to leave alone (one killed Kaan's server).
-
-### Earlier (2026-10-12 to 2026-10-19)
-- **The design that holds:** a hierarchical P (Orchestrator, Intake, Clinical, Credit,
-  Planner, Compliance, Explainer); a plain-Python dispatcher with code guards; a CP-SAT solver
-  with an infeasibility core; a feedback loop with a revision log, 4 rounds and a futility
-  stop; a rule-based patient; an oracle; an independent checker with its own fraction
-  arithmetic; 8 rows; McNemar with Holm, Wilson and Newcombe; an error taxonomy; a
-  health-blind check; every paper number a `\res` key.
+### Earlier (2026-10-12 to 2026-10-26)
+- **The design that holds:** a hierarchical P (Orchestrator, Intake, Clinical, Credit, Planner,
+  Compliance, Explainer); a plain-Python dispatcher with code guards (kept over LangGraph, Kaan
+  2026-10-24); a CP-SAT solver with an infeasibility core; a feedback loop with a revision log,
+  4 rounds and a futility stop; a rule-based patient; an oracle; an independent checker; 8 rows;
+  McNemar with Holm, Wilson and Newcombe; an error taxonomy; a health-blind check; every paper
+  number a `\res` key.
+- **eval-v2 (2026-10-19/20):** the system moved to English (`plan/english-system.md`); untuned
+  English dev P 21, S 21 of 22; `prereg.md` v2 with a $15 cap; tag `eval-v2`; P 176/200, S
+  182/200 (McNemar p 0.418), written as weak evidence of parity (16 + 22 discordant tasks, no
+  equivalence test). v1 lives in the private repo `Medivade-v1-archive`.
+- **The proposal (2026-10-24/26):** the instructor's six-part format; II-G "Six New Models, and
+  Recursive Self-Improvement On and Off" from the instructor's suggestion; the novelty sentence
+  checked at its sources (`paper/litsearch.md`); submitted 2026-10-26 (`~/Desktop/proposal.pdf`).
 - **Kaan's decisions:** rubric-first v2 (2026-10-18); a relaxed preference is softened, not
-  dropped; the simulator is rule-based; bundles stay; harder tasks (hidden priority, missing
-  slots, varied amounts, distractors); compound and negotiation kept after the pilot, with the
-  amended keep rule disclosed; equal tuning for P and S; step records in the trace; re-planning
-  not built.
-- **Claude's decisions (flag if wrong):** medicines are paid by card only; the oracle's order
-  is red flag, then decline, then the solver; `pathway.build` is unpriced and `price.quote`
-  prices it; `credit_assess` takes no arguments; `catalog_search` is not tuned on unseen
-  phrasings.
-- **Bugs worth remembering:** linked loans once priced without KKDF and BSMV; the last
-  instalment carries kurus rounding (`rounding_margin_kurus`); CP-SAT's assumption core is not
-  minimal; the monthly-cap bypass through deferred months (`8e827fc`); `comply()` spinning
-  forever (`fcd33f2`); `Toolbox.specs(())` returning every tool.
-- **Didn't work:** six LLM rows in parallel hit the provider's 500k input-tokens-a-minute limit
-  (at most three at once, one of them S); a first loop-statistics reading that claimed plain
-  equality with `memory.revisions`; Chrome's `--screenshot` for Streamlit.
-- **Working habits:** the gate is `$CLAUDE_JOB_DIR/tmp/check.sh` (recreate it if gone); see
-  every new check fail on a mutant; rerun mutants after `ruff format`; delete `__pycache__`
-  after each restore; measure numbers with the solver; macOS `sed` has no `\b`; tests share
-  helpers through `tests/support/`; a test thread that may spin must be a daemon.
+  dropped; a rule-based simulator; bundles stay; harder tasks; compound and negotiation kept
+  after the pilot; equal tuning for P and S; step records in the trace; re-planning not built;
+  adapter bugs fixed only in `chat.py`, `responses.py` or `transport.py` after a failing test
+  (2026-10-24); the Improver built into Medivade on the same model, with a recursive level, and
+  never during a test run, whose feedback would come from hidden truth (2026-10-26).
+- **Claude's decisions (flag if wrong):** medicines are paid by card only; the oracle's order is
+  red flag, then decline, then the solver; `pathway.build` is unpriced and `price.quote` prices
+  it; `credit_assess` takes no arguments; `catalog_search` is not tuned on unseen phrasings.
+- **Bugs worth remembering:** linked loans once priced without KKDF and BSMV; the last instalment
+  carries kurus rounding; CP-SAT's assumption core is not minimal; the monthly-cap bypass through
+  deferred months (`8e827fc`); `comply()` spinning forever (`fcd33f2`); `Toolbox.specs(())`
+  returning every tool; Claude once shortened `deepseek/deepseek-v4.1-flash-1017` to a different
+  model's ID.
+- **Didn't work:** six LLM rows at once hit Anthropic's 500k input tokens a minute (at most three,
+  one of them S); piping the gate into `tail` hid its exit code; zsh does not split an unquoted
+  variable; the letter scan alone missed Turkish without Turkish letters (a dictionary pass found
+  it); Chrome's `--screenshot` for Streamlit (drive Chrome over the DevTools protocol); a `pages/`
+  folder (Streamlit runs it as navigation; use `ui/screens/`); a plain `curl` to mevzuat.gov.tr
+  hangs (use `-A 'Mozilla/5.0'` and `--max-time`).
+- **Lessons:** the English catalog search words were written with the unseen test phrasings in
+  view, so that split is not held out for catalog search or R; R-gold is not an oracle (it fails
+  `dev-020`); Streamlit's magic draws any bare expression, and `$…$` renders as LaTeX (`plain()`
+  escapes it); tell verifiers which ports and PIDs to leave alone (one killed Kaan's server);
+  parallel Bash calls share one shell, so use absolute paths.
+- **Working habits:** see every new check fail on a mutant; rerun mutants after `ruff format`;
+  delete `__pycache__` after each restore; measure numbers with the solver; macOS `sed` has no
+  `\b`; tests share helpers through `tests/support/`; a test thread that may spin must be a daemon.
 - **Environment:** under `uv run --env-file .env` the shell's variables win; Haiku 5.5 rejects
   temperature, top_p and top_k and runs with thinking disabled; bddk.org.tr omits its
-  intermediate certificate (fetch GlobalSign's and verify; never `-k`).
+  intermediate certificate (fetch GlobalSign's and verify; never `-k`); Kaan turned idle
+  compaction off (`"idleCompaction": false`, 2026-10-24).

@@ -167,7 +167,18 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
   Code is restarted from a terminal without it, every paid command runs as
   `env -u OPENAI_API_KEY uv run --env-file .env ...`.
 
-**Stopped at** Build step 18 (the Improver's file tools) next; then 19–24 and the freeze.
+- **Build steps 18–25, 2026-12-08** (`eec2c99`..`2dc6627`): the Improver's write tool and seed
+  `improver.md`, the digest, the agent, the resumable loop, `study improve`, and the freeze record
+  in `prereg-models.md` held by `tests/test_freeze.py`. Two smoke rounds on Haiku ($0.161 of
+  $0.25): the first had no failures to read and made no edit; the second, fed R's training
+  failures, rewrote `clinical.md`, ran the candidate from its own folder (4 of 5 held-out
+  against 5) and reverted it. Gate: 748 passed, mypy and ruff clean.
+- **Found while smoking:** eval-v2's P solved all 10 hard training tasks; with +4 on 50
+  held-out tasks and P near 90%, expect few keeps and early futility stops (a registered
+  threat, not a bug).
+
+**Stopped at** Build step 26: a fresh read-only verifier is checking steps 0–25 against the
+plan, spec and prereg. Then fix its correctness findings, gate, tag `eval-models`, push.
 
 ### 2026-10-26 — The novelty claim verified; the proposal made final
 **Did**

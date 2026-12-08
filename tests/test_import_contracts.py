@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 SRC = Path(__file__).resolve().parents[1] / "src"
-ARM_PACKAGES = ("agents", "graphs", "baselines", "llm", "tools", "pi")
+ARM_PACKAGES = ("agents", "graphs", "baselines", "llm", "tools", "pi", "instructions")
 GROUNDTRUTH = "medivade.groundtruth"
 
 

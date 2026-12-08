@@ -2,10 +2,13 @@
 `eval-v2`, so the off condition of the model study is eval-v2's system."""
 
 import ast
+import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
+
+from medivade.instructions import InstructionsError, load_p, load_s
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 EVAL_V2 = REPO_ROOT / "src" / "medivade" / "instructions" / "eval-v2"
@@ -53,3 +56,62 @@ def test_each_file_equals_its_eval_v2_constant(name: str) -> None:
 def test_the_folder_holds_exactly_the_nine_files() -> None:
     found = sorted(str(p.relative_to(EVAL_V2)) for p in EVAL_V2.rglob("*") if p.is_file())
     assert found == sorted(SOURCES)
+
+
+# IN-3: the loader. IN-4: the pinned hash of each eval-v2 prompt set.
+
+P_SHA256 = "4292ae94fd98a4f55f2024d718bb1857d49ffb927160b4daa4cce307a96dd7b5"
+S_SHA256 = "75a024c5dd4c49184f2fe637c39fe427c4e484cd87d37174d8630e5605d0076d"
+
+
+def copy_of(system: str, tmp_path: Path) -> Path:
+    folder = tmp_path / system
+    shutil.copytree(EVAL_V2 / system, folder)
+    return folder
+
+
+def test_the_default_sets_are_the_eval_v2_prompts_with_pinned_hashes() -> None:
+    p, s = load_p(), load_s()
+    assert p.planner_propose == constant_at_tag("src/medivade/agents/system.py", "PLANNER_PROPOSE")
+    assert s.react == constant_at_tag("src/medivade/baselines/react.py", "SYSTEM")
+    assert (p.sha256, s.sha256) == (P_SHA256, S_SHA256)
+
+
+def test_one_changed_byte_changes_the_hash(tmp_path: Path) -> None:
+    folder = copy_of("p", tmp_path)
+    path = folder / "planner.md"
+    path.write_bytes(path.read_bytes().replace(b"Planner", b"planner", 1))
+    assert load_p(folder).sha256 != P_SHA256
+
+
+def test_hidden_files_are_skipped(tmp_path: Path) -> None:
+    folder = copy_of("s", tmp_path)
+    (folder / ".DS_Store").write_bytes(b"\0\1")
+    assert load_s(folder).sha256 == S_SHA256
+
+
+@pytest.mark.parametrize(
+    "spoil",
+    ["no folder", "missing file", "extra file", "subfolder", "empty file", "not utf-8"],
+)
+def test_a_bad_folder_is_refused(spoil: str, tmp_path: Path) -> None:
+    folder = copy_of("p", tmp_path)
+    if spoil == "no folder":
+        folder = tmp_path / "absent"
+    elif spoil == "missing file":
+        (folder / "ask.md").unlink()
+    elif spoil == "extra file":
+        (folder / "notes.md").write_text("a note")
+    elif spoil == "subfolder":
+        (folder / "old").mkdir()
+    elif spoil == "empty file":
+        (folder / "clinical.md").write_bytes(b" \n")
+    else:
+        (folder / "intake.md").write_bytes(b"You are the Intake agent \xff")
+    with pytest.raises(InstructionsError):
+        load_p(folder)
+
+
+def test_an_s_folder_is_not_a_p_folder() -> None:
+    with pytest.raises(InstructionsError, match="missing"):
+        load_p(EVAL_V2 / "s")

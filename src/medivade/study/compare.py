@@ -1,0 +1,230 @@
+"""The study's comparison across models and conditions (spec AN-4, amendment A11).
+
+It reads each model's report and coverage, and re-scores P's and S's run-0 traces to pair the
+two conditions task by task. The two confirmatory families of `prereg-models.md` are adjusted by
+Holm over the tests that ran: P-on against P-off and S-on against S-off for each model, and P
+against S for each model in each condition. A report that is missing must match a recorded skip
+or stop; a report whose sha256 differs from the one recorded when it was written is refused."""
+
+import json
+from collections.abc import Callable
+from pathlib import Path
+
+from pydantic import Field
+
+from medivade.domain.base import Frozen
+from medivade.evaluation.report import Comparison, Report
+from medivade.evaluation.scoring import score
+from medivade.groundtruth import Task
+from medivade.stats.inference import holm, mcnemar_exact, pair
+from medivade.study.report import Coverage, finished, sha256
+from medivade.trace import read_trace
+from medivade.world import World
+
+HAIKU = "haiku-5-5"
+EVAL_V2_REPORT = Path("runs/results/test-v2/report.json")
+EVAL_V2_RUNS = Path("runs")
+
+
+class CompareError(ValueError):
+    """A report the comparison may not use."""
+
+
+class Cell(Frozen):
+    engine: str
+    condition: str
+    status: str
+    """"reported", or why it was not: a recorded skip or stop."""
+    tasks: int = 0
+    rows: dict[str, list[float]] = Field(default_factory=dict)
+    """Row -> [successes, n, Wilson low, Wilson high, cost in USD]."""
+    p_minus_s: list[float] = Field(default_factory=list)
+    """[difference, low, high, exact McNemar p] of P against S."""
+
+
+class Test(Frozen):
+    engine: str
+    name: str
+    n: int
+    first_only: int
+    second_only: int
+    p: float
+    p_holm: float
+
+
+class Summary(Frozen):
+    cells: list[Cell]
+    self_improvement: list[Test]
+    p_vs_s: list[Test]
+
+
+def load_report(path: Path) -> Report:
+    return Report.model_validate(json.loads(path.read_text())["report"])
+
+
+def successes(folder: Path, tasks: dict[str, Task], world: World) -> dict[str, bool]:
+    return {
+        task: score(read_trace(path), tasks[task], world).success
+        for task, path in finished(folder).items()
+        if task in tasks
+    }
+
+
+def _against_s(report: Report) -> Comparison:
+    return next(c for c in report.comparisons if c.other == "S")
+
+
+def _cell(engine: str, condition: str, report: Report, tasks: int) -> Cell:
+    rows = {
+        r.row: [
+            float(r.success.successes),
+            float(r.success.n),
+            r.success.interval.low,
+            r.success.interval.high,
+            r.cost_usd,
+        ]
+        for r in report.rows
+    }
+    s = _against_s(report)
+    return Cell(
+        engine=engine,
+        condition=condition,
+        status="reported",
+        tasks=tasks,
+        rows=rows,
+        p_minus_s=[s.difference, s.interval.low, s.interval.high, s.p],
+    )
+
+
+def _adjusted(tests: list[Test]) -> list[Test]:
+    adjusted = holm([t.p for t in tests]) if tests else []
+    return [t.model_copy(update={"p_holm": a}) for t, a in zip(tests, adjusted, strict=True)]
+
+
+def _paired(engine: str, name: str, first: dict[str, bool], second: dict[str, bool]) -> Test:
+    shared = sorted(first.keys() & second.keys())
+    cells = pair([first[t] for t in shared], [second[t] for t in shared])
+    return Test(
+        engine=engine,
+        name=name,
+        n=cells.n,
+        first_only=cells.first_only,
+        second_only=cells.second_only,
+        p=mcnemar_exact(cells),
+        p_holm=1.0,
+    )
+
+
+def stop_recorded(models: Path, engine: str, condition: str) -> str | None:
+    """Why a condition has no report, when a skip or a stop was recorded."""
+    if (models / engine / "skipped.json").is_file():
+        reason = json.loads((models / engine / "skipped.json").read_text())["reason"]
+        return f"skipped: {reason}"
+    steps = models / engine / "steps.jsonl"
+    if steps.is_file():
+        for line in steps.read_text().splitlines():
+            found = json.loads(line)
+            if found["condition"] == condition and (found["exit"] or 0) != 0:
+                return f"stopped: {found['out']} exited {found['exit']}"
+    return None
+
+
+def summarize(
+    engines: list[str],
+    *,
+    results: Path,
+    models: Path,
+    prereg: Path,
+    scorer: Callable[[Path], dict[str, bool]],
+) -> Summary:
+    """`scorer` gives a run folder's success per task (`successes` with the tasks and world)."""
+    cells: list[Cell] = []
+    scored: dict[tuple[str, str, str], dict[str, bool]] = {}
+    for engine in engines:
+        for condition in ("off", "on"):
+            if engine == HAIKU and condition == "off":
+                path = EVAL_V2_REPORT
+                if sha256(path) not in prereg.read_text():
+                    raise CompareError(f"{path}'s sha256 is not the one {prereg} records")
+                p_row = next(r for r in load_report(path).rows if r.row == "P")
+                runs, covered = EVAL_V2_RUNS, p_row.success.n
+            else:
+                path = results / engine / condition / "report.json"
+                coverage_path = path.parent / "coverage.json"
+                if not path.is_file():
+                    reason = stop_recorded(models, engine, condition)
+                    if reason is None:
+                        raise CompareError(f"{path} is missing and no skip or stop is recorded")
+                    cells.append(Cell(engine=engine, condition=condition, status=reason))
+                    continue
+                coverage = Coverage.model_validate_json(coverage_path.read_text())
+                if coverage.report_sha256 != sha256(path):
+                    raise CompareError(f"{path} was altered after `study report` wrote it")
+                runs, covered = models / engine / condition, coverage.tasks
+            report = load_report(path)
+            cells.append(_cell(engine, condition, report, covered))
+            for system in ("p", "s"):
+                scored[engine, condition, system] = scorer(runs / f"test-{system}-r0")
+    self_improvement = [
+        _paired(engine, f"{system.upper()}-on vs {system.upper()}-off", scored[on], scored[off])
+        for engine in engines
+        for system in ("p", "s")
+        if (on := (engine, "on", system)) in scored and (off := (engine, "off", system)) in scored
+    ]
+    p_vs_s = {
+        condition: [
+            _paired(engine, f"P vs S ({condition})", scored[p], scored[s])
+            for engine in engines
+            if (p := (engine, condition, "p")) in scored
+            and (s := (engine, condition, "s")) in scored
+        ]
+        for condition in ("off", "on")
+    }
+    return Summary(
+        cells=cells,
+        self_improvement=_adjusted(self_improvement),
+        p_vs_s=_adjusted(p_vs_s["off"]) + _adjusted(p_vs_s["on"]),
+    )
+
+
+def _pct(successes: float, n: float) -> str:
+    return f"{100 * successes / n:.1f}" if n else "-"
+
+
+def render(summary: Summary) -> str:
+    lines = [
+        "# Model study: seven models, self-improvement off and on",
+        "",
+        "Generated by `medivade study compare` from each model's report. Do not edit.",
+        "",
+        "| Model | Condition | Status | Tasks | P % | S % | P - S [95% CI] | McNemar p |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for cell in summary.cells:
+        if cell.status != "reported":
+            lines.append(f"| {cell.engine} | {cell.condition} | {cell.status} | | | | | |")
+            continue
+        p, s = cell.rows["P"], cell.rows["S"]
+        diff, low, high, pvalue = cell.p_minus_s
+        lines.append(
+            f"| {cell.engine} | {cell.condition} | reported | {cell.tasks} | "
+            f"{_pct(p[0], p[1])} | {_pct(s[0], s[1])} | "
+            f"{100 * diff:+.1f} [{100 * low:+.1f}, {100 * high:+.1f}] | {pvalue:.3f} |"
+        )
+    for title, tests in (
+        ("Self-improvement (Holm over the tests that ran)", summary.self_improvement),
+        ("P against S (Holm per condition)", summary.p_vs_s),
+    ):
+        lines += [
+            "",
+            f"## {title}",
+            "",
+            "| Model | Test | n | first only | second only | p | Holm p |",
+        ]
+        lines.append("|---|---|---|---|---|---|---|")
+        lines += [
+            f"| {t.engine} | {t.name} | {t.n} | {t.first_only} | {t.second_only} | "
+            f"{t.p:.3f} | {t.p_holm:.3f} |"
+            for t in tests
+        ]
+    return "\n".join(lines) + "\n"

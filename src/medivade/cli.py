@@ -544,6 +544,67 @@ def _study_spike(args: argparse.Namespace) -> int:
     return 0 if passed else 1
 
 
+def _study_report(args: argparse.Namespace) -> int:
+    """A model's report on the tasks every row finished (spec AN-3, amendment A9)."""
+    import tempfile
+
+    from medivade.study import protocol
+    from medivade.study import report as study_report
+
+    split = "test" if args.prefix == "test" else "dev"
+    root = Path(args.runs) if args.runs else protocol.model_root(args.engine) / args.condition
+    out = Path(args.out) if args.out else Path("runs/results/models") / args.engine / args.condition
+    if not args.out and split == "dev":
+        out = out / "dev"
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        coverage = study_report.build_input(root, args.prefix, split, Path(args.data), work)
+        if coverage.tasks == 0:
+            print(f"refused: no task is finished by every row under {root}", file=sys.stderr)
+            return 2
+        runs, data = str(work / "runs"), str(work / "data")
+        made = ["report", "--runs", runs, "--prefix", args.prefix, "--split", split]
+        code = main([*made, "--data", data, "--out", str(out)])
+    if code != 0:
+        return code
+    coverage = coverage.model_copy(
+        update={"report_sha256": study_report.sha256(out / "report.json")}
+    )
+    (out / "coverage.json").write_text(coverage.model_dump_json(indent=2) + "\n")
+    print(f"covers {coverage.tasks} of {coverage.of} {split} tasks, {coverage.blind_cases} blind")
+    return 0
+
+
+def _study_compare(args: argparse.Namespace) -> int:
+    """The study's tables and its two test families (spec AN-4, amendment A11)."""
+    from medivade.groundtruth import load_tasks
+    from medivade.study import compare
+    from medivade.study.protocol import MODELS
+    from medivade.study.spike import SERVED_BY
+    from medivade.world import load_world
+
+    data = Path(args.data)
+    tasks = {t.case.task_id: t for t in load_tasks(data / "tasks" / "test.jsonl")}
+    world = load_world(data)
+    results = Path("runs/results/models")
+    try:
+        summary = compare.summarize(
+            list(SERVED_BY),
+            results=results,
+            models=MODELS,
+            prereg=Path("prereg-models.md"),
+            scorer=lambda folder: compare.successes(folder, tasks, world),
+        )
+    except compare.CompareError as error:
+        print(f"refused: {error}", file=sys.stderr)
+        return 2
+    results.mkdir(parents=True, exist_ok=True)
+    (results / "summary.json").write_text(summary.model_dump_json(indent=2) + "\n")
+    (results / "summary.md").write_text(compare.render(summary))
+    print(f"wrote {results / 'summary.json'} and {results / 'summary.md'}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="medivade", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -587,6 +648,19 @@ def build_parser() -> argparse.ArgumentParser:
     spiked.add_argument("--task", default="dev-000")
     spiked.add_argument("--engines", default="engines.toml")
     spiked.set_defaults(handler=_study_spike)
+    about = "a model's report on the tasks every row finished (spec AN-3, amendment A9)"
+    reporting = study_commands.add_parser("report", help=about, description=about)
+    reporting.add_argument("--engine")
+    reporting.add_argument("--condition", choices=["off", "on"])
+    reporting.add_argument("--prefix", default="test", choices=["test", "dev"])
+    reporting.add_argument("--runs", help="a run root other than runs/models/<engine>/<condition>")
+    reporting.add_argument("--out", help="a report folder other than runs/results/models/...")
+    reporting.add_argument("--data", default="data")
+    reporting.set_defaults(handler=_study_report)
+    about = "the study's tables and its two test families (spec AN-4, amendment A11)"
+    comparing = study_commands.add_parser("compare", help=about, description=about)
+    comparing.add_argument("--data", default="data")
+    comparing.set_defaults(handler=_study_compare)
     tasks = commands.add_parser("tasks", help="generated evaluation tasks (EV-1)")
     tasks_commands = tasks.add_subparsers(dest="tasks_command", required=True)
     generate = tasks_commands.add_parser(

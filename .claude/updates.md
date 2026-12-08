@@ -8,7 +8,7 @@ _Where this project stands. CLAUDE.md holds how it works._
   | Queue | PGID | At 02:15 |
   |---|---|---|
   | `local` (`qwen3-5-4b-local`) | 54303 | off dev: P 22/22 done, P-plan resuming (about 7 min per task) |
-  | `anthropic` (`haiku-5-5`, on only) | 54321 | P loop in round 3; the S loop ended (futility) |
+  | `anthropic` (`haiku-5-5`, on only) | 54321 | **done 02:32:** both loops ended by futility, no edit kept, so deviation 2 applied (no on runs); $2.47 of $29 |
   | `openai` (`gpt-6-luna`) | 54347 | off run0: P, P-plan and P-feedback 200/200; S, P-solver and NoTools resuming |
   | `openrouter` (DeepSeek → MiMo → Qwen → GLM) | 54371 | DeepSeek off run0: P-feedback 200, P and P-plan 175 |
 
@@ -191,7 +191,15 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 - Ruff now formats 254 files, not 229: the extra 25 are the loops' Markdown prompt files under
   `runs/models/`.
 
-**Stopped at** The four queues run on `31224b9`. Next is step 28 (`latex.py`) in a worktree.
+**Haiku, done at 02:32 (checked against the files):**
+- Each loop: 3 reverted rounds, then 3 rounds with no edit, so futility. P's candidates scored
+  48, 46 and 48 against 48; S's scored 43, 44 and 45 against 47.
+- `instructions-on/p` and `/s` hash equal to eval-v2's; no `on` folder exists.
+- `skipped.json` carries the deviation-2 reason.
+- The launcher committed `2f30c8f` and `aff6b5c` (no traces), pushed.
+
+**Stopped at** Three queues run on `31224b9`; the Anthropic queue is done. Step 28 is built on
+`feat/paper-models`.
 
 ### 2026-12-08, evening — Access checks passed; the four queues run
 **Did**

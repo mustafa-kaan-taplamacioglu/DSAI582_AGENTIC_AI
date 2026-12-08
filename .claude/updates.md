@@ -2,53 +2,58 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **The model study (proposal II-G) is built and frozen; no study run has started.**
-  - Tag `eval-models` = `a13285f`, pushed and read back from GitHub; `prereg-models.md` binds
-    from it, and the study's gate reports open.
-  - Documents, all approved 2026-12-08: `intent/model-study.md`, `spec/model-study.md`,
-    `prereg-models.md`, `plan/model-study.md` (29 steps; amendments A1–A16).
-  - Gate at `87bdf69`: `uv run pytest -q` 777 passed; mypy, ruff check and format clean.
-- **Nothing runs except the Ollama server** (`ollama serve`, PID 64850 when started 2026-12-08
-  15:30, `OLLAMA_CONTEXT_LENGTH=16384`, log `~/.ollama/serve.log`). A reboot stops it; restart it
-  with that variable set (`brew services` would not pass it).
-- **Spent on preparation:** engine spikes $0.000666 (`budget.spike.toml`); two smoke rounds on
-  Haiku $0.161 (`budget.approved.toml`). The seven study budgets (`budget.models-*.toml`, $317 in
-  all) are untouched.
+- **The model study runs: four queues since 2026-12-08 23:34–23:55**, started from `main` by
+  `tools/study_queue.py`. The local queue was restarted at 23:54 on the fixed launcher
+  (`a8ddae0`); that restart is prereg deviation 1.
+
+  | Queue | PGID | First steps (23:55) |
+  |---|---|---|
+  | `local` (`qwen3-5-4b-local`) | 40319 | spike passed; off dev (P resumed at dev-010) |
+  | `anthropic` (`haiku-5-5`, on only) | 40640 | spike passed; loops p and s (started 15 s apart) |
+  | `openai` (`gpt-6-luna`) | 40653 | spike passed; off dev |
+  | `openrouter` (DeepSeek → MiMo → Qwen → GLM) | 40667 | price as recorded; spike passed; DeepSeek off dev |
+
+  - Logs: `runs/models/queues/<queue>.log`.
+  - Stop a queue: `kill -INT -<pgid>`, never `kill <pid>`.
+  - Restart a queue (it resumes): `uv run --env-file .env python tools/study_queue.py start
+    <queue>`.
+  - The launcher commits under `runs/` by itself. It does not push; Claude pushes at each check.
+- **Frozen code:** tag `eval-models` = `a13285f`, and the gate reports open. Gate at `a8ddae0`:
+  810 passed; mypy (`src tests`, and `tools/study_queue.py`), ruff check and format clean.
+- **Ollama:** `ollama serve`, PID 64850 (started 2026-12-08 15:30), `OLLAMA_CONTEXT_LENGTH=16384`,
+  log `~/.ollama/serve.log`. A reboot stops it and the queues. Restart Ollama with that variable
+  set (`brew services` would not pass it), then `start` each queue.
+- **Spent:**
+  - Preparation: spikes $0.000666, smoke rounds $0.161.
+  - Study ledgers at 23:56: a few cents in all, against the $317 of caps.
+  - OpenRouter key usage at 23:56: $0.001306 (limit $260). The DeepSeek ledger ($0.0032) errs
+    high, as designed.
 - **Deadline 2026-12-20:** a GitHub link (the repo is still private), a video of at most 5
   minutes, the IEEE article. Run cut-off for the paper: 2026-12-17 18:00. Viva date not announced.
 - **eval-v2** (tag `eval-v2`): P 176/200, S 182/200, not significant. The paper (10 pages) does
   not yet mention II-G.
 
 ## Next
-1. [ ] **Access checks before any paid run** (print no secret, only key names, last four
-   characters and status codes):
-   - `.env` holds `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and `OPENROUTER_API_KEY`;
-   - the shell exports no older key: on 2026-12-08 the session exported an `OPENAI_API_KEY`
-     ending `NWgA` (rejected), while `.env`'s ends `qcoA`. The shell wins over `--env-file`; if
-     it still exports one, prefix every paid command with `env -u OPENAI_API_KEY`;
-   - free key checks, status codes only: Anthropic `GET /v1/models`, OpenAI `GET /v1/models`,
-     OpenRouter `GET /api/v1/key` (it also shows the key's usage and limit);
-   - Ollama answers at `http://localhost:11434/api/version`;
-   - the study's gate is open and the four-command gate is green;
-   - Kaan confirms credit: OpenAI at least $45 with its monthly limit at or above it, OpenRouter
-     about $255, Anthropic $29 of headroom.
-2. [ ] **On Kaan's go: a launcher outside the frozen code, and the four queues**, each in its own
-   process group (`setsid`), under `caffeinate -dims`, logging to a file:
-   - local `qwen3-5-4b-local` first; Anthropic `haiku-5-5` (on condition only); OpenAI
-     `gpt-6-luna`; OpenRouter `deepseek-v4-1-flash-1017` → `mimo-v2-6-flash` → `qwen3-8-flash` →
-     `glm-5-3-flash`;
-   - each model, in the prereg's order: its price checked on the provider's page (a change goes
-     into the prereg before the run) → `medivade study spike --engine E` → `study run
-     --condition off --stage dev`, then `--stage run0` (not Haiku) → `study improve --system p`
-     and `--system s` side by side (the local model's one after the other) → `study run
-     --condition on --stage dev`, then `run0` → off `repeats` and `blind` (not Haiku) → on
-     `repeats` and `blind` → `study report --engine E --condition off|on` (and `--prefix dev`);
-   - exits: 0 done, 2 refused, 3 the cap, 4 a rejected request, 5 the provider unreachable;
-     every command is safe to rerun (`--resume`, the loop's log).
-3. [ ] **Each day:** trace counts per folder, ledger totals against the caps, the provider
-   dashboards reconciled; after each model, its reports committed and pushed (traces as a
-   release asset only with Kaan's yes).
-4. [ ] **Re-plan** after the first OpenRouter dev run, from its seconds per task.
+1. [ ] **Each check (at least daily):**
+   - `ps -o pid,ppid,pgid -g <pgid>` for each queue;
+   - `grep -E 'STOPPED|FAILED|refused|stopped by' runs/models/queues/*.log`;
+   - trace counts per folder, and the ledger totals (`runs/spend/models-*.jsonl`) against the
+     caps;
+   - the provider dashboards reconciled. GPT-6 Luna's recorded spend can undercount its cache
+     writes; OpenAI's dashboard is the reference (prereg, "Price checks before the first paid
+     calls");
+   - `git push` of the launcher's commits;
+   - traces as a release asset only with Kaan's yes.
+2. [ ] **`model_error` triage** after each model's off dev run: read every `model_error` note
+   (the prereg's rule). The queue does not pause for it (decision 3 of the launcher plan). A
+   parse bug means: stop that queue, follow the adapter policy (worktree, failing test, fix,
+   listing in the prereg back to back), delete that model's `spike.json`, set its runs aside,
+   and restart the queue.
+3. [ ] **Re-plan** after DeepSeek's off dev run (the first OpenRouter dev run), from its seconds
+   per task.
+4. [ ] **A queue that stopped** (`STOPPED` in its log): read the reason, fix or record it (any
+   stop of a batch is a prereg deviation), then `start` it again. A model ended at its cap
+   resumes only after a cap raise Kaan approves, and only once its `queue.json` is deleted.
 5. [ ] **At the cut-off, 2026-12-17 18:00:** stop each queue with Ctrl-C in its terminal or
    `kill -INT -<pgid>`, never `kill <pid>`; `study report` for every condition with runs; `study
    compare --cut-off`.
@@ -69,6 +74,16 @@ _Where this project stands. CLAUDE.md holds how it works._
 - Traces as release assets, per model (Kaan's yes each time).
 - **FACTCHECK:** whether the TDB 2026 tariff is a binding minimum stays open. No rubric line
   depends on it.
+- **Not fixed, noted (2026-12-08, the launcher's independent check, lower priority):**
+  - `study spike` turns exits 3 and 5 into 1 (`cli.py:547-551`), so a provider outage at a
+    model's spike stops its queue instead of being retried.
+  - `launch`, `start` and `openrouter_price` are checked only by scratch runs; `git_commit` and
+    the stagger have tests.
+  - `runs/models/queues/*.pgid`, `git.lock` and `runs/models/locks/` stay untracked, and are not
+    ignored.
+  - What `caffeinate` does on SIGINT is unverified; it does no harm either way.
+  - The launcher does not know the cut-off (Next 5 stops the queues by hand).
+  - The launcher's tests are in `tests/study/test_study_queue.py`, not `tests/` as the plan said.
 - **Not fixed, noted (2026-10-24, verifier 11):** three paper sentences say more than their
   sources. They are corrected in the proposal, not in the paper.
   - `discussion.tex` says the dental prices follow a published tariff, but three implant items
@@ -114,10 +129,14 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 - **Rules the tests enforce:** English only; no YAML; the agents never import
   `medivade.groundtruth`; no `pages/` folder; every paper number a `\res` key.
 - **Platform:** the task files regenerate byte for byte only on macOS on Apple silicon.
-- **The model study:** `medivade study run|spike|report|compare|improve`; a study command runs
-  only from code equal to the tag `eval-models` (`medivade.study.guard`), one model per
-  provider account at a time (locks under `runs/models/locks/`); paid commands read keys from
-  `.env`, and the shell's variables win over it.
+- **The model study:**
+  - Commands: `medivade study run|spike|report|compare|improve`.
+  - A study command runs only from code equal to the tag `eval-models` (`medivade.study.guard`),
+    one model per provider account at a time (locks under `runs/models/locks/`).
+  - Paid commands read keys from `.env`, and the shell's variables win over it.
+  - The queues: `uv run --env-file .env python tools/study_queue.py start <queue>`. The launcher
+    is outside the frozen code, so mypy needs it named: `uv run mypy --strict
+    tools/study_queue.py`.
 - **Standing facts:** Medivade runs in English (`plan/english-system.md`); the app is
   `uv run --env-file .env medivade app`; graph re-planning after feedback is not built (Kaan,
   2026-10-19); v1 lives in `~/Desktop/Medivade-v1-archive/` and the private repo
@@ -126,6 +145,49 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 ---
 
 ## Log
+
+### 2026-12-08, evening — Access checks passed; the four queues run
+**Did**
+- **Access checks, all green:**
+  - the three keys are in `.env`, and the shell exports none (the rejected `…NWgA` key is gone,
+    so no `env -u OPENAI_API_KEY` prefix is needed);
+  - Anthropic and OpenAI `/v1/models` answer 200; OpenRouter `/api/v1/key` answers 200 (limit
+    $260);
+  - Ollama is up, the gate is open, and the four-command gate passed with 777.
+- **Kaan confirmed the credit and said go.**
+- **Prices:**
+  - OpenRouter's four pinned endpoints, and Haiku, match what was recorded. Two cache reads and
+    Qwen's cache write are lower, and are now recorded in the prereg.
+  - GPT-6 Luna's page lists cache writes at $0.125. The frozen OpenAI adapter counts OpenAI's
+    `cache_write_tokens` at the $0.10 input price, so the recorded spend undercounts by at most a
+    quarter of the uncached input cost: about $40 or less at the $32.08 estimate. This cannot be
+    fixed inside the freeze (`engines.toml` is not listable in the guard), so the dashboard is
+    the reference (`3876a88`).
+- **The launcher,** `tools/study_queue.py`:
+  - `5764c5d`: 26 tests, five mutants, a real-process SIGINT check, and a live price check.
+  - An independent checker then found five problems, fixed in `a8ddae0` (33 tests, 11 mutants
+    each failing a test): a failed final commit only logged and never retried; a failed copy
+    (the frozen runner exits 0); a restart after a recorded dev skip; two loops refusing each
+    other on the account lock (now started 15 s apart); a strict price parser.
+- **Starts:** the local queue at 23:34, restarted at 23:54 on the fix (prereg deviation 1,
+  `524a04d`); the three paid queues at 23:54–23:55. All four spikes passed.
+
+**Why**
+- **The launcher commits `runs/models/<E>` itself** after the loops, since the prereg says the on
+  instructions are committed before any on run, and Claude is not always there to do it. It
+  commits again at the model's end, with the reports, the ledger and the logs.
+- **No pause for `model_error` triage after dev:** a 4B model would idle the local queue every
+  time.
+- **Exit 5 is rerun three times, 15 minutes apart.**
+- **`start_new_session=True`,** because macOS has no `setsid` command.
+
+**Didn't work**
+- A zsh `until` loop whose condition runs `exit 1` exits the whole shell.
+- A test harness that does not reap its child keeps the process group listed (a zombie) and
+  looks like a hung stop.
+
+**Stopped at** All four queues run. DeepSeek's off dev run is the first OpenRouter dev run, and
+its seconds per task decide the re-plan (Next 3).
 
 ### 2026-12-08 — The full model study approved, with the deadline known
 **Did**

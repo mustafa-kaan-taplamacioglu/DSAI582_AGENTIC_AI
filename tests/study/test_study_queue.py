@@ -1,0 +1,382 @@
+"""The study's queue launcher, `tools/study_queue.py` (updates.md, Next 2): each model's steps in
+the prereg's order ("Models, accounts and order"), and what each exit does to the queue."""
+
+import importlib.util
+import json
+import sys
+from collections.abc import Sequence
+from decimal import Decimal
+from pathlib import Path
+from types import ModuleType
+from typing import Protocol
+
+import pytest
+
+from medivade.cli import build_parser
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def _load() -> ModuleType:
+    """The launcher lives outside the package (the frozen pyproject has no path for it)."""
+    spec = importlib.util.spec_from_file_location("study_queue", ROOT / "tools" / "study_queue.py")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["study_queue"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+sq = _load()
+OPENROUTER = ("deepseek-v4-1-flash-1017", "mimo-v2-6-flash", "qwen3-8-flash", "glm-5-3-flash")
+
+
+class Job(Protocol):
+    command: list[str]
+
+
+def key(command: Sequence[str]) -> str:
+    """`run E off dev` for `python -m medivade.cli study run --engine E --condition off ...`."""
+    assert list(command[1:4]) == ["-m", "medivade.cli", "study"]
+    return " ".join([command[4], *(a for a in command[5:] if not a.startswith("--"))])
+
+
+class Fake:
+    """Scripted exits per step; records the steps, launch groups, commits, prices and pauses."""
+
+    def __init__(
+        self,
+        root: Path,
+        exits: dict[str, list[int]] | None = None,
+        *,
+        price: str | None = None,
+        commit: str = "committed abc1234",
+        skip: tuple[str, ...] = (),
+        interrupt: str = "",
+    ) -> None:
+        self.root, self.exits, self.price_answer = root, exits or {}, price
+        self.commit_answer, self.skip, self.interrupt = commit, skip, interrupt
+        self.ran: list[str] = []
+        self.groups: list[list[str]] = []
+        self.commands: list[list[str]] = []
+        self.messages: list[str] = []
+        self.priced: list[str] = []
+        self.paused: list[float] = []
+
+    def model(self, engine: str) -> Path:
+        return self.root / "runs" / "models" / engine
+
+    def launch(self, jobs: Sequence[Job]) -> list[int]:
+        codes: list[int] = []
+        group: list[str] = []
+        for job in jobs:
+            command = job.command
+            k = key(command)
+            group.append(k)
+            self.ran.append(k)
+            self.commands.append(command)
+            queued = self.exits.get(k, [])
+            code = queued.pop(0) if queued else 0
+            words = k.split()
+            if code == 0 and words[0] == "run":
+                (self.model(words[1]) / words[2]).mkdir(parents=True, exist_ok=True)
+                if words[2:] == ["off", "dev"] and words[1] in self.skip:
+                    (self.model(words[1]) / "skipped.json").write_text("{}\n")
+            if code == 0 and words[0] == "improve":
+                (self.model(words[1]) / "instructions-on" / words[2]).mkdir(parents=True)
+            if k == self.interrupt:
+                sq.STOP.set()
+            codes.append(code)
+        self.groups.append(group)
+        return codes
+
+    def commit(self, message: str, paths: Sequence[Path]) -> str:
+        self.ran.append("commit")
+        self.messages.append(message)
+        return self.commit_answer
+
+    def price(self, engine: str) -> str | None:
+        self.priced.append(engine)
+        return self.price_answer
+
+    def pause(self, seconds: float) -> bool:
+        self.paused.append(seconds)
+        stopped: bool = sq.STOP.is_set()
+        return stopped
+
+    def effects(self) -> object:
+        return sq.Effects(
+            launch=self.launch, commit=self.commit, price=self.price, pause=self.pause
+        )
+
+
+@pytest.fixture(autouse=True)
+def _clear_stop() -> None:
+    sq.STOP.clear()
+
+
+def ended(fake: Fake, engine: str) -> str | None:
+    marker = fake.model(engine) / "queue.json"
+    return str(json.loads(marker.read_text())["ended"]) if marker.exists() else None
+
+
+def sequence(engine: str, *, off: bool = True) -> list[str]:
+    e = engine
+    first = [f"run {e} off dev", f"run {e} off run0"] if off else []
+    later = [f"run {e} off repeats", f"run {e} off blind"] if off else []
+    reports = [f"report {e} off test", f"report {e} off dev"] if off else []
+    return [
+        f"spike {e}",
+        *first,
+        f"improve {e} p",
+        f"improve {e} s",
+        "commit",
+        f"run {e} on dev",
+        f"run {e} on run0",
+        *later,
+        f"run {e} on repeats",
+        f"run {e} on blind",
+        *reports,
+        f"report {e} on test",
+        f"report {e} on dev",
+        "commit",
+    ]
+
+
+def test_a_remote_model_runs_the_prereg_sequence_and_commits_before_its_on_runs(
+    tmp_path: Path,
+) -> None:
+    fake = Fake(tmp_path)
+    assert sq.run_queue("openrouter", tmp_path, fake.effects()) == 0
+    assert fake.ran == [step for engine in OPENROUTER for step in sequence(engine)]
+    assert fake.priced == list(OPENROUTER)
+    assert [ended(fake, e) for e in OPENROUTER] == ["done"] * 4
+    assert ["improve mimo-v2-6-flash p", "improve mimo-v2-6-flash s"] in fake.groups
+    assert "on instructions" in fake.messages[0] and "Co-Authored-By" in fake.messages[0]
+
+
+def test_every_command_is_one_the_cli_accepts(tmp_path: Path) -> None:
+    fake = Fake(tmp_path)
+    sq.run_queue("openrouter", tmp_path, fake.effects())
+    for command in fake.commands:
+        build_parser().parse_args(command[3:])
+
+
+def test_haiku_runs_only_the_on_condition_and_checks_no_openrouter_price(tmp_path: Path) -> None:
+    fake = Fake(tmp_path)
+    assert sq.run_queue("anthropic", tmp_path, fake.effects()) == 0
+    assert fake.ran == sequence("haiku-5-5", off=False)
+    assert fake.priced == []
+
+
+def test_the_local_models_loops_run_one_after_the_other(tmp_path: Path) -> None:
+    fake = Fake(tmp_path)
+    assert sq.run_queue("local", tmp_path, fake.effects()) == 0
+    local = "qwen3-5-4b-local"
+    assert fake.ran == sequence(local)
+    assert [f"improve {local} p"] in fake.groups and [f"improve {local} s"] in fake.groups
+
+
+def test_the_cap_ends_the_model_with_its_reports_and_the_next_model_starts(tmp_path: Path) -> None:
+    deepseek = OPENROUTER[0]
+    fake = Fake(tmp_path, {f"run {deepseek} off run0": [3]})
+    assert sq.run_queue("openrouter", tmp_path, fake.effects()) == 0
+    assert fake.ran[: fake.ran.index(f"spike {OPENROUTER[1]}")] == [
+        f"spike {deepseek}",
+        f"run {deepseek} off dev",
+        f"run {deepseek} off run0",
+        f"report {deepseek} off test",
+        f"report {deepseek} off dev",
+        "commit",
+    ]
+    assert ended(fake, deepseek) == "cap" and ended(fake, OPENROUTER[1]) == "done"
+
+
+@pytest.mark.parametrize("code", [1, 2, 4, 6, -2])
+def test_a_failed_refused_or_rejected_step_stops_the_queue(tmp_path: Path, code: int) -> None:
+    deepseek = OPENROUTER[0]
+    fake = Fake(tmp_path, {f"run {deepseek} on dev": [code]})
+    assert sq.run_queue("openrouter", tmp_path, fake.effects()) == 1
+    assert fake.ran[-1] == f"run {deepseek} on dev"
+    assert ended(fake, deepseek) is None and fake.priced == [deepseek]
+
+
+def test_an_unreachable_provider_is_retried_after_a_pause(tmp_path: Path) -> None:
+    deepseek = OPENROUTER[0]
+    fake = Fake(tmp_path, {f"run {deepseek} off dev": [5, 0]})
+    assert sq.run_queue("openrouter", tmp_path, fake.effects()) == 0
+    assert fake.ran.count(f"run {deepseek} off dev") == 2
+    assert fake.paused == [sq.RETRY_WAIT] and sq.RETRY_WAIT == 900
+
+
+def test_an_unreachable_provider_stops_the_queue_after_three_reruns(tmp_path: Path) -> None:
+    deepseek = OPENROUTER[0]
+    fake = Fake(tmp_path, {f"run {deepseek} off dev": [5, 5, 5, 5]})
+    assert sq.run_queue("openrouter", tmp_path, fake.effects()) == 1
+    assert fake.ran.count(f"run {deepseek} off dev") == 4
+    assert fake.paused == [900, 900, 900] and fake.ran[-1] == f"run {deepseek} off dev"
+
+
+def test_only_the_unreachable_loop_is_rerun(tmp_path: Path) -> None:
+    mimo = OPENROUTER[1]
+    fake = Fake(tmp_path, {f"improve {mimo} s": [5, 0]})
+    assert sq.run_queue("openrouter", tmp_path, fake.effects()) == 0
+    assert fake.groups.count([f"improve {mimo} p", f"improve {mimo} s"]) == 1
+    assert [f"improve {mimo} s"] in fake.groups and ended(fake, mimo) == "done"
+
+
+def test_the_dev_skip_rule_ends_the_model_and_the_next_model_starts(tmp_path: Path) -> None:
+    qwen = OPENROUTER[2]
+    fake = Fake(tmp_path, skip=(qwen,))
+    assert sq.run_queue("openrouter", tmp_path, fake.effects()) == 0
+    start = fake.ran.index(f"spike {qwen}")
+    assert fake.ran[start : fake.ran.index(f"spike {OPENROUTER[3]}")] == [
+        f"spike {qwen}",
+        f"run {qwen} off dev",
+        f"report {qwen} off test",
+        f"report {qwen} off dev",
+        "commit",
+    ]
+    assert ended(fake, qwen) == "skipped"
+
+
+def test_a_restart_skips_finished_models_and_a_passed_spike(tmp_path: Path) -> None:
+    deepseek, mimo = OPENROUTER[:2]
+    fake = Fake(tmp_path)
+    fake.model(deepseek).mkdir(parents=True)
+    (fake.model(deepseek) / "queue.json").write_text('{"ended": "done"}\n')
+    fake.model(mimo).mkdir(parents=True)
+    (fake.model(mimo) / "spike.json").write_text('{"passed": true}\n')
+    assert sq.run_queue("openrouter", tmp_path, fake.effects()) == 0
+    assert fake.ran[0] == f"run {mimo} off dev" and fake.priced[0] == mimo
+    assert not any(deepseek in step for step in fake.ran)
+
+
+def test_a_failed_spike_is_run_again_on_restart(tmp_path: Path) -> None:
+    deepseek = OPENROUTER[0]
+    fake = Fake(tmp_path)
+    fake.model(deepseek).mkdir(parents=True)
+    (fake.model(deepseek) / "spike.json").write_text('{"passed": false}\n')
+    sq.run_queue("openrouter", tmp_path, fake.effects())
+    assert fake.ran[0] == f"spike {deepseek}"
+
+
+def test_a_changed_or_unread_price_stops_the_queue_before_any_paid_call(tmp_path: Path) -> None:
+    fake = Fake(tmp_path, price="price changed")
+    assert sq.run_queue("openrouter", tmp_path, fake.effects()) == 1
+    assert fake.ran == [] and fake.priced == [OPENROUTER[0]]
+
+
+def test_the_on_runs_wait_for_the_instructions_commit(tmp_path: Path) -> None:
+    fake = Fake(tmp_path, commit="failed: index.lock")
+    assert sq.run_queue("local", tmp_path, fake.effects()) == 1
+    assert fake.ran[-1] == "commit" and not any(" on " in step for step in fake.ran)
+
+
+def test_loops_that_leave_no_on_instructions_stop_the_queue(tmp_path: Path) -> None:
+    fake = Fake(tmp_path)
+    local = fake.model("qwen3-5-4b-local")
+
+    def launch(jobs: Sequence[Job]) -> list[int]:
+        codes = fake.launch(jobs)
+        if (local / "instructions-on" / "s").exists():
+            (local / "instructions-on" / "s").rmdir()
+        return codes
+
+    effects = sq.Effects(launch=launch, commit=fake.commit, price=fake.price, pause=fake.pause)
+    assert sq.run_queue("local", tmp_path, effects) == 1
+    assert "commit" not in fake.ran and fake.ran[-1] == "improve qwen3-5-4b-local s"
+
+
+def test_nothing_to_commit_is_not_a_failure(tmp_path: Path) -> None:
+    fake = Fake(tmp_path, commit="nothing to commit")
+    assert sq.run_queue("anthropic", tmp_path, fake.effects()) == 0
+    assert ended(fake, "haiku-5-5") == "done"
+
+
+def test_a_stop_signal_starts_nothing_new(tmp_path: Path) -> None:
+    deepseek = OPENROUTER[0]
+    fake = Fake(tmp_path, interrupt=f"run {deepseek} off dev")
+    assert sq.run_queue("openrouter", tmp_path, fake.effects()) == 130
+    assert fake.ran[-1] == f"run {deepseek} off dev" and ended(fake, deepseek) is None
+
+
+def test_a_stop_signal_ends_the_wait_for_an_unreachable_provider(tmp_path: Path) -> None:
+    deepseek = OPENROUTER[0]
+    fake = Fake(tmp_path, {f"run {deepseek} off dev": [5, 0]})
+
+    def pause(seconds: float) -> bool:
+        fake.paused.append(seconds)
+        sq.STOP.set()
+        return True
+
+    effects = sq.Effects(launch=fake.launch, commit=fake.commit, price=fake.price, pause=pause)
+    assert sq.run_queue("openrouter", tmp_path, effects) == 130
+    assert fake.ran == [f"spike {deepseek}", f"run {deepseek} off dev"] and fake.paused == [900]
+
+
+def test_a_stop_before_a_queue_starts_runs_nothing(tmp_path: Path) -> None:
+    fake = Fake(tmp_path)
+    sq.STOP.set()
+    assert sq.run_queue("openrouter", tmp_path, fake.effects()) == 130
+    assert fake.ran == []
+
+
+def test_a_refused_or_failed_report_does_not_stop_the_queue(tmp_path: Path) -> None:
+    deepseek = OPENROUTER[0]
+    fake = Fake(tmp_path, {f"report {deepseek} off test": [2], f"report {deepseek} on dev": [1]})
+    assert sq.run_queue("openrouter", tmp_path, fake.effects()) == 0
+    assert ended(fake, deepseek) == "done" and ended(fake, OPENROUTER[3]) == "done"
+
+
+ENDPOINTS = {
+    "data": {
+        "endpoints": [
+            {
+                "tag": "deepinfra/fp8/flex",
+                "pricing": {
+                    "prompt": "0.0000000784",
+                    "completion": "0.0000002352",
+                    "input_cache_read": "0.000000002352",
+                },
+            },
+            {
+                "tag": "deepinfra/fp8",
+                "pricing": {
+                    "prompt": "0.000000098",
+                    "completion": "0.000000294",
+                    "input_cache_read": "0.00000000294",
+                },
+            },
+            {
+                "tag": "xiaomi/fp8",
+                "pricing": {
+                    "prompt": "0.00000014",
+                    "completion": "0.00000028",
+                    "input_cache_read": "0.0000000028",
+                },
+            },
+        ]
+    }
+}
+
+
+def test_the_price_check_reads_the_pinned_endpoint() -> None:
+    body = json.dumps(ENDPOINTS).encode()
+    assert sq.match_price("deepseek-v4-1-flash-1017", "deepinfra/fp8", body) is None
+    assert sq.match_price("mimo-v2-6-flash", "xiaomi", body) is None
+    changed = sq.match_price("mimo-v2-6-flash", "deepinfra/fp8", body)
+    assert changed is not None and changed.startswith("price changed")
+    missing = sq.match_price("glm-5-3-flash", "z-ai", body)
+    assert missing is not None and "z-ai" in missing
+
+
+def test_the_recorded_prices_are_the_ones_checked_on_2026_12_08() -> None:
+    """Per million tokens, as prereg-models.md records them (A14 and the checks after it)."""
+    per_million = {e: tuple(p * 1_000_000 for p in prices) for e, prices in sq.PRICES.items()}
+    assert per_million == {
+        "deepseek-v4-1-flash-1017": (Decimal("0.098"), Decimal("0.294"), Decimal("0.00294")),
+        "mimo-v2-6-flash": (Decimal("0.14"), Decimal("0.28"), Decimal("0.0028")),
+        "qwen3-8-flash": (Decimal("0.113"), Decimal("0.382"), Decimal("0.014")),
+        "glm-5-3-flash": (Decimal("0.15"), Decimal("0.50"), Decimal("0.03")),
+    }

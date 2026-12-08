@@ -5,7 +5,7 @@ _Where this project stands. CLAUDE.md holds how it works._
 - **Building proposal II-G: seven models, self-improvement off and on.** `intent/model-study.md`
   approved 2026-12-08 (scope: the full study; one model per account at once; S self-improves
   too; caps $317 in all). `spec/model-study.md` approved the same day, conflicts C1–C7 as
-  option (a). Next: `prereg-models.md`, then `plan/model-study.md`.
+  option (a); `prereg-models.md` approved the same day. Next: `plan/model-study.md`.
 - **Deadline 2026-12-20** (instructor's announcement, `~/Desktop/DSAI582/announcements.md`): a
   GitHub repository link, a video of at most 5 minutes, an IEEE article. Viva date not announced.
   Cut-off for runs that go into the paper: 2026-12-17, 18:00.
@@ -16,7 +16,7 @@ _Where this project stands. CLAUDE.md holds how it works._
   ruff format exit 0. **The repo is private** (`gh repo view`), so the grader cannot open it yet.
 
 ## Next
-- [ ] **Claude:** draft `prereg-models.md` for Kaan's approval, then `plan/model-study.md`.
+- [ ] **Claude:** write `plan/model-study.md` in plan mode, for Kaan's approval; then build.
 - [ ] **Roadmap to 2026-12-20:** spec and prereg (Dec 10) → plan (Dec 10) → build, tag
   `eval-models` (Dec 11) → runs (Dec 12 to Dec 17, 18:00) → paper (Dec 17–18) → README, PDFs and
   video script (Dec 19) → submit (Dec 20).
@@ -111,6 +111,11 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
   `replay.py` (agent attribution on non-Anthropic wire formats), `runner.py`, `trace.py` and
   `taxonomy.py` (malformed output and over-ceiling requests end a task, not the batch), the
   kept first line of each prompt, and `medivade run --resume` to the allowed changes.
+- **`prereg-models.md`, approved the same day:** 50 train and 50 held-out tasks, 8 rounds,
+  keep at held-out +4, recursion after rounds 3 and 6; two Holm families (on against off for
+  P and S, 14 tests; P against S per model, 7 + 7); run 0 of both conditions before runs 1–2
+  and the health-blind check. The train, held-out and instruction hashes go into the freeze
+  commit, before the tag `eval-models`.
 
 **Why**
 - **Full scope** is Kaan's choice over Claude's recommended medium scope (P and S run 0 off on
@@ -130,7 +135,7 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 - From a subagent survey, not run: the global `protect-tests.sh` pattern
   `(^|/)(tests?|__tests__|specs?|Tests)/` also matches this repo's `spec/` folder.
 
-**Stopped at** Intent and spec approved and committed; `prereg-models.md` is next.
+**Stopped at** Intent, spec and `prereg-models.md` approved and committed; the plan is next.
 
 ### 2026-10-26 — The novelty claim verified; the proposal made final
 **Did**

@@ -99,11 +99,23 @@ class Replay(Frozen):
 
 
 def _system_text(request: JsonObject) -> str:
+    """The system prompt of a recorded wire request (spec AN-1): Anthropic's `system`, the
+    Responses API's `instructions`, or a chat request's first message with the system role."""
     system = request.get("system")
     if isinstance(system, str):
         return system
     if isinstance(system, list):
         return " ".join(str(block.get("text", "")) for block in system if isinstance(block, dict))
+    instructions = request.get("instructions")
+    if isinstance(instructions, str):
+        return instructions
+    messages = request.get("messages")
+    if isinstance(messages, list) and messages:
+        first = messages[0]
+        if isinstance(first, dict) and first.get("role") == "system":
+            content = first.get("content")
+            if isinstance(content, str):
+                return content
     return ""
 
 

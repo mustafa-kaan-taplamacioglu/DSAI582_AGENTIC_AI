@@ -2,100 +2,48 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **The proposal is final and ready to submit tonight** (due 2026-10-26, midnight).
-  - The file is `paper/proposal.pdf`. It is gitignored; build it with
-    `cd paper && tectonic -X compile proposal.tex`.
-  - It is in the instructor's six-part format: the body is 3 pages, and the references fill page
-    4, which do not count.
-  - The byline is "DSAI 582 Final Project Proposal by Mustafa Kaan `Taplamac{\i}o\u{g}lu`", written
-    here as LaTeX.
-  - Both of the instructor's comments are answered:
-    1. **Novelty claim:** verified on 2026-10-26.
-       - Section I now reads: "We found studies that elicit preferences with a solver [9], [10] or
-         test several agents against one [11], [12], but none that does both, and none on
-         healthcare payment plans."
-       - The record is in `paper/litsearch.md`. The closest work is ParetoChat: multi-agent, with
-         a solver and elicitation, but no single-agent comparison and no healthcare.
-    2. **Recursive self-improvement (RSI):** planned work in II-G, "Further Developments: Six New
-       Models, and Recursive Self-Improvement On and Off", and in IV's study paragraph.
-  - The instructor had no concerns about the references, the model study or the synthetic data.
-    He did not answer the demo date or the paper's page limit.
-- **The seven-model study, with RSI off and on, is planned and not approved** (Kaan,
-  2026-10-26).
-  - **Models:** Haiku 5.5 plus the six of `intent/model-study.md`, run one at a time.
-  - **Each model runs twice:**
-    - *off*: the eval-v2 protocol, unchanged (for Haiku it is already done);
-    - *on*: first an autoresearch-style loop improves P's instruction files, which are then
-      frozen.
-  - **The loop:**
-    1. An Improver on the same model reads P's scored failures on training tasks.
-    2. It edits one instruction file; coordination lives in the Orchestrator's file.
-    3. The edit is kept only if P does better on held-out tasks, and is reverted otherwise.
-    4. Every few rounds the Improver also rewrites its own instructions from the edits kept.
-       This is the recursive level.
-  - **Out of the Improver's reach:** all code, including the guards, data partitions and scorer.
-  - **What stays:** nothing already run is rerun or overwritten.
-  - **Kaan's provisional choices:**
-    - option A: the Improver is built into Medivade, on the same model, rather than Claude Code
-      or a stronger model;
-    - the recursive level.
-  - **Nothing is approved.** Ask Kaan before any step of this work: intent, spec,
-    pre-registration, plan, code, installs or any spend.
-  - The model study (`intent/model-study.md`, a draft from before RSI) is now the *off*
-    condition. It needs revising, with Kaan's yes.
-- **eval-v2 is complete and reported.**
-  - Tag `eval-v2`; results in `runs/results/test-v2/report.{json,md}`.
-  - P 176/200, S 182/200; the difference is not significant.
-  - The paper (10 pages) and the proposal read the results through `\res` keys.
-  - `prereg.md` ends with dated corrections (2026-10-20).
-- **Medivade runs in English** (`plan/english-system.md`).
-  - `tests/test_english_only.py` keeps tracked text English.
-  - Its exceptions: the university's name, one cited author's name, Kaan's surname (2026-10-26,
-    with his yes), and the scan's own file.
-- **The app:** six pages; `uv run --env-file .env medivade app` (http://localhost:8501).
-- **Graph re-planning after feedback is not built** (Kaan, 2026-10-19); the paper says why.
-- **v1 lives apart:**
-  - `~/Desktop/Medivade-v1-archive/` and the private repo `Medivade-v1-archive` (snapshot
-    `34a36ab`, the `traces-v1` asset, `live/`);
-  - the main repo's traces asset is `traces-v2-2026-10-19`.
-- **State:** nothing is running and nothing is uncommitted (2026-10-26, pushed). Verifiers 9–12
-  are closed.
+- **Building proposal II-G: seven models, self-improvement off and on.** `intent/model-study.md`
+  approved 2026-12-08 (scope: the full study; one model per account at once; S self-improves
+  too; caps $317 in all). Next: `spec/model-study.md` and `prereg-models.md`.
+- **Deadline 2026-12-20** (instructor's announcement, `~/Desktop/DSAI582/announcements.md`): a
+  GitHub repository link, a video of at most 5 minutes, an IEEE article. Viva date not announced.
+  Cut-off for runs that go into the paper: 2026-12-17, 18:00.
+- **eval-v2 is complete and reported** (tag `eval-v2`; P 176/200, S 182/200, not significant).
+  The paper has 10 pages and does not mention II-G. The proposal was submitted 2026-10-26 (that
+  build is `~/Desktop/proposal.pdf`); `paper/proposal.pdf` at HEAD differs by one clause.
+- **Gate green at `e980d97`** (2026-12-08): `uv run pytest -q` 576 passed; mypy, ruff check and
+  ruff format exit 0. **The repo is private** (`gh repo view`), so the grader cannot open it yet.
 
 ## Next
-- [ ] **Kaan, tonight:** read `paper/proposal.pdf` and submit it before midnight on 2026-10-26.
-- [ ] **After the submission, with Kaan's go:** match the paper's novelty paragraph to the
-  proposal's sentence.
-  - It is in `paper/sections/related.tex`, from line 31.
-  - It still says "single-agent and solver-only baselines".
-  - The four new references are already in `refs.bib`.
-- [ ] **Only when Kaan asks:** the seven-model study.
-  1. An intent: `intent/model-study.md` revised for the RSI arm, or a new one.
-  2. Then the spec, the pre-registration and the plan, each approved by Kaan.
-- [ ] **Ask the instructor:** the Week 14 demo date and the paper's page limit.
-- [ ] **Kaan, any time:**
-  - read the paper (the P vs S wording changed on 2026-10-24);
-  - a demo rehearsal following the README;
-  - the wording review of the English phrase list and catalog;
-  - `/security-review` on `8e827fc` and `fcd33f2`;
-  - the paper's author block (the proposal's byline is done);
-  - whether Claude fixes the three overstated paper sentences below.
+- [ ] **Claude:** draft `spec/model-study.md` and `prereg-models.md` for Kaan's approval, then
+  `plan/model-study.md`.
+- [ ] **Roadmap to 2026-12-20:** spec and prereg (Dec 10) → plan (Dec 10) → build, tag
+  `eval-models` (Dec 11) → runs (Dec 12 to Dec 17, 18:00) → paper (Dec 17–18) → README, PDFs and
+  video script (Dec 19) → submit (Dec 20).
+- [ ] **Kaan:** repository access for the grader (public, or the instructor as collaborator).
+- [ ] **Kaan, before the freeze:** top up OpenAI (cap $45) and OpenRouter (caps $243 in all).
+- [ ] **Kaan:** record the video; Claude drafts its outline.
+- [ ] **Settle `paper/sections/repro.tex:19`:** "42 of the 264 regenerated tasks", but the four
+  task files hold 262 (22 + 200 + 20 + 20) and no record of the Linux run is in the repo.
+- [ ] **Still open from 2026-10-26:** match the novelty paragraph (`related.tex`, from line 31)
+  to the proposal's sentence; the three overstated paper sentences below; Kaan's list (read the
+  paper, a demo rehearsal, the wording review, `/security-review` on `8e827fc` and `fcd33f2`,
+  the paper's author block).
+- [ ] **Compact this log** (over 400 lines; every entry is older than a month).
 
 ## Open questions
-- **The seven-model study:**
-  - **Open:**
-    - a loop for S;
-    - the training and held-out sets;
-    - the rounds, the acceptance margin and the analysis;
-    - the caps.
-  - **The held-out set cannot be dev or the pilot** (verifier 12). The prompts were tuned there,
-    and P is near the ceiling (dev 21/22, `prereg.md`; pilot 20/20 in v1).
-  - **Noise:** two runs of the same P differ on 13–19 of the 200 test tasks, so a keep rule must
-    clear that.
-  - The model-study intent's own open questions also stand:
-    - the `.gitignore` change;
-    - at most three rows at once;
-    - the caps;
-    - the 2026-10-17 data-egress approval.
+- **The model study, for the spec and prereg** (intent questions 6–11):
+  - P−feedback and P−solver in the on condition: P's improved shared files with their eval-v2
+    Planners (Claude recommends), since P never runs those Planners;
+  - what the Improver sees of a failure (Claude: the trace and the scorer's reason only);
+  - set sizes, rounds, keep margin, recursion interval, analysis;
+  - a model that solves nothing on dev;
+  - the local model's 12,384-token ceiling, and whether it runs past the cut-off for the viva;
+  - traces as release assets, per model.
+- **The held-out set cannot be dev or the pilot** (verifier 12): the prompts were tuned there,
+  and P is near the ceiling (dev 21/22, `prereg.md`; pilot 20/20 in v1).
+- **Noise:** two runs of the same P differ on 13–19 of the 200 test tasks, so a keep rule must
+  clear that.
 - **FACTCHECK:** whether the TDB 2026 tariff is a binding minimum stays open. No rubric line
   depends on it.
 - **Not fixed, noted (2026-10-24, verifier 11):** three paper sentences say more than their
@@ -112,7 +60,7 @@ _Where this project stands. CLAUDE.md holds how it works._
     none).
   - The offer summary's "Paid by: linked loan" amount includes the down payment, while the plan
     table's financed column does not.
-- **Not fixed, noted:**
+- **Not fixed, noted (earlier):**
   - Two written cases made in the same second share an ID.
   - A live run cut off by a server stop leaves spend and no trace.
   - No test catches a broken 1 s refresh, Counter sent as Reject, a person-answered run being
@@ -127,19 +75,58 @@ _Where this project stands. CLAUDE.md holds how it works._
     shorten them." (2026-10-24)
 
 ## Maybe for CLAUDE.md
+The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are its candidates.
+- **Stale line:** CLAUDE.md says "PyTorch or TensorFlow"; the project uses LLM APIs, OR-Tools
+  CP-SAT, pydantic, statsmodels and Streamlit, and no assignment work lives in this repo.
 - **Rubric line:** "Every planned item names its rubric line and its evidence; anything else is
   stretch." This needs Kaan's yes.
 - **Commands:**
-  - checks: `uv run pytest`, `uv run mypy --strict src tests`, `uv run ruff check .`;
+  - the gate, four commands: `uv run pytest -q`, `uv run mypy --strict src tests`,
+    `uv run ruff check .`, `uv run ruff format --check .` (the README lists only three);
   - tasks: `uv run medivade tasks generate`;
   - runs: `uv run --env-file .env medivade run --row <row> --split dev --budget
     budget.approved.toml --out runs/<name>` (R and R-gold need no budget), then
     `uv run medivade score runs/<name>`;
   - rules: `uv run medivade rules validate`.
+- **Rules the tests enforce:** English only; no YAML; the agents never import
+  `medivade.groundtruth`; no `pages/` folder; every paper number a `\res` key.
+- **Platform:** the task files regenerate byte for byte only on macOS on Apple silicon.
+- **Standing facts:** Medivade runs in English (`plan/english-system.md`); the app is
+  `uv run --env-file .env medivade app`; graph re-planning after feedback is not built (Kaan,
+  2026-10-19); v1 lives in `~/Desktop/Medivade-v1-archive/` and the private repo
+  `Medivade-v1-archive`.
 
 ---
 
 ## Log
+
+### 2026-12-08 — The full model study approved, with the deadline known
+**Did**
+- Read the latest proposal and the instructor's announcements; the final project is due
+  2026-12-20. Ran the four-command gate at `e980d97`: green.
+- Rewrote `intent/model-study.md` for II-G in full; Kaan approved it with open questions 1–5
+  answered yes (caps $317 in all; the 2026-10-17 data egress; Ollama through Homebrew and
+  `qwen3.5:4b`; the `.gitignore` line; three rows at once inside a model).
+
+**Why**
+- **Full scope** is Kaan's choice over Claude's recommended medium scope (P and S run 0 off on
+  five models, self-improvement on six, local model dropped, about $50), made after Claude's
+  estimate that Full may not finish by the deadline because of the local model.
+- **One model per account at once,** not one at a time as the proposal says: one at a time needs
+  about 4.3 days nonstop for the remote models alone. Solver results do not depend on load
+  (`solver/model.py:296-298`: deterministic time, one worker, fixed seed).
+- **S self-improves too:** eval-v2 tuned P and S equally; without a loop for S, P-on against S
+  would be confounded.
+
+**Found**
+- The repo is private; the paper never mentions II-G; `repro.tex:19` says 264 tasks where the
+  files hold 262.
+- Seven `proposal.pdf` copies sit on the Desktop. The submitted build is `~/Desktop/proposal.pdf`
+  (2026-10-26 11:17); the copy in a Desktop folder named `21` is a one-page print.
+- From a subagent survey, not run: the global `protect-tests.sh` pattern
+  `(^|/)(tests?|__tests__|specs?|Tests)/` also matches this repo's `spec/` folder.
+
+**Stopped at** The intent is approved and committed; the spec and `prereg-models.md` are next.
 
 ### 2026-10-26 — The novelty claim verified; the proposal made final
 **Did**

@@ -252,3 +252,11 @@ def test_an_error_that_stops_a_batch_exits_with_its_own_code(
     monkeypatch.setattr("medivade.runner.run_task", stop)
     run = ["run", "--row", "R", "--split", "dev", "--limit", "1", "--out", str(tmp_path / "run")]
     assert main(run) == code
+
+
+def test_the_study_splits_run_and_score(tmp_path: Path) -> None:
+    """TK-4: `run` and `score` know the model study's training and held-out tasks."""
+    out = str(tmp_path / "heldout-r-r0")
+    assert main(["run", "--row", "R", "--split", "heldout", "--limit", "2", "--out", out]) == 0
+    assert main(["score", out]) == 0
+    assert len((tmp_path / "heldout-r-r0" / "scores.jsonl").read_text().splitlines()) == 2

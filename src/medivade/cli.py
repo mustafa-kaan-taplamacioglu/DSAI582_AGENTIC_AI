@@ -90,7 +90,8 @@ def _tasks_generate(args: argparse.Namespace) -> int:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     made: dict[str, list[Task]] = {
-        split: generate(split, world, phrases) for split in ("dev", "test", "pilot")
+        split: generate(split, world, phrases)
+        for split in ("dev", "test", "pilot", "train", "heldout")
     }
     made["healthblind"] = health_blind(made["test"], world, phrases)
     for split, tasks in made.items():
@@ -407,7 +408,7 @@ def _score(args: argparse.Namespace) -> int:
     world = load_world(data)
     tasks = {
         t.case.task_id: t
-        for split in ("dev", "test", "pilot", "healthblind")
+        for split in ("dev", "test", "pilot", "healthblind", "train", "heldout")
         for t in load_tasks(data / "tasks" / f"{split}.jsonl")
     }
     run_dir = Path(args.run_dir)
@@ -484,7 +485,7 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument(
         "--split",
         required=True,
-        choices=["dev", "test", "pilot", "healthblind"],
+        choices=["dev", "test", "pilot", "healthblind", "train", "heldout"],
         help=(
             "pilot: the difficulty pilot's 20 tasks, tuned on like dev; healthblind: the 20 "
             "health-blind cases of prereg.md (EV-8), gated like test"
@@ -514,7 +515,9 @@ def build_parser() -> argparse.ArgumentParser:
     reported = commands.add_parser(
         "report", help="the tables of prereg.md from runs/<prefix>-<row>-r<k> (EV-6, EV-7, EV-8)"
     )
-    reported.add_argument("--split", default="test", choices=["dev", "test", "pilot"])
+    reported.add_argument(
+        "--split", default="test", choices=["dev", "test", "pilot", "train", "heldout"]
+    )
     reported.add_argument("--prefix", default="test")
     reported.add_argument("--runs", default="runs")
     reported.add_argument("--data", default="data")

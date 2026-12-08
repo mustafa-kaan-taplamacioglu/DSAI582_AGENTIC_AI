@@ -18,7 +18,7 @@ from medivade.patient import Slot
 from medivade.solver import PreferenceName, Preferences, Solution
 
 type Difficulty = Literal["easy", "medium", "hard"]
-type Split = Literal["dev", "test", "pilot"]
+type Split = Literal["dev", "test", "pilot", "train", "heldout"]
 type Phrasing = Literal["seen", "unseen"]
 type Kind = Literal[
     "plain",

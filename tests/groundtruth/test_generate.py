@@ -2,14 +2,18 @@
 seeds, carry oracle labels that match their kind, and keep health information out of the
 request."""
 
+import hashlib
+import re
 import subprocess
 from collections import Counter
 from pathlib import Path
 
+import pytest
+
 from medivade.finance import format_tl
 from medivade.groundtruth import Task, load_tasks
 from medivade.groundtruth.amounts import ordinal, words
-from medivade.groundtruth.generate import ACTION_OF, load_phrases
+from medivade.groundtruth.generate import ACTION_OF, HARD_KINDS, PhraseSet, load_phrases
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 DEV = load_tasks(DATA / "tasks" / "dev.jsonl")
@@ -71,7 +75,7 @@ def test_the_cli_regenerates_the_committed_files(tmp_path: Path) -> None:
         check=True,
         capture_output=True,
     )
-    for split in ("dev", "test", "pilot", "healthblind"):
+    for split in ("dev", "test", "pilot", "healthblind", "train", "heldout"):
         regenerated = (tmp_path / f"{split}.jsonl").read_text()
         assert regenerated == (DATA / "tasks" / f"{split}.jsonl").read_text()
 
@@ -147,3 +151,83 @@ def test_unseen_phrasings_appear_in_test_only() -> None:
     assert not any(p in task.case.request for task in DEV for p in unseen)
     in_test = [t for t in TEST if t.phrasing == "unseen"]
     assert all(any(p in t.case.request for p in unseen) for t in in_test)
+
+
+EVAL_V2_SHA256 = {
+    "dev": "efb0ea39f1d41edc5042288cc52d5902dbbef9a1bf24fd972debcd82adcba2c2",
+    "test": "a36a51076bada5abcf9b77f0ffa2f27f3b609e494abfb716429569dadbd17616",
+    "pilot": "66e549c4508e7206086e8a0657781e7d0ac3757ec8bb7b94bd04735dc37a3e27",
+    "healthblind": "cd2022532da147493cb09fa7d4f473da4b8fe8518e5527c96670de2f1e922da5",
+}
+"""TK-2: the four task files of eval-v2, as `prereg-models.md` records them."""
+
+
+@pytest.mark.parametrize("split", sorted(EVAL_V2_SHA256))
+def test_the_eval_v2_task_files_are_unchanged(split: str) -> None:
+    data = (DATA / "tasks" / f"{split}.jsonl").read_bytes()
+    assert hashlib.sha256(data).hexdigest() == EVAL_V2_SHA256[split]
+
+
+@pytest.mark.parametrize("split", ["train", "heldout"])
+def test_the_study_splits_have_the_planned_shape(split: str) -> None:
+    """TK-1: 50 tasks each, seen phrasings only, 10 easy, 20 medium and 20 hard, every hard
+    kind, every template five times."""
+    tasks = load_tasks(DATA / "tasks" / f"{split}.jsonl")
+    assert [t.case.task_id for t in tasks] == [f"{split}-{i:03d}" for i in range(50)]
+    assert {t.split for t in tasks} == {split} and {t.phrasing for t in tasks} == {"seen"}
+    assert Counter(t.difficulty for t in tasks) == {"easy": 10, "medium": 20, "hard": 20}
+    assert {t.kind for t in tasks if t.difficulty == "hard"} == set(HARD_KINDS)
+    assert set(Counter(t.truth.template_ids[0] for t in tasks).values()) == {5}
+
+
+# TK-3: the model study's sets share nothing with the tuned or tested sets.
+
+STUDY = {s: load_tasks(DATA / "tasks" / f"{s}.jsonl") for s in ("train", "heldout")}
+OTHERS = [
+    t
+    for s in ("dev", "test", "pilot", "healthblind")
+    for t in load_tasks(DATA / "tasks" / f"{s}.jsonl")
+]
+
+
+def _phrase_sets(seen: bool) -> list[str]:
+    def pick(found: PhraseSet) -> list[str]:
+        return list(found.seen if seen else found.unseen)
+
+    found = pick(PHRASES.openers) + pick(PHRASES.distractors)
+    for section in (PHRASES.treatments, PHRASES.slots, PHRASES.avoid, PHRASES.options):
+        found += [p for s in section.values() for p in pick(s)]
+    found += [p for s in PHRASES.health.values() for p in pick(s)]
+    return found
+
+
+def _pattern(phrase: str) -> re.Pattern[str]:
+    """A phrase with its placeholders ({amount}, {span}, {day}) matching any text."""
+    return re.compile(re.sub(r"\\\{[a-z_]+\\\}", ".+?", re.escape(phrase)))
+
+
+UNSEEN = [_pattern(p) for p in _phrase_sets(seen=False)]
+
+
+def unseen_in(text: str) -> list[str]:
+    return [p.pattern for p in UNSEEN if p.search(text)]
+
+
+def test_the_check_finds_an_unseen_phrase_and_passes_seen_ones() -> None:
+    assert unseen_in("Hello. My monthly budget is limited to 4,000 TL. Thanks.")
+    assert not any(unseen_in(p) for p in _phrase_sets(seen=True))
+
+
+@pytest.mark.parametrize("split", ["train", "heldout"])
+def test_no_study_task_uses_an_unseen_phrase(split: str) -> None:
+    for task in STUDY[split]:
+        assert not unseen_in(task.case.request), task.case.task_id
+        assert not unseen_in(task.case.health_note or ""), task.case.task_id
+
+
+def test_the_study_sets_share_no_request_with_each_other_or_eval_v2() -> None:
+    train = {t.case.request for t in STUDY["train"]}
+    heldout = {t.case.request for t in STUDY["heldout"]}
+    others = {t.case.request for t in OTHERS}
+    assert len(train) == len(heldout) == 50
+    assert not train & heldout and not train & others and not heldout & others

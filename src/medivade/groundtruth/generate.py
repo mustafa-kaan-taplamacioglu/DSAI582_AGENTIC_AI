@@ -75,7 +75,7 @@ from medivade.products import eligible
 from medivade.solver import PreferenceName, Preferences, Solution, solve
 from medivade.world import World
 
-SIZES: dict[Split, int] = {"dev": 22, "test": 200, "pilot": 20}
+SIZES: dict[Split, int] = {"dev": 22, "test": 200, "pilot": 20, "train": 50, "heldout": 50}
 DIFFICULTIES: tuple[Difficulty, ...] = ("easy", "medium", "hard")
 DEV_HARD_KINDS: tuple[Kind, ...] = ("conflict", "decline", "red_flag", "bundle")
 """The hard kinds of dev's first 20 tasks, which predate the pilot."""
@@ -96,6 +96,10 @@ ACTION_OF: dict[Kind, Action] = {
     "negotiation": "offer",
 }
 PILOT_KINDS: tuple[Kind, ...] = ("compound", "negotiation")
+STUDY_ROUNDS: dict[Split, int] = {"train": 0, "heldout": 5}
+"""The first of the five test rounds whose difficulties the model study's training and held-out
+sets take (spec TK-1): rounds 0-4 and 5-9, 10 easy, 20 medium and 20 hard tasks each. Their
+phrasings are all seen, so no test-only phrasing reaches the self-improvement loop."""
 MAX_DRAWS = 200
 type Conflict = Literal["budget", "deadline", "avoid"]
 DISTRACTOR_SHARE = 0.6
@@ -149,6 +153,11 @@ def cells(
         elif split == "dev":
             difficulty = DIFFICULTIES[i % 3]
             kind = DEV_HARD_KINDS[(i // 3) % 4]
+        elif split in STUDY_ROUNDS:
+            difficulty = TEST_ROUNDS[i // len(templates) + STUDY_ROUNDS[split]]
+            nth = in_cell[template, difficulty]
+            in_cell[template, difficulty] += 1
+            kind = HARD_KINDS[(nth + t) % 6]
         else:
             difficulty = TEST_ROUNDS[i // len(templates)]
             nth = in_cell[template, difficulty]

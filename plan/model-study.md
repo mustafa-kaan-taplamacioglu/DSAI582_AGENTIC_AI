@@ -42,6 +42,7 @@ Each is written into the spec or the prereg, dated, in the freeze commit before 
 | A13 | `--resume` that checks only that a trace exists could reuse a candidate's traces for another candidate | A trace is skipped only if it is complete and its `Start` matches the row, run, engine and prompt-set hash. Traces are written atomically: a temporary file, then `os.replace`. |
 | A14 | Qwen3.8-Flash's live price (OpenRouter, 2026-12-08) is $0.113/$0.382 per million, against $0.15/$0.47 in `engines.toml` | Recorded in the prereg. `engines.toml` is left as it is: spend is recorded at the higher of the table and the provider's reported cost, so it errs high. |
 | A15 | Writing the paper's formatting code before the tag costs a day the runs need | `latex.py`'s study tables and keys are written after the tag, in a worktree. They only format `summary.json`; every statistic is computed by `compare`, which is frozen at the tag. |
+| A16 | The engine spike (2026-12-08): DeepSeek's own host fails `data_collection: "deny"` ("Filter by Data Policy removed deepseek") | Pin `deepinfra/fp8` (Kaan, 2026-12-08), reported as a design choice: `spec/model-study.md` section 5, the prereg's model table and deviations, and the paper's setup and threats |
 
 **Threats added to the paper:**
 - The champion's held-out score is never re-measured, so later keeps are harder; expect futility stops.

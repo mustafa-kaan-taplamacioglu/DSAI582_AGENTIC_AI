@@ -243,3 +243,69 @@ of `medivade run`.
 | C5 | Intent open question 6: P−feedback's and P−solver's own Planner prompts are never run by P, so the Improver never edits them. | (a) the on condition runs them with P's improved shared files and their eval-v2 Planners, disclosed; (b) leave the ablations out of the on condition | (a) |
 | C6 | The local model's ceiling is 12,384 input tokens, and P's requests may pass it. With RN-1, such a task fails as `too_large` instead of stopping the batch. Intent open question 10 asked for this after the local spike. | (a) decide now: count it as a failure and report the share; (b) wait for the spike | (a), since the spike will only measure how often |
 | C7 | `--resume` is a new flag on an existing command, close to but not quite "the new commands" the intent allows in `cli.py`. | (a) allow it, default off; (b) do the skipping inside `study run` instead | (a) |
+
+## 5. Changes after approval
+
+### 2026-12-08 — Which host serves DeepSeek (Kaan's decision)
+
+**What happened.**
+- The engine spike sent its two-turn exchange to `deepseek/deepseek-v4.1-flash-1017`, pinned to
+  DeepSeek's own host.
+- OpenRouter answered HTTP 404, "Filter by Data Policy removed deepseek".
+- Its routing report: of the model's 55 endpoints, 51 passed the data-policy filter. Our pin,
+  with fallbacks off, then removed all of them.
+
+**The rule.** `data_collection: "deny"` is a project rule: prompts never go to a host that may
+train on them (amendment A1 of `intent/personalized-health-financing.md`, approved 2026-10-17).
+- Our adapter sends it with every OpenRouter request (`llm/adapters/chat.py`).
+- OpenRouter enforces it: it routes only to hosts whose data policy meets it.
+- DeepSeek's own host does not.
+
+**The decision.** DeepSeek-V4.1-Flash-1017 runs on DeepInfra's FP8 endpoint
+(`openrouter_provider_order = ["deepinfra/fp8"]`). DeepInfra is the fallback `engines.toml` has
+named since 2026-10-17. Requests still go through OpenRouter, with the same key and billing; no
+DeepInfra account is needed.
+
+The respike: served by DeepInfra; a `finance_apr` call, then the right rate; no thinking
+tokens; $0.000135.
+
+**OpenRouter and DeepInfra are different kinds of service.**
+- **OpenRouter is a router.** It offers one OpenAI-compatible API, one key and one bill, in front
+  of many hosts that serve the same open-weight model. Each request can carry routing controls: a
+  pinned host, no fallbacks, a data policy, and parameters the host must support.
+- **DeepInfra is one of those hosts.** It runs the model's weights on its own hardware, here
+  quantized to FP8.
+
+Choosing a host is therefore a decision separate from choosing a model.
+
+**Why it matters for an agentic system.**
+- **A model ID does not fix the behaviour.**
+  - The hosts of one ID differ in precision (the tags show FP4 and FP8, some state none), in
+    context limit, in how they implement tool calls, and in which parameters they accept.
+  - An agent's tool calls, its malformed outputs and its latency can change with the host.
+  - Pinning one host with fallbacks off keeps every task of a model on one serving stack, and
+    each LLM step's trace records the host that served it (`served_by`).
+- **An agent sends its whole working context with every call:** the synthetic case, the health
+  note (to Clinical), the prompts. The data rule is a guardrail on that context, and it binds per
+  host, not per model.
+- **Tool use must be supported by the host.** `require_parameters` makes OpenRouter skip a host
+  that would drop the tools, and the spike checked tool calls on this host.
+
+**Advantages.**
+- The data rule holds for every model in the study.
+- DeepSeek stays in, so the study keeps the seven models the proposal names.
+- DeepInfra's price ($0.098/$0.294 per million tokens) is below DeepSeek's own ($0.15/$0.60),
+  on which the cap rests.
+- No new account or key.
+
+**Disadvantages.**
+- **The results are for DeepInfra's FP8 serving of the weights,** not for DeepSeek's own API,
+  which may serve them at another precision. Quantization can change outputs.
+- **An asymmetry:** MiMo, Qwen3.8 and GLM are served by the labs that made them; DeepSeek by a
+  third party.
+- **One host and no fallback:** an outage stops the model's runs until they resume.
+
+**Where it is reported.**
+- `prereg-models.md`: the model table and the deviations.
+- The paper (WR-2): the setup's list of models and their hosts, as a design choice with the
+  reasons above, and the threats to validity (FP8 serving, the asymmetry).

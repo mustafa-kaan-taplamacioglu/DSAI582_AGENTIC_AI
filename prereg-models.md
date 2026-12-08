@@ -45,7 +45,7 @@ Intent: `intent/model-study.md` · Spec: `spec/model-study.md` (both approved 20
 |---|---|---|---|---|
 | `haiku-5-5` | `claude-haiku-5-5` | Anthropic | off | Anthropic (on only) |
 | `gpt-6-luna` | `gpt-6-luna` | OpenAI | off | OpenAI |
-| `deepseek-v4-1-flash-1017` | `deepseek/deepseek-v4.1-flash-1017` | OpenRouter (`deepseek`) | off | OpenRouter, 1st |
+| `deepseek-v4-1-flash-1017` | `deepseek/deepseek-v4.1-flash-1017` | OpenRouter (`deepinfra/fp8`: DeepInfra, FP8) | off | OpenRouter, 1st |
 | `mimo-v2-6-flash` | `xiaomi/mimo-v2.6-flash` | OpenRouter (`xiaomi`) | off | OpenRouter, 2nd |
 | `qwen3-8-flash` | `qwen/qwen3.8-flash` | OpenRouter (`alibaba`) | off | OpenRouter, 3rd |
 | `glm-5-3-flash` | `z-ai/glm-5.3-flash` | OpenRouter (`z-ai`) | low (cannot be off) | OpenRouter, 4th |
@@ -199,6 +199,9 @@ model (RN-4).
    of stopping the batch (spec C2).
 4. Replay reads the system prompt from every adapter's wire format (spec C1). Haiku's report
    is unchanged.
+5. DeepSeek-V4.1-Flash-1017 is served by DeepInfra in FP8, not by DeepSeek's own host, which
+   fails the `data_collection: "deny"` rule (Kaan, 2026-12-08; `spec/model-study.md`,
+   section 5). The other OpenRouter models are served by the labs that made them.
 
 **During the runs:** none yet. Each is added here, dated, with its reason, before any result is
 read.

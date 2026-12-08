@@ -1,0 +1,17 @@
+2026-12-08T23:54:45+03:00 [anthropic] queue starts in process group 40640
+2026-12-08T23:54:45+03:00 [anthropic] START haiku-5-5 spike
+dev-000 plain     expected offer         got offer         stop submitted llm  7 $0.0044
+spent $0.0044; ledger total $0.0044
+{"engine": "haiku-5-5", "task": "dev-000", "run_exit": 0, "checks": {"adapter": true, "tool_calls": true, "routing": true, "data_collection": true, "thinking_off": true}, "passed": true}
+2026-12-08T23:54:57+03:00 [anthropic] END haiku-5-5 spike exit [0]
+2026-12-08T23:54:57+03:00 [anthropic] START haiku-5-5 loops p and s
+2026-12-09T02:12:53+03:00 [anthropic] END haiku-5-5 loops p and s exit [-2, 0]
+2026-12-09T02:12:53+03:00 [anthropic] stopped by SIGINT in haiku-5-5; nothing new starts
+2026-12-09T02:14:34+03:00 [anthropic] queue starts in process group 54321
+2026-12-09T02:14:34+03:00 [anthropic] haiku-5-5: the spike passed before; not rerun
+2026-12-09T02:14:34+03:00 [anthropic] START haiku-5-5 loops p and s
+2026-12-09T02:32:57+03:00 [anthropic] END haiku-5-5 loops p and s exit [0, 0]
+2026-12-09T02:32:57+03:00 [anthropic] haiku-5-5: on instructions committed 2f30c8f
+2026-12-09T02:32:57+03:00 [anthropic] haiku-5-5: no edit was kept by either self-improvement loop, so the on instructions are eval-v2's and the on condition is not run (prereg-models.md, deviation 2)
+2026-12-09T02:32:57+03:00 [anthropic] haiku-5-5: ended (done)
+2026-12-09T02:32:57+03:00 [anthropic] haiku-5-5: skipped.json records that its on condition is not run

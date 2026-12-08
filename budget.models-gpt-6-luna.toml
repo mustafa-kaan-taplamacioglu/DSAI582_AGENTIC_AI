@@ -1,0 +1,11 @@
+# Model study budget for gpt-6-luna (prereg-models.md, "Budget and stop rule"; cap approved by
+# Kaan on 2026-12-08). It funds only this model's provider, so a call to any other is
+# refused, and every paid call of this model's runs and loops is appended to the ledger.
+name = "models-gpt-6-luna"
+approved_by = "Kaan"
+approved_on = 2026-12-08
+total_usd = "45"
+ledger = "runs/spend/models-gpt-6-luna.jsonl"
+
+[providers]
+openai = "45"

@@ -1,0 +1,11 @@
+# Model study budget for qwen3-8-flash (prereg-models.md, "Budget and stop rule"; cap approved by
+# Kaan on 2026-12-08). It funds only this model's provider, so a call to any other is
+# refused, and every paid call of this model's runs and loops is appended to the ledger.
+name = "models-qwen3-8-flash"
+approved_by = "Kaan"
+approved_on = 2026-12-08
+total_usd = "61"
+ledger = "runs/spend/models-qwen3-8-flash.jsonl"
+
+[providers]
+openrouter = "61"

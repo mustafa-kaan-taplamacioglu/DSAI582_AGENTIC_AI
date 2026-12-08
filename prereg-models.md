@@ -247,7 +247,10 @@ it errs high. Anthropic's and OpenAI's prices are checked before each model's fi
 - OpenRouter's endpoint list: the four pinned endpoints' input and output prices are as above.
   Cache reads cost $0.00294 per million tokens for DeepSeek on DeepInfra and $0.014 for
   Qwen3.8-Flash on Alibaba, against `engines.toml`'s $0.003 and $0.016, so they too err high.
-  MiMo's and GLM's equal `engines.toml`.
+  MiMo's and GLM's equal `engines.toml`. Alibaba also lists a Qwen3.8-Flash cache write at
+  $0.177, against `engines.toml`'s $0.20 (it errs high); the other three endpoints list none.
+  The queue launcher (`tools/study_queue.py`) checks these four prices again before each
+  OpenRouter model's spike and stops that queue on any change.
 - Anthropic's page for Haiku 5.5: as `engines.toml` ($0.10 in, $0.50 out, $0.01 cache read,
   $0.125 cache write, for prompts up to 100,000 tokens).
 - OpenAI's page for GPT-6 Luna: input $0.10, cached input $0.01 and output $0.50, as

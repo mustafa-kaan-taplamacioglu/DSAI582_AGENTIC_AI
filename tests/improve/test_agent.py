@@ -7,6 +7,7 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
+from support.improve import Scripted, Turn
 from support.llm import FakeTransport, engine
 
 from medivade.improve.agent import MAX_CALLS, MAX_OUTPUT_TOKENS, round_message, run_round
@@ -15,11 +16,10 @@ from medivade.instructions import EVAL_V2
 from medivade.llm.budget import BudgetConfig, BudgetGuard
 from medivade.llm.client import LLMClient
 from medivade.llm.errors import RequestTooLarge
-from medivade.llm.types import JsonObject, LLMRequest, LLMResponse, Message, ToolCall, Usage
+from medivade.llm.types import JsonObject
 
 PLANNER = (EVAL_V2 / "p" / "planner.md").read_text()
 EDIT = PLANNER + "\nWhen a stated budget conflicts, ask which preference matters least first."
-type Turn = list[tuple[str, JsonObject]] | str | Exception
 
 
 def workspace(tmp_path: Path) -> Workspace:
@@ -67,45 +67,6 @@ def test_every_call_goes_through_the_engines_client_and_ledger(tmp_path: Path) -
         assert isinstance(spec, dict) and isinstance(spec["function"], dict)
         names.add(spec["function"]["name"])
     assert names == {"write_file", "finish"}
-
-
-class Scripted:
-    """A model that answers each request from a list: tool calls, plain text, or an error."""
-
-    def __init__(self, turns: list[Turn]) -> None:
-        self.turns = turns
-        self.requests: list[LLMRequest] = []
-
-    def complete(self, request: LLMRequest) -> LLMResponse:
-        self.requests.append(request)
-        turn = self.turns.pop(0) if self.turns else "thinking"
-        if isinstance(turn, Exception):
-            raise turn
-        calls: tuple[ToolCall, ...] = ()
-        if not isinstance(turn, str):
-            n = len(self.requests)
-            calls = tuple(
-                ToolCall(id=f"c{n}-{i}", name=name, arguments=args)
-                for i, (name, args) in enumerate(turn)
-            )
-        text = turn if isinstance(turn, str) else ""
-        return LLMResponse(
-            engine="e",
-            provider="p",
-            model_id="m",
-            served_by=None,
-            message=Message(role="assistant", text=text, tool_calls=calls),
-            stop_reason="tool_use" if calls else "end",
-            raw_stop_reason="",
-            usage=Usage(input_tokens=10, output_tokens=5),
-            cost_usd=Decimal("0.001"),
-            reported_cost_usd=None,
-            estimated_input_tokens=10,
-            latency_s=0.0,
-            attempts=1,
-            request={},
-            raw_response={},
-        )
 
 
 def test_a_request_past_the_ceiling_ends_the_round_with_no_edit(tmp_path: Path) -> None:

@@ -17,8 +17,8 @@ _Where this project stands. CLAUDE.md holds how it works._
   ruff format exit 0. **The repo is private** (`gh repo view`), so the grader cannot open it yet.
 
 ## Next
-- [ ] **Claude:** build `plan/model-study.md` steps 0–26 (12-09 to 12-11), then tag
-  `eval-models`. Checkpoint at the end of 12-10: if steps 12–17 are not done, tell Kaan.
+- [ ] **Claude, on Kaan's go:** step 27, the runs (local queue first, then Anthropic, OpenAI
+  and OpenRouter side by side); a status each day; cut-off 2026-12-17 18:00.
 - [ ] **Roadmap to 2026-12-20:** spec and prereg (Dec 10) → plan (Dec 10) → build, tag
   `eval-models` (Dec 11) → runs (Dec 12 to Dec 17, 18:00) → paper (Dec 17–18) → README, PDFs and
   video script (Dec 19) → submit (Dec 20).
@@ -177,8 +177,18 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
   held-out tasks and P near 90%, expect few keeps and early futility stops (a registered
   threat, not a bug).
 
-**Stopped at** Build step 26: a fresh read-only verifier is checking steps 0–25 against the
-plan, spec and prereg. Then fix its correctness findings, gate, tag `eval-models`, push.
+- **Freeze, 2026-12-08:** two independent verifier passes before the tag. The first found 16
+  problems (`089dc78`, `4f815d5`); the second found three blockers the fixes caused or left:
+  the account lock had refused a model's second loop, which the prereg runs side by side; the
+  wider gate would have refused a cap raise; `compare` crashed on a report without S
+  (`694dbbb`, `a13285f`). Every fix has a test seen failing on its mutant. Gate 777 passed.
+  **Tag `eval-models` = `a13285f`, pushed and read back from GitHub; the study's gate is open.**
+- **How to stop a queue** (second verifier, measured): Ctrl-C in its terminal or
+  `kill -INT -<pgid>` records every started run; `kill <pid>` orphans the runs unrecorded.
+
+**Stopped at** The code is frozen. Next is step 27, the runs: Kaan confirms the top-ups and
+says go; then the local queue starts first, and the three paid queues follow, each model with
+its spike first.
 
 ### 2026-10-26 — The novelty claim verified; the proposal made final
 **Did**

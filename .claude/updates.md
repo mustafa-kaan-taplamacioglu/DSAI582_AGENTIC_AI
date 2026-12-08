@@ -22,6 +22,8 @@ _Where this project stands. CLAUDE.md holds how it works._
 - [ ] **Roadmap to 2026-12-20:** spec and prereg (Dec 10) → plan (Dec 10) → build, tag
   `eval-models` (Dec 11) → runs (Dec 12 to Dec 17, 18:00) → paper (Dec 17–18) → README, PDFs and
   video script (Dec 19) → submit (Dec 20).
+- [ ] **Kaan:** replace `OPENAI_API_KEY` in `.env` (HTTP 401 on 2026-12-08); then Claude reruns
+  the Luna spike (under $0.01).
 - [ ] **Kaan:** repository access for the grader (public, or the instructor as collaborator).
 - [ ] **Kaan, before the freeze:** top up OpenAI (cap $45) and OpenRouter (caps $243 in all).
 - [ ] **Kaan:** record the video; Claude drafts its outline.
@@ -144,7 +146,22 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 - From a subagent survey, not run: the global `protect-tests.sh` pattern
   `(^|/)(tests?|__tests__|specs?|Tests)/` also matches this repo's `spec/` folder.
 
-**Stopped at** Intent, spec, prereg and plan approved and committed; build step 0 next.
+- **Build, 2026-12-08:** steps 0–11 done and pushed. The baseline report regenerates byte for
+  byte; prompts live in `instructions/eval-v2/{p,s}` and every row reads them (marker test;
+  three real eval-v2 traces replay byte-equal); error stops, replay formats, `--resume`.
+- **Engine spike, 2026-12-08:** MiMo, Qwen3.8, GLM and the local qwen3.5:4b pass. Ollama
+  0.40.21 was found already installed and pinned (14:05) with `qwen3.5:4b` pulled (14:08),
+  not by this session; the server runs with `OLLAMA_CONTEXT_LENGTH=16384` (`~/.ollama/serve.log`)
+  and served a 44,649-token prompt whole, so it does not cut under our 12,384 ceiling.
+  GPT-6 Luna: HTTP 401, the OpenAI key in `.env` is rejected (Kaan to replace it).
+- **DeepSeek host (Kaan, 2026-12-08):** DeepSeek's own host fails `data_collection: "deny"`
+  (a project rule from A1, enforced by OpenRouter), so DeepSeek is pinned to `deepinfra/fp8`
+  through the same OpenRouter key; reported as a design choice (spec section 5, prereg
+  deviation 5, plan A16, and the paper's setup and threats). No DeepSeek-V4.1 without Flash
+  exists on OpenRouter; V4-Pro is another, dearer model.
+
+**Stopped at** Build step 12 (train and held-out splits) next; Luna's spike waits for a valid
+OpenAI key.
 
 ### 2026-10-26 — The novelty claim verified; the proposal made final
 **Did**

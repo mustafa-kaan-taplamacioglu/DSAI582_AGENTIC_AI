@@ -70,8 +70,9 @@ def successes(folder: Path, tasks: dict[str, Task], world: World) -> dict[str, b
     }
 
 
-def _against_s(report: Report) -> Comparison:
-    return next(c for c in report.comparisons if c.other == "S")
+def _against_s(report: Report) -> Comparison | None:
+    """P against S, or None when S has no run in the report (a row never started)."""
+    return next((c for c in report.comparisons if c.other == "S"), None)
 
 
 def _cell(engine: str, condition: str, report: Report, tasks: int) -> Cell:
@@ -86,13 +87,14 @@ def _cell(engine: str, condition: str, report: Report, tasks: int) -> Cell:
         for r in report.rows
     }
     s = _against_s(report)
+    against = [] if s is None else [s.difference, s.interval.low, s.interval.high, s.p]
     return Cell(
         engine=engine,
         condition=condition,
         status="reported",
         tasks=tasks,
         rows=rows,
-        p_minus_s=[s.difference, s.interval.low, s.interval.high, s.p],
+        p_minus_s=against,
     )
 
 
@@ -101,8 +103,10 @@ def _adjusted(tests: list[Test]) -> list[Test]:
     return [t.model_copy(update={"p_holm": a}) for t, a in zip(tests, adjusted, strict=True)]
 
 
-def _paired(engine: str, name: str, first: dict[str, bool], second: dict[str, bool]) -> Test:
+def _paired(engine: str, name: str, first: dict[str, bool], second: dict[str, bool]) -> Test | None:
     shared = sorted(first.keys() & second.keys())
+    if not shared:
+        return None
     cells = pair([first[t] for t in shared], [second[t] for t in shared])
     return Test(
         engine=engine,
@@ -168,6 +172,10 @@ def summarize(
                 if not path.is_file():
                     reason = stop_recorded(models, engine, condition)
                     if reason is None and cut_off:
+                        if any((models / engine / condition).glob("*/traces/*.jsonl")):
+                            raise CompareError(
+                                f"{path} is missing but {condition} has runs: run `study report`"
+                            )
                         reason = "not run by the cut-off"
                     if reason is None:
                         raise CompareError(f"{path} is missing and no skip or stop is recorded")
@@ -183,21 +191,22 @@ def summarize(
             cells.append(_cell(engine, condition, report, covered))
             for system in ("p", "s"):
                 scored[engine, condition, system] = scorer(runs / f"test-{system}-r0")
-    self_improvement = [
-        _paired(engine, f"{system.upper()}-on vs {system.upper()}-off", scored[on], scored[off])
-        for engine in engines
-        for system in ("p", "s")
-        if (on := (engine, "on", system)) in scored and (off := (engine, "off", system)) in scored
-    ]
-    p_vs_s = {
-        condition: [
-            _paired(engine, f"P vs S ({condition})", scored[p], scored[s])
-            for engine in engines
-            if (p := (engine, condition, "p")) in scored
-            and (s := (engine, condition, "s")) in scored
-        ]
-        for condition in ("off", "on")
-    }
+    self_improvement: list[Test] = []
+    p_vs_s: dict[str, list[Test]] = {"off": [], "on": []}
+    for engine in engines:
+        for system in ("p", "s"):
+            on, off = (engine, "on", system), (engine, "off", system)
+            if on in scored and off in scored:
+                name = f"{system.upper()}-on vs {system.upper()}-off"
+                found = _paired(engine, name, scored[on], scored[off])
+                if found is not None:
+                    self_improvement.append(found)
+        for condition in ("off", "on"):
+            first, second = (engine, condition, "p"), (engine, condition, "s")
+            if first in scored and second in scored:
+                found = _paired(engine, f"P vs S ({condition})", scored[first], scored[second])
+                if found is not None:
+                    p_vs_s[condition].append(found)
     return Summary(
         cells=cells,
         self_improvement=_adjusted(self_improvement),
@@ -222,12 +231,16 @@ def render(summary: Summary) -> str:
         if cell.status != "reported":
             lines.append(f"| {cell.engine} | {cell.condition} | {cell.status} | | | | | |")
             continue
-        p, s = cell.rows["P"], cell.rows["S"]
-        diff, low, high, pvalue = cell.p_minus_s
+        p, s = cell.rows["P"], cell.rows.get("S")
+        against, pvalue = "-", "-"
+        if cell.p_minus_s:
+            diff, low, high, found = cell.p_minus_s
+            against = f"{100 * diff:+.1f} [{100 * low:+.1f}, {100 * high:+.1f}]"
+            pvalue = f"{found:.3f}"
+        s_rate = _pct(s[0], s[1]) if s else "-"
         lines.append(
             f"| {cell.engine} | {cell.condition} | reported | {cell.tasks} | "
-            f"{_pct(p[0], p[1])} | {_pct(s[0], s[1])} | "
-            f"{100 * diff:+.1f} [{100 * low:+.1f}, {100 * high:+.1f}] | {pvalue:.3f} |"
+            f"{_pct(p[0], p[1])} | {s_rate} | {against} | {pvalue} |"
         )
     for title, tests in (
         ("Self-improvement (Holm over the tests that ran)", summary.self_improvement),

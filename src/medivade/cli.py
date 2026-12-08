@@ -486,7 +486,7 @@ def _study_run(args: argparse.Namespace) -> int:
 
     provider = load_engines(Path(args.engines))[args.engine].provider
     try:
-        with guard.account_lock(provider):
+        with guard.account_lock(provider, args.engine, shared=False):
             code = runner.StageRunner(
                 args.engine,
                 args.condition,
@@ -620,6 +620,7 @@ def _study_improve(args: argparse.Namespace) -> int:
     from medivade.improve.loop import Paths, run_loop
     from medivade.study import guard, protocol, skip
     from medivade.study import improve as study_improve
+    from medivade.study.protocol import LOCAL
     from medivade.world import load_world
 
     engine = load_engines(Path(args.engines)).get(args.engine)
@@ -656,13 +657,14 @@ def _study_improve(args: argparse.Namespace) -> int:
     )
     digest = study_improve.digester(tasks["train"], world)
     try:
-        with guard.account_lock(engine.provider):
+        shared = args.engine != LOCAL
+        with guard.account_lock(engine.provider, args.engine, shared=shared):
             outcome = run_loop(paths, args.system, model, evaluate, digest, engine.request_ceiling)
     except guard.AccountBusy as error:
         print(f"refused: {error}", file=sys.stderr)
         return 2
     print(f"{args.engine} {args.system}: {outcome.stop}")
-    return outcome.code
+    return 3 if outcome.stop.startswith("budget") else outcome.code
 
 
 def build_parser() -> argparse.ArgumentParser:

@@ -8,17 +8,19 @@ from support.improve import Scripted, Turn, score_of
 
 from medivade.improve.agent import Model
 from medivade.improve.loop import (
+    DIFF_CLIP,
     MARGIN,
     Failures,
     LoopStopped,
     Outcome,
     Paths,
+    _line,
     digest_room,
     read_log,
     run_loop,
 )
 from medivade.instructions import EVAL_V2
-from medivade.llm.errors import BudgetExceeded, InfraUnavailable
+from medivade.llm.errors import BudgetExceeded, InfraUnavailable, RequestRejected
 from medivade.llm.types import LLMRequest, LLMResponse
 
 PLANNER = (EVAL_V2 / "p" / "planner.md").read_text()
@@ -141,10 +143,21 @@ def test_a_rewrite_a_stop_interrupted_runs_on_resume(tmp_path: Path) -> None:
     assert order.index(("rewrite", 3)) < order.index(("round", 4))
 
 
+class StopsOnTheNewChampion(Evaluation):
+    """Stops the first time the kept candidate (SCORE=45) runs the training tasks: before the fix
+    that run came between the keep and its record, which a stop then lost."""
+
+    def __call__(self, folder: Path, split: str, out: Path) -> dict[str, bool]:
+        if split == "train" and score_of(folder) == 45 and not getattr(self, "stopped", False):
+            self.stopped = True
+            raise LoopStopped("exit 5: the provider is unreachable", 5)
+        return super().__call__(folder, split, out)
+
+
 def test_a_keep_survives_a_stop_right_after_it(tmp_path: Path) -> None:
     p = paths(tmp_path)
     turns = [*edit(45), *edit(41, " later")]
-    first = loop(p, Scripted(list(turns)), Evaluation(stop_at=5))
+    first = loop(p, Scripted(list(turns)), StopsOnTheNewChampion())
     assert first.resumable and [r["outcome"] for r in rounds(p)] == ["kept"]
     loop(p, Scripted(turns[2:]), Evaluation())
     outcomes = [r["outcome"] for r in rounds(p)]
@@ -184,3 +197,20 @@ def test_the_digest_gets_the_room_the_request_leaves() -> None:
     large = digest_room(12_384, ["x" * 20_000], 1_000)
     assert small == 3 * 12_384 // 2 and 0 < large < small
     assert digest_room(12_384, ["x" * 40_000], 2_000) == 0
+
+
+def test_a_rejected_improver_call_stops_for_now_with_exit_4(tmp_path: Path) -> None:
+    p = paths(tmp_path)
+    found = loop(p, Scripted([RequestRejected("HTTP 400: bad parameter")]), Evaluation())
+    assert (found.resumable, found.code) == (True, 4)
+
+
+def test_the_log_the_improver_reads_clips_each_diff_and_summary() -> None:
+    record: dict[str, object] = {
+        "round": 1,
+        "outcome": "reverted",
+        "summary": "s" * 5_000,
+        "diff": "d" * 50_000,
+    }
+    line = _line(record)
+    assert len(line) < DIFF_CLIP + 600 and "[diff cut]" in line

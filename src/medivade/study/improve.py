@@ -53,6 +53,9 @@ def evaluator(
         code = launch(command)
         if code == 5:
             sleep(retry_delay)
+            refusal = check()
+            if refusal is not None:
+                raise LoopStopped(f"refused: {refusal}", 2)
             code = launch(command)
         if code == 3:
             raise BudgetExceeded(f"{out}: the model's cap was reached (exit 3)")

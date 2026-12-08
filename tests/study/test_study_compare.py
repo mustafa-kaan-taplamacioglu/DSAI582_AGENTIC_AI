@@ -252,3 +252,46 @@ def test_no_blind_case_is_claimed_without_flipped_runs(tmp_path: Path) -> None:
             trace(root / f"test-{slug}-r0", task)
     coverage = build_input(root, "test", "test", REPO / "data", tmp_path / "work")
     assert coverage.tasks == 3 and coverage.blind_cases == 0
+
+
+def test_a_report_without_s_is_reported_without_p_against_s(tmp_path: Path) -> None:
+    folder = place(tmp_path / "results", "m1", "off")
+    found = json.loads((folder / "report.json").read_text())
+    found["report"]["rows"] = [r for r in found["report"]["rows"] if r["row"] != "S"]
+    found["report"]["comparisons"] = [
+        c for c in found["report"]["comparisons"] if c["other"] != "S"
+    ]
+    (folder / "report.json").write_text(json.dumps(found))
+    coverage = json.loads((folder / "coverage.json").read_text())
+    coverage["report_sha256"] = sha256(folder / "report.json")
+    (folder / "coverage.json").write_text(json.dumps(coverage))
+    place(tmp_path / "results", "m1", "on")
+
+    def no_s(path: Path) -> dict[str, bool]:
+        hidden = path.name.startswith("test-s") and path.parent.name == "off"
+        return {} if hidden else scorer(path)
+
+    prereg = tmp_path / "prereg.md"
+    prereg.write_text("-\n")
+    summary = compare.summarize(
+        ["m1"], results=tmp_path / "results", models=tmp_path / "models", prereg=prereg, scorer=no_s
+    )
+    assert summary.cells[0].p_minus_s == [] and "S" not in summary.cells[0].rows
+    assert [t.name for t in summary.p_vs_s] == ["P vs S (on)"]
+    assert "| m1 | off | reported | 200 | 88.0 | - | - | - |" in compare.render(summary)
+
+
+def test_the_cut_off_does_not_excuse_runs_whose_report_was_never_made(tmp_path: Path) -> None:
+    place(tmp_path / "results", "m1", "off")
+    trace(tmp_path / "models" / "m1" / "on" / "test-p-r0", "test-000")
+    prereg = tmp_path / "prereg.md"
+    prereg.write_text("-\n")
+    with pytest.raises(compare.CompareError, match="run `study report`"):
+        compare.summarize(
+            ["m1"],
+            results=tmp_path / "results",
+            models=tmp_path / "models",
+            prereg=prereg,
+            scorer=scorer,
+            cut_off=True,
+        )

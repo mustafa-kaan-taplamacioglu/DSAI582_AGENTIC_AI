@@ -5,6 +5,7 @@ import subprocess
 import sys
 import threading
 import time
+from contextlib import AbstractContextManager
 from pathlib import Path
 
 import pytest
@@ -252,22 +253,50 @@ def test_a_model_that_solves_nothing_on_dev_is_skipped(
     assert skip.apply_dev_rule("m", DATA) is None and not skip.marker("m").exists()
 
 
-def test_the_gate_also_watches_the_budget_files(repo: Path) -> None:
+def test_a_cap_raise_runs_only_once_the_prereg_lists_it(repo: Path) -> None:
     (repo / "budget.models-m.toml").write_text('total_usd = "29"\n')
     git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "add", ".")
     git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "budget")
     git(repo, "tag", "eval-models")
-    commit(repo, "budget.models-m.toml", 'total_usd = "999"\n')
-    assert "budget.models-m.toml" in str(guard.refusal(repo))
+    raised = commit(repo, "budget.models-m.toml", 'total_usd = "35"\n')
+    assert f"not listed in prereg-models.md: ['{raised}']" in str(guard.refusal(repo))
+    commit(repo, "prereg-models.md", f"# prereg\n1. Cap raised with Kaan's yes, {raised}.\n")
+    assert guard.refusal(repo) is None
 
 
-def test_one_study_command_per_account_at_a_time(tmp_path: Path) -> None:
-    with guard.account_lock("openrouter", tmp_path):
-        with pytest.raises(guard.AccountBusy), guard.account_lock("openrouter", tmp_path):
+def test_a_dependency_change_after_the_tag_is_refused(repo: Path) -> None:
+    (repo / "pyproject.toml").write_text("[project]\n")
+    git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "add", ".")
+    git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "deps")
+    git(repo, "tag", "eval-models")
+    change = commit(repo, "pyproject.toml", "[project]\nname = 'x'\n")
+    commit(repo, "prereg-models.md", f"# prereg\n{change}\n")
+    assert "differs from eval-models: ['pyproject.toml']" in str(guard.refusal(repo))
+
+
+def test_a_models_two_loops_share_its_lock_and_nothing_else_does(tmp_path: Path) -> None:
+    def lock(
+        engine: str, shared: bool, provider: str = "openrouter"
+    ) -> AbstractContextManager[None]:
+        return guard.account_lock(provider, engine, shared=shared, locks=tmp_path)
+
+    with lock("mimo", True), lock("mimo", True):
+        with pytest.raises(guard.AccountBusy), lock("mimo", False):
             pass
-        with guard.account_lock("openai", tmp_path):
+        with (
+            pytest.raises(guard.AccountBusy, match="mimo runs on the openrouter"),
+            lock("glm", True),
+        ):
             pass
-    with guard.account_lock("openrouter", tmp_path):
+        with lock("luna", False, "openai"):
+            pass
+    with (
+        lock("local", False, "ollama"),
+        pytest.raises(guard.AccountBusy),
+        lock("local", False, "ollama"),
+    ):
+        pass
+    with lock("glm", False):
         pass
 
 
@@ -286,3 +315,47 @@ def test_a_run_whose_gate_fails_is_not_started(tmp_path: Path) -> None:
     assert runner.run(many(2)) == 2 and launch.calls == []
     notes = [json.loads(x)["note"] for x in (tmp_path / "steps.jsonl").read_text().splitlines()]
     assert all("differs from eval-models" in n or "stopped" in n for n in notes)
+
+
+def test_a_retry_checks_the_gate_again(tmp_path: Path) -> None:
+    checks = iter([None, "the code differs from eval-models"])
+    launch = Fake({"o0": [5, 0]})
+    runner = StageRunner(
+        "glm-5-3-flash",
+        "off",
+        "run0",
+        launch=launch,
+        log=tmp_path / "steps.jsonl",
+        head="abc",
+        python="py",
+        check=lambda: next(checks),
+        retry_delay=0,
+    )
+    assert runner.run(many(1)) == 2 and launch.calls == ["o0"]
+
+
+def test_study_run_holds_the_models_lock_and_checks_the_gate_per_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen: dict[str, object] = {}
+
+    def run(self: StageRunner, jobs_: list[Job]) -> int:
+        seen["check"] = self._check is not None and self._check() == "checked"
+        with pytest.raises(guard.AccountBusy):
+            with guard.account_lock("openrouter", "glm-5-3-flash", shared=True, locks=tmp_path):
+                pass
+        return 0
+
+    monkeypatch.setattr(guard, "LOCKS", tmp_path)
+    monkeypatch.setattr(guard, "refusal", lambda repo: None)
+    monkeypatch.setattr(guard, "head", lambda repo: "abc")
+    monkeypatch.setattr(StageRunner, "run", run)
+    calls = iter([None, "checked"])
+    real = guard.refusal
+    monkeypatch.setattr(guard, "refusal", lambda repo: next(calls, real(repo)))
+    from medivade.cli import main
+
+    code = main(
+        ["study", "run", "--engine", "glm-5-3-flash", "--condition", "off", "--stage", "run0"]
+    )
+    assert code == 0 and seen["check"] is True

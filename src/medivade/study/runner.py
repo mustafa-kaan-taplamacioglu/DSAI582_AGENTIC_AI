@@ -112,7 +112,8 @@ class StageRunner:
             code = self._launch(cmd)
             if code == RETRIED and not self._stopped:
                 self._sleep(self._retry_delay)
-                code = self._launch(cmd)
+                refusal = self._check()
+                code = 2 if refusal is not None else self._launch(cmd)
             if code != 0:
                 self._stopped.append(code)
             self._record(job, code)

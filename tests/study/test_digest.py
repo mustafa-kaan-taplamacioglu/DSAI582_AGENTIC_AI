@@ -89,3 +89,5 @@ def test_the_digest_alternates_across_failure_stages(r_folder: Path) -> None:
     fewest = min(counts.values())
     assert len(counts) > 1
     assert set(Counter(stages[: len(counts) * fewest]).values()) == {fewest}
+    for start in range(0, len(counts) * fewest, len(counts)):
+        assert len(set(stages[start : start + len(counts)])) == len(counts)

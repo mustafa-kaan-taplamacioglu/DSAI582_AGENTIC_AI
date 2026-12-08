@@ -129,7 +129,8 @@ def _line(record: dict[str, object]) -> str:
     return (
         f"Round {record['round']}: {record['outcome']}"
         f" ({record.get('file') or 'no file'}; held-out {record.get('candidate_heldout', '-')}"
-        f" against {record.get('champion_heldout', '-')}). {record.get('summary', '')}\n{diff}"
+        f" against {record.get('champion_heldout', '-')}). {str(record.get('summary', ''))[:300]}\n"
+        f"{diff}"
     )
 
 

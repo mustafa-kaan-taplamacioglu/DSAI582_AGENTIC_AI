@@ -76,3 +76,35 @@ def test_a_launch_the_gate_refuses_stops_the_loop_with_its_exit(tmp_path: Path) 
     with pytest.raises(LoopStopped) as raised:
         refused(tmp_path, "train", tmp_path / "o")
     assert raised.value.code == 2 and launch.commands == []
+
+
+@pytest.mark.parametrize(
+    ("engine", "provider", "joins"),
+    [("mimo-v2-6-flash", "openrouter", True), ("qwen3-5-4b-local", "ollama", False)],
+)
+def test_study_improve_holds_the_models_lock_and_exits_3_at_the_cap(
+    engine: str, provider: str, joins: bool, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The prereg runs a remote model's two loops side by side; the local model's one after the
+    other (A12). A loop that ends at the cap exits 3, as a stage does."""
+    from medivade.cli import main
+    from medivade.improve import loop as improve_loop
+    from medivade.improve.loop import Outcome
+    from medivade.study import guard
+
+    seen: dict[str, bool] = {}
+
+    def run_loop(*args: object, **kwargs: object) -> Outcome:
+        try:
+            with guard.account_lock(provider, engine, shared=True, locks=tmp_path):
+                seen["joined"] = True
+        except guard.AccountBusy:
+            seen["joined"] = False
+        return Outcome(stop="budget: the cap", resumable=False, code=0)
+
+    monkeypatch.setattr(guard, "LOCKS", tmp_path)
+    monkeypatch.setattr(guard, "refusal", lambda repo: None)
+    monkeypatch.setattr(improve_loop, "run_loop", run_loop)
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key-not-real")
+    assert main(["study", "improve", "--engine", engine, "--system", "p"]) == 3
+    assert seen["joined"] is joins

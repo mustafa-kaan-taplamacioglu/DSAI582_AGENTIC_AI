@@ -22,6 +22,10 @@ exits 0) or a commit that fails. A restart skips models with `queue.json` (retry
 commit) or `skipped.json`, and a passed spike; the rest resumes (`medivade run --resume`, the
 loops' logs). After an adapter fix the prereg restarts that model at its spike: delete its
 `spike.json`, and set its runs aside, before starting the queue again.
+
+Prereg deviation 2 (Kaan, 2026-12-09): when neither loop kept an edit, so that both on
+instruction folders equal eval-v2's, the on stages are not run; the off stages still are, and
+when the model ends `skipped.json` records why, which `study compare` reports as a skip.
 """
 
 import argparse
@@ -45,6 +49,8 @@ from typing import IO, Literal, NamedTuple
 
 from pydantic import BaseModel, ValidationError
 
+from medivade.improve.loop import set_hash
+from medivade.instructions import EVAL_V2, InstructionsError
 from medivade.llm.engines import load_engines
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -96,6 +102,10 @@ the other models' lock files exclusively, and two loops doing that at once can r
 STOP = threading.Event()
 """Set by SIGINT: the running step finishes recording, and nothing new starts."""
 TRAILER = "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+NO_EDIT = (
+    "no edit was kept by either self-improvement loop, so the on instructions are eval-v2's and "
+    "the on condition is not run (prereg-models.md, deviation 2)"
+)
 type Ended = Literal["done", "cap", "skipped"]
 
 
@@ -208,6 +218,20 @@ def failed_copies(model: Path, seen: int) -> list[str]:
     return [str(r["out"]) for r in lines if r.get("note") == "copied" and r.get("exit") != 0]
 
 
+def edits_kept(model: Path) -> bool:
+    """Whether either loop's on instructions differ from eval-v2's (prereg deviation 2). Both
+    folders are read, so an unreadable one is never skipped."""
+    differs = [
+        set_hash(model / "instructions-on" / s, s) != set_hash(EVAL_V2 / s, s) for s in ("p", "s")
+    ]
+    return any(differs)
+
+
+def no_edit_kept(model: Path) -> bool:
+    folders = [model / "instructions-on" / s for s in ("p", "s")]
+    return all(f.is_dir() for f in folders) and not edits_kept(model)
+
+
 def run_model(queue: str, engine: str, model: Path, effects: Effects) -> Ended | Stopped:
     if (model / "skipped.json").exists():
         log(queue, f"{engine}: the dev skip rule was recorded before; every study command refuses")
@@ -221,9 +245,12 @@ def run_model(queue: str, engine: str, model: Path, effects: Effects) -> Ended |
     if spike_passed(model):
         log(queue, f"{engine}: the spike passed before; not rerun")
         spike = []
+    on_runs = True
     for label, jobs in [*spike, *steps(engine)]:
         if STOP.is_set():
             return Stopped(INTERRUPTED, "stop signal")
+        if not on_runs and label.startswith("on "):
+            continue
         if label == "commit":
             missing = [s for s in ("p", "s") if not (model / "instructions-on" / s).is_dir()]
             if missing:
@@ -233,6 +260,12 @@ def run_model(queue: str, engine: str, model: Path, effects: Effects) -> Ended |
             log(queue, f"{engine}: on instructions {result}")
             if result.startswith("failed"):
                 return Stopped(1, f"the commit of the on instructions {result}")
+            try:
+                on_runs = edits_kept(model)
+            except InstructionsError as error:
+                return Stopped(1, f"the on instructions cannot be read: {error}")
+            if not on_runs:
+                log(queue, f"{engine}: {NO_EDIT}")
             continue
         seen = steps_seen(model)
         code = attempt(queue, f"{engine} {label}", jobs, effects)
@@ -310,6 +343,10 @@ def run_queue(queue: str, root: Path, effects: Effects) -> int:
         if STOP.is_set():
             log(queue, f"stopped by SIGINT in {engine}'s reports; nothing new starts")
             return INTERRUPTED
+        if ended != "skipped" and no_edit_kept(model):
+            record = json.dumps({"engine": engine, "reason": NO_EDIT})
+            (model / "skipped.json").write_text(record + "\n")
+            log(queue, f"{engine}: skipped.json records that its on condition is not run")
         model.mkdir(parents=True, exist_ok=True)
         at = datetime.now().astimezone().isoformat(timespec="seconds")
         marker.write_text(json.dumps({"engine": engine, "ended": ended, "at": at}) + "\n")

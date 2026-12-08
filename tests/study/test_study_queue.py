@@ -3,6 +3,7 @@ the prereg's order ("Models, accounts and order"), and what each exit does to th
 
 import importlib.util
 import json
+import shutil
 import subprocess
 import sys
 from collections.abc import Sequence
@@ -14,6 +15,7 @@ from typing import Protocol
 import pytest
 
 from medivade.cli import build_parser
+from medivade.instructions import EVAL_V2
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -55,10 +57,11 @@ class Fake:
         skip: tuple[str, ...] = (),
         interrupt: str = "",
         copy_fails: str = "",
+        keep: tuple[str, ...] | None = None,
     ) -> None:
         self.root, self.exits, self.price_answer = root, exits or {}, price
         self.commit_answers, self.skip, self.interrupt = list(commits), skip, interrupt
-        self.copy_fails = copy_fails
+        self.copy_fails, self.keep = copy_fails, keep
         self.ran: list[str] = []
         self.groups: list[list[str]] = []
         self.commands: list[list[str]] = []
@@ -87,7 +90,7 @@ class Fake:
                 if words[2:] == ["off", "dev"] and words[1] in self.skip:
                     (self.model(words[1]) / "skipped.json").write_text("{}\n")
             if code == 0 and words[0] == "improve":
-                (self.model(words[1]) / "instructions-on" / words[2]).mkdir(parents=True)
+                self.loop_ends(words[1], words[2])
             if k == self.copy_fails:
                 with (self.model(words[1]) / "steps.jsonl").open("a") as steps:
                     steps.write(json.dumps({"note": "copied", "exit": 0, "out": "a"}) + "\n")
@@ -97,6 +100,15 @@ class Fake:
             codes.append(code)
         self.groups.append(group)
         return codes
+
+    def loop_ends(self, engine: str, system: str) -> None:
+        """The loop's champion becomes the on instructions: eval-v2's files, edited when this
+        loop kept an edit (every loop does unless `keep` names the ones that do)."""
+        final = self.model(engine) / "instructions-on" / system
+        shutil.copytree(EVAL_V2 / system, final)
+        if self.keep is None or f"{engine} {system}" in self.keep:
+            edited = sorted(final.iterdir())[0]
+            edited.write_text(edited.read_text() + "\nA kept edit.\n")
 
     def commit(self, message: str, paths: Sequence[Path]) -> str:
         self.ran.append("commit")
@@ -290,7 +302,7 @@ def test_loops_that_leave_no_on_instructions_stop_the_queue(tmp_path: Path) -> N
     def launch(jobs: Sequence[Job]) -> list[int]:
         codes = fake.launch(jobs)
         if (local / "instructions-on" / "s").exists():
-            (local / "instructions-on" / "s").rmdir()
+            shutil.rmtree(local / "instructions-on" / "s")
         return codes
 
     effects = sq.Effects(launch=launch, commit=fake.commit, price=fake.price, pause=fake.pause)
@@ -356,6 +368,58 @@ def test_a_restart_after_a_recorded_skip_ends_the_model_as_skipped(tmp_path: Pat
         "commit",
     ]
     assert ended(fake, deepseek) == "skipped" and deepseek not in fake.priced
+
+
+def test_no_kept_edit_skips_the_on_stages_and_records_why(tmp_path: Path) -> None:
+    deepseek = OPENROUTER[0]
+    fake = Fake(tmp_path, keep=())
+    assert sq.run_queue("openrouter", tmp_path, fake.effects()) == 0
+    assert fake.ran[: fake.ran.index(f"spike {OPENROUTER[1]}")] == [
+        f"spike {deepseek}",
+        f"run {deepseek} off dev",
+        f"run {deepseek} off run0",
+        f"improve {deepseek} p",
+        f"improve {deepseek} s",
+        "commit",
+        f"run {deepseek} off repeats",
+        f"run {deepseek} off blind",
+        f"report {deepseek} off test",
+        f"report {deepseek} off dev",
+        "commit",
+    ]
+    record = json.loads((fake.model(deepseek) / "skipped.json").read_text())
+    assert "deviation 2" in record["reason"] and ended(fake, deepseek) == "done"
+
+
+def test_haiku_with_no_kept_edit_ends_after_its_loops(tmp_path: Path) -> None:
+    fake = Fake(tmp_path, keep=())
+    assert sq.run_queue("anthropic", tmp_path, fake.effects()) == 0
+    loops = ["improve haiku-5-5 p", "improve haiku-5-5 s"]
+    assert fake.ran == ["spike haiku-5-5", *loops, "commit", "commit"]
+    assert (fake.model("haiku-5-5") / "skipped.json").is_file()
+
+
+def test_one_kept_edit_runs_the_whole_on_condition(tmp_path: Path) -> None:
+    fake = Fake(tmp_path, keep=("haiku-5-5 s",))
+    assert sq.run_queue("anthropic", tmp_path, fake.effects()) == 0
+    assert fake.ran == sequence("haiku-5-5", off=False)
+    assert not (fake.model("haiku-5-5") / "skipped.json").exists()
+
+
+def test_unreadable_on_instructions_stop_the_queue(tmp_path: Path) -> None:
+    fake = Fake(tmp_path)
+    local = fake.model("qwen3-5-4b-local")
+
+    def launch(jobs: Sequence[Job]) -> list[int]:
+        codes = fake.launch(jobs)
+        extra = local / "instructions-on" / "s" / "stray.md"
+        if extra.parent.is_dir():
+            extra.write_text("not a prompt file\n")
+        return codes
+
+    effects = sq.Effects(launch=launch, commit=fake.commit, price=fake.price, pause=fake.pause)
+    assert sq.run_queue("local", tmp_path, effects) == 1
+    assert fake.ran[-1] == "commit" and not any(" on " in step for step in fake.ran)
 
 
 def test_a_stop_signal_starts_nothing_new(tmp_path: Path) -> None:
@@ -506,13 +570,13 @@ def test_jobs_side_by_side_start_a_stagger_apart(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     assert sq.STAGGER == 15
-    monkeypatch.setattr(sq, "STAGGER", 0.5)
+    monkeypatch.setattr(sq, "STAGGER", 1.0)
     (tmp_path / "runs" / "models" / "queues").mkdir(parents=True)
     stamp = [sys.executable, "-c", "import time; print(time.time())"]
     jobs = [sq.Job(stamp, "a.log"), sq.Job(stamp, "b.log")]
     assert sq.launch(jobs, tmp_path) == [0, 0]
     folder = tmp_path / "runs" / "models" / "queues"
     a, b = (float((folder / n).read_text()) for n in ("a.log", "b.log"))
-    assert b - a >= 0.5
+    assert b - a >= 0.8, "the two start-ups may differ by milliseconds, not by the stagger"
     sq.STOP.set()
     assert sq.launch(jobs, tmp_path) == [0, 130]

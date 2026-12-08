@@ -22,8 +22,6 @@ _Where this project stands. CLAUDE.md holds how it works._
 - [ ] **Roadmap to 2026-12-20:** spec and prereg (Dec 10) → plan (Dec 10) → build, tag
   `eval-models` (Dec 11) → runs (Dec 12 to Dec 17, 18:00) → paper (Dec 17–18) → README, PDFs and
   video script (Dec 19) → submit (Dec 20).
-- [ ] **Kaan:** replace `OPENAI_API_KEY` in `.env` (HTTP 401 on 2026-12-08); then Claude reruns
-  the Luna spike (under $0.01).
 - [ ] **Kaan:** repository access for the grader (public, or the instructor as collaborator).
 - [ ] **Kaan, before the freeze:** top up OpenAI (cap $45) and OpenRouter (caps $243 in all).
 - [ ] **Kaan:** record the video; Claude drafts its outline.
@@ -160,8 +158,16 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
   deviation 5, plan A16, and the paper's setup and threats). No DeepSeek-V4.1 without Flash
   exists on OpenRouter; V4-Pro is another, dearer model.
 
-**Stopped at** Build step 12 (train and held-out splits) next; Luna's spike waits for a valid
-OpenAI key.
+- **Build, later on 2026-12-08:** steps 12–17 done and pushed (`871fd57`..`4cc67d5`): `train` and
+  `heldout` (50 each; R-gold 50/50); seven `budget.models-*.toml`; `medivade study run|spike|
+  report|compare`. `study report` reproduces eval-v2's report byte for byte from its traces, and
+  `compare` reproduces P against S p = 0.4177 exactly. Gate: 707 passed, mypy and ruff clean.
+- **GPT-6 Luna:** spiked on the new key once `OPENAI_API_KEY` was unset: the session's
+  environment still exports the old, rejected key (it wins over `--env-file`). Until Claude
+  Code is restarted from a terminal without it, every paid command runs as
+  `env -u OPENAI_API_KEY uv run --env-file .env ...`.
+
+**Stopped at** Build step 18 (the Improver's file tools) next; then 19–24 and the freeze.
 
 ### 2026-10-26 — The novelty claim verified; the proposal made final
 **Did**

@@ -243,6 +243,22 @@ $0.098/$0.294 against DeepSeek's $0.15/$0.60 in `engines.toml`; MiMo (Xiaomi) an
 `engines.toml`. Recorded spend is the higher of the table's and the provider's reported cost, so
 it errs high. Anthropic's and OpenAI's prices are checked before each model's first paid call.
 
+**Price checks before the first paid calls (2026-12-08, evening),** after the tag:
+- OpenRouter's endpoint list: the four pinned endpoints' input and output prices are as above.
+  Cache reads cost $0.00294 per million tokens for DeepSeek on DeepInfra and $0.014 for
+  Qwen3.8-Flash on Alibaba, against `engines.toml`'s $0.003 and $0.016, so they too err high.
+  MiMo's and GLM's equal `engines.toml`.
+- Anthropic's page for Haiku 5.5: as `engines.toml` ($0.10 in, $0.50 out, $0.01 cache read,
+  $0.125 cache write, for prompts up to 100,000 tokens).
+- OpenAI's page for GPT-6 Luna: input $0.10, cached input $0.01 and output $0.50, as
+  `engines.toml`. The page also lists cache writes at $0.125, which `engines.toml` does not
+  carry. OpenAI reports `cache_write_tokens`; the frozen adapter counts them at the input price,
+  and OpenAI reports no cost. GPT-6 Luna's recorded spend can therefore undercount, by at most a
+  quarter of its uncached input cost: at its $32.08 estimate the true spend stays under about
+  $40.10, inside the $45 cap. This is not fixed, because the price would have to go into
+  `engines.toml`, which the freeze does not let change. OpenAI's dashboard is the reference for
+  this model's cost, reconciled each day; the paper reports both figures.
+
 ## Freeze record
 
 The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set

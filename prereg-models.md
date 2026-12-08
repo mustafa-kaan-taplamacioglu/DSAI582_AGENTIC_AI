@@ -305,3 +305,22 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
      reason, so `study compare` lists the on condition as skipped. If either loop kept an edit,
      the on condition runs in full.
    - *Decided from:* the loops' held-out baselines only. No test run had been scored.
+3. 2026-12-09, 00:33–02:15: **stops and resumes.** Each batch resumed with `--resume`; only
+   tasks with no complete trace were rerun.
+   - *00:33:26 to 01:43:48:* this Mac hibernated on an empty battery (it was not on AC power),
+     so every queue paused for 70 minutes. On waking, the batches in flight stopped on
+     connection errors after the client's retries (exit 5): GPT-6 Luna's off run0 P, P-plan and
+     P-feedback, two of DeepSeek's off run0 rows, and one evaluation in each of Haiku's two
+     loops. The frozen runner and loop resumed each after 60 s.
+   - *Before 02:12:* GPT-6 Luna's off run0 NoTools stopped at `test-110` on HTTP 400 "Request
+     blocked." (exit 4, a rejected request). On resume at 02:15 the same task completed normally
+     (submitted, 2 calls), so it is not an adapter fault.
+   - *02:12:52:* all four queues were stopped with SIGINT, then restarted at 02:14 on the
+     launcher that applies deviation 2 (`31224b9`). In flight at the stop:
+     - local: off dev P-plan (1 of 22 complete);
+     - GPT-6 Luna: off run0 S (65) and P-solver (57);
+     - DeepSeek: off run0 P (175), P-plan (175) and P-solver (23);
+     - Haiku: the P loop in round 3, whose Improver call is made again on resume. Haiku's S loop
+       had already ended (futility).
+   - *Seen during the triage of the rejected request:* a few per-task outcome lines of GPT-6
+     Luna's off run0 in the queue log. No report was made and no run was scored.

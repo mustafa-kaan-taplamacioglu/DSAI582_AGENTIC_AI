@@ -15,3 +15,5 @@
 {"at": "2026-12-08T12:35:19.127894Z", "budget": "w1-spike", "engine": "glm-5-3-flash", "provider": "openrouter", "cost_usd": "0.00005925"}
 {"at": "2026-12-08T12:54:01.168046Z", "budget": "w1-spike", "engine": "deepseek-v4-1-flash-1017", "provider": "openrouter", "cost_usd": "0.0001095"}
 {"at": "2026-12-08T12:54:01.751887Z", "budget": "w1-spike", "engine": "deepseek-v4-1-flash-1017", "provider": "openrouter", "cost_usd": "0.000025902"}
+{"at": "2026-12-08T17:43:36.676007Z", "budget": "w1-spike", "engine": "gpt-6-luna", "provider": "openai", "cost_usd": "0.000035"}
+{"at": "2026-12-08T17:43:39.274920Z", "budget": "w1-spike", "engine": "gpt-6-luna", "provider": "openai", "cost_usd": "0.0000289"}

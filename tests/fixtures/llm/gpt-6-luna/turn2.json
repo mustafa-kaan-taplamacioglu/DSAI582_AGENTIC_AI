@@ -1,0 +1,185 @@
+{
+  "request": {
+    "model": "gpt-6-luna",
+    "instructions": "You are a payment plan assistant for health services. Never work out numbers yourself; call the tool for every calculation. Answer in one English sentence.",
+    "input": [
+      {
+        "role": "user",
+        "content": "A 10,000 TL loan, a 50 TL file fee deducted up front, and instalments of 888.49 TL a month for 12 months. What is the annual cost rate?"
+      },
+      {
+        "type": "function_call",
+        "call_id": "call_f0eb82e1790f4da3bdc29fd4a8ff444b",
+        "name": "finance_apr",
+        "arguments": "{\"net_disbursed_kurus\": 995000, \"instalment_kurus\": 88849, \"months\": 12}"
+      },
+      {
+        "type": "function_call_output",
+        "call_id": "call_f0eb82e1790f4da3bdc29fd4a8ff444b",
+        "output": "{\"apr_percent\": \"13.75\"}"
+      }
+    ],
+    "max_output_tokens": 512,
+    "reasoning": {
+      "effort": "none"
+    },
+    "store": false,
+    "tools": [
+      {
+        "type": "function",
+        "name": "finance_apr",
+        "description": "Computes the annual cost rate. Input: the net amount disbursed (kurus), the monthly instalment (kurus) and the number of instalments.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "net_disbursed_kurus": {
+              "type": "integer"
+            },
+            "instalment_kurus": {
+              "type": "integer"
+            },
+            "months": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "net_disbursed_kurus",
+            "instalment_kurus",
+            "months"
+          ]
+        },
+        "strict": false
+      }
+    ]
+  },
+  "response": {
+    "access_programs": null,
+    "background": false,
+    "billing": {
+      "payer": "developer"
+    },
+    "completed_at": 1796751819,
+    "created_at": 1796751819,
+    "error": null,
+    "frequency_penalty": 0.0,
+    "id": "resp_0796b9e3ed5bc2fb016b1841ca628887d29fac938c308b706f",
+    "image": {
+      "context_compression": "disabled"
+    },
+    "incomplete_details": null,
+    "input_transformations": [],
+    "instructions": "You are a payment plan assistant for health services. Never work out numbers yourself; call the tool for every calculation. Answer in one English sentence.",
+    "max_output_tokens": 512,
+    "max_tool_calls": null,
+    "model": "gpt-6-luna",
+    "moderation": null,
+    "object": "response",
+    "output": [
+      {
+        "content": [
+          {
+            "annotations": [],
+            "logprobs": [],
+            "text": "The annual cost rate is 13.75%.",
+            "type": "output_text"
+          }
+        ],
+        "id": "msg_0796b9e3ed5bc2fb016b1841cb269087d2a1236777f1ceddaa",
+        "phase": "final_answer",
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+      }
+    ],
+    "parallel_tool_calls": true,
+    "presence_penalty": 0.0,
+    "previous_response_id": null,
+    "prompt_cache_key": null,
+    "prompt_cache_retention": "24h",
+    "reasoning": {
+      "context": "all_turns",
+      "effort": "none",
+      "mode": "standard",
+      "summary": null
+    },
+    "safety_identifier": null,
+    "service_tier": "default",
+    "status": "completed",
+    "store": false,
+    "temperature": 1.0,
+    "text": {
+      "format": {
+        "type": "text"
+      },
+      "verbosity": "medium"
+    },
+    "tool_choice": "auto",
+    "tool_usage": {
+      "image_gen": {
+        "input_tokens": 0,
+        "input_tokens_details": {
+          "image_tokens": 0,
+          "text_tokens": 0
+        },
+        "output_tokens": 0,
+        "output_tokens_details": {
+          "image_tokens": 0,
+          "text_tokens": 0
+        },
+        "total_tokens": 0
+      },
+      "web_search": {
+        "num_requests": 0
+      }
+    },
+    "tools": [
+      {
+        "description": "Computes the annual cost rate. Input: the net amount disbursed (kurus), the monthly instalment (kurus) and the number of instalments.",
+        "name": "finance_apr",
+        "output_schema": null,
+        "parameters": {
+          "properties": {
+            "instalment_kurus": {
+              "type": "integer"
+            },
+            "months": {
+              "type": "integer"
+            },
+            "net_disbursed_kurus": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "net_disbursed_kurus",
+            "instalment_kurus",
+            "months"
+          ],
+          "type": "object"
+        },
+        "strict": false,
+        "type": "function"
+      }
+    ],
+    "top_logprobs": 0,
+    "top_p": 0.98,
+    "truncation": "disabled",
+    "usage": {
+      "input_tokens": 219,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 14,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 233
+    },
+    "user": null,
+    "metadata": {}
+  }
+}

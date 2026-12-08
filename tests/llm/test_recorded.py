@@ -54,13 +54,14 @@ def test_haiku_turn_two_answers_with_the_tool_result() -> None:
 
 SPIKED = {
     "deepseek-v4-1-flash-1017": "DeepInfra",
+    "gpt-6-luna": None,
     "mimo-v2-6-flash": "Xiaomi",
     "qwen3-8-flash": "Alibaba",
     "glm-5-3-flash": "Z.AI",
     "qwen3-5-4b-local": None,
 }
 """Engines recorded by the 2026-12-08 spike (plan/model-study.md, steps 10-11), with the
-provider OpenRouter says served them; the local engine reports none. In the Qwen3.8-Flash
+provider OpenRouter says served them; OpenAI and the local engine report none. In the Qwen3.8-Flash
 recording the model wrote the currency subunit with its Turkish letter; it is spelled "kurus"
 here, as everywhere in the repo (tests/test_english_only.py). Nothing else was changed."""
 
@@ -89,5 +90,7 @@ def test_a_spiked_request_carries_the_engines_routing_and_thinking(name: str) ->
             "data_collection": "deny",
             "require_parameters": True,
         }
+    elif engine.adapter == "openai_responses":
+        assert request["reasoning"] == {"effort": "none"} and request["store"] is False
     else:
         assert request["reasoning_effort"] == "none" and "provider" not in request

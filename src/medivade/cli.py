@@ -501,6 +501,49 @@ def _study_run(args: argparse.Namespace) -> int:
     return code
 
 
+def _study_spike(args: argparse.Namespace) -> int:
+    """S on one dev task under the model's budget, and the five checks of spec RN-8."""
+    import json
+
+    from medivade.study import guard, protocol, spike
+    from medivade.trace import read_trace
+
+    engine = load_engines(Path(args.engines)).get(args.engine)
+    if engine is None or args.engine not in spike.SERVED_BY:
+        print(f"refused: {args.engine} is not a model of the study", file=sys.stderr)
+        return 2
+    refusal = guard.refusal(Path("."))
+    if refusal is not None:
+        print(f"refused: {refusal} (amendment A5)", file=sys.stderr)
+        return 2
+    root = protocol.model_root(args.engine)
+    out = root / "spike" / "dev-s-r0"
+    code = main(
+        [
+            "run",
+            "--row",
+            "S",
+            "--split",
+            "dev",
+            "--task",
+            args.task,
+            "--engine",
+            args.engine,
+            "--budget",
+            f"budget.models-{args.engine}.toml",
+            "--out",
+            str(out),
+        ]
+    )
+    trace = out / "traces" / f"{args.task}-r0.jsonl"
+    found = spike.checks(read_trace(trace), engine) if code == 0 and trace.is_file() else {}
+    passed = code == 0 and bool(found) and all(found.values())
+    record = {"engine": args.engine, "task": args.task, "run_exit": code, "checks": found}
+    (root / "spike.json").write_text(json.dumps(record | {"passed": passed}, indent=2) + "\n")
+    print(json.dumps(record | {"passed": passed}))
+    return 0 if passed else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="medivade", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -538,6 +581,12 @@ def build_parser() -> argparse.ArgumentParser:
     staged.add_argument("--engines", default="engines.toml")
     staged.add_argument("--data", default="data")
     staged.set_defaults(handler=_study_run)
+    about = "S on one dev task and the five checks of spec RN-8, before a model's runs"
+    spiked = study_commands.add_parser("spike", help=about, description=about)
+    spiked.add_argument("--engine", required=True)
+    spiked.add_argument("--task", default="dev-000")
+    spiked.add_argument("--engines", default="engines.toml")
+    spiked.set_defaults(handler=_study_spike)
     tasks = commands.add_parser("tasks", help="generated evaluation tasks (EV-1)")
     tasks_commands = tasks.add_subparsers(dest="tasks_command", required=True)
     generate = tasks_commands.add_parser(

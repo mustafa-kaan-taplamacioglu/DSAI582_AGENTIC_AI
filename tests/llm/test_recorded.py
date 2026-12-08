@@ -11,6 +11,7 @@ import pytest
 from medivade.llm.adapters import ADAPTERS
 from medivade.llm.engines import load_engines
 from medivade.llm.types import JSON_OBJECT
+from medivade.study.spike import SERVED_BY
 
 REPO = Path(__file__).resolve().parents[2]
 FIXTURES = REPO / "tests" / "fixtures" / "llm"
@@ -52,18 +53,11 @@ def test_haiku_turn_two_answers_with_the_tool_result() -> None:
     assert parsed.usage.thinking_tokens == 0
 
 
-SPIKED = {
-    "deepseek-v4-1-flash-1017": "DeepInfra",
-    "gpt-6-luna": None,
-    "mimo-v2-6-flash": "Xiaomi",
-    "qwen3-8-flash": "Alibaba",
-    "glm-5-3-flash": "Z.AI",
-    "qwen3-5-4b-local": None,
-}
-"""Engines recorded by the 2026-12-08 spike (plan/model-study.md, steps 10-11), with the
-provider OpenRouter says served them; OpenAI and the local engine report none. In the Qwen3.8-Flash
-recording the model wrote the currency subunit with its Turkish letter; it is spelled "kurus"
-here, as everywhere in the repo (tests/test_english_only.py). Nothing else was changed."""
+SPIKED = {name: host for name, host in SERVED_BY.items() if name != "haiku-5-5"}
+"""The engines recorded by the 2026-12-08 spike (plan/model-study.md, steps 10-11) and the host
+each reports (`medivade.study.spike.SERVED_BY`). In the Qwen3.8-Flash recording the model wrote
+the currency subunit with its Turkish letter; it is spelled "kurus" here, as everywhere in the
+repo (tests/test_english_only.py). Nothing else was changed."""
 
 
 @pytest.mark.parametrize("name", sorted(SPIKED))

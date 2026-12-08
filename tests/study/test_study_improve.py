@@ -13,7 +13,7 @@ from medivade.llm.errors import BudgetExceeded
 from medivade.study.improve import evaluator, splits
 
 REPO = Path(__file__).resolve().parents[2]
-PREREG = (REPO / "prereg-models.md").read_text()
+PREREG = " ".join((REPO / "prereg-models.md").read_text().split())
 TASKS = splits(REPO / "data")
 
 

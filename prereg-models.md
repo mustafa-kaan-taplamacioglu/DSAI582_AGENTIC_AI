@@ -18,9 +18,14 @@ Intent: `intent/model-study.md` · Spec: `spec/model-study.md` (both approved 20
 - **Code:** the commit tagged `eval-models`.
   - `git diff eval-v2 eval-models -- src` may touch only the paths the intent and the spec
     allow: the instruction files and their loader; the three prompt-reading files;
-    `groundtruth/` (two splits); `cli.py`; `replay.py`, `runner.py`, `trace.py`,
-    `evaluation/taxonomy.py` (spec C1, C2); the adapters and the transport (adapter policy only);
-    the new packages `improve/` and `study/`; and `evaluation/latex.py` for the paper's new keys.
+    `groundtruth/` (two splits); `cli.py`; `replay.py`, `runner.py`, `trace.py` (spec C1, C2);
+    `llm/client.py` (amendment A3); the adapters and the transport (adapter policy only); and
+    the new packages `improve/` and `study/`. `evaluation/taxonomy.py` is unchanged (A4). The
+    four `ui/` files and `cli.py` that eval-v2's results commit `75df5ea` changed after its tag
+    are known exceptions (A10). The paper's formatting code (`evaluation/latex.py`) is written
+    after this tag: it formats `summary.json` and computes nothing (A15).
+  - `data/` may differ only by `train.jsonl` and `heldout.jsonl`; `engines.toml` only by
+    DeepSeek's host (A16).
   - The scoring rule, the checker, the oracle, the simulator, the tools, the solver and the
     statistics code are unchanged.
 - **The off instructions:** `src/medivade/instructions/eval-v2/`, equal byte for byte to the
@@ -37,7 +42,7 @@ Intent: `intent/model-study.md` · Spec: `spec/model-study.md` (both approved 20
 - **Limits per case, as eval-v2:** 30 LLM calls and 60 tool calls; in P, 8 turns per agent and
   4 feedback rounds; 3 questions to the patient.
 - **Scoring:** as eval-v2. A task that ends in `model_error` or `too_large` (RN-1) is a failure,
-  in the stage "gave up or hit a limit".
+  staged by eval-v2's taxonomy like every stop but `submitted` (amendment A4).
 
 ## Models, accounts and order
 
@@ -89,7 +94,7 @@ Intent: `intent/model-study.md` · Spec: `spec/model-study.md` (both approved 20
 
 **For every run:**
 - **Concurrency:** inside a model, at most three LLM rows at once, at most one of them S. The
-  local model runs one row at a time.
+  local model runs one row at a time, and its two loops one after the other (A12).
 - **No task is excluded.** A run that gives up, hits a limit, or ends in `model_error` or
   `too_large` counts as a failure.
 - **Resuming:** a batch stopped by a provider error after the client's retries, a rejected
@@ -109,8 +114,10 @@ Intent: `intent/model-study.md` · Spec: `spec/model-study.md` (both approved 20
     differ by chance, and +4 keeps an edit with no effect in about 4% of rounds.
 - **Recursion:** after rounds 3 and 6, the Improver rewrites its own instruction file from the
   log of kept and reverted edits.
-- **The Improver's limits:** at most 12 LLM calls and one valid edit per round; at most 4,096
-  output tokens per call. Its digest is at most half the engine's request ceiling.
+- **The Improver's limits:** at most 12 LLM calls and one valid edit per round; at most 4,000
+  output tokens per call (amendment A7: the headroom every engine keeps below its context).
+  Its digest is at most half the engine's request ceiling, cases taken round-robin across
+  failure stages; a request over the ceiling ends the round with no edit (A7).
 - **What the Improver sees** of a failed train task: the score fields, the failure stage, the
   end note and a condensed transcript; never the task's truth record (spec IM-4).
 - **Stops:**
@@ -126,11 +133,13 @@ Intent: `intent/model-study.md` · Spec: `spec/model-study.md` (both approved 20
 - **Confirmatory family 1, self-improvement:**
   - Tests: for each of the seven models, P-on against P-off and S-on against S-off. Each is an
     exact two-sided McNemar test on test run 0, paired by task.
-  - Size: 14 tests, Holm-adjusted at α = 0.05.
+  - Size: 14 tests, Holm-adjusted at α = 0.05, over the tests that ran (A11).
 - **Confirmatory family 2, P against S across models:**
   - Tests: the P − S exact McNemar test on test run 0 for each model, once in the off and once
     in the on condition.
-  - Size: two families of 7, each Holm-adjusted at α = 0.05.
+  - Size: two families of 7, each Holm-adjusted at α = 0.05, over the tests that ran (A11).
+  - A model or condition with no report is listed with its recorded skip or stop; a report
+    whose sha256 differs from the one recorded when it was written is refused (A11).
   - Disclosed: Haiku's off result is eval-v2's and was known before this registration
     (p = 0.418).
 - **Within each model and condition:** eval-v2's analysis, unchanged (`prereg.md`, "Hypotheses
@@ -165,8 +174,8 @@ Intent: `intent/model-study.md` · Spec: `spec/model-study.md` (both approved 20
   page. A change is recorded here before the run. A cap is not raised without Kaan's yes.
 - **The cut-off, 2026-12-17 18:00:**
   - Runs still going are stopped.
-  - Each report covers the tasks that finished, and each incomplete folder is reported with
-    its count.
+  - Each report covers the tasks every row of that condition finished, and each incomplete
+    folder is reported with its count (A9).
   - Whether the local model keeps running after the cut-off, for the viva, is Kaan's decision
     at the cut-off; anything after it is not in the submitted paper.
 
@@ -189,6 +198,60 @@ model (RN-4).
   on the project before the study was $25.61.
 - **At a cap:** that model's runs stop, its reports cover what finished, and the stop is a
   deviation. The sequence under "Models, accounts and order" puts the confirmatory runs first.
+
+## Before the tag (2026-12-08)
+
+**Amendments.** Found by reading the code against this file and the spec, approved with
+`plan/model-study.md` (A1–A15), and Kaan's decision on DeepSeek's host (A16); each is written into
+this file or `spec/model-study.md`:
+- A1 one prompt folder per system (`eval-v2/p`, `eval-v2/s`); A2 P's Improver edits the six
+  files P runs, never the ablation Planners;
+- A3 a reply that does not parse is recorded at its worst-case cost; A4 the new stops are staged
+  by eval-v2's taxonomy, unchanged;
+- A5 a study run refuses unless the code equals the tag; A6 every engine spiked before the tag;
+- A7 the Improver's whole request stays under the ceiling, its output at most 4,000 tokens; A8
+  the Improver's package imports nothing that reaches the ground truth;
+- A9 a report at the cut-off covers the tasks every row finished; A10 eval-v2's results commit is
+  a known exception to the allowed paths; A11 families over the tests that ran, and altered
+  reports refused;
+- A12 the local model's loops one after the other; A13 `--resume` only for traces of the same
+  run, written atomically; A14 live prices recorded below; A15 the paper's formatting code after
+  the tag; A16 DeepSeek served by DeepInfra in FP8.
+
+**Steps done before the tag.**
+- **Engine spikes:** a two-turn tool exchange on each of the seven engines under
+  `budget.spike.toml`; all answered through their adapters, served by the pinned hosts, with no
+  thinking tokens where thinking is off. Spend $0.000666 (`runs/spend/w1-spike.jsonl`); the
+  recordings are in `tests/fixtures/llm/`.
+- **The local model:** Ollama 0.40.21 with `OLLAMA_CONTEXT_LENGTH=16384` served a 44,649-token
+  prompt whole, so no request under the 12,384-token ceiling is cut.
+- **Free runs:** R and R-gold on `train` and `heldout`; R-gold solved 50 of 50 on both.
+- **Smoke rounds on Haiku** (build step 24), under `budget.approved.toml`, one round each on 10
+  hard training tasks and 5 held-out tasks. In the first, eval-v2's P solved all 10, the digest
+  was empty, and the Improver declined to edit. In the second, given R's ten training failures
+  as its digest so that the edit path would run, it rewrote `clinical.md` with a general rule;
+  the candidate ran from its own prompt folder, solved 4 of 5 held-out tasks against the
+  champion's 5, and was reverted. Spend $0.161 in all ($0.25 approved). Neither changed the
+  seed instructions or any code, and nothing of them carries into the study, whose loops start
+  from eval-v2's files.
+
+**Live prices (A14),** OpenRouter's endpoint list on 2026-12-08: Qwen3.8-Flash (Alibaba)
+$0.113/$0.382 per million tokens against `engines.toml`'s $0.15/$0.47; DeepSeek on DeepInfra
+$0.098/$0.294 against DeepSeek's $0.15/$0.60 in `engines.toml`; MiMo (Xiaomi) and GLM (Z.AI) as
+`engines.toml`. Recorded spend is the higher of the table's and the provider's reported cost, so
+it errs high. Anthropic's and OpenAI's prices are checked before each model's first paid call.
+
+## Freeze record
+
+The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
+(`medivade.instructions.folder_hash`); `tests/test_freeze.py` holds them to the files.
+
+- `data/tasks/train.jsonl`: `e6b9d5a106b6f0f69db588a3d210e5030e0584440ebe30b183cc3c553e0a9eab`
+- `data/tasks/heldout.jsonl`: `f8869bd00e7f3ed7b809c4a6b21e0b408a9feaa6963ee9aed1342b55d3f1c967`
+- `src/medivade/instructions/improver.md`: `2ff2d70fc24c64e7f8c751ca50bc653369a721b7fe254a3d019fc5fafd6462d6`
+- `src/medivade/instructions/eval-v2/p`: `4292ae94fd98a4f55f2024d718bb1857d49ffb927160b4daa4cce307a96dd7b5`
+- `src/medivade/instructions/eval-v2/s`: `75a024c5dd4c49184f2fe637c39fe427c4e484cd87d37174d8630e5605d0076d`
+- `runs/results/test-v2/report.json`: `7ad26c33ba3d122ba923203e3b4aea400292be61c8eeff571c2ced5abf21715d`
 
 ## Deviations
 

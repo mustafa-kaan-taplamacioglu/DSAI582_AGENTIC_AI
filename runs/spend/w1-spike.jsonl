@@ -5,3 +5,11 @@
 {"at": "2026-10-18T00:46:14.275985Z", "budget": "w1-spike", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.0000566"}
 {"at": "2026-10-18T00:46:15.155121Z", "budget": "w1-spike", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.0000404"}
 {"at": "2026-10-18T00:46:16.009310Z", "budget": "w1-spike", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.0000392"}
+{"at": "2026-12-08T12:30:35.448562Z", "budget": "w1-spike", "engine": "qwen3-5-4b-local", "provider": "ollama", "cost_usd": "0"}
+{"at": "2026-12-08T12:30:36.599968Z", "budget": "w1-spike", "engine": "qwen3-5-4b-local", "provider": "ollama", "cost_usd": "0"}
+{"at": "2026-12-08T12:35:09.279069Z", "budget": "w1-spike", "engine": "mimo-v2-6-flash", "provider": "openrouter", "cost_usd": "0.00004816"}
+{"at": "2026-12-08T12:35:10.873445Z", "budget": "w1-spike", "engine": "mimo-v2-6-flash", "provider": "openrouter", "cost_usd": "0.0000205576"}
+{"at": "2026-12-08T12:35:13.475191Z", "budget": "w1-spike", "engine": "qwen3-8-flash", "provider": "openrouter", "cost_usd": "0.00016815"}
+{"at": "2026-12-08T12:35:14.605744Z", "budget": "w1-spike", "engine": "qwen3-8-flash", "provider": "openrouter", "cost_usd": "0.00010755"}
+{"at": "2026-12-08T12:35:17.086748Z", "budget": "w1-spike", "engine": "glm-5-3-flash", "provider": "openrouter", "cost_usd": "0.00006275"}
+{"at": "2026-12-08T12:35:19.127894Z", "budget": "w1-spike", "engine": "glm-5-3-flash", "provider": "openrouter", "cost_usd": "0.00005925"}

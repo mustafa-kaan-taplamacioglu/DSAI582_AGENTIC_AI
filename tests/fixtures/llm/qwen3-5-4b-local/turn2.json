@@ -1,0 +1,89 @@
+{
+  "request": {
+    "model": "qwen3.5:4b",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a payment plan assistant for health services. Never work out numbers yourself; call the tool for every calculation. Answer in one English sentence."
+      },
+      {
+        "role": "user",
+        "content": "A 10,000 TL loan, a 50 TL file fee deducted up front, and instalments of 888.49 TL a month for 12 months. What is the annual cost rate?"
+      },
+      {
+        "role": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "call_fdsei3bx",
+            "type": "function",
+            "function": {
+              "name": "finance_apr",
+              "arguments": "{\"net_disbursed_kurus\": 9500, \"instalment_kurus\": 888, \"months\": 12}"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "tool_call_id": "call_fdsei3bx",
+        "content": "{\"apr_percent\": \"24.05\"}"
+      }
+    ],
+    "max_tokens": 512,
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "finance_apr",
+          "description": "Computes the annual cost rate. Input: the net amount disbursed (kurus), the monthly instalment (kurus) and the number of instalments.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "net_disbursed_kurus": {
+                "type": "integer"
+              },
+              "instalment_kurus": {
+                "type": "integer"
+              },
+              "months": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "net_disbursed_kurus",
+              "instalment_kurus",
+              "months"
+            ]
+          }
+        }
+      }
+    ],
+    "reasoning_effort": "none"
+  },
+  "response": {
+    "id": "chatcmpl-AMKO7HSB477IFADPHTIFZQWYEO",
+    "object": "chat.completion",
+    "created": 1796733036,
+    "model": "qwen3.5:4b",
+    "system_fingerprint": "fp_ollama",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "The annual cost rate for this payment plan is 24.05%."
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 505,
+      "prompt_tokens_details": {
+        "cached_tokens": 411
+      },
+      "completion_tokens": 16,
+      "total_tokens": 521
+    }
+  }
+}

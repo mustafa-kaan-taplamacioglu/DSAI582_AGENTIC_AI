@@ -1,0 +1,115 @@
+{
+  "request": {
+    "model": "z-ai/glm-5.3-flash",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a payment plan assistant for health services. Never work out numbers yourself; call the tool for every calculation. Answer in one English sentence."
+      },
+      {
+        "role": "user",
+        "content": "A 10,000 TL loan, a 50 TL file fee deducted up front, and instalments of 888.49 TL a month for 12 months. What is the annual cost rate?"
+      }
+    ],
+    "max_tokens": 512,
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "finance_apr",
+          "description": "Computes the annual cost rate. Input: the net amount disbursed (kurus), the monthly instalment (kurus) and the number of instalments.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "net_disbursed_kurus": {
+                "type": "integer"
+              },
+              "instalment_kurus": {
+                "type": "integer"
+              },
+              "months": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "net_disbursed_kurus",
+              "instalment_kurus",
+              "months"
+            ]
+          }
+        }
+      }
+    ],
+    "provider": {
+      "order": [
+        "z-ai"
+      ],
+      "allow_fallbacks": false,
+      "data_collection": "deny",
+      "require_parameters": true
+    },
+    "reasoning": {
+      "effort": "low"
+    },
+    "usage": {
+      "include": true
+    }
+  },
+  "response": {
+    "id": "gen-1796733314-KxohaXiHYJ3jYc9zolYC",
+    "object": "chat.completion",
+    "created": 1796733314,
+    "model": "z-ai/glm-5.3-flash",
+    "provider": "Z.AI",
+    "system_fingerprint": null,
+    "service_tier": null,
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "tool_calls",
+        "native_finish_reason": "tool_calls",
+        "message": {
+          "role": "assistant",
+          "content": null,
+          "refusal": null,
+          "reasoning": null,
+          "tool_calls": [
+            {
+              "type": "function",
+              "index": 0,
+              "id": "call_d80254b9715d491da50adf28",
+              "function": {
+                "name": "finance_apr",
+                "arguments": "{\"instalment_kurus\":88849,\"months\":12,\"net_disbursed_kurus\":995000}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 295,
+      "completion_tokens": 37,
+      "total_tokens": 332,
+      "cost": 6.275e-05,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 6.275e-05,
+        "upstream_inference_prompt_cost": 4.425e-05,
+        "upstream_inference_completions_cost": 1.85e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  }
+}

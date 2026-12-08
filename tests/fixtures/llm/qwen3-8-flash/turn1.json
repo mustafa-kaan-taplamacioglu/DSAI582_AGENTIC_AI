@@ -1,0 +1,115 @@
+{
+  "request": {
+    "model": "qwen/qwen3.8-flash",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a payment plan assistant for health services. Never work out numbers yourself; call the tool for every calculation. Answer in one English sentence."
+      },
+      {
+        "role": "user",
+        "content": "A 10,000 TL loan, a 50 TL file fee deducted up front, and instalments of 888.49 TL a month for 12 months. What is the annual cost rate?"
+      }
+    ],
+    "max_tokens": 512,
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "finance_apr",
+          "description": "Computes the annual cost rate. Input: the net amount disbursed (kurus), the monthly instalment (kurus) and the number of instalments.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "net_disbursed_kurus": {
+                "type": "integer"
+              },
+              "instalment_kurus": {
+                "type": "integer"
+              },
+              "months": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "net_disbursed_kurus",
+              "instalment_kurus",
+              "months"
+            ]
+          }
+        }
+      }
+    ],
+    "provider": {
+      "order": [
+        "alibaba"
+      ],
+      "allow_fallbacks": false,
+      "data_collection": "deny",
+      "require_parameters": true
+    },
+    "reasoning": {
+      "enabled": false
+    },
+    "usage": {
+      "include": true
+    }
+  },
+  "response": {
+    "id": "gen-1796733310-UzB2q2PBGhoopkeJmNQW",
+    "object": "chat.completion",
+    "created": 1796733310,
+    "model": "qwen/qwen3.8-flash",
+    "provider": "Alibaba",
+    "system_fingerprint": null,
+    "service_tier": null,
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "tool_calls",
+        "native_finish_reason": "tool_calls",
+        "message": {
+          "role": "assistant",
+          "content": "To find the annual cost rate, I need to calculate the net amount disbursed and convert the amounts to kurus (1 TL = 100 kurus).\n\nNet Amount Disbursed = Loan Amount - File Fee = 10,000 TL - 50 TL = 9,950 TL.\nIn kurus: 9,950 * 100 = 995,000 kurus.\n\nInstalment Amount in kurus: 888.49 * 100 = 88,849 kurus.\nNumber of months: 12.\n\nI will now call the function with these values.\n\n",
+          "refusal": null,
+          "reasoning": null,
+          "tool_calls": [
+            {
+              "type": "function",
+              "index": 0,
+              "id": "call_70d9e1690d1a4944900935f7",
+              "function": {
+                "name": "finance_apr",
+                "arguments": "{\"net_disbursed_kurus\": 995000, \"instalment_kurus\": 88849, \"months\": 12}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 416,
+      "completion_tokens": 225,
+      "total_tokens": 641,
+      "cost": 0.000132958,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.000132958,
+        "upstream_inference_prompt_cost": 4.7008e-05,
+        "upstream_inference_completions_cost": 8.595e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  }
+}

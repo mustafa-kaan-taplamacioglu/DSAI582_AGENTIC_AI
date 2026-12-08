@@ -1,0 +1,81 @@
+{
+  "request": {
+    "model": "qwen3.5:4b",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a payment plan assistant for health services. Never work out numbers yourself; call the tool for every calculation. Answer in one English sentence."
+      },
+      {
+        "role": "user",
+        "content": "A 10,000 TL loan, a 50 TL file fee deducted up front, and instalments of 888.49 TL a month for 12 months. What is the annual cost rate?"
+      }
+    ],
+    "max_tokens": 512,
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "finance_apr",
+          "description": "Computes the annual cost rate. Input: the net amount disbursed (kurus), the monthly instalment (kurus) and the number of instalments.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "net_disbursed_kurus": {
+                "type": "integer"
+              },
+              "instalment_kurus": {
+                "type": "integer"
+              },
+              "months": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "net_disbursed_kurus",
+              "instalment_kurus",
+              "months"
+            ]
+          }
+        }
+      }
+    ],
+    "reasoning_effort": "none"
+  },
+  "response": {
+    "id": "chatcmpl-V2FB7YODP54TD6LTORWOERJC3S",
+    "object": "chat.completion",
+    "created": 1796733035,
+    "model": "qwen3.5:4b",
+    "system_fingerprint": "fp_ollama",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_fdsei3bx",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "finance_apr",
+                "arguments": "{\"net_disbursed_kurus\":9500,\"instalment_kurus\":888,\"months\":12}"
+              }
+            }
+          ]
+        },
+        "finish_reason": "tool_calls"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 415,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens": 65,
+      "total_tokens": 480
+    }
+  }
+}

@@ -6,6 +6,8 @@ as recorded."""
 import json
 from pathlib import Path
 
+import pytest
+
 from medivade.llm.adapters import ADAPTERS
 from medivade.llm.engines import load_engines
 from medivade.llm.types import JSON_OBJECT
@@ -48,3 +50,43 @@ def test_haiku_turn_two_answers_with_the_tool_result() -> None:
     assert parsed.stop_reason == "end"
     assert "13.75%" in parsed.message.text
     assert parsed.usage.thinking_tokens == 0
+
+
+SPIKED = {
+    "mimo-v2-6-flash": "Xiaomi",
+    "qwen3-8-flash": "Alibaba",
+    "glm-5-3-flash": "Z.AI",
+    "qwen3-5-4b-local": None,
+}
+"""Engines recorded by the 2026-12-08 spike (plan/model-study.md, steps 10-11), with the
+provider OpenRouter says served them; the local engine reports none. In the Qwen3.8-Flash
+recording the model wrote the currency subunit with its Turkish letter; it is spelled "kurus"
+here, as everywhere in the repo (tests/test_english_only.py). Nothing else was changed."""
+
+
+@pytest.mark.parametrize("name", sorted(SPIKED))
+def test_a_spiked_engine_calls_the_tool_then_answers(name: str) -> None:
+    engine = ENGINES[name]
+    parse = ADAPTERS[engine.adapter].parse_response
+    first = parse(engine, JSON_OBJECT.validate_python(_turn(name, 1)[1]))
+    second = parse(engine, JSON_OBJECT.validate_python(_turn(name, 2)[1]))
+    assert first.stop_reason == "tool_use" and second.stop_reason == "end"
+    assert [call.name for call in first.message.tool_calls] == ["finance_apr"]
+    assert first.served_by == SPIKED[name] and second.served_by == SPIKED[name]
+    if engine.thinking == "off":
+        assert first.usage.thinking_tokens == second.usage.thinking_tokens == 0
+
+
+@pytest.mark.parametrize("name", sorted(SPIKED))
+def test_a_spiked_request_carries_the_engines_routing_and_thinking(name: str) -> None:
+    engine = ENGINES[name]
+    request = _turn(name, 1)[0]
+    if engine.provider == "openrouter":
+        assert request["provider"] == {
+            "order": list(engine.openrouter_provider_order),
+            "allow_fallbacks": False,
+            "data_collection": "deny",
+            "require_parameters": True,
+        }
+    else:
+        assert request["reasoning_effort"] == "none" and "provider" not in request

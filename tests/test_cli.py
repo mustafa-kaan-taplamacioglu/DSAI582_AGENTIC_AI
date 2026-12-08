@@ -15,12 +15,18 @@ from medivade.cli import (
     ROWS,
     VIEWER_OPTIONS,
     build_parser,
+    main,
     make_arm,
     refuse_test_run,
+    row_prompts,
     viewer_command,
 )
 from medivade.groundtruth import load_tasks
+from medivade.instructions import EVAL_V2, InstructionsError, load_p, load_s
+from medivade.llm import BudgetExceeded, InfraUnavailable, RequestRejected
+from medivade.llm.errors import LLMError
 from medivade.tools.toolbox import STANDARD
+from medivade.trace import Event
 
 
 def test_installed_command_lists_its_subcommands() -> None:
@@ -197,3 +203,52 @@ def test_the_app_starts_from_the_repo_root_whatever_the_folder(
     assert cli.main(["app"]) == 0
     assert seen["cwd"] == Path(__file__).resolve().parents[1]
     assert (Path(str(seen["cwd"])) / "data" / "tasks").is_dir()
+
+
+def test_each_row_reads_its_own_prompt_set_or_none() -> None:
+    task = load_tasks(Path("data/tasks/dev.jsonl"))[0]
+    assert row_prompts("P-solver", None) == load_p() and row_prompts("S", None) == load_s()
+    assert row_prompts("R", None) is None and row_prompts("NoTools", None) is None
+    with pytest.raises(InstructionsError):
+        row_prompts("NoTools", EVAL_V2 / "s")
+    with pytest.raises(InstructionsError):
+        make_arm("P", task, load_s())
+    with pytest.raises(InstructionsError):
+        make_arm("S", task, load_p())
+    s_set = load_s()
+    arm = make_arm("S", task, s_set)
+    assert isinstance(arm, ReactAgent) and arm.instructions is s_set
+
+
+def _budget(tmp_path: Path) -> Path:
+    path = tmp_path / "budget.toml"
+    path.write_text(
+        'name = "cli-test"\napproved_by = "test"\napproved_on = 2026-12-08\n'
+        'total_usd = "1"\nledger = "ledger.jsonl"\n\n[providers]\nanthropic = "1"\n'
+    )
+    return path
+
+
+def test_a_bad_prompt_folder_is_refused_before_any_call(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    run = ["run", "--row", "P", "--split", "dev", "--limit", "1", "--out", str(tmp_path / "run")]
+    folder = ["--budget", str(_budget(tmp_path)), "--instructions", str(tmp_path / "absent")]
+    assert main([*run, *folder]) == 2
+    assert "is not a folder" in capsys.readouterr().err
+    assert not (tmp_path / "ledger.jsonl").exists() and not (tmp_path / "run").exists()
+
+
+@pytest.mark.parametrize(
+    ("error", "code"),
+    [(BudgetExceeded("cap"), 3), (RequestRejected("400"), 4), (InfraUnavailable("503"), 5)],
+)
+def test_an_error_that_stops_a_batch_exits_with_its_own_code(
+    error: LLMError, code: int, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def stop(*args: object, **kwargs: object) -> list[Event]:
+        raise error
+
+    monkeypatch.setattr("medivade.runner.run_task", stop)
+    run = ["run", "--row", "R", "--split", "dev", "--limit", "1", "--out", str(tmp_path / "run")]
+    assert main(run) == code

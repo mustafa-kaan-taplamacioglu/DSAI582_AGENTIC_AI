@@ -8,7 +8,24 @@ from decimal import Decimal
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from medivade.llm import BudgetGuard, EngineConfig, LLMClient, load_engines, make_transport
+from medivade.instructions import (
+    EVAL_V2,
+    InstructionsError,
+    PInstructions,
+    SInstructions,
+    load_p,
+    load_s,
+)
+from medivade.llm import (
+    BudgetExceeded,
+    BudgetGuard,
+    EngineConfig,
+    InfraUnavailable,
+    LLMClient,
+    RequestRejected,
+    load_engines,
+    make_transport,
+)
 from medivade.llm.secrets import api_key
 
 if TYPE_CHECKING:
@@ -107,13 +124,38 @@ def refuse_test_run(repo: Path) -> str | None:
     return None
 
 
+STOP_CODES: dict[type[Exception], int] = {
+    BudgetExceeded: 3,
+    RequestRejected: 4,
+    InfraUnavailable: 5,
+}
+"""Exit codes of `medivade run` for errors that stop a batch: the cap, a request the provider
+rejects (an adapter question), and the provider unreachable after retries (resume later)."""
+
 ROWS = ("P", "P-plan", "P-feedback", "P-solver", "S", "NoTools", "R", "R-gold")
 """The rows of spec v2 §2.7; all but R and R-gold call the LLM."""
 LLM_ROWS = ROWS[:-2]
 
 
-def make_arm(row: str, task: "Task") -> "Arm":
-    """One row's arm for one task (R-gold reads that task's true slots)."""
+P_ROWS = ("P", "P-plan", "P-feedback", "P-solver")
+"""The rows that read P's prompt set; S reads S's, and NoTools, R and R-gold read none."""
+
+
+def row_prompts(row: str, folder: Path | None) -> PInstructions | SInstructions | None:
+    """The prompt set a row reads (spec IN-2): a P folder for P's rows, an S folder for S, the
+    eval-v2 files by default. NoTools, R and R-gold read none and refuse a folder."""
+    if row in P_ROWS:
+        return load_p(folder or EVAL_V2 / "p")
+    if row == "S":
+        return load_s(folder or EVAL_V2 / "s")
+    if folder is not None:
+        raise InstructionsError(f"row {row} reads no prompt set")
+    return None
+
+
+def make_arm(row: str, task: "Task", prompts: PInstructions | SInstructions | None = None) -> "Arm":
+    """One row's arm for one task (R-gold reads that task's true slots), reading `prompts` or,
+    when None, the eval-v2 files."""
     from medivade.agents.orchestrator import orchestrate
     from medivade.agents.system import MultiAgent
     from medivade.baselines.notools import NoTools
@@ -121,17 +163,33 @@ def make_arm(row: str, task: "Task") -> "Arm":
     from medivade.baselines.rules import RuleAgent
     from medivade.runner import gold_slots
 
-    arms: dict[str, Callable[[], Arm]] = {
-        "P": lambda: MultiAgent(row="P", graph=orchestrate),
-        "P-plan": lambda: MultiAgent(),
-        "P-feedback": lambda: MultiAgent(row="P-feedback", graph=orchestrate, feedback=False),
-        "P-solver": lambda: MultiAgent(row="P-solver", graph=orchestrate, solver=False),
-        "S": lambda: ReactAgent(),
+    found = row_prompts(row, None) if prompts is None else prompts
+    if row in P_ROWS:
+        if not isinstance(found, PInstructions):
+            raise InstructionsError(f"row {row} reads P's prompt set")
+        arms: dict[str, Callable[[], Arm]] = {
+            "P": lambda: MultiAgent(row="P", graph=orchestrate, instructions=found),
+            "P-plan": lambda: MultiAgent(instructions=found),
+            "P-feedback": lambda: MultiAgent(
+                row="P-feedback", graph=orchestrate, feedback=False, instructions=found
+            ),
+            "P-solver": lambda: MultiAgent(
+                row="P-solver", graph=orchestrate, solver=False, instructions=found
+            ),
+        }
+        return arms[row]()
+    if row == "S":
+        if not isinstance(found, SInstructions):
+            raise InstructionsError("row S reads S's prompt set")
+        return ReactAgent(found)
+    if found is not None:
+        raise InstructionsError(f"row {row} reads no prompt set")
+    others: dict[str, Callable[[], Arm]] = {
         "NoTools": lambda: NoTools(),
         "R": lambda: RuleAgent(),
         "R-gold": lambda: RuleAgent(gold=gold_slots(task)),
     }
-    return arms[row]()
+    return others[row]()
 
 
 def _run(args: argparse.Namespace) -> int:
@@ -155,33 +213,51 @@ def _run(args: argparse.Namespace) -> int:
     engine = load_engines(Path(args.engines))[args.engine]
     client: LLM | None = None
     budget: BudgetGuard | None = None
+    if args.row in LLM_ROWS and args.budget is None:
+        print("refused: an LLM row needs --budget", file=sys.stderr)
+        return 2
+    try:
+        prompts = row_prompts(args.row, Path(args.instructions) if args.instructions else None)
+    except InstructionsError as error:
+        print(f"refused: {error}", file=sys.stderr)
+        return 2
     if args.row in LLM_ROWS:
-        if args.budget is None:
-            print("refused: an LLM row needs --budget", file=sys.stderr)
-            return 2
         budget = BudgetGuard.from_file(Path(args.budget))
         client = LLMClient(engine, make_transport(engine, os.environ), budget)
     out = Path(args.out)
     spent_before = budget.spent_usd() if budget else Decimal(0)
-    for task in tasks:
-        arm: Arm = make_arm(args.row, task)
-        name = engine.name if client is not None else None
-        events = run_task(arm, task, world, client, run=args.run, engine=name)
-        write_trace(out / "traces" / f"{task.case.task_id}-r{args.run}.jsonl", events)
-        end = events[-1]
-        assert isinstance(end, End)
-        calls = [e for e in events if isinstance(e, LLMStep)]
-        cost = sum((e.response.cost_usd for e in calls), start=Decimal(0))
-        action = end.outcome.action if end.outcome else "-"
-        print(
-            f"{task.case.task_id} {task.kind:9s} expected {task.expected.action:13s} "
-            f"got {action:13s} stop {end.stop:9s} llm {len(calls):2d} ${cost:.4f}",
-            flush=True,
-        )
+    stopped = 0
+    try:
+        for task in tasks:
+            arm: Arm = make_arm(args.row, task, prompts)
+            name = engine.name if client is not None else None
+            events = run_task(
+                arm,
+                task,
+                world,
+                client,
+                run=args.run,
+                engine=name,
+                instructions=prompts.sha256 if prompts is not None else None,
+            )
+            write_trace(out / "traces" / f"{task.case.task_id}-r{args.run}.jsonl", events)
+            end = events[-1]
+            assert isinstance(end, End)
+            calls = [e for e in events if isinstance(e, LLMStep)]
+            cost = sum((e.response.cost_usd for e in calls), start=Decimal(0))
+            action = end.outcome.action if end.outcome else "-"
+            print(
+                f"{task.case.task_id} {task.kind:9s} expected {task.expected.action:13s} "
+                f"got {action:13s} stop {end.stop:9s} llm {len(calls):2d} ${cost:.4f}",
+                flush=True,
+            )
+    except (BudgetExceeded, RequestRejected, InfraUnavailable) as error:
+        stopped = STOP_CODES[type(error)]
+        print(f"stopped ({type(error).__name__}): {error}", file=sys.stderr)
     if budget is not None:
         total = budget.spent_usd()
         print(f"spent ${total - spent_before:.4f}; ledger total ${total:.4f}")
-    return 0
+    return stopped
 
 
 VIEWER_OPTIONS = {
@@ -397,6 +473,10 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--budget", help="budget TOML for an LLM row, e.g. budget.approved.toml")
     run.add_argument("--data", default="data")
     run.add_argument("--out", required=True, help="run directory, e.g. runs/dev-s-1")
+    run.add_argument(
+        "--instructions",
+        help="prompt folder for P's rows or S (default: the eval-v2 files); spec IN-2",
+    )
     run.set_defaults(handler=_run)
     about = "the Medivade app (AS-7), on localhost and with no usage statistics"
     viewer = commands.add_parser("app", help=about, description=about)

@@ -1,0 +1,68 @@
+"""IM and prereg-models.md: the loop's constants are the pre-registered numbers, and each
+evaluation is a gated, resumable run of the system with the candidate's prompts."""
+
+from pathlib import Path
+
+import pytest
+from support.agents import WORLD
+
+from medivade.groundtruth.generate import SIZES
+from medivade.improve.agent import MAX_CALLS
+from medivade.improve.loop import FUTILITY, MARGIN, RECURSION_AFTER, ROUNDS, LoopStopped
+from medivade.llm.errors import BudgetExceeded
+from medivade.study.improve import evaluator, splits
+
+REPO = Path(__file__).resolve().parents[2]
+PREREG = (REPO / "prereg-models.md").read_text()
+TASKS = splits(REPO / "data")
+
+
+def test_the_loops_constants_are_the_preregistered_numbers() -> None:
+    assert f"**Rounds:** at most {ROUNDS}." in PREREG
+    assert f"champion's + {MARGIN}." in PREREG
+    assert f"after rounds {RECURSION_AFTER[0]} and {RECURSION_AFTER[1]}," in PREREG
+    assert FUTILITY == 3 and "three consecutive rounds that end with no valid edit" in PREREG
+    assert f"at most {MAX_CALLS} LLM calls and one valid edit per round" in PREREG
+    assert SIZES["train"] == SIZES["heldout"] == 50
+    assert "`train` (50 tasks)" in PREREG and "`heldout` (50 tasks)" in PREREG
+
+
+class Launches:
+    def __init__(self, codes: list[int]) -> None:
+        self.codes = codes
+        self.commands: list[list[str]] = []
+
+    def __call__(self, command: list[str]) -> int:
+        self.commands.append(command)
+        return self.codes.pop(0)
+
+
+def test_an_evaluation_is_a_resumable_run_with_the_candidates_prompts(tmp_path: Path) -> None:
+    launch = Launches([0])
+    run = evaluator("mimo-v2-6-flash", "s", TASKS, WORLD, launch=launch, python="py")
+    assert run(tmp_path / "cand", "heldout", tmp_path / "out") == {}
+    command = launch.commands[0]
+    assert command[:5] == ["py", "-m", "medivade.cli", "run", "--resume"]
+    for flag, value in (
+        ("--row", "S"),
+        ("--split", "heldout"),
+        ("--instructions", str(tmp_path / "cand")),
+        ("--budget", "budget.models-mimo-v2-6-flash.toml"),
+    ):
+        assert command[command.index(flag) + 1] == value
+
+
+def test_the_cap_ends_the_loop_and_an_unreachable_provider_gets_one_more_try(
+    tmp_path: Path,
+) -> None:
+    capped = evaluator("e", "p", TASKS, WORLD, launch=Launches([3]), python="py")
+    with pytest.raises(BudgetExceeded):
+        capped(tmp_path, "train", tmp_path / "o")
+    retried = Launches([5, 0])
+    evaluator("e", "p", TASKS, WORLD, launch=retried, python="py", sleep=lambda s: None)(
+        tmp_path, "train", tmp_path / "o"
+    )
+    assert len(retried.commands) == 2
+    rejected = evaluator("e", "p", TASKS, WORLD, launch=Launches([4]), python="py")
+    with pytest.raises(LoopStopped, match="exit 4"):
+        rejected(tmp_path, "train", tmp_path / "o")

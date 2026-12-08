@@ -605,6 +605,47 @@ def _study_compare(args: argparse.Namespace) -> int:
     return 0
 
 
+def _study_improve(args: argparse.Namespace) -> int:
+    """Run or resume one system's self-improvement loop on one model (spec IM-1 to IM-9)."""
+    import subprocess
+
+    from medivade.improve.loop import Paths, run_loop
+    from medivade.study import guard, protocol, skip
+    from medivade.study import improve as study_improve
+    from medivade.world import load_world
+
+    engine = load_engines(Path(args.engines)).get(args.engine)
+    if engine is None:
+        print(f"refused: {args.engine} is not in {args.engines}", file=sys.stderr)
+        return 2
+    refusal = guard.refusal(Path("."))
+    if refusal is not None:
+        print(f"refused: {refusal} (amendment A5)", file=sys.stderr)
+        return 2
+    if skip.marker(args.engine).exists():
+        print(f"refused: {skip.marker(args.engine).read_text().strip()}", file=sys.stderr)
+        return 2
+    data = Path(args.data)
+    tasks, world = study_improve.splits(data), load_world(data)
+    budget = BudgetGuard.from_file(Path(f"budget.models-{args.engine}.toml"))
+    model = LLMClient(engine, make_transport(engine, os.environ), budget)
+    root = protocol.model_root(args.engine)
+    paths = Paths(
+        root=root / f"improve-{args.system}", final=root / "instructions-on" / args.system
+    )
+
+    def launch(command: list[str]) -> int:
+        return subprocess.run(command, check=False).returncode
+
+    evaluate = study_improve.evaluator(
+        args.engine, args.system, tasks, world, launch=launch, python=sys.executable
+    )
+    digest = study_improve.digester(tasks["train"], world, engine.request_ceiling)
+    stop = run_loop(paths, args.system, model, evaluate, digest)
+    print(f"{args.engine} {args.system}: {stop}")
+    return 5 if stop.startswith("stopped for now") else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="medivade", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -661,6 +702,13 @@ def build_parser() -> argparse.ArgumentParser:
     comparing = study_commands.add_parser("compare", help=about, description=about)
     comparing.add_argument("--data", default="data")
     comparing.set_defaults(handler=_study_compare)
+    about = "run or resume one system's self-improvement loop on one model (spec IM)"
+    improving = study_commands.add_parser("improve", help=about, description=about)
+    improving.add_argument("--engine", required=True)
+    improving.add_argument("--system", required=True, choices=["p", "s"])
+    improving.add_argument("--engines", default="engines.toml")
+    improving.add_argument("--data", default="data")
+    improving.set_defaults(handler=_study_improve)
     tasks = commands.add_parser("tasks", help="generated evaluation tasks (EV-1)")
     tasks_commands = tasks.add_subparsers(dest="tasks_command", required=True)
     generate = tasks_commands.add_parser(

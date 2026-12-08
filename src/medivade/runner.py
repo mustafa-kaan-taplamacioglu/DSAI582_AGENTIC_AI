@@ -50,11 +50,19 @@ def run_task(
     run: int = 0,
     engine: str | None = None,
     patient: Patient | None = None,
+    instructions: str | None = None,
 ) -> list[Event]:
     """One task of one arm, traced. The patient is the task's simulator unless a person takes
     its place (`medivade.human`)."""
     return run_case(
-        arm, task.case, world, llm, patient or SimulatedPatient(task), run=run, engine=engine
+        arm,
+        task.case,
+        world,
+        llm,
+        patient or SimulatedPatient(task),
+        run=run,
+        engine=engine,
+        instructions=instructions,
     )
 
 
@@ -67,6 +75,7 @@ def run_case(
     *,
     run: int = 0,
     engine: str | None = None,
+    instructions: str | None = None,
 ) -> list[Event]:
     """One case of one arm, traced: a task's case, or one a person writes in the app, which has
     no hidden truth and so needs a person as the patient."""
@@ -86,7 +95,9 @@ def run_case(
         stop, note = "call_cap", str(reached)
     except ArmGaveUp as gave_up:
         stop, note = "gave_up", str(gave_up)
-    start = Start(row=arm.row, task_id=case.task_id, run=run, engine=engine)
+    start = Start(
+        row=arm.row, task_id=case.task_id, run=run, engine=engine, instructions=instructions
+    )
     end = End(stop=stop, outcome=toolbox.outcome, questions=toolbox.questions, note=note)
     return [start, *session.events, end]
 

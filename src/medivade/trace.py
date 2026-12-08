@@ -22,6 +22,9 @@ class Start(Frozen):
     task_id: str
     run: int
     engine: str | None
+    instructions: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    """The sha256 of the prompt set the run used (spec IN-4). Left out when None, so eval-v2's
+    start lines, written before the field existed, read and write back unchanged."""
 
 
 class LLMStep(Frozen):

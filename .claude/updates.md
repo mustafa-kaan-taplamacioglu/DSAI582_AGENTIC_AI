@@ -69,8 +69,11 @@ _Where this project stands. CLAUDE.md holds how it works._
    - `git push` of the launcher's commits;
    - traces as a release asset only with Kaan's yes.
 2. [ ] **`model_error` triage** after each model's off dev run. GPT-6 Luna's and DeepSeek's dev
-   and run0 traces held no `model_error` and no `too_large` (checked 2026-12-09 01:55). Still to
-   read: local (its off dev ends about midday on 12-09), then MiMo, Qwen and GLM: read every `model_error` note
+   and run0 traces held no `model_error` and no `too_large` (checked 2026-12-09 01:55).
+   - Local off dev, read 2026-12-09 07:30: 0 `model_error`; 19 `too_large` (NoTools 17/22,
+     S 2/22). Every note reads "estimated N input tokens > ceiling 12384": the registered failure
+     by construction (spec C6), not an adapter fault.
+   - Still to read: MiMo, Qwen and GLM, after each one's off dev. read every `model_error` note
    (the prereg's rule). The queue does not pause for it (decision 3 of the launcher plan). A
    parse bug means: stop that queue, follow the adapter policy (worktree, failing test, fix,
    listing in the prereg back to back), delete that model's `spike.json`, set its runs aside,

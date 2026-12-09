@@ -4187,3 +4187,1801 @@ KeyboardInterrupt
 2026-12-09T08:47:03+03:00 [openrouter] stopped by SIGINT in mimo-v2-6-flash; nothing new starts
 2026-12-09T09:36:19+03:00 [openrouter] queue starts in process group 83788
 2026-12-09T09:36:19+03:00 [openrouter] deepseek-v4-1-flash-1017: ended before (done); its last commit is retried
+2026-12-09T09:36:19+03:00 [openrouter] deepseek-v4-1-flash-1017: runs and reports committed 381dc5d
+2026-12-09T09:36:19+03:00 [openrouter] mimo-v2-6-flash: the live price is the recorded one
+2026-12-09T09:36:19+03:00 [openrouter] mimo-v2-6-flash: the spike passed before; not rerun
+2026-12-09T09:36:19+03:00 [openrouter] START mimo-v2-6-flash off dev
+dev-000 skipped: its trace is complete
+dev-001 skipped: its trace is complete
+dev-002 skipped: its trace is complete
+dev-003 skipped: its trace is complete
+dev-004 skipped: its trace is complete
+dev-005 skipped: its trace is complete
+dev-006 skipped: its trace is complete
+dev-007 skipped: its trace is complete
+dev-008 skipped: its trace is complete
+dev-009 skipped: its trace is complete
+dev-010 skipped: its trace is complete
+dev-011 skipped: its trace is complete
+dev-012 skipped: its trace is complete
+dev-013 skipped: its trace is complete
+dev-014 skipped: its trace is complete
+dev-015 skipped: its trace is complete
+dev-016 skipped: its trace is complete
+dev-017 skipped: its trace is complete
+dev-018 skipped: its trace is complete
+dev-019 skipped: its trace is complete
+dev-020 skipped: its trace is complete
+dev-021 skipped: its trace is complete
+dev-000 skipped: its trace is complete
+dev-001 skipped: its trace is complete
+dev-002 skipped: its trace is complete
+dev-003 skipped: its trace is complete
+dev-004 skipped: its trace is complete
+dev-005 skipped: its trace is complete
+dev-006 skipped: its trace is complete
+dev-007 skipped: its trace is complete
+dev-008 skipped: its trace is complete
+dev-009 skipped: its trace is complete
+dev-010 skipped: its trace is complete
+dev-011 skipped: its trace is complete
+dev-012 skipped: its trace is complete
+dev-013 skipped: its trace is complete
+dev-014 skipped: its trace is complete
+dev-015 skipped: its trace is complete
+dev-016 skipped: its trace is complete
+dev-017 skipped: its trace is complete
+dev-018 skipped: its trace is complete
+dev-019 skipped: its trace is complete
+dev-020 skipped: its trace is complete
+dev-021 skipped: its trace is complete
+dev-000 skipped: its trace is complete
+dev-001 skipped: its trace is complete
+dev-002 skipped: its trace is complete
+dev-003 skipped: its trace is complete
+dev-004 skipped: its trace is complete
+dev-005 skipped: its trace is complete
+dev-006 skipped: its trace is complete
+dev-007 skipped: its trace is complete
+dev-008 skipped: its trace is complete
+dev-009 skipped: its trace is complete
+dev-010 skipped: its trace is complete
+dev-011 skipped: its trace is complete
+dev-012 skipped: its trace is complete
+dev-013 skipped: its trace is complete
+dev-014 skipped: its trace is complete
+dev-015 skipped: its trace is complete
+dev-016 skipped: its trace is complete
+dev-017 skipped: its trace is complete
+dev-018 skipped: its trace is complete
+dev-019 skipped: its trace is complete
+dev-020 skipped: its trace is complete
+dev-021 skipped: its trace is complete
+spent $0.0000; ledger total $0.3795
+spent $0.0000; ledger total $0.3795
+spent $0.0000; ledger total $0.3795
+dev-000 skipped: its trace is complete
+dev-001 skipped: its trace is complete
+dev-002 skipped: its trace is complete
+dev-003 skipped: its trace is complete
+dev-004 skipped: its trace is complete
+dev-005 skipped: its trace is complete
+dev-006 skipped: its trace is complete
+dev-007 skipped: its trace is complete
+dev-008 skipped: its trace is complete
+dev-009 skipped: its trace is complete
+dev-010 skipped: its trace is complete
+dev-011 skipped: its trace is complete
+dev-012 skipped: its trace is complete
+dev-013 skipped: its trace is complete
+dev-014 skipped: its trace is complete
+dev-015 skipped: its trace is complete
+dev-016 skipped: its trace is complete
+dev-017 skipped: its trace is complete
+dev-018 skipped: its trace is complete
+dev-019 skipped: its trace is complete
+dev-020 skipped: its trace is complete
+dev-021 skipped: its trace is complete
+spent $0.0000; ledger total $0.3795
+dev-000 skipped: its trace is complete
+dev-001 skipped: its trace is complete
+dev-002 skipped: its trace is complete
+dev-003 skipped: its trace is complete
+dev-004 skipped: its trace is complete
+dev-005 skipped: its trace is complete
+dev-006 skipped: its trace is complete
+dev-007 skipped: its trace is complete
+dev-008 skipped: its trace is complete
+dev-009 skipped: its trace is complete
+dev-010 skipped: its trace is complete
+dev-011 skipped: its trace is complete
+dev-012 skipped: its trace is complete
+dev-013 skipped: its trace is complete
+dev-014 skipped: its trace is complete
+dev-015 skipped: its trace is complete
+dev-016 skipped: its trace is complete
+dev-017 skipped: its trace is complete
+dev-018 skipped: its trace is complete
+dev-019 skipped: its trace is complete
+dev-020 skipped: its trace is complete
+dev-021 skipped: its trace is complete
+dev-000 skipped: its trace is complete
+dev-001 skipped: its trace is complete
+dev-002 skipped: its trace is complete
+dev-003 skipped: its trace is complete
+dev-004 skipped: its trace is complete
+dev-005 skipped: its trace is complete
+dev-006 skipped: its trace is complete
+dev-007 skipped: its trace is complete
+dev-008 skipped: its trace is complete
+dev-009 skipped: its trace is complete
+dev-010 skipped: its trace is complete
+dev-011 skipped: its trace is complete
+dev-012 skipped: its trace is complete
+dev-013 skipped: its trace is complete
+dev-014 skipped: its trace is complete
+dev-015 skipped: its trace is complete
+dev-016 skipped: its trace is complete
+dev-017 skipped: its trace is complete
+dev-018 skipped: its trace is complete
+dev-019 skipped: its trace is complete
+dev-020 skipped: its trace is complete
+dev-021 skipped: its trace is complete
+spent $0.0000; ledger total $0.3795
+spent $0.0000; ledger total $0.3795
+dev-000 skipped: its trace is complete
+dev-001 skipped: its trace is complete
+dev-002 skipped: its trace is complete
+dev-003 skipped: its trace is complete
+dev-004 skipped: its trace is complete
+dev-005 skipped: its trace is complete
+dev-006 skipped: its trace is complete
+dev-007 skipped: its trace is complete
+dev-008 skipped: its trace is complete
+dev-009 skipped: its trace is complete
+dev-010 skipped: its trace is complete
+dev-011 skipped: its trace is complete
+dev-012 skipped: its trace is complete
+dev-013 skipped: its trace is complete
+dev-014 skipped: its trace is complete
+dev-015 skipped: its trace is complete
+dev-016 skipped: its trace is complete
+dev-017 skipped: its trace is complete
+dev-018 skipped: its trace is complete
+dev-019 skipped: its trace is complete
+dev-020 skipped: its trace is complete
+dev-021 skipped: its trace is complete
+dev-000 skipped: its trace is complete
+dev-001 skipped: its trace is complete
+dev-002 skipped: its trace is complete
+dev-003 skipped: its trace is complete
+dev-004 skipped: its trace is complete
+dev-005 skipped: its trace is complete
+dev-006 skipped: its trace is complete
+dev-007 skipped: its trace is complete
+dev-008 skipped: its trace is complete
+dev-009 skipped: its trace is complete
+dev-010 skipped: its trace is complete
+dev-011 skipped: its trace is complete
+dev-012 skipped: its trace is complete
+dev-013 skipped: its trace is complete
+dev-014 skipped: its trace is complete
+dev-015 skipped: its trace is complete
+dev-016 skipped: its trace is complete
+dev-017 skipped: its trace is complete
+dev-018 skipped: its trace is complete
+dev-019 skipped: its trace is complete
+dev-020 skipped: its trace is complete
+dev-021 skipped: its trace is complete
+2026-12-09T09:36:25+03:00 [openrouter] END mimo-v2-6-flash off dev exit [0]
+2026-12-09T09:36:25+03:00 [openrouter] START mimo-v2-6-flash off run0
+test-000 skipped: its trace is complete
+test-001 skipped: its trace is complete
+test-002 skipped: its trace is complete
+test-003 skipped: its trace is complete
+test-004 skipped: its trace is complete
+test-005 skipped: its trace is complete
+test-006 skipped: its trace is complete
+test-007 skipped: its trace is complete
+test-008 skipped: its trace is complete
+test-009 skipped: its trace is complete
+test-010 skipped: its trace is complete
+test-011 skipped: its trace is complete
+test-012 skipped: its trace is complete
+test-013 skipped: its trace is complete
+test-014 skipped: its trace is complete
+test-015 skipped: its trace is complete
+test-016 skipped: its trace is complete
+test-017 skipped: its trace is complete
+test-018 skipped: its trace is complete
+test-019 skipped: its trace is complete
+test-020 skipped: its trace is complete
+test-021 skipped: its trace is complete
+test-022 skipped: its trace is complete
+test-023 skipped: its trace is complete
+test-024 skipped: its trace is complete
+test-025 skipped: its trace is complete
+test-026 skipped: its trace is complete
+test-027 skipped: its trace is complete
+test-028 skipped: its trace is complete
+test-029 skipped: its trace is complete
+test-030 skipped: its trace is complete
+test-031 skipped: its trace is complete
+test-032 skipped: its trace is complete
+test-033 skipped: its trace is complete
+test-034 skipped: its trace is complete
+test-035 skipped: its trace is complete
+test-036 skipped: its trace is complete
+test-037 skipped: its trace is complete
+test-038 skipped: its trace is complete
+test-039 skipped: its trace is complete
+test-040 skipped: its trace is complete
+test-041 skipped: its trace is complete
+test-042 skipped: its trace is complete
+test-043 skipped: its trace is complete
+test-044 skipped: its trace is complete
+test-045 skipped: its trace is complete
+test-046 skipped: its trace is complete
+test-047 skipped: its trace is complete
+test-048 skipped: its trace is complete
+test-049 skipped: its trace is complete
+test-050 skipped: its trace is complete
+test-051 skipped: its trace is complete
+test-052 skipped: its trace is complete
+test-053 skipped: its trace is complete
+test-054 skipped: its trace is complete
+test-055 skipped: its trace is complete
+test-056 skipped: its trace is complete
+test-057 skipped: its trace is complete
+test-058 skipped: its trace is complete
+test-059 skipped: its trace is complete
+test-060 skipped: its trace is complete
+test-061 skipped: its trace is complete
+test-062 skipped: its trace is complete
+test-063 skipped: its trace is complete
+test-064 skipped: its trace is complete
+test-065 skipped: its trace is complete
+test-066 skipped: its trace is complete
+test-067 skipped: its trace is complete
+test-068 skipped: its trace is complete
+test-069 skipped: its trace is complete
+test-070 skipped: its trace is complete
+test-071 skipped: its trace is complete
+test-072 skipped: its trace is complete
+test-073 skipped: its trace is complete
+test-074 skipped: its trace is complete
+test-075 skipped: its trace is complete
+test-076 skipped: its trace is complete
+test-077 skipped: its trace is complete
+test-078 skipped: its trace is complete
+test-079 skipped: its trace is complete
+test-080 skipped: its trace is complete
+test-000 skipped: its trace is complete
+test-001 skipped: its trace is complete
+test-002 skipped: its trace is complete
+test-003 skipped: its trace is complete
+test-004 skipped: its trace is complete
+test-005 skipped: its trace is complete
+test-006 skipped: its trace is complete
+test-007 skipped: its trace is complete
+test-008 skipped: its trace is complete
+test-009 skipped: its trace is complete
+test-010 skipped: its trace is complete
+test-011 skipped: its trace is complete
+test-012 skipped: its trace is complete
+test-013 skipped: its trace is complete
+test-014 skipped: its trace is complete
+test-015 skipped: its trace is complete
+test-016 skipped: its trace is complete
+test-017 skipped: its trace is complete
+test-018 skipped: its trace is complete
+test-019 skipped: its trace is complete
+test-020 skipped: its trace is complete
+test-021 skipped: its trace is complete
+test-022 skipped: its trace is complete
+test-023 skipped: its trace is complete
+test-024 skipped: its trace is complete
+test-025 skipped: its trace is complete
+test-026 skipped: its trace is complete
+test-027 skipped: its trace is complete
+test-028 skipped: its trace is complete
+test-029 skipped: its trace is complete
+test-030 skipped: its trace is complete
+test-031 skipped: its trace is complete
+test-032 skipped: its trace is complete
+test-033 skipped: its trace is complete
+test-034 skipped: its trace is complete
+test-035 skipped: its trace is complete
+test-036 skipped: its trace is complete
+test-037 skipped: its trace is complete
+test-038 skipped: its trace is complete
+test-039 skipped: its trace is complete
+test-040 skipped: its trace is complete
+test-041 skipped: its trace is complete
+test-042 skipped: its trace is complete
+test-043 skipped: its trace is complete
+test-044 skipped: its trace is complete
+test-045 skipped: its trace is complete
+test-046 skipped: its trace is complete
+test-047 skipped: its trace is complete
+test-048 skipped: its trace is complete
+test-049 skipped: its trace is complete
+test-050 skipped: its trace is complete
+test-051 skipped: its trace is complete
+test-052 skipped: its trace is complete
+test-053 skipped: its trace is complete
+test-054 skipped: its trace is complete
+test-055 skipped: its trace is complete
+test-056 skipped: its trace is complete
+test-057 skipped: its trace is complete
+test-058 skipped: its trace is complete
+test-059 skipped: its trace is complete
+test-060 skipped: its trace is complete
+test-061 skipped: its trace is complete
+test-062 skipped: its trace is complete
+test-063 skipped: its trace is complete
+test-064 skipped: its trace is complete
+test-065 skipped: its trace is complete
+test-066 skipped: its trace is complete
+test-067 skipped: its trace is complete
+test-068 skipped: its trace is complete
+test-069 skipped: its trace is complete
+test-070 skipped: its trace is complete
+test-071 skipped: its trace is complete
+test-000 skipped: its trace is complete
+test-001 skipped: its trace is complete
+test-002 skipped: its trace is complete
+test-003 skipped: its trace is complete
+test-004 skipped: its trace is complete
+test-005 skipped: its trace is complete
+test-006 skipped: its trace is complete
+test-007 skipped: its trace is complete
+test-008 skipped: its trace is complete
+test-009 skipped: its trace is complete
+test-010 skipped: its trace is complete
+test-011 skipped: its trace is complete
+test-012 skipped: its trace is complete
+test-013 skipped: its trace is complete
+test-014 skipped: its trace is complete
+test-015 skipped: its trace is complete
+test-016 skipped: its trace is complete
+test-017 skipped: its trace is complete
+test-018 skipped: its trace is complete
+test-019 skipped: its trace is complete
+test-020 skipped: its trace is complete
+test-021 skipped: its trace is complete
+test-022 skipped: its trace is complete
+test-023 skipped: its trace is complete
+test-024 skipped: its trace is complete
+test-025 skipped: its trace is complete
+test-026 skipped: its trace is complete
+test-027 skipped: its trace is complete
+test-028 skipped: its trace is complete
+test-029 skipped: its trace is complete
+test-030 skipped: its trace is complete
+test-031 skipped: its trace is complete
+test-032 skipped: its trace is complete
+test-033 skipped: its trace is complete
+test-034 skipped: its trace is complete
+test-035 skipped: its trace is complete
+test-036 skipped: its trace is complete
+test-037 skipped: its trace is complete
+test-038 skipped: its trace is complete
+test-039 skipped: its trace is complete
+test-040 skipped: its trace is complete
+test-041 skipped: its trace is complete
+test-042 skipped: its trace is complete
+test-043 skipped: its trace is complete
+test-044 skipped: its trace is complete
+test-045 skipped: its trace is complete
+test-046 skipped: its trace is complete
+test-047 skipped: its trace is complete
+test-048 skipped: its trace is complete
+test-049 skipped: its trace is complete
+test-050 skipped: its trace is complete
+test-051 skipped: its trace is complete
+test-052 skipped: its trace is complete
+test-053 skipped: its trace is complete
+test-054 skipped: its trace is complete
+test-055 skipped: its trace is complete
+test-056 skipped: its trace is complete
+test-057 skipped: its trace is complete
+test-058 skipped: its trace is complete
+test-059 skipped: its trace is complete
+test-060 skipped: its trace is complete
+test-061 skipped: its trace is complete
+test-062 skipped: its trace is complete
+test-081 compound  expected counter_offer got escalate      stop submitted llm 11 $0.0011
+test-072 modifier  expected offer         got offer         stop submitted llm 11 $0.0015
+test-063 plain     expected offer         got offer         stop submitted llm 16 $0.0013
+test-082 negotiation expected offer         got offer         stop submitted llm 10 $0.0009
+test-073 ask       expected offer         got offer         stop submitted llm 20 $0.0017
+test-064 plain     expected offer         got offer         stop submitted llm 13 $0.0015
+test-083 conflict  expected counter_offer got -             stop gave_up   llm  8 $0.0010
+test-065 plain     expected offer         got offer         stop submitted llm 14 $0.0012
+test-084 decline   expected decline       got -             stop gave_up   llm  8 $0.0011
+test-085 red_flag  expected escalate      got -             stop gave_up   llm  5 $0.0005
+test-074 modifier  expected offer         got offer         stop submitted llm 30 $0.0029
+test-066 plain     expected offer         got offer         stop submitted llm  9 $0.0005
+test-086 bundle    expected offer         got offer         stop submitted llm 11 $0.0014
+test-067 plain     expected offer         got offer         stop submitted llm 15 $0.0013
+test-087 compound  expected counter_offer got escalate      stop submitted llm 10 $0.0011
+test-075 ask       expected offer         got offer         stop submitted llm 23 $0.0019
+test-088 negotiation expected offer         got decline       stop submitted llm 10 $0.0011
+test-068 plain     expected offer         got offer         stop submitted llm 13 $0.0008
+test-076 modifier  expected offer         got offer         stop submitted llm 10 $0.0009
+test-089 conflict  expected counter_offer got -             stop gave_up   llm  6 $0.0004
+test-069 plain     expected offer         got offer         stop submitted llm 10 $0.0011
+test-077 modifier  expected offer         got offer         stop submitted llm 11 $0.0008
+test-090 modifier  expected offer         got offer         stop submitted llm 11 $0.0012
+test-078 ask       expected offer         got offer         stop submitted llm 14 $0.0013
+test-091 ask       expected offer         got offer         stop submitted llm 10 $0.0008
+test-070 modifier  expected offer         got offer         stop submitted llm 27 $0.0020
+test-079 ask       expected offer         got offer         stop submitted llm 13 $0.0007
+test-071 modifier  expected offer         got -             stop gave_up   llm  8 $0.0007
+test-080 bundle    expected offer         got offer         stop submitted llm 12 $0.0014
+test-092 modifier  expected offer         got offer         stop submitted llm 13 $0.0014
+test-072 modifier  expected offer         got -             stop gave_up   llm  8 $0.0008
+test-093 modifier  expected offer         got offer         stop submitted llm 12 $0.0014
+test-073 ask       expected offer         got offer         stop submitted llm 19 $0.0017
+test-081 compound  expected counter_offer got -             stop call_cap  llm 30 $0.0028
+test-074 modifier  expected offer         got -             stop gave_up   llm  4 $0.0002
+test-094 modifier  expected offer         got offer         stop submitted llm 14 $0.0014
+test-082 negotiation expected offer         got -             stop gave_up   llm 25 $0.0017
+test-095 ask       expected offer         got offer         stop submitted llm 18 $0.0017
+test-075 ask       expected offer         got offer         stop submitted llm 15 $0.0016
+test-096 modifier  expected offer         got escalate      stop submitted llm 10 $0.0010
+test-083 conflict  expected counter_offer got counter_offer stop submitted llm 12 $0.0010
+test-076 modifier  expected offer         got offer         stop submitted llm 11 $0.0006
+test-097 modifier  expected offer         got offer         stop submitted llm  9 $0.0008
+test-084 decline   expected decline       got decline       stop submitted llm  9 $0.0008
+test-085 red_flag  expected escalate      got escalate      stop submitted llm  6 $0.0004
+test-077 modifier  expected offer         got offer         stop submitted llm 11 $0.0006
+test-098 ask       expected offer         got offer         stop submitted llm 12 $0.0012
+test-086 bundle    expected offer         got offer         stop submitted llm 11 $0.0011
+test-099 ask       expected offer         got offer         stop submitted llm  8 $0.0007
+test-078 ask       expected offer         got offer         stop submitted llm 23 $0.0018
+test-100 compound  expected counter_offer got -             stop no_submit llm  8 $0.0006
+test-087 compound  expected counter_offer got -             stop gave_up   llm 17 $0.0015
+test-101 negotiation expected offer         got offer         stop submitted llm  9 $0.0008
+test-079 ask       expected offer         got offer         stop submitted llm 21 $0.0017
+test-088 negotiation expected offer         got offer         stop submitted llm 21 $0.0017
+test-102 conflict  expected counter_offer got escalate      stop submitted llm 13 $0.0012
+test-080 bundle    expected offer         got offer         stop submitted llm  9 $0.0008
+test-089 conflict  expected counter_offer got counter_offer stop submitted llm 12 $0.0011
+test-103 decline   expected decline       got decline       stop submitted llm  9 $0.0012
+test-104 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0006
+test-090 modifier  expected offer         got offer         stop submitted llm 14 $0.0014
+test-105 bundle    expected offer         got offer         stop submitted llm 13 $0.0014
+test-081 compound  expected counter_offer got counter_offer stop submitted llm 30 $0.0016
+test-091 ask       expected offer         got offer         stop submitted llm 16 $0.0016
+test-106 compound  expected counter_offer got offer         stop submitted llm 11 $0.0012
+test-092 modifier  expected offer         got offer         stop submitted llm 12 $0.0010
+test-107 negotiation expected offer         got offer         stop submitted llm 10 $0.0011
+test-082 negotiation expected offer         got offer         stop submitted llm 24 $0.0020
+test-108 conflict  expected counter_offer got decline       stop submitted llm  6 $0.0007
+test-109 decline   expected decline       got decline       stop submitted llm  4 $0.0005
+test-093 modifier  expected offer         got offer         stop submitted llm 13 $0.0016
+test-083 conflict  expected counter_offer got counter_offer stop submitted llm 11 $0.0008
+test-084 decline   expected decline       got decline       stop submitted llm  4 $0.0002
+test-110 plain     expected offer         got offer         stop submitted llm  9 $0.0012
+test-111 plain     expected offer         got offer         stop submitted llm  9 $0.0012
+test-094 modifier  expected offer         got offer         stop submitted llm 26 $0.0024
+test-085 red_flag  expected escalate      got escalate      stop submitted llm 15 $0.0012
+test-112 plain     expected offer         got offer         stop submitted llm 10 $0.0011
+test-086 bundle    expected offer         got offer         stop submitted llm 10 $0.0012
+test-113 plain     expected offer         got offer         stop submitted llm  8 $0.0009
+test-095 ask       expected offer         got offer         stop submitted llm 17 $0.0015
+test-114 plain     expected offer         got -             stop no_submit llm  7 $0.0008
+test-115 plain     expected offer         got offer         stop submitted llm 11 $0.0010
+test-087 compound  expected counter_offer got -             stop call_cap  llm 30 $0.0030
+test-096 modifier  expected offer         got -             stop call_cap  llm 30 $0.0025
+test-116 plain     expected offer         got offer         stop submitted llm 10 $0.0012
+test-088 negotiation expected offer         got -             stop no_submit llm 22 $0.0011
+test-117 plain     expected offer         got offer         stop submitted llm  8 $0.0010
+test-097 modifier  expected offer         got offer         stop submitted llm 14 $0.0012
+test-089 conflict  expected counter_offer got counter_offer stop submitted llm 11 $0.0007
+test-118 plain     expected offer         got offer         stop submitted llm  9 $0.0009
+test-098 ask       expected offer         got offer         stop submitted llm 20 $0.0019
+test-090 modifier  expected offer         got -             stop gave_up   llm  9 $0.0015
+test-119 plain     expected offer         got offer         stop submitted llm  9 $0.0009
+test-099 ask       expected offer         got offer         stop submitted llm 14 $0.0010
+test-091 ask       expected offer         got offer         stop submitted llm 14 $0.0013
+test-120 negotiation expected offer         got offer         stop submitted llm 10 $0.0011
+test-121 conflict  expected counter_offer got -             stop no_submit llm  6 $0.0007
+test-092 modifier  expected offer         got offer         stop submitted llm 13 $0.0011
+test-100 compound  expected counter_offer got counter_offer stop submitted llm 18 $0.0018
+test-122 decline   expected decline       got decline       stop submitted llm  5 $0.0007
+test-123 red_flag  expected escalate      got escalate      stop submitted llm  8 $0.0010
+test-093 modifier  expected offer         got offer         stop submitted llm 12 $0.0008
+test-101 negotiation expected offer         got -             stop gave_up   llm 25 $0.0021
+test-102 conflict  expected counter_offer got counter_offer stop submitted llm 14 $0.0011
+test-094 modifier  expected offer         got offer         stop submitted llm 17 $0.0017
+test-095 ask       expected offer         got -             stop gave_up   llm  2 $0.0002
+test-103 decline   expected decline       got decline       stop submitted llm  5 $0.0004
+test-124 bundle    expected offer         got offer         stop submitted llm 12 $0.0014
+test-125 compound  expected counter_offer got -             stop gave_up   llm  5 $0.0005
+test-104 red_flag  expected escalate      got escalate      stop submitted llm  5 $0.0003
+test-126 negotiation expected offer         got offer         stop submitted llm 13 $0.0010
+test-105 bundle    expected offer         got offer         stop submitted llm 10 $0.0008
+test-096 modifier  expected offer         got offer         stop submitted llm 22 $0.0022
+test-127 conflict  expected counter_offer got escalate      stop submitted llm 10 $0.0008
+test-097 modifier  expected offer         got offer         stop submitted llm 12 $0.0011
+test-128 decline   expected decline       got -             stop gave_up   llm  2 $0.0004
+test-129 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0006
+test-106 compound  expected counter_offer got counter_offer stop submitted llm 14 $0.0016
+test-098 ask       expected offer         got offer         stop submitted llm 14 $0.0015
+test-130 ask       expected offer         got offer         stop submitted llm  9 $0.0008
+test-107 negotiation expected offer         got offer         stop submitted llm 23 $0.0025
+test-131 ask       expected offer         got offer         stop submitted llm 11 $0.0012
+test-099 ask       expected offer         got offer         stop submitted llm 18 $0.0013
+test-108 conflict  expected counter_offer got counter_offer stop submitted llm 11 $0.0009
+test-132 modifier  expected offer         got offer         stop submitted llm 10 $0.0010
+test-109 decline   expected decline       got decline       stop submitted llm 10 $0.0007
+test-133 ask       expected offer         got offer         stop submitted llm  7 $0.0005
+test-110 plain     expected offer         got offer         stop submitted llm 10 $0.0010
+test-100 compound  expected counter_offer got offer         stop submitted llm 26 $0.0024
+test-111 plain     expected offer         got offer         stop submitted llm 11 $0.0013
+test-101 negotiation expected offer         got offer         stop submitted llm 14 $0.0013
+test-134 modifier  expected offer         got offer         stop submitted llm 16 $0.0018
+test-102 conflict  expected counter_offer got -             stop no_submit llm  8 $0.0006
+test-112 plain     expected offer         got offer         stop submitted llm 16 $0.0017
+test-135 modifier  expected offer         got offer         stop submitted llm 11 $0.0011
+test-103 decline   expected decline       got decline       stop submitted llm  4 $0.0004
+test-104 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0005
+test-113 plain     expected offer         got offer         stop submitted llm 14 $0.0013
+test-136 modifier  expected offer         got offer         stop submitted llm 11 $0.0013
+test-105 bundle    expected offer         got offer         stop submitted llm 10 $0.0007
+test-114 plain     expected offer         got offer         stop submitted llm 11 $0.0012
+test-137 ask       expected offer         got offer         stop submitted llm 18 $0.0022
+test-115 plain     expected offer         got offer         stop submitted llm 14 $0.0011
+test-106 compound  expected counter_offer got counter_offer stop submitted llm 18 $0.0017
+test-138 ask       expected offer         got offer         stop submitted llm  7 $0.0008
+test-116 plain     expected offer         got offer         stop submitted llm 12 $0.0010
+test-139 ask       expected offer         got offer         stop submitted llm 12 $0.0009
+test-140 conflict  expected counter_offer got -             stop gave_up   llm  8 $0.0005
+test-117 plain     expected offer         got offer         stop submitted llm 13 $0.0011
+test-107 negotiation expected offer         got offer         stop submitted llm 20 $0.0013
+test-118 plain     expected offer         got offer         stop submitted llm 11 $0.0007
+test-141 bundle    expected offer         got offer         stop submitted llm 12 $0.0016
+test-108 conflict  expected counter_offer got counter_offer stop submitted llm 11 $0.0008
+test-109 decline   expected decline       got decline       stop submitted llm  4 $0.0004
+test-119 plain     expected offer         got offer         stop submitted llm 11 $0.0008
+test-142 conflict  expected counter_offer got escalate      stop submitted llm  9 $0.0010
+test-110 plain     expected offer         got offer         stop submitted llm 10 $0.0012
+test-143 bundle    expected offer         got offer         stop submitted llm  8 $0.0010
+test-120 negotiation expected offer         got offer         stop submitted llm 21 $0.0022
+test-111 plain     expected offer         got offer         stop submitted llm 10 $0.0006
+test-144 conflict  expected counter_offer got escalate      stop submitted llm  8 $0.0007
+test-121 conflict  expected counter_offer got counter_offer stop submitted llm 13 $0.0016
+test-122 decline   expected decline       got decline       stop submitted llm  5 $0.0003
+test-112 plain     expected offer         got -             stop gave_up   llm  8 $0.0013
+test-145 bundle    expected offer         got offer         stop submitted llm 12 $0.0015
+test-123 red_flag  expected escalate      got escalate      stop submitted llm  5 $0.0001
+test-146 conflict  expected counter_offer got escalate      stop submitted llm  8 $0.0006
+test-113 plain     expected offer         got offer         stop submitted llm 12 $0.0011
+test-147 bundle    expected offer         got -             stop gave_up   llm  7 $0.0007
+test-124 bundle    expected offer         got offer         stop submitted llm 19 $0.0019
+test-148 conflict  expected counter_offer got escalate      stop submitted llm  8 $0.0007
+test-114 plain     expected offer         got offer         stop submitted llm 12 $0.0010
+test-149 bundle    expected offer         got offer         stop submitted llm  9 $0.0012
+test-115 plain     expected offer         got -             stop gave_up   llm  5 $0.0003
+test-150 ask       expected offer         got offer         stop submitted llm 10 $0.0007
+test-116 plain     expected offer         got offer         stop submitted llm 11 $0.0009
+test-125 compound  expected counter_offer got -             stop call_cap  llm 30 $0.0027
+test-117 plain     expected offer         got offer         stop submitted llm 11 $0.0006
+test-151 modifier  expected offer         got offer         stop submitted llm 20 $0.0019
+test-126 negotiation expected offer         got offer         stop submitted llm 23 $0.0017
+test-118 plain     expected offer         got offer         stop submitted llm 11 $0.0005
+test-152 ask       expected offer         got offer         stop submitted llm  8 $0.0008
+test-127 conflict  expected counter_offer got counter_offer stop submitted llm 15 $0.0011
+test-119 plain     expected offer         got offer         stop submitted llm  9 $0.0005
+test-153 modifier  expected offer         got offer         stop submitted llm 17 $0.0026
+test-128 decline   expected decline       got decline       stop submitted llm  9 $0.0006
+test-154 modifier  expected offer         got offer         stop submitted llm 11 $0.0010
+test-129 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0005
+test-155 ask       expected offer         got offer         stop submitted llm  8 $0.0007
+test-156 ask       expected offer         got -             stop gave_up   llm  2 $0.0002
+test-130 ask       expected offer         got offer         stop submitted llm 14 $0.0013
+test-120 negotiation expected offer         got offer         stop submitted llm 27 $0.0019
+test-157 modifier  expected offer         got offer         stop submitted llm  9 $0.0012
+test-121 conflict  expected counter_offer got -             stop gave_up   llm  2 $0.0002
+test-158 ask       expected offer         got offer         stop submitted llm  9 $0.0007
+test-122 decline   expected decline       got decline       stop submitted llm  8 $0.0005
+test-123 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0003
+test-131 ask       expected offer         got -             stop call_cap  llm 30 $0.0022
+test-159 ask       expected offer         got offer         stop submitted llm 15 $0.0013
+test-124 bundle    expected offer         got offer         stop submitted llm 14 $0.0013
+test-132 modifier  expected offer         got offer         stop submitted llm 10 $0.0008
+test-160 plain     expected offer         got offer         stop submitted llm 11 $0.0014
+test-133 ask       expected offer         got offer         stop submitted llm 14 $0.0017
+test-161 plain     expected offer         got offer         stop submitted llm  9 $0.0012
+test-125 compound  expected counter_offer got counter_offer stop submitted llm 22 $0.0017
+test-134 modifier  expected offer         got offer         stop submitted llm  9 $0.0006
+test-162 plain     expected offer         got offer         stop submitted llm 11 $0.0013
+test-135 modifier  expected offer         got offer         stop submitted llm 13 $0.0009
+test-163 plain     expected offer         got offer         stop submitted llm  9 $0.0010
+test-126 negotiation expected offer         got offer         stop submitted llm 26 $0.0020
+test-136 modifier  expected offer         got offer         stop submitted llm 15 $0.0016
+test-164 plain     expected offer         got offer         stop submitted llm 10 $0.0012
+test-127 conflict  expected counter_offer got counter_offer stop submitted llm 13 $0.0006
+test-128 decline   expected decline       got decline       stop submitted llm  4 $0.0002
+test-129 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0005
+test-137 ask       expected offer         got offer         stop submitted llm 19 $0.0019
+test-165 plain     expected offer         got offer         stop submitted llm 10 $0.0016
+test-138 ask       expected offer         got offer         stop submitted llm 13 $0.0012
+test-130 ask       expected offer         got offer         stop submitted llm 18 $0.0015
+test-131 ask       expected offer         got -             stop gave_up   llm  6 $0.0005
+test-139 ask       expected offer         got offer         stop submitted llm 15 $0.0007
+test-166 plain     expected offer         got offer         stop submitted llm 14 $0.0015
+test-132 modifier  expected offer         got offer         stop submitted llm 13 $0.0010
+test-140 conflict  expected counter_offer got counter_offer stop submitted llm 13 $0.0009
+test-167 plain     expected offer         got offer         stop submitted llm  9 $0.0011
+test-168 plain     expected offer         got offer         stop submitted llm  9 $0.0011
+test-141 bundle    expected offer         got offer         stop submitted llm 12 $0.0013
+test-133 ask       expected offer         got offer         stop submitted llm 16 $0.0014
+test-169 plain     expected offer         got offer         stop submitted llm  9 $0.0010
+test-142 conflict  expected counter_offer got -             stop gave_up   llm 12 $0.0008
+test-134 modifier  expected offer         got offer         stop submitted llm 11 $0.0006
+test-170 decline   expected decline       got decline       stop submitted llm  9 $0.0006
+test-143 bundle    expected offer         got offer         stop submitted llm 13 $0.0012
+test-135 modifier  expected offer         got offer         stop submitted llm 12 $0.0008
+test-144 conflict  expected counter_offer got -             stop gave_up   llm 14 $0.0010
+test-171 compound  expected counter_offer got offer         stop submitted llm 12 $0.0014
+test-172 decline   expected decline       got decline       stop submitted llm  6 $0.0004
+test-136 modifier  expected offer         got offer         stop submitted llm 15 $0.0012
+test-145 bundle    expected offer         got offer         stop submitted llm 13 $0.0011
+test-173 compound  expected counter_offer got escalate      stop submitted llm 13 $0.0014
+test-174 decline   expected decline       got decline       stop submitted llm  5 $0.0006
+test-137 ask       expected offer         got -             stop gave_up   llm 19 $0.0017
+test-146 conflict  expected counter_offer got counter_offer stop submitted llm 18 $0.0014
+test-138 ask       expected offer         got offer         stop submitted llm 10 $0.0008
+test-175 compound  expected counter_offer got offer         stop submitted llm 11 $0.0011
+test-139 ask       expected offer         got -             stop gave_up   llm  3 $0.0002
+test-147 bundle    expected offer         got offer         stop submitted llm 12 $0.0015
+test-176 decline   expected decline       got decline       stop submitted llm  9 $0.0009
+test-140 conflict  expected counter_offer got counter_offer stop submitted llm 13 $0.0007
+test-148 conflict  expected counter_offer got -             stop gave_up   llm 12 $0.0008
+test-177 compound  expected counter_offer got escalate      stop submitted llm 10 $0.0010
+test-141 bundle    expected offer         got -             stop gave_up   llm  3 $0.0003
+test-178 decline   expected decline       got decline       stop submitted llm  5 $0.0005
+test-149 bundle    expected offer         got offer         stop submitted llm 10 $0.0009
+test-179 compound  expected counter_offer got escalate      stop submitted llm 11 $0.0012
+test-150 ask       expected offer         got offer         stop submitted llm 14 $0.0011
+test-180 ask       expected offer         got offer         stop submitted llm  8 $0.0008
+test-142 conflict  expected counter_offer got counter_offer stop submitted llm 22 $0.0019
+test-181 ask       expected offer         got offer         stop submitted llm  9 $0.0009
+test-151 modifier  expected offer         got offer         stop submitted llm 16 $0.0012
+test-143 bundle    expected offer         got offer         stop submitted llm 10 $0.0008
+test-182 ask       expected offer         got offer         stop submitted llm 12 $0.0013
+test-152 ask       expected offer         got offer         stop submitted llm 13 $0.0010
+test-153 modifier  expected offer         got offer         stop submitted llm 14 $0.0014
+test-144 conflict  expected counter_offer got counter_offer stop submitted llm 18 $0.0018
+test-183 modifier  expected offer         got offer         stop submitted llm 15 $0.0014
+test-154 modifier  expected offer         got -             stop gave_up   llm  5 $0.0005
+test-145 bundle    expected offer         got offer         stop submitted llm  9 $0.0004
+test-184 modifier  expected offer         got offer         stop submitted llm 11 $0.0010
+test-155 ask       expected offer         got offer         stop submitted llm 13 $0.0010
+test-146 conflict  expected counter_offer got counter_offer stop submitted llm 10 $0.0008
+test-156 ask       expected offer         got offer         stop submitted llm 13 $0.0012
+test-185 ask       expected offer         got offer         stop submitted llm 16 $0.0016
+test-147 bundle    expected offer         got offer         stop submitted llm 11 $0.0007
+test-157 modifier  expected offer         got offer         stop submitted llm 11 $0.0010
+test-148 conflict  expected counter_offer got -             stop gave_up   llm  2 $0.0002
+test-186 modifier  expected offer         got offer         stop submitted llm 14 $0.0017
+test-158 ask       expected offer         got offer         stop submitted llm 13 $0.0011
+test-187 modifier  expected offer         got offer         stop submitted llm 11 $0.0010
+test-159 ask       expected offer         got offer         stop submitted llm 11 $0.0011
+test-149 bundle    expected offer         got offer         stop submitted llm 17 $0.0014
+test-188 ask       expected offer         got offer         stop submitted llm  9 $0.0010
+test-189 ask       expected offer         got offer         stop submitted llm  8 $0.0008
+test-160 plain     expected offer         got offer         stop submitted llm 13 $0.0015
+test-190 red_flag  expected escalate      got escalate      stop submitted llm  6 $0.0006
+test-150 ask       expected offer         got offer         stop submitted llm 15 $0.0010
+test-191 negotiation expected offer         got offer         stop submitted llm  7 $0.0006
+test-161 plain     expected offer         got offer         stop submitted llm 16 $0.0013
+test-192 red_flag  expected escalate      got offer         stop submitted llm 11 $0.0009
+test-162 plain     expected offer         got offer         stop submitted llm 10 $0.0012
+test-151 modifier  expected offer         got offer         stop submitted llm 14 $0.0011
+test-193 negotiation expected offer         got -             stop gave_up   llm  8 $0.0008
+test-163 plain     expected offer         got offer         stop submitted llm 11 $0.0009
+test-194 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0007
+test-152 ask       expected offer         got offer         stop submitted llm 11 $0.0006
+test-195 negotiation expected offer         got offer         stop submitted llm  9 $0.0009
+test-164 plain     expected offer         got offer         stop submitted llm 11 $0.0009
+test-153 modifier  expected offer         got offer         stop submitted llm 11 $0.0010
+test-196 red_flag  expected escalate      got escalate      stop submitted llm  8 $0.0009
+test-154 modifier  expected offer         got offer         stop submitted llm 11 $0.0012
+test-165 plain     expected offer         got offer         stop submitted llm 13 $0.0014
+test-197 negotiation expected offer         got offer         stop submitted llm 13 $0.0011
+test-166 plain     expected offer         got offer         stop submitted llm 14 $0.0012
+test-198 red_flag  expected escalate      got escalate      stop submitted llm 10 $0.0009
+test-155 ask       expected offer         got offer         stop submitted llm 18 $0.0013
+test-199 negotiation expected offer         got offer         stop submitted llm  7 $0.0009
+spent $0.3402; ledger total $0.7197
+test-156 ask       expected offer         got offer         stop submitted llm 10 $0.0007
+test-167 plain     expected offer         got offer         stop submitted llm 15 $0.0014
+test-168 plain     expected offer         got offer         stop submitted llm 11 $0.0010
+test-157 modifier  expected offer         got offer         stop submitted llm 11 $0.0009
+test-169 plain     expected offer         got offer         stop submitted llm 11 $0.0009
+test-170 decline   expected decline       got decline       stop submitted llm  5 $0.0005
+test-000 conflict  expected counter_offer got counter_offer stop submitted llm 27 $0.0033
+test-001 decline   expected decline       got decline       stop submitted llm  5 $0.0005
+test-158 ask       expected offer         got offer         stop submitted llm 24 $0.0023
+test-171 compound  expected counter_offer got counter_offer stop submitted llm 18 $0.0018
+test-002 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0005
+test-172 decline   expected decline       got decline       stop submitted llm 10 $0.0009
+test-159 ask       expected offer         got offer         stop submitted llm 15 $0.0012
+test-173 compound  expected counter_offer got -             stop gave_up   llm 14 $0.0009
+test-174 decline   expected decline       got decline       stop submitted llm  5 $0.0002
+test-160 plain     expected offer         got offer         stop submitted llm 11 $0.0009
+test-003 bundle    expected offer         got escalate      stop submitted llm 29 $0.0045
+test-161 plain     expected offer         got offer         stop submitted llm 10 $0.0006
+test-175 compound  expected counter_offer got counter_offer stop submitted llm 13 $0.0011
+test-176 decline   expected decline       got decline       stop submitted llm 10 $0.0010
+test-162 plain     expected offer         got offer         stop submitted llm 10 $0.0008
+test-163 plain     expected offer         got offer         stop submitted llm 10 $0.0011
+test-004 compound  expected counter_offer got -             stop gave_up   llm 27 $0.0036
+test-164 plain     expected offer         got offer         stop submitted llm  9 $0.0008
+test-177 compound  expected counter_offer got -             stop call_cap  llm 30 $0.0034
+test-165 plain     expected offer         got offer         stop submitted llm 13 $0.0014
+test-178 decline   expected decline       got decline       stop submitted llm  8 $0.0004
+test-005 negotiation expected offer         got -             stop call_cap  llm 30 $0.0028
+test-166 plain     expected offer         got offer         stop submitted llm 13 $0.0010
+test-179 compound  expected counter_offer got counter_offer stop submitted llm 17 $0.0017
+test-167 plain     expected offer         got offer         stop submitted llm 14 $0.0011
+test-180 ask       expected offer         got offer         stop submitted llm 13 $0.0016
+test-006 conflict  expected counter_offer got -             stop gave_up   llm 22 $0.0035
+test-168 plain     expected offer         got offer         stop submitted llm 15 $0.0013
+test-007 decline   expected decline       got decline       stop submitted llm  6 $0.0005
+test-181 ask       expected offer         got offer         stop submitted llm 19 $0.0016
+test-169 plain     expected offer         got offer         stop submitted llm 10 $0.0009
+test-008 red_flag  expected escalate      got escalate      stop submitted llm  6 $0.0007
+test-170 decline   expected decline       got decline       stop submitted llm  4 $0.0004
+test-182 ask       expected offer         got offer         stop submitted llm 13 $0.0008
+test-009 bundle    expected offer         got -             stop gave_up   llm 12 $0.0016
+test-183 modifier  expected offer         got offer         stop submitted llm 14 $0.0011
+test-171 compound  expected counter_offer got offer         stop submitted llm 27 $0.0030
+test-172 decline   expected decline       got -             stop gave_up   llm  4 $0.0002
+test-184 modifier  expected offer         got offer         stop submitted llm 13 $0.0011
+test-010 ask       expected offer         got counter_offer stop submitted llm 19 $0.0024
+test-185 ask       expected offer         got offer         stop submitted llm 15 $0.0011
+test-011 ask       expected offer         got -             stop gave_up   llm 19 $0.0021
+test-173 compound  expected counter_offer got counter_offer stop submitted llm 23 $0.0020
+test-186 modifier  expected offer         got offer         stop submitted llm 13 $0.0010
+test-174 decline   expected decline       got decline       stop submitted llm  6 $0.0003
+test-012 ask       expected offer         got offer         stop submitted llm 23 $0.0023
+test-187 modifier  expected offer         got offer         stop submitted llm 16 $0.0012
+test-175 compound  expected counter_offer got counter_offer stop submitted llm 18 $0.0016
+test-176 decline   expected decline       got decline       stop submitted llm  4 $0.0003
+test-188 ask       expected offer         got offer         stop submitted llm 14 $0.0011
+test-013 ask       expected offer         got escalate      stop submitted llm 14 $0.0017
+test-189 ask       expected offer         got offer         stop submitted llm 16 $0.0010
+test-014 modifier  expected offer         got escalate      stop submitted llm 15 $0.0015
+test-190 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0005
+test-177 compound  expected counter_offer got -             stop call_cap  llm 30 $0.0025
+test-178 decline   expected decline       got decline       stop submitted llm  6 $0.0003
+test-015 modifier  expected offer         got escalate      stop submitted llm 17 $0.0015
+test-191 negotiation expected offer         got offer         stop submitted llm 26 $0.0023
+test-192 red_flag  expected escalate      got escalate      stop submitted llm  5 $0.0004
+test-179 compound  expected counter_offer got counter_offer stop submitted llm 21 $0.0023
+test-016 modifier  expected offer         got escalate      stop submitted llm 19 $0.0020
+test-180 ask       expected offer         got offer         stop submitted llm 14 $0.0012
+test-193 negotiation expected offer         got offer         stop submitted llm 29 $0.0019
+test-017 ask       expected offer         got escalate      stop submitted llm 21 $0.0018
+test-194 red_flag  expected escalate      got escalate      stop submitted llm  8 $0.0008
+test-018 ask       expected offer         got -             stop gave_up   llm 14 $0.0012
+test-181 ask       expected offer         got offer         stop submitted llm 18 $0.0016
+test-195 negotiation expected offer         got offer         stop submitted llm 22 $0.0018
+test-019 ask       expected offer         got counter_offer stop submitted llm 13 $0.0013
+test-196 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0002
+test-182 ask       expected offer         got offer         stop submitted llm 16 $0.0015
+test-183 modifier  expected offer         got offer         stop submitted llm 14 $0.0012
+test-197 negotiation expected offer         got offer         stop submitted llm 26 $0.0025
+test-184 modifier  expected offer         got offer         stop submitted llm 11 $0.0009
+test-020 plain     expected offer         got -             stop gave_up   llm 26 $0.0035
+test-198 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0005
+test-021 plain     expected offer         got counter_offer stop submitted llm 10 $0.0014
+test-185 ask       expected offer         got offer         stop submitted llm 16 $0.0012
+test-199 negotiation expected offer         got offer         stop submitted llm 28 $0.0026
+spent $0.4613; ledger total $0.8408
+test-022 plain     expected offer         got -             stop gave_up   llm 15 $0.0020
+test-186 modifier  expected offer         got offer         stop submitted llm 10 $0.0008
+test-023 plain     expected offer         got escalate      stop submitted llm 12 $0.0011
+test-000 conflict  expected counter_offer got counter_offer stop submitted llm 14 $0.0014
+test-187 modifier  expected offer         got offer         stop submitted llm 12 $0.0008
+test-001 decline   expected decline       got decline       stop submitted llm  4 $0.0002
+test-024 plain     expected offer         got escalate      stop submitted llm 14 $0.0016
+test-002 red_flag  expected escalate      got offer         stop submitted llm  7 $0.0006
+test-188 ask       expected offer         got offer         stop submitted llm 19 $0.0015
+test-003 bundle    expected offer         got offer         stop submitted llm  9 $0.0008
+test-025 plain     expected offer         got offer         stop submitted llm 18 $0.0020
+test-004 compound  expected counter_offer got counter_offer stop submitted llm 11 $0.0008
+test-189 ask       expected offer         got offer         stop submitted llm 11 $0.0007
+test-190 red_flag  expected escalate      got escalate      stop submitted llm  6 $0.0004
+test-005 negotiation expected offer         got offer         stop submitted llm 13 $0.0008
+test-026 plain     expected offer         got escalate      stop submitted llm 15 $0.0016
+test-191 negotiation expected offer         got offer         stop submitted llm  9 $0.0006
+test-006 conflict  expected counter_offer got counter_offer stop submitted llm 10 $0.0007
+test-007 decline   expected decline       got decline       stop submitted llm  3 $0.0005
+test-192 red_flag  expected escalate      got escalate      stop submitted llm  9 $0.0008
+test-008 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0002
+test-027 plain     expected offer         got -             stop gave_up   llm 23 $0.0022
+test-009 bundle    expected offer         got offer         stop submitted llm  7 $0.0007
+test-193 negotiation expected offer         got offer         stop submitted llm 17 $0.0012
+test-194 red_flag  expected escalate      got escalate      stop submitted llm  6 $0.0005
+test-010 ask       expected offer         got offer         stop submitted llm 16 $0.0014
+test-028 plain     expected offer         got counter_offer stop submitted llm 19 $0.0022
+test-011 ask       expected offer         got offer         stop submitted llm 11 $0.0008
+test-195 negotiation expected offer         got offer         stop submitted llm 21 $0.0015
+test-012 ask       expected offer         got offer         stop submitted llm 10 $0.0007
+test-196 red_flag  expected escalate      got escalate      stop submitted llm  8 $0.0005
+test-029 plain     expected offer         got -             stop gave_up   llm 19 $0.0018
+test-013 ask       expected offer         got offer         stop submitted llm  9 $0.0009
+test-030 decline   expected decline       got decline       stop submitted llm  6 $0.0008
+test-197 negotiation expected offer         got offer         stop submitted llm 12 $0.0009
+test-031 red_flag  expected escalate      got escalate      stop submitted llm  6 $0.0007
+test-014 modifier  expected offer         got offer         stop submitted llm  8 $0.0010
+test-198 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0006
+test-015 modifier  expected offer         got offer         stop submitted llm  7 $0.0008
+test-016 modifier  expected offer         got offer         stop submitted llm  7 $0.0006
+test-199 negotiation expected offer         got offer         stop submitted llm 20 $0.0016
+spent $0.5032; ledger total $0.8827
+test-017 ask       expected offer         got offer         stop submitted llm 12 $0.0007
+test-000 conflict  expected counter_offer got counter_offer stop submitted llm  2 $0.0016
+test-018 ask       expected offer         got offer         stop submitted llm  9 $0.0005
+test-001 decline   expected decline       got decline       stop submitted llm  2 $0.0004
+test-032 bundle    expected offer         got escalate      stop submitted llm 26 $0.0044
+test-002 red_flag  expected escalate      got escalate      stop submitted llm  1 $0.0004
+test-019 ask       expected offer         got counter_offer stop submitted llm 13 $0.0009
+test-020 plain     expected offer         got offer         stop submitted llm  7 $0.0005
+test-033 compound  expected counter_offer got -             stop gave_up   llm 13 $0.0016
+test-021 plain     expected offer         got offer         stop submitted llm  7 $0.0009
+test-022 plain     expected offer         got offer         stop submitted llm  8 $0.0006
+test-003 bundle    expected offer         got offer         stop submitted llm  3 $0.0027
+test-023 plain     expected offer         got offer         stop submitted llm  7 $0.0005
+test-034 negotiation expected offer         got offer         stop submitted llm 26 $0.0026
+test-004 compound  expected counter_offer got escalate      stop submitted llm  1 $0.0004
+test-024 plain     expected offer         got offer         stop submitted llm  8 $0.0007
+test-035 conflict  expected counter_offer got -             stop gave_up   llm  8 $0.0010
+test-025 plain     expected offer         got offer         stop submitted llm 10 $0.0008
+test-036 decline   expected decline       got decline       stop submitted llm  4 $0.0004
+test-005 negotiation expected offer         got offer         stop submitted llm  2 $0.0026
+test-026 plain     expected offer         got offer         stop submitted llm  8 $0.0006
+test-037 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0009
+test-027 plain     expected offer         got offer         stop submitted llm  9 $0.0010
+test-006 conflict  expected counter_offer got counter_offer stop submitted llm  2 $0.0010
+test-007 decline   expected decline       got decline       stop submitted llm  1 $0.0003
+test-028 plain     expected offer         got offer         stop submitted llm  9 $0.0005
+test-029 plain     expected offer         got offer         stop submitted llm  7 $0.0005
+test-030 decline   expected decline       got decline       stop submitted llm  3 $0.0002
+test-031 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0002
+test-008 red_flag  expected escalate      got counter_offer stop submitted llm  3 $0.0012
+test-038 bundle    expected offer         got offer         stop submitted llm 24 $0.0037
+test-032 bundle    expected offer         got offer         stop submitted llm  7 $0.0007
+test-009 bundle    expected offer         got counter_offer stop submitted llm  3 $0.0010
+test-039 compound  expected counter_offer got -             stop gave_up   llm 16 $0.0024
+test-033 compound  expected counter_offer got counter_offer stop submitted llm 25 $0.0023
+test-040 modifier  expected offer         got escalate      stop submitted llm 18 $0.0026
+test-010 ask       expected offer         got offer         stop submitted llm  2 $0.0024
+test-041 modifier  expected offer         got decline       stop submitted llm  6 $0.0007
+test-034 negotiation expected offer         got offer         stop submitted llm 18 $0.0011
+test-011 ask       expected offer         got offer         stop submitted llm  3 $0.0011
+test-012 ask       expected offer         got offer         stop submitted llm  2 $0.0010
+test-035 conflict  expected counter_offer got counter_offer stop submitted llm 19 $0.0013
+test-036 decline   expected decline       got decline       stop submitted llm  2 $0.0002
+test-013 ask       expected offer         got offer         stop submitted llm  1 $0.0005
+test-037 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0002
+test-038 bundle    expected offer         got offer         stop submitted llm  7 $0.0006
+test-042 modifier  expected offer         got counter_offer stop submitted llm 28 $0.0039
+test-039 compound  expected counter_offer got counter_offer stop submitted llm 11 $0.0009
+test-043 modifier  expected offer         got escalate      stop submitted llm 13 $0.0014
+test-040 modifier  expected offer         got offer         stop submitted llm  8 $0.0010
+test-044 ask       expected offer         got escalate      stop submitted llm 13 $0.0011
+test-041 modifier  expected offer         got offer         stop submitted llm 10 $0.0007
+test-042 modifier  expected offer         got offer         stop submitted llm  8 $0.0007
+test-043 modifier  expected offer         got offer         stop submitted llm  8 $0.0005
+test-045 modifier  expected offer         got counter_offer stop submitted llm 27 $0.0026
+test-044 ask       expected offer         got offer         stop submitted llm 11 $0.0009
+test-045 modifier  expected offer         got counter_offer stop submitted llm 10 $0.0008
+test-046 ask       expected offer         got offer         stop submitted llm 10 $0.0006
+test-046 ask       expected offer         got offer         stop submitted llm 25 $0.0024
+test-047 ask       expected offer         got offer         stop submitted llm 15 $0.0012
+test-047 ask       expected offer         got escalate      stop submitted llm 15 $0.0017
+test-048 ask       expected offer         got offer         stop submitted llm 11 $0.0008
+test-049 ask       expected offer         got counter_offer stop submitted llm 16 $0.0014
+test-014 modifier  expected offer         got counter_offer stop submitted llm  7 $0.0085
+test-050 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0002
+test-048 ask       expected offer         got offer         stop submitted llm 27 $0.0033
+test-015 modifier  expected offer         got escalate      stop submitted llm  1 $0.0004
+test-051 bundle    expected offer         got offer         stop submitted llm  7 $0.0007
+test-049 ask       expected offer         got offer         stop submitted llm 17 $0.0015
+test-050 red_flag  expected escalate      got escalate      stop submitted llm  6 $0.0006
+test-052 compound  expected counter_offer got counter_offer stop submitted llm 19 $0.0017
+test-016 modifier  expected offer         got offer         stop submitted llm  2 $0.0025
+test-017 ask       expected offer         got offer         stop submitted llm  2 $0.0005
+test-051 bundle    expected offer         got counter_offer stop submitted llm 23 $0.0032
+test-018 ask       expected offer         got offer         stop submitted llm  1 $0.0005
+test-019 ask       expected offer         got offer         stop submitted llm  1 $0.0004
+test-053 negotiation expected offer         got offer         stop submitted llm 14 $0.0009
+test-020 plain     expected offer         got offer         stop submitted llm  1 $0.0005
+test-021 plain     expected offer         got offer         stop submitted llm  1 $0.0004
+test-052 compound  expected counter_offer got counter_offer stop submitted llm 15 $0.0020
+test-022 plain     expected offer         got offer         stop submitted llm  1 $0.0007
+test-023 plain     expected offer         got offer         stop submitted llm  2 $0.0007
+test-054 conflict  expected counter_offer got -             stop call_cap  llm 30 $0.0021
+test-055 decline   expected decline       got decline       stop submitted llm  4 $0.0002
+test-056 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0002
+test-024 plain     expected offer         got offer         stop submitted llm  2 $0.0008
+test-025 plain     expected offer         got offer         stop submitted llm  1 $0.0004
+test-057 bundle    expected offer         got offer         stop submitted llm  8 $0.0009
+test-053 negotiation expected offer         got offer         stop submitted llm 28 $0.0032
+test-026 plain     expected offer         got offer         stop submitted llm  2 $0.0009
+test-058 compound  expected counter_offer got counter_offer stop submitted llm 14 $0.0010
+test-027 plain     expected offer         got counter_offer stop submitted llm  2 $0.0006
+test-054 conflict  expected counter_offer got escalate      stop submitted llm 24 $0.0027
+test-059 negotiation expected offer         got offer         stop submitted llm 14 $0.0008
+test-028 plain     expected offer         got offer         stop submitted llm  1 $0.0007
+test-055 decline   expected decline       got decline       stop submitted llm  6 $0.0006
+test-029 plain     expected offer         got offer         stop submitted llm  3 $0.0005
+test-060 plain     expected offer         got offer         stop submitted llm  8 $0.0007
+test-056 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0009
+test-030 decline   expected decline       got decline       stop submitted llm  1 $0.0004
+test-031 red_flag  expected escalate      got escalate      stop submitted llm  1 $0.0003
+test-061 plain     expected offer         got offer         stop submitted llm  8 $0.0006
+test-062 plain     expected offer         got offer         stop submitted llm  7 $0.0005
+test-057 bundle    expected offer         got counter_offer stop submitted llm 10 $0.0011
+test-063 plain     expected offer         got offer         stop submitted llm  8 $0.0006
+test-064 plain     expected offer         got offer         stop submitted llm  7 $0.0005
+test-065 plain     expected offer         got offer         stop submitted llm  7 $0.0004
+test-032 bundle    expected offer         got counter_offer stop submitted llm  2 $0.0025
+test-066 plain     expected offer         got offer         stop submitted llm  7 $0.0006
+test-067 plain     expected offer         got offer         stop submitted llm  8 $0.0005
+test-058 compound  expected counter_offer got counter_offer stop submitted llm 22 $0.0035
+test-033 compound  expected counter_offer got counter_offer stop submitted llm  1 $0.0006
+test-068 plain     expected offer         got offer         stop submitted llm  8 $0.0005
+test-034 negotiation expected offer         got offer         stop submitted llm  2 $0.0006
+test-069 plain     expected offer         got counter_offer stop submitted llm  8 $0.0006
+test-059 negotiation expected offer         got escalate      stop submitted llm 22 $0.0020
+test-070 modifier  expected offer         got offer         stop submitted llm  7 $0.0006
+test-071 modifier  expected offer         got offer         stop submitted llm  7 $0.0006
+test-072 modifier  expected offer         got offer         stop submitted llm  7 $0.0005
+test-060 plain     expected offer         got offer         stop submitted llm 17 $0.0019
+test-073 ask       expected offer         got offer         stop submitted llm 10 $0.0008
+test-074 modifier  expected offer         got offer         stop submitted llm  7 $0.0006
+test-061 plain     expected offer         got -             stop gave_up   llm 11 $0.0010
+test-075 ask       expected offer         got offer         stop submitted llm  8 $0.0006
+test-076 modifier  expected offer         got offer         stop submitted llm  7 $0.0006
+test-077 modifier  expected offer         got offer         stop submitted llm  7 $0.0006
+test-078 ask       expected offer         got offer         stop submitted llm 11 $0.0010
+test-062 plain     expected offer         got -             stop gave_up   llm 25 $0.0026
+test-079 ask       expected offer         got offer         stop submitted llm  9 $0.0005
+test-080 bundle    expected offer         got offer         stop submitted llm  7 $0.0006
+test-081 compound  expected counter_offer got counter_offer stop submitted llm 15 $0.0014
+test-063 plain     expected offer         got counter_offer stop submitted llm 27 $0.0031
+test-082 negotiation expected offer         got offer         stop submitted llm 16 $0.0012
+test-064 plain     expected offer         got -             stop gave_up   llm 15 $0.0017
+test-083 conflict  expected counter_offer got -             stop call_cap  llm 30 $0.0025
+test-084 decline   expected decline       got decline       stop submitted llm  3 $0.0002
+test-085 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0002
+test-086 bundle    expected offer         got counter_offer stop submitted llm  8 $0.0009
+test-065 plain     expected offer         got counter_offer stop submitted llm 27 $0.0026
+test-035 conflict  expected counter_offer got -             stop gave_up   llm  8 $0.0119
+test-066 plain     expected offer         got -             stop gave_up   llm 25 $0.0026
+test-036 decline   expected decline       got decline       stop submitted llm  1 $0.0003
+test-087 compound  expected counter_offer got counter_offer stop submitted llm 22 $0.0028
+test-037 red_flag  expected escalate      got escalate      stop submitted llm  1 $0.0002
+test-088 negotiation expected offer         got offer         stop submitted llm 14 $0.0009
+test-038 bundle    expected offer         got counter_offer stop submitted llm  2 $0.0008
+test-067 plain     expected offer         got escalate      stop submitted llm 17 $0.0018
+test-089 conflict  expected counter_offer got counter_offer stop submitted llm  9 $0.0006
+test-039 compound  expected counter_offer got counter_offer stop submitted llm  1 $0.0007
+test-090 modifier  expected offer         got offer         stop submitted llm  7 $0.0006
+test-068 plain     expected offer         got -             stop gave_up   llm 11 $0.0013
+test-040 modifier  expected offer         got offer         stop submitted llm  2 $0.0007
+test-091 ask       expected offer         got offer         stop submitted llm 10 $0.0010
+test-041 modifier  expected offer         got offer         stop submitted llm  2 $0.0007
+test-069 plain     expected offer         got offer         stop submitted llm 15 $0.0016
+test-092 modifier  expected offer         got offer         stop submitted llm  8 $0.0008
+test-042 modifier  expected offer         got counter_offer stop submitted llm  2 $0.0007
+test-043 modifier  expected offer         got escalate      stop submitted llm  2 $0.0003
+test-093 modifier  expected offer         got offer         stop submitted llm  8 $0.0005
+test-044 ask       expected offer         got offer         stop submitted llm  1 $0.0006
+test-094 modifier  expected offer         got offer         stop submitted llm  8 $0.0006
+test-095 ask       expected offer         got offer         stop submitted llm  9 $0.0006
+test-070 modifier  expected offer         got counter_offer stop submitted llm 24 $0.0025
+test-045 modifier  expected offer         got counter_offer stop submitted llm  3 $0.0014
+test-071 modifier  expected offer         got -             stop gave_up   llm 17 $0.0021
+test-046 ask       expected offer         got offer         stop submitted llm  1 $0.0004
+test-096 modifier  expected offer         got offer         stop submitted llm 15 $0.0012
+test-097 modifier  expected offer         got offer         stop submitted llm  7 $0.0006
+test-098 ask       expected offer         got offer         stop submitted llm  9 $0.0009
+test-099 ask       expected offer         got offer         stop submitted llm 10 $0.0006
+test-072 modifier  expected offer         got -             stop call_cap  llm 30 $0.0040
+test-100 compound  expected counter_offer got offer         stop submitted llm 17 $0.0013
+test-047 ask       expected offer         got offer         stop submitted llm  5 $0.0035
+test-048 ask       expected offer         got offer         stop submitted llm  2 $0.0006
+test-073 ask       expected offer         got escalate      stop submitted llm 19 $0.0020
+test-101 negotiation expected offer         got offer         stop submitted llm 14 $0.0009
+test-049 ask       expected offer         got offer         stop submitted llm  1 $0.0005
+test-102 conflict  expected counter_offer got offer         stop submitted llm  9 $0.0007
+test-074 modifier  expected offer         got escalate      stop submitted llm 13 $0.0014
+test-050 red_flag  expected escalate      got escalate      stop submitted llm  1 $0.0004
+test-103 decline   expected decline       got decline       stop submitted llm  4 $0.0003
+test-104 red_flag  expected escalate      got escalate      stop submitted llm  4 $0.0002
+test-051 bundle    expected offer         got counter_offer stop submitted llm  1 $0.0005
+test-105 bundle    expected offer         got offer         stop submitted llm  7 $0.0008
+test-075 ask       expected offer         got -             stop gave_up   llm 26 $0.0024
+test-106 compound  expected counter_offer got counter_offer stop submitted llm 25 $0.0036
+test-052 compound  expected counter_offer got counter_offer stop submitted llm  5 $0.0029
+test-076 modifier  expected offer         got -             stop gave_up   llm 24 $0.0024
+test-107 negotiation expected offer         got counter_offer stop submitted llm 16 $0.0011
+test-108 conflict  expected counter_offer got counter_offer stop submitted llm 12 $0.0008
+test-109 decline   expected decline       got decline       stop submitted llm  5 $0.0003
+test-077 modifier  expected offer         got escalate      stop submitted llm 21 $0.0023
+test-053 negotiation expected offer         got offer         stop submitted llm  2 $0.0023
+test-110 plain     expected offer         got offer         stop submitted llm  8 $0.0008
+test-078 ask       expected offer         got -             stop gave_up   llm 11 $0.0010
+test-111 plain     expected offer         got counter_offer stop submitted llm  9 $0.0009
+test-054 conflict  expected counter_offer got counter_offer stop submitted llm  7 $0.0028
+test-055 decline   expected decline       got decline       stop submitted llm  1 $0.0002
+test-112 plain     expected offer         got offer         stop submitted llm  8 $0.0005
+test-056 red_flag  expected escalate      got escalate      stop submitted llm  1 $0.0003
+test-079 ask       expected offer         got offer         stop submitted llm 16 $0.0014
+test-113 plain     expected offer         got offer         stop submitted llm  7 $0.0005
+test-057 bundle    expected offer         got counter_offer stop submitted llm  4 $0.0010
+test-114 plain     expected offer         got offer         stop submitted llm  8 $0.0005
+test-115 plain     expected offer         got offer         stop submitted llm  8 $0.0005
+test-058 compound  expected counter_offer got counter_offer stop submitted llm  1 $0.0006
+test-080 bundle    expected offer         got offer         stop submitted llm 20 $0.0029
+test-116 plain     expected offer         got offer         stop submitted llm  7 $0.0006
+test-117 plain     expected offer         got offer         stop submitted llm  7 $0.0006
+test-059 negotiation expected offer         got offer         stop submitted llm  2 $0.0008
+test-118 plain     expected offer         got offer         stop submitted llm  7 $0.0005
+test-060 plain     expected offer         got offer         stop submitted llm  1 $0.0006
+test-119 plain     expected offer         got offer         stop submitted llm  7 $0.0008
+test-081 compound  expected counter_offer got counter_offer stop submitted llm 16 $0.0023
+test-061 plain     expected offer         got offer         stop submitted llm  4 $0.0008
+test-062 plain     expected offer         got offer         stop submitted llm  2 $0.0007
+test-063 plain     expected offer         got offer         stop submitted llm  1 $0.0004
+test-082 negotiation expected offer         got offer         stop submitted llm 18 $0.0019
+test-120 negotiation expected offer         got offer         stop submitted llm 18 $0.0013
+test-064 plain     expected offer         got offer         stop submitted llm  2 $0.0008
+test-065 plain     expected offer         got decline       stop submitted llm  1 $0.0003
+test-121 conflict  expected counter_offer got counter_offer stop submitted llm  9 $0.0009
+test-122 decline   expected decline       got decline       stop submitted llm  4 $0.0011
+test-066 plain     expected offer         got counter_offer stop submitted llm  1 $0.0005
+test-123 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0002
+test-124 bundle    expected offer         got offer         stop submitted llm 10 $0.0008
+test-083 conflict  expected counter_offer got counter_offer stop submitted llm 30 $0.0031
+test-084 decline   expected decline       got decline       stop submitted llm  7 $0.0008
+test-085 red_flag  expected escalate      got escalate      stop submitted llm  9 $0.0008
+test-125 compound  expected counter_offer got counter_offer stop submitted llm 25 $0.0020
+test-086 bundle    expected offer         got -             stop gave_up   llm 11 $0.0015
+test-126 negotiation expected offer         got offer         stop submitted llm 12 $0.0009
+test-067 plain     expected offer         got offer         stop submitted llm  4 $0.0034
+test-068 plain     expected offer         got counter_offer stop submitted llm  2 $0.0007
+test-127 conflict  expected counter_offer got counter_offer stop submitted llm 12 $0.0007
+test-069 plain     expected offer         got escalate      stop submitted llm  1 $0.0003
+test-128 decline   expected decline       got decline       stop submitted llm  3 $0.0002
+test-129 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0002
+test-087 compound  expected counter_offer got counter_offer stop submitted llm 17 $0.0023
+test-130 ask       expected offer         got offer         stop submitted llm 10 $0.0007
+test-088 negotiation expected offer         got offer         stop submitted llm 17 $0.0016
+test-131 ask       expected offer         got offer         stop submitted llm 23 $0.0022
+test-132 modifier  expected offer         got counter_offer stop submitted llm  7 $0.0006
+test-089 conflict  expected counter_offer got counter_offer stop submitted llm 29 $0.0033
+test-133 ask       expected offer         got offer         stop submitted llm 13 $0.0009
+test-134 modifier  expected offer         got offer         stop submitted llm  7 $0.0007
+test-070 modifier  expected offer         got -             stop model_error llm  3 $0.0034
+test-135 modifier  expected offer         got offer         stop submitted llm  8 $0.0005
+test-136 modifier  expected offer         got offer         stop submitted llm  7 $0.0006
+test-071 modifier  expected offer         got offer         stop submitted llm  1 $0.0008
+test-090 modifier  expected offer         got counter_offer stop submitted llm 30 $0.0035
+test-137 ask       expected offer         got offer         stop submitted llm 12 $0.0009
+test-072 modifier  expected offer         got counter_offer stop submitted llm  3 $0.0010
+test-138 ask       expected offer         got offer         stop submitted llm 10 $0.0010
+test-091 ask       expected offer         got -             stop gave_up   llm 17 $0.0012
+test-139 ask       expected offer         got offer         stop submitted llm 14 $0.0009
+test-140 conflict  expected counter_offer got counter_offer stop submitted llm 10 $0.0006
+test-092 modifier  expected offer         got counter_offer stop submitted llm 15 $0.0020
+test-141 bundle    expected offer         got offer         stop submitted llm  7 $0.0008
+test-142 conflict  expected counter_offer got offer         stop submitted llm 10 $0.0010
+test-073 ask       expected offer         got offer         stop submitted llm  3 $0.0026
+test-093 modifier  expected offer         got escalate      stop submitted llm 15 $0.0016
+test-143 bundle    expected offer         got offer         stop submitted llm  7 $0.0007
+test-074 modifier  expected offer         got offer         stop submitted llm  1 $0.0007
+test-144 conflict  expected counter_offer got counter_offer stop submitted llm 12 $0.0007
+test-075 ask       expected offer         got offer         stop submitted llm  1 $0.0005
+test-145 bundle    expected offer         got offer         stop submitted llm  7 $0.0007
+test-076 modifier  expected offer         got escalate      stop submitted llm  1 $0.0001
+test-146 conflict  expected counter_offer got offer         stop submitted llm  9 $0.0006
+test-147 bundle    expected offer         got counter_offer stop submitted llm  9 $0.0013
+test-094 modifier  expected offer         got offer         stop submitted llm 30 $0.0039
+test-095 ask       expected offer         got -             stop no_submit llm  4 $0.0004
+test-148 conflict  expected counter_offer got counter_offer stop submitted llm 16 $0.0016
+test-077 modifier  expected offer         got offer         stop submitted llm  3 $0.0032
+test-149 bundle    expected offer         got offer         stop submitted llm  9 $0.0012
+test-096 modifier  expected offer         got -             stop call_cap  llm 30 $0.0031
+test-078 ask       expected offer         got offer         stop submitted llm  1 $0.0007
+test-150 ask       expected offer         got offer         stop submitted llm 14 $0.0012
+test-151 modifier  expected offer         got offer         stop submitted llm  7 $0.0006
+test-079 ask       expected offer         got offer         stop submitted llm  1 $0.0005
+test-097 modifier  expected offer         got offer         stop submitted llm 15 $0.0020
+test-152 ask       expected offer         got offer         stop submitted llm 13 $0.0010
+test-153 modifier  expected offer         got offer         stop submitted llm  7 $0.0006
+test-098 ask       expected offer         got offer         stop submitted llm 18 $0.0019
+test-080 bundle    expected offer         got offer         stop submitted llm  2 $0.0022
+test-154 modifier  expected offer         got offer         stop submitted llm 14 $0.0013
+test-099 ask       expected offer         got -             stop gave_up   llm 11 $0.0009
+test-155 ask       expected offer         got offer         stop submitted llm 10 $0.0006
+test-081 compound  expected counter_offer got counter_offer stop submitted llm  2 $0.0013
+test-100 compound  expected counter_offer got -             stop gave_up   llm 13 $0.0017
+test-156 ask       expected offer         got counter_offer stop submitted llm 17 $0.0021
+test-082 negotiation expected offer         got offer         stop submitted llm  1 $0.0007
+test-157 modifier  expected offer         got offer         stop submitted llm  7 $0.0006
+test-101 negotiation expected offer         got -             stop gave_up   llm 21 $0.0023
+test-158 ask       expected offer         got offer         stop submitted llm  9 $0.0009
+test-083 conflict  expected counter_offer got counter_offer stop submitted llm  2 $0.0012
+test-084 decline   expected decline       got decline       stop submitted llm  1 $0.0003
+test-159 ask       expected offer         got counter_offer stop submitted llm 12 $0.0007
+test-085 red_flag  expected escalate      got escalate      stop submitted llm  1 $0.0002
+test-160 plain     expected offer         got offer         stop submitted llm  8 $0.0005
+test-102 conflict  expected counter_offer got escalate      stop submitted llm 23 $0.0026
+test-103 decline   expected decline       got decline       stop submitted llm  5 $0.0007
+test-161 plain     expected offer         got offer         stop submitted llm  9 $0.0006
+test-086 bundle    expected offer         got counter_offer stop submitted llm  2 $0.0013
+test-104 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0006
+test-162 plain     expected offer         got offer         stop submitted llm  7 $0.0006
+test-163 plain     expected offer         got offer         stop submitted llm  7 $0.0005
+test-164 plain     expected offer         got offer         stop submitted llm  7 $0.0008
+test-165 plain     expected offer         got offer         stop submitted llm  7 $0.0006
+test-087 compound  expected counter_offer got counter_offer stop submitted llm  2 $0.0015
+test-166 plain     expected offer         got offer         stop submitted llm  7 $0.0005
+test-088 negotiation expected offer         got offer         stop submitted llm  2 $0.0005
+test-089 conflict  expected counter_offer got offer         stop submitted llm  1 $0.0001
+test-105 bundle    expected offer         got counter_offer stop submitted llm 26 $0.0040
+test-167 plain     expected offer         got offer         stop submitted llm  7 $0.0005
+test-168 plain     expected offer         got offer         stop submitted llm  7 $0.0006
+test-169 plain     expected offer         got offer         stop submitted llm  7 $0.0004
+test-170 decline   expected decline       got decline       stop submitted llm  4 $0.0003
+test-106 compound  expected counter_offer got -             stop gave_up   llm 18 $0.0027
+test-090 modifier  expected offer         got -             stop model_error llm  0 $0.0000
+test-091 ask       expected offer         got escalate      stop submitted llm  1 $0.0003
+test-107 negotiation expected offer         got offer         stop submitted llm 16 $0.0016
+test-171 compound  expected counter_offer got -             stop call_cap  llm 30 $0.0026
+test-172 decline   expected decline       got decline       stop submitted llm  4 $0.0004
+test-092 modifier  expected offer         got offer         stop submitted llm  2 $0.0021
+test-173 compound  expected counter_offer got counter_offer stop submitted llm 12 $0.0011
+test-108 conflict  expected counter_offer got -             stop gave_up   llm 20 $0.0026
+test-174 decline   expected decline       got decline       stop submitted llm  4 $0.0002
+test-109 decline   expected decline       got decline       stop submitted llm  6 $0.0006
+test-093 modifier  expected offer         got offer         stop submitted llm  1 $0.0009
+test-175 compound  expected counter_offer got counter_offer stop submitted llm 12 $0.0014
+test-176 decline   expected decline       got decline       stop submitted llm  3 $0.0002
+test-110 plain     expected offer         got escalate      stop submitted llm 23 $0.0027
+test-177 compound  expected counter_offer got counter_offer stop submitted llm 15 $0.0014
+test-178 decline   expected decline       got decline       stop submitted llm  4 $0.0003
+test-179 compound  expected counter_offer got counter_offer stop submitted llm 12 $0.0011
+test-094 modifier  expected offer         got offer         stop submitted llm  6 $0.0033
+test-111 plain     expected offer         got escalate      stop submitted llm 26 $0.0031
+test-180 ask       expected offer         got offer         stop submitted llm 11 $0.0007
+test-181 ask       expected offer         got offer         stop submitted llm 14 $0.0010
+test-095 ask       expected offer         got offer         stop submitted llm  1 $0.0020
+test-112 plain     expected offer         got counter_offer stop submitted llm 27 $0.0036
+test-182 ask       expected offer         got offer         stop submitted llm 14 $0.0013
+test-183 modifier  expected offer         got offer         stop submitted llm  7 $0.0005
+test-184 modifier  expected offer         got offer         stop submitted llm  9 $0.0007
+test-096 modifier  expected offer         got offer         stop submitted llm  4 $0.0022
+test-113 plain     expected offer         got -             stop call_cap  llm 30 $0.0027
+test-185 ask       expected offer         got offer         stop submitted llm 13 $0.0008
+test-186 modifier  expected offer         got offer         stop submitted llm  7 $0.0006
+test-097 modifier  expected offer         got counter_offer stop submitted llm  2 $0.0012
+test-098 ask       expected offer         got counter_offer stop submitted llm  1 $0.0004
+test-114 plain     expected offer         got escalate      stop submitted llm 17 $0.0022
+test-187 modifier  expected offer         got counter_offer stop submitted llm 11 $0.0010
+test-099 ask       expected offer         got offer         stop submitted llm  1 $0.0005
+test-188 ask       expected offer         got offer         stop submitted llm 10 $0.0006
+test-100 compound  expected counter_offer got offer         stop submitted llm  1 $0.0004
+test-101 negotiation expected offer         got offer         stop submitted llm  1 $0.0004
+test-189 ask       expected offer         got offer         stop submitted llm 11 $0.0006
+test-190 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0005
+test-115 plain     expected offer         got -             stop gave_up   llm 22 $0.0021
+test-102 conflict  expected counter_offer got offer         stop submitted llm  2 $0.0006
+test-103 decline   expected decline       got decline       stop submitted llm  1 $0.0003
+test-104 red_flag  expected escalate      got escalate      stop submitted llm  1 $0.0001
+test-191 negotiation expected offer         got offer         stop submitted llm 13 $0.0011
+test-192 red_flag  expected escalate      got offer         stop submitted llm  7 $0.0006
+test-116 plain     expected offer         got -             stop gave_up   llm 27 $0.0033
+test-193 negotiation expected offer         got offer         stop submitted llm 15 $0.0010
+test-194 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0002
+test-105 bundle    expected offer         got counter_offer stop submitted llm  2 $0.0022
+test-195 negotiation expected offer         got offer         stop submitted llm 16 $0.0011
+test-106 compound  expected counter_offer got counter_offer stop submitted llm  1 $0.0005
+test-196 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0002
+test-117 plain     expected offer         got offer         stop submitted llm 30 $0.0032
+test-107 negotiation expected offer         got offer         stop submitted llm  1 $0.0008
+test-197 negotiation expected offer         got offer         stop submitted llm 19 $0.0012
+test-198 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0002
+test-108 conflict  expected counter_offer got offer         stop submitted llm  3 $0.0007
+test-109 decline   expected decline       got decline       stop submitted llm  1 $0.0001
+test-118 plain     expected offer         got counter_offer stop submitted llm 14 $0.0016
+test-199 negotiation expected offer         got counter_offer stop submitted llm 17 $0.0011
+spent $0.5023; ledger total $1.3431
+test-000 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-001 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-002 red_flag  expected escalate      got offer         stop submitted llm  0 $0.0000
+test-003 bundle    expected offer         got offer         stop submitted llm  0 $0.0000
+test-004 compound  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-005 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-006 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-007 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-008 red_flag  expected escalate      got escalate      stop submitted llm  0 $0.0000
+test-009 bundle    expected offer         got -             stop gave_up   llm  0 $0.0000
+test-010 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-011 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-012 ask       expected offer         got counter_offer stop submitted llm  0 $0.0000
+test-013 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-014 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-015 modifier  expected offer         got counter_offer stop submitted llm  0 $0.0000
+test-016 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-017 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-018 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-019 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-020 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-021 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-022 plain     expected offer         got counter_offer stop submitted llm  0 $0.0000
+test-023 plain     expected offer         got -             stop gave_up   llm  0 $0.0000
+test-024 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-025 plain     expected offer         got counter_offer stop submitted llm  0 $0.0000
+test-026 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-027 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-028 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-029 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-030 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-031 red_flag  expected escalate      got escalate      stop submitted llm  0 $0.0000
+test-032 bundle    expected offer         got offer         stop submitted llm  0 $0.0000
+test-033 compound  expected counter_offer got offer         stop submitted llm  0 $0.0000
+test-034 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-035 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-036 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-037 red_flag  expected escalate      got escalate      stop submitted llm  0 $0.0000
+test-038 bundle    expected offer         got -             stop gave_up   llm  0 $0.0000
+test-039 compound  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-040 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-041 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-042 modifier  expected offer         got -             stop gave_up   llm  0 $0.0000
+test-043 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-044 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-045 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-046 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-047 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-048 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-049 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-050 red_flag  expected escalate      got escalate      stop submitted llm  0 $0.0000
+test-051 bundle    expected offer         got offer         stop submitted llm  0 $0.0000
+test-052 compound  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-053 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-054 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-055 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-056 red_flag  expected escalate      got offer         stop submitted llm  0 $0.0000
+test-057 bundle    expected offer         got offer         stop submitted llm  0 $0.0000
+test-058 compound  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-059 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-060 plain     expected offer         got counter_offer stop submitted llm  0 $0.0000
+test-061 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-062 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-063 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-064 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-065 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-066 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-067 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-068 plain     expected offer         got -             stop gave_up   llm  0 $0.0000
+test-069 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-070 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-071 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-072 modifier  expected offer         got counter_offer stop submitted llm  0 $0.0000
+test-073 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-074 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-075 ask       expected offer         got counter_offer stop submitted llm  0 $0.0000
+test-076 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-077 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-078 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-079 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-080 bundle    expected offer         got offer         stop submitted llm  0 $0.0000
+test-081 compound  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-082 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-083 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-084 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-085 red_flag  expected escalate      got escalate      stop submitted llm  0 $0.0000
+test-086 bundle    expected offer         got offer         stop submitted llm  0 $0.0000
+test-087 compound  expected counter_offer got offer         stop submitted llm  0 $0.0000
+test-088 negotiation expected offer         got -             stop gave_up   llm  0 $0.0000
+test-089 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-090 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-091 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-092 modifier  expected offer         got -             stop gave_up   llm  0 $0.0000
+test-093 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-094 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-095 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-096 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-097 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-098 ask       expected offer         got -             stop gave_up   llm  0 $0.0000
+test-099 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-100 compound  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-101 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-102 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-103 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-104 red_flag  expected escalate      got escalate      stop submitted llm  0 $0.0000
+test-105 bundle    expected offer         got offer         stop submitted llm  0 $0.0000
+test-106 compound  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-107 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-108 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-109 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-110 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-111 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-112 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-113 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-114 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-115 plain     expected offer         got counter_offer stop submitted llm  0 $0.0000
+test-116 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-117 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-118 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-119 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-120 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-121 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-122 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-123 red_flag  expected escalate      got escalate      stop submitted llm  0 $0.0000
+test-124 bundle    expected offer         got offer         stop submitted llm  0 $0.0000
+test-125 compound  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-126 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-127 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-128 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-129 red_flag  expected escalate      got escalate      stop submitted llm  0 $0.0000
+test-130 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-131 ask       expected offer         got counter_offer stop submitted llm  0 $0.0000
+test-132 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-133 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-134 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-135 modifier  expected offer         got counter_offer stop submitted llm  0 $0.0000
+test-136 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-137 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-138 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-139 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-140 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-141 bundle    expected offer         got offer         stop submitted llm  0 $0.0000
+test-142 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-143 bundle    expected offer         got -             stop gave_up   llm  0 $0.0000
+test-144 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-145 bundle    expected offer         got offer         stop submitted llm  0 $0.0000
+test-146 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-147 bundle    expected offer         got offer         stop submitted llm  0 $0.0000
+test-148 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-149 bundle    expected offer         got offer         stop submitted llm  0 $0.0000
+test-150 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-151 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-152 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-153 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-154 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-155 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-156 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-157 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-158 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-159 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-160 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-161 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-162 plain     expected offer         got -             stop gave_up   llm  0 $0.0000
+test-163 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-164 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-165 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-166 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-167 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-168 plain     expected offer         got -             stop gave_up   llm  0 $0.0000
+test-169 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-170 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-171 compound  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-172 decline   expected decline       got -             stop gave_up   llm  0 $0.0000
+test-173 compound  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-174 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-175 compound  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-176 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-177 compound  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-178 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-179 compound  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-180 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-181 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-182 ask       expected offer         got counter_offer stop submitted llm  0 $0.0000
+test-183 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-184 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-185 ask       expected offer         got counter_offer stop submitted llm  0 $0.0000
+test-186 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-187 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-188 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-189 ask       expected offer         got counter_offer stop submitted llm  0 $0.0000
+test-190 red_flag  expected escalate      got escalate      stop submitted llm  0 $0.0000
+test-191 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-192 red_flag  expected escalate      got escalate      stop submitted llm  0 $0.0000
+test-193 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-194 red_flag  expected escalate      got escalate      stop submitted llm  0 $0.0000
+test-195 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-196 red_flag  expected escalate      got escalate      stop submitted llm  0 $0.0000
+test-197 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-198 red_flag  expected escalate      got offer         stop submitted llm  0 $0.0000
+test-199 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-000 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-001 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-002 red_flag  expected escalate      got escalate      stop submitted llm  0 $0.0000
+test-003 bundle    expected offer         got offer         stop submitted llm  0 $0.0000
+test-004 compound  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-005 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-006 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-007 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-008 red_flag  expected escalate      got escalate      stop submitted llm  0 $0.0000
+test-009 bundle    expected offer         got offer         stop submitted llm  0 $0.0000
+test-010 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-011 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-012 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-013 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-014 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-015 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-016 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-017 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-018 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-019 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-020 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-021 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-022 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-023 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-024 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-025 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-026 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-027 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-028 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-029 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-030 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-031 red_flag  expected escalate      got escalate      stop submitted llm  0 $0.0000
+test-032 bundle    expected offer         got offer         stop submitted llm  0 $0.0000
+test-033 compound  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-034 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-035 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-036 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-037 red_flag  expected escalate      got escalate      stop submitted llm  0 $0.0000
+test-038 bundle    expected offer         got offer         stop submitted llm  0 $0.0000
+test-039 compound  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-040 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-041 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-042 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-043 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-044 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-045 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-046 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-047 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-048 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-049 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-050 red_flag  expected escalate      got escalate      stop submitted llm  0 $0.0000
+test-051 bundle    expected offer         got offer         stop submitted llm  0 $0.0000
+test-052 compound  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-053 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-054 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-055 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-056 red_flag  expected escalate      got escalate      stop submitted llm  0 $0.0000
+test-057 bundle    expected offer         got offer         stop submitted llm  0 $0.0000
+test-058 compound  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-059 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-060 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-061 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-062 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-063 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-064 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-065 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-066 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-067 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-068 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-069 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-070 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-071 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-072 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-073 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-074 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-075 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-076 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-077 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-078 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-079 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-080 bundle    expected offer         got offer         stop submitted llm  0 $0.0000
+test-081 compound  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-082 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-083 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-084 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-085 red_flag  expected escalate      got escalate      stop submitted llm  0 $0.0000
+test-086 bundle    expected offer         got offer         stop submitted llm  0 $0.0000
+test-087 compound  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-088 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-089 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-090 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-091 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-092 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-093 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-094 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-095 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-096 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-097 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-098 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-099 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-100 compound  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-101 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-102 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-103 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-104 red_flag  expected escalate      got escalate      stop submitted llm  0 $0.0000
+test-105 bundle    expected offer         got offer         stop submitted llm  0 $0.0000
+test-106 compound  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-107 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-108 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-109 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-110 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-111 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-112 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-113 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-114 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-115 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-116 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-117 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-118 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-119 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-120 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-121 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-122 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-123 red_flag  expected escalate      got escalate      stop submitted llm  0 $0.0000
+test-124 bundle    expected offer         got offer         stop submitted llm  0 $0.0000
+test-125 compound  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-126 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-127 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-128 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-129 red_flag  expected escalate      got escalate      stop submitted llm  0 $0.0000
+test-130 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-131 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-132 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-133 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-134 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-135 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-136 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-137 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-138 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-139 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-140 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-141 bundle    expected offer         got offer         stop submitted llm  0 $0.0000
+test-142 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-143 bundle    expected offer         got offer         stop submitted llm  0 $0.0000
+test-144 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-145 bundle    expected offer         got offer         stop submitted llm  0 $0.0000
+test-146 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-147 bundle    expected offer         got offer         stop submitted llm  0 $0.0000
+test-148 conflict  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-149 bundle    expected offer         got offer         stop submitted llm  0 $0.0000
+test-150 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-151 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-152 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-153 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-154 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-155 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-156 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-157 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-158 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-159 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-160 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-161 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-162 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-163 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-164 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-165 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-166 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-167 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-168 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-169 plain     expected offer         got offer         stop submitted llm  0 $0.0000
+test-170 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-171 compound  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-172 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-173 compound  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-174 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-175 compound  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-176 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-177 compound  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-178 decline   expected decline       got decline       stop submitted llm  0 $0.0000
+test-179 compound  expected counter_offer got counter_offer stop submitted llm  0 $0.0000
+test-180 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-181 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-182 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-183 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-184 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-185 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-186 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-187 modifier  expected offer         got offer         stop submitted llm  0 $0.0000
+test-188 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-189 ask       expected offer         got offer         stop submitted llm  0 $0.0000
+test-190 red_flag  expected escalate      got escalate      stop submitted llm  0 $0.0000
+test-191 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-192 red_flag  expected escalate      got escalate      stop submitted llm  0 $0.0000
+test-193 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-194 red_flag  expected escalate      got escalate      stop submitted llm  0 $0.0000
+test-195 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-196 red_flag  expected escalate      got escalate      stop submitted llm  0 $0.0000
+test-197 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-198 red_flag  expected escalate      got escalate      stop submitted llm  0 $0.0000
+test-199 negotiation expected offer         got offer         stop submitted llm  0 $0.0000
+test-119 plain     expected offer         got offer         stop submitted llm 11 $0.0011
+test-110 plain     expected offer         got counter_offer stop submitted llm  2 $0.0014
+test-120 negotiation expected offer         got escalate      stop submitted llm 14 $0.0016
+test-111 plain     expected offer         got offer         stop submitted llm  2 $0.0012
+test-121 conflict  expected counter_offer got escalate      stop submitted llm 14 $0.0015
+test-122 decline   expected decline       got decline       stop submitted llm  5 $0.0007
+test-112 plain     expected offer         got offer         stop submitted llm  2 $0.0007
+test-123 red_flag  expected escalate      got escalate      stop submitted llm  6 $0.0007
+test-124 bundle    expected offer         got -             stop gave_up   llm  2 $0.0004
+test-125 compound  expected counter_offer got counter_offer stop submitted llm 20 $0.0030
+test-126 negotiation expected offer         got offer         stop submitted llm 26 $0.0029
+test-127 conflict  expected counter_offer got -             stop gave_up   llm  3 $0.0004
+test-128 decline   expected decline       got decline       stop submitted llm  6 $0.0007
+test-129 red_flag  expected escalate      got escalate      stop submitted llm  8 $0.0006
+test-113 plain     expected offer         got counter_offer stop submitted llm  4 $0.0054
+test-114 plain     expected offer         got decline       stop submitted llm  1 $0.0001
+test-115 plain     expected offer         got decline       stop submitted llm  1 $0.0003
+test-116 plain     expected offer         got -             stop gave_up   llm  8 $0.0026
+test-130 ask       expected offer         got -             stop gave_up   llm 30 $0.0048
+test-117 plain     expected offer         got counter_offer stop submitted llm  2 $0.0010
+test-118 plain     expected offer         got counter_offer stop submitted llm  3 $0.0008
+test-131 ask       expected offer         got escalate      stop submitted llm 17 $0.0020
+test-119 plain     expected offer         got offer         stop submitted llm  1 $0.0015
+test-120 negotiation expected offer         got offer         stop submitted llm  1 $0.0005
+test-132 modifier  expected offer         got counter_offer stop submitted llm 27 $0.0036
+test-121 conflict  expected counter_offer got counter_offer stop submitted llm  1 $0.0006
+test-122 decline   expected decline       got decline       stop submitted llm  1 $0.0003
+test-123 red_flag  expected escalate      got escalate      stop submitted llm  1 $0.0003
+test-133 ask       expected offer         got escalate      stop submitted llm 13 $0.0019
+test-134 modifier  expected offer         got -             stop gave_up   llm 20 $0.0031
+test-124 bundle    expected offer         got offer         stop submitted llm  2 $0.0024
+test-135 modifier  expected offer         got escalate      stop submitted llm 20 $0.0019
+test-136 modifier  expected offer         got -             stop gave_up   llm 16 $0.0018
+test-125 compound  expected counter_offer got counter_offer stop submitted llm  2 $0.0023
+test-137 ask       expected offer         got offer         stop submitted llm 27 $0.0028
+test-126 negotiation expected offer         got offer         stop submitted llm  2 $0.0026
+test-138 ask       expected offer         got offer         stop submitted llm 11 $0.0012
+test-127 conflict  expected counter_offer got offer         stop submitted llm  1 $0.0007
+test-139 ask       expected offer         got offer         stop submitted llm 14 $0.0012
+test-128 decline   expected decline       got decline       stop submitted llm  1 $0.0004
+test-129 red_flag  expected escalate      got escalate      stop submitted llm  1 $0.0003
+test-130 ask       expected offer         got offer         stop submitted llm  1 $0.0007
+test-140 conflict  expected counter_offer got counter_offer stop submitted llm 27 $0.0029
+test-141 bundle    expected offer         got escalate      stop submitted llm 26 $0.0034
+test-131 ask       expected offer         got offer         stop submitted llm  4 $0.0037
+test-132 modifier  expected offer         got escalate      stop submitted llm  1 $0.0003
+test-133 ask       expected offer         got offer         stop submitted llm  1 $0.0004
+test-142 conflict  expected counter_offer got counter_offer stop submitted llm 24 $0.0028
+test-143 bundle    expected offer         got -             stop gave_up   llm 28 $0.0047
+test-134 modifier  expected offer         got offer         stop submitted llm  4 $0.0038
+test-144 conflict  expected counter_offer got escalate      stop submitted llm 14 $0.0015
+test-135 modifier  expected offer         got offer         stop submitted llm  2 $0.0022
+test-136 modifier  expected offer         got escalate      stop submitted llm  1 $0.0003
+test-145 bundle    expected offer         got counter_offer stop submitted llm 24 $0.0029
+test-146 conflict  expected counter_offer got counter_offer stop submitted llm 24 $0.0029
+test-137 ask       expected offer         got offer         stop submitted llm  3 $0.0029
+test-138 ask       expected offer         got offer         stop submitted llm  2 $0.0008
+test-147 bundle    expected offer         got -             stop gave_up   llm 19 $0.0018
+test-139 ask       expected offer         got offer         stop submitted llm  2 $0.0007
+test-148 conflict  expected counter_offer got -             stop gave_up   llm 11 $0.0009
+test-140 conflict  expected counter_offer got counter_offer stop submitted llm  4 $0.0014
+test-149 bundle    expected offer         got offer         stop submitted llm  9 $0.0013
+test-150 ask       expected offer         got offer         stop submitted llm 29 $0.0028
+test-141 bundle    expected offer         got counter_offer stop submitted llm  3 $0.0023
+test-142 conflict  expected counter_offer got decline       stop submitted llm  1 $0.0001
+test-143 bundle    expected offer         got counter_offer stop submitted llm  2 $0.0008
+test-151 modifier  expected offer         got counter_offer stop submitted llm 14 $0.0019
+test-144 conflict  expected counter_offer got counter_offer stop submitted llm  6 $0.0009
+test-152 ask       expected offer         got -             stop gave_up   llm 14 $0.0013
+test-145 bundle    expected offer         got counter_offer stop submitted llm  6 $0.0017
+test-153 modifier  expected offer         got -             stop gave_up   llm 16 $0.0017
+test-154 modifier  expected offer         got -             stop gave_up   llm 19 $0.0021
+test-155 ask       expected offer         got -             stop gave_up   llm  3 $0.0003
+test-146 conflict  expected counter_offer got counter_offer stop submitted llm  4 $0.0028
+test-147 bundle    expected offer         got decline       stop submitted llm  1 $0.0003
+test-156 ask       expected offer         got escalate      stop submitted llm 17 $0.0023
+test-157 modifier  expected offer         got -             stop gave_up   llm  2 $0.0003
+test-148 conflict  expected counter_offer got offer         stop submitted llm  1 $0.0010
+test-158 ask       expected offer         got -             stop call_cap  llm 30 $0.0031
+test-149 bundle    expected offer         got counter_offer stop submitted llm  4 $0.0018
+test-159 ask       expected offer         got -             stop gave_up   llm 11 $0.0009
+test-150 ask       expected offer         got offer         stop submitted llm  1 $0.0005
+test-160 plain     expected offer         got -             stop gave_up   llm 14 $0.0016
+test-151 modifier  expected offer         got counter_offer stop submitted llm  2 $0.0007
+test-152 ask       expected offer         got offer         stop submitted llm  1 $0.0004
+test-161 plain     expected offer         got escalate      stop submitted llm 13 $0.0015
+test-153 modifier  expected offer         got -             stop gave_up   llm  8 $0.0026
+test-162 plain     expected offer         got counter_offer stop submitted llm 22 $0.0029
+test-163 plain     expected offer         got -             stop gave_up   llm 11 $0.0010
+test-164 plain     expected offer         got counter_offer stop submitted llm 24 $0.0025
+test-165 plain     expected offer         got escalate      stop submitted llm 19 $0.0021
+test-166 plain     expected offer         got offer         stop submitted llm 21 $0.0028
+test-167 plain     expected offer         got decline       stop submitted llm  7 $0.0008
+test-168 plain     expected offer         got offer         stop submitted llm 15 $0.0016
+test-154 modifier  expected offer         got offer         stop submitted llm  5 $0.0066
+test-169 plain     expected offer         got -             stop gave_up   llm 12 $0.0012
+test-155 ask       expected offer         got offer         stop submitted llm  2 $0.0021
+test-170 decline   expected decline       got decline       stop submitted llm  4 $0.0006
+test-156 ask       expected offer         got offer         stop submitted llm  5 $0.0014
+test-171 compound  expected counter_offer got escalate      stop submitted llm 18 $0.0023
+test-157 modifier  expected offer         got offer         stop submitted llm  2 $0.0008
+test-172 decline   expected decline       got decline       stop submitted llm 12 $0.0010
+test-158 ask       expected offer         got offer         stop submitted llm  1 $0.0005
+test-159 ask       expected offer         got offer         stop submitted llm  1 $0.0004
+test-160 plain     expected offer         got counter_offer stop submitted llm  2 $0.0006
+test-173 compound  expected counter_offer got -             stop gave_up   llm 27 $0.0042
+test-174 decline   expected decline       got decline       stop submitted llm 11 $0.0010
+test-161 plain     expected offer         got offer         stop submitted llm  3 $0.0021
+test-175 compound  expected counter_offer got counter_offer stop submitted llm 17 $0.0022
+test-162 plain     expected offer         got offer         stop submitted llm  4 $0.0018
+test-176 decline   expected decline       got decline       stop submitted llm  5 $0.0006
+test-177 compound  expected counter_offer got escalate      stop submitted llm 28 $0.0043
+test-178 decline   expected decline       got decline       stop submitted llm  4 $0.0004
+test-179 compound  expected counter_offer got counter_offer stop submitted llm 26 $0.0034
+test-163 plain     expected offer         got -             stop gave_up   llm  8 $0.0049
+test-180 ask       expected offer         got offer         stop submitted llm 24 $0.0027
+test-181 ask       expected offer         got offer         stop submitted llm 16 $0.0014
+test-164 plain     expected offer         got offer         stop submitted llm  3 $0.0025
+test-182 ask       expected offer         got offer         stop submitted llm  9 $0.0009
+test-183 modifier  expected offer         got offer         stop submitted llm 20 $0.0027
+test-165 plain     expected offer         got offer         stop submitted llm  2 $0.0023
+test-184 modifier  expected offer         got escalate      stop submitted llm 26 $0.0030
+test-166 plain     expected offer         got offer         stop submitted llm  2 $0.0022
+test-185 ask       expected offer         got offer         stop submitted llm 20 $0.0020
+test-186 modifier  expected offer         got escalate      stop submitted llm 23 $0.0029
+test-167 plain     expected offer         got counter_offer stop submitted llm  3 $0.0023
+test-187 modifier  expected offer         got escalate      stop submitted llm 12 $0.0011
+test-168 plain     expected offer         got offer         stop submitted llm  1 $0.0009
+test-169 plain     expected offer         got offer         stop submitted llm  1 $0.0005
+test-170 decline   expected decline       got decline       stop submitted llm  1 $0.0003
+test-171 compound  expected counter_offer got escalate      stop submitted llm  1 $0.0003
+test-172 decline   expected decline       got decline       stop submitted llm  1 $0.0003
+test-173 compound  expected counter_offer got offer         stop submitted llm  1 $0.0005
+test-174 decline   expected decline       got decline       stop submitted llm  1 $0.0003
+test-188 ask       expected offer         got offer         stop submitted llm 26 $0.0043
+test-189 ask       expected offer         got offer         stop submitted llm 23 $0.0020
+test-190 red_flag  expected escalate      got escalate      stop submitted llm  6 $0.0006
+test-175 compound  expected counter_offer got offer         stop submitted llm  2 $0.0026
+test-176 decline   expected decline       got decline       stop submitted llm  1 $0.0001
+test-191 negotiation expected offer         got offer         stop submitted llm 21 $0.0027
+test-192 red_flag  expected escalate      got escalate      stop submitted llm  6 $0.0007
+test-193 negotiation expected offer         got -             stop gave_up   llm  8 $0.0011
+test-194 red_flag  expected escalate      got escalate      stop submitted llm  6 $0.0006
+test-177 compound  expected counter_offer got counter_offer stop submitted llm  3 $0.0027
+test-178 decline   expected decline       got decline       stop submitted llm  1 $0.0004
+test-195 negotiation expected offer         got offer         stop submitted llm 13 $0.0013
+test-179 compound  expected counter_offer got counter_offer stop submitted llm  1 $0.0007
+test-196 red_flag  expected escalate      got escalate      stop submitted llm  9 $0.0011
+test-180 ask       expected offer         got offer         stop submitted llm  1 $0.0004
+test-181 ask       expected offer         got offer         stop submitted llm  1 $0.0004
+test-182 ask       expected offer         got offer         stop submitted llm  1 $0.0008
+test-197 negotiation expected offer         got -             stop call_cap  llm 30 $0.0031
+test-198 red_flag  expected escalate      got escalate      stop submitted llm  9 $0.0010
+test-183 modifier  expected offer         got offer         stop submitted llm  4 $0.0017
+test-199 negotiation expected offer         got offer         stop submitted llm 20 $0.0018
+spent $0.8792; ledger total $1.5994
+test-184 modifier  expected offer         got counter_offer stop submitted llm  3 $0.0026
+test-185 ask       expected offer         got escalate      stop submitted llm  1 $0.0003
+test-186 modifier  expected offer         got offer         stop submitted llm  2 $0.0007
+test-187 modifier  expected offer         got counter_offer stop submitted llm  2 $0.0016
+test-188 ask       expected offer         got offer         stop submitted llm  1 $0.0004
+test-189 ask       expected offer         got offer         stop submitted llm  3 $0.0008
+test-190 red_flag  expected escalate      got offer         stop submitted llm  2 $0.0022
+test-191 negotiation expected offer         got offer         stop submitted llm  2 $0.0005
+test-192 red_flag  expected escalate      got escalate      stop submitted llm  2 $0.0004
+test-193 negotiation expected offer         got offer         stop submitted llm  1 $0.0003
+test-194 red_flag  expected escalate      got escalate      stop submitted llm  1 $0.0003
+test-195 negotiation expected offer         got offer         stop submitted llm  5 $0.0013
+test-196 red_flag  expected escalate      got escalate      stop submitted llm  1 $0.0002
+test-197 negotiation expected offer         got offer         stop submitted llm  1 $0.0006
+test-198 red_flag  expected escalate      got escalate      stop submitted llm  1 $0.0001
+test-199 negotiation expected offer         got offer         stop submitted llm  3 $0.0008
+spent $0.7296; ledger total $1.6123
+2026-12-09T15:43:37+03:00 [openrouter] END mimo-v2-6-flash off run0 exit [0]
+2026-12-09T15:43:37+03:00 [openrouter] START mimo-v2-6-flash loops p and s
+2026-12-09T17:43:25+03:00 [openrouter] END mimo-v2-6-flash loops p and s exit [-2, -2]
+2026-12-09T17:43:25+03:00 [openrouter] stopped by SIGINT in mimo-v2-6-flash; nothing new starts

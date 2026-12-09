@@ -332,3 +332,11 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
    The other rows were recorded as not started. Haiku, GPT-6 Luna and DeepSeek had already
    ended. Restarted 2026-12-09 09:36 on the same launcher (`31224b9`); the tasks in flight are
    rerun with `--resume`.
+5. 2026-12-09, 17:43: **both running queues stopped with SIGINT, again so this Mac could be
+   moved** (Kaan). In flight:
+   - local: off run0 P, 180 of 200 complete; the other rows not started;
+   - MiMo: both loops. The P loop was in round 1 (baseline 38 of 50, no round finished). The S
+     loop was in round 2, after round 1 kept an edit (40 of 50 against 36). On resume each
+     round in progress is redone, with a new Improver call.
+
+   The restart time is added here when the queues start again.

@@ -2,11 +2,9 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **Running again since 2026-12-09 09:36.** Paused 08:47 to 09:36 while the Mac was moved
-  (deviation 4). Process groups: `local` 83768, `openrouter` 83788. If the queues stop again or
-  the Mac shuts down, see Next 0.
-- **Charger:** at the restart the Mac was on battery (100%, discharging). The watcher emits
-  `BATTERY LOW` from 30% down; at that point stop the queues cleanly.
+- **PAUSED 2026-12-09 17:43 (prereg deviation 5):** the two remaining queues were stopped with
+  SIGINT because Kaan closed the Mac. No study process runs. To resume, see Next 0, then add the
+  restart time to deviation 5. The earlier pause (08:47 to 09:36) is deviation 4.
 - **Finished (2026-12-09):** for all three, deviation 2 applied (no edit kept, so no on runs).
 
   | Model | Ended | Off reports | Spend (recorded) |
@@ -16,11 +14,13 @@ _Where this project stands. CLAUDE.md holds how it works._
   | DeepSeek | 07:25 | test and dev written; coverage 200/200 and 20 blind cases | $4.56 of $64 |
 
 - **Still to run:**
-  - **MiMo:** spike passed; off dev done, triage clean; off run0 stopped with P 63, P-plan 72
-    and P-feedback 81 done.
+  - **MiMo:**
+    - spike passed; off dev done, triage clean; off run0 done (8 rows × 200);
+    - loops in progress. P's baseline is 38/50. S's baseline is 36/50, and **S kept an edit in
+      round 1 (40)**, so MiMo runs its full on condition after the loops.
   - **Qwen, then GLM:** not started. Each is checked for price automatically before its spike.
   - **Local:** off dev done (triage: 0 `model_error`, 19 registered `too_large`); off run0
-    stopped with P 29/200 done. About 2.7 min per P task.
+    stopped with P 180/200 done. About 3 min per P task.
 - **Schedule (estimate from measured speeds, counted from the restart):**
   - MiMo, Qwen and GLM: about 6 to 8 h each, plus about 4 h for any model whose loop keeps an
     edit;
@@ -71,7 +71,8 @@ _Where this project stands. CLAUDE.md holds how it works._
       `None`.
    4. Run `uv run --env-file .env python tools/study_queue.py start local`, then the same for
       `openrouter`.
-   5. Add the restart time to deviation 4 in `prereg-models.md`, commit and push.
+   5. Add the restart time to the newest pause deviation in `prereg-models.md` (deviation 5 for
+      the pause at 17:43), commit and push.
    6. Watch with `tools/watch_queues.py`.
 1. [ ] **Each check (at least daily):**
    - `ps -o pid,ppid,pgid -g <pgid>` for each queue;

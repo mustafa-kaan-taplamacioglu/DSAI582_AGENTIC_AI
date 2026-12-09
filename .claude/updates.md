@@ -2,39 +2,35 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **PAUSED 2026-12-09 08:47 (deviation 4):** both remaining queues were stopped with SIGINT
-  because Kaan took the Mac out. To resume:
-  1. Plug the Mac in, open the lid, and check that Ollama answers (`curl -s
-     localhost:11434/api/version`).
-  2. Run `uv run --env-file .env python tools/study_queue.py start local`, then the same for
-     `openrouter`.
-  3. Add the restart time to deviation 4 in the prereg.
-  4. Re-arm the night watch.
-- **Finished:** Haiku (02:32), GPT-6 Luna (05:17) and DeepSeek (07:25), each with no edit kept,
-  so deviation 2 applied to all three. Spend: Haiku $2.47, GPT-6 Luna $2.68 (recorded),
-  DeepSeek $4.56.
+- **PAUSED 2026-12-09 08:47 (prereg deviation 4):** the two remaining queues were stopped with
+  SIGINT because Kaan took the Mac out. No study process runs. To resume, see Next 0.
+- **Finished (2026-12-09):** for all three, deviation 2 applied (no edit kept, so no on runs).
+
+  | Model | Ended | Off reports | Spend (recorded) |
+  |---|---|---|---|
+  | Haiku | 02:32 | none (Haiku's off condition is eval-v2) | $2.47 of $29 |
+  | GPT-6 Luna | 05:17 | test and dev written; coverage 200/200 and 20 blind cases | $2.68 of $45 (cache writes undercounted; the dashboard is the reference) |
+  | DeepSeek | 07:25 | test and dev written; coverage 200/200 and 20 blind cases | $4.56 of $64 |
+
 - **Still to run:**
-  - MiMo: its off dev triage is clean; off run0 had P 63, P-plan 72 and P-feedback 81 done.
-  - Qwen and GLM.
-  - Local: off run0, P 29/200 done (about 2.7 min per task on test), then the rest until the
-    cut-off.
-- **The model study** runs on the launcher that applies prereg deviation 2 (`31224b9`).
-
-  | Queue | PGID | At 03:35 on 2026-12-09 |
-  |---|---|---|
-  | `local` (`qwen3-5-4b-local`) | 54303 | off dev: P and P-plan 22/22; P-feedback running (about 7 min per task); $0 |
-  | `anthropic` (`haiku-5-5`, on only) | done | **done 02:32:** both loops ended by futility with no edit kept, so deviation 2 applied (no on runs); $2.47 of $29 |
-  | `openai` (`gpt-6-luna`) | 54347 | off dev and run0 done (8 rows × 200); loops: P baseline 48/50 (a keep is impossible), S baseline 40/50 (needs 44; rounds 1 and 2 scored 43); $1.71 |
-  | `openrouter` (DeepSeek → MiMo → Qwen → GLM) | 54371 | DeepSeek off dev and run0 done; loops started (no baseline yet); $2.12 |
-
+  - **MiMo:** spike passed; off dev done, triage clean; off run0 stopped with P 63, P-plan 72
+    and P-feedback 81 done.
+  - **Qwen, then GLM:** not started. Each is checked for price automatically before its spike.
+  - **Local:** off dev done (triage: 0 `model_error`, 19 registered `too_large`); off run0
+    stopped with P 29/200 done. About 2.7 min per P task.
+- **Schedule (estimate from measured speeds, counted from the restart):**
+  - MiMo, Qwen and GLM: about 6 to 8 h each, plus about 4 h for any model whose loop keeps an
+    edit;
+  - local off run0: about 2 days; local then runs on until the cut-off, 2026-12-17 18:00.
+- **How the queues run:**
+  - Launcher: `tools/study_queue.py` at `31224b9`, which applies deviation 2.
   - Logs: `runs/models/queues/<queue>.log`.
   - Stop a queue: `kill -INT -<pgid>`, never `kill <pid>`.
   - Restart a queue (it resumes): `uv run --env-file .env python tools/study_queue.py start
-    <queue>`.
-  - The launcher commits under `runs/` by itself. It does not push; Claude pushes at each check.
-  - **Night watch:** `/private/tmp/claude-501/s/341835498365/scratchpad/watch_queues.py` runs
-    under Claude Code's Monitor. Re-arm it every 30 minutes with the command `python3 -I` and
-    that path. It prints one line for each of these:
+    <queue>`. Finished models and a passed spike are skipped.
+  - The launcher commits under `runs/` by itself. It does not push; Claude pushes.
+  - The watch: run `python3 -I tools/watch_queues.py` under Claude Code's Monitor tool, re-armed
+    every 30 minutes. It prints one line for each of these:
     - a `STOPPED` line, a failed commit or a non-zero `END` line;
     - a model ending, or a dev run ending;
     - a new spike;
@@ -42,37 +38,38 @@ _Where this project stands. CLAUDE.md holds how it works._
     - a new commit on `main`;
     - a change of power source.
 
-    Its state (`watch_state.json`, next to it) keeps old events from repeating. The scratchpad can
-    be cleared by a reboot.
-- **This Mac must stay on AC power, lid open.** On 2026-12-09 it hibernated at 1% battery from
-  00:33 to 01:43, and every queue paused (prereg deviation 3). `caffeinate` cannot prevent that.
+    Its state is in `runs/models/queues/watch_state.json`.
+- **This Mac must stay on AC power, lid open, while queues run.** On 2026-12-09 it hibernated at
+  1% battery from 00:33 to 01:43 (deviation 3). `caffeinate` cannot prevent that.
 - **Kaan's decisions, 2026-12-09:**
-  - The queues stay parallel. One model end to end first would save no money (the caps are per
-    model) and would leave almost no time before the cut-off. The prereg also counts any change
-    made after seeing results as a deviation.
+  - The queues stay parallel. One model end to end first would save no money, because the caps
+    are per model, and the prereg counts any change after seeing results as a deviation.
   - **Deviation 2:** a model whose loops kept no edit does not run its on condition. Its off
     stages still run, and `skipped.json` records why. The +4 keep rule cannot be met from 47/50
-    upward; Haiku measured 48 (P) and 47 (S).
+    upward.
+  - `test_freeze.py`'s allowed list gains `evaluation/latex.py` (A15), on `feat/paper-models`.
 - **Frozen code:** tag `eval-models` = `a13285f`, and the gate reports open. Gate at `31224b9`:
-  814 passed; mypy (`src tests`, and `tools/study_queue.py`), ruff check and format clean.
-- **Ollama:** `ollama serve`, PID 64850 (it survived the hibernation),
-  `OLLAMA_CONTEXT_LENGTH=16384`, log `~/.ollama/serve.log`. A reboot stops it and the queues.
-  Restart Ollama with that variable set (`brew services` would not pass it), then `start` each
-  queue.
-- **Spent by 01:55 (recorded):**
-  - DeepSeek $0.73, GPT-6 Luna $0.78, Haiku $2.00, local $0.
-  - Per task: about $0.0011 for GPT-6 Luna, $0.0014 for DeepSeek and $0.005 for Haiku. All far
-    under the caps.
-- **Schedule estimate (2026-12-09, from measured seconds per task):**
-  - remote models: about 20 to 26 h each, end to end;
-  - OpenRouter queue: done about 12 to 13 December;
-  - local: off run0 about 14 December; its loops and on condition cannot finish by the cut-off.
+  814 passed; mypy (`src tests`, `tools/study_queue.py`, `tools/watch_queues.py`), ruff check and
+  format clean.
+- **Ollama:** `ollama serve` (PID 64850 since 2026-12-08 15:30), `OLLAMA_CONTEXT_LENGTH=16384`,
+  log `~/.ollama/serve.log`. A shutdown stops it. Restart it with that variable set (`brew
+  services` would not pass it).
 - **Deadline 2026-12-20:** a GitHub link (the repo is still private), a video of at most 5
   minutes, the IEEE article. Run cut-off for the paper: 2026-12-17 18:00. Viva date not announced.
 - **eval-v2** (tag `eval-v2`): P 176/200, S 182/200, not significant. The paper (10 pages) does
   not yet mention II-G.
 
 ## Next
+0. [ ] **Resume after the pause** (or after a shutdown):
+   1. Plug the Mac in, lid open; `pmset -g batt` says AC power.
+   2. If `curl -s localhost:11434/api/version` does not answer, run `OLLAMA_CONTEXT_LENGTH=16384
+      nohup ollama serve >> ~/.ollama/serve.log 2>&1 &` and check that `qwen3.5:4b` is listed.
+   3. Check that the shell exports no API key (key names only) and that `guard.refusal` is
+      `None`.
+   4. Run `uv run --env-file .env python tools/study_queue.py start local`, then the same for
+      `openrouter`.
+   5. Add the restart time to deviation 4 in `prereg-models.md`, commit and push.
+   6. Watch with `tools/watch_queues.py`.
 1. [ ] **Each check (at least daily):**
    - `ps -o pid,ppid,pgid -g <pgid>` for each queue;
    - `grep -E 'STOPPED|FAILED|refused|stopped by' runs/models/queues/*.log`;

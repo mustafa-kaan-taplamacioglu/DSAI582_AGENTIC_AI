@@ -329,6 +329,6 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
    - local: off run0 P, 29 of 200 complete;
    - MiMo: off run0 P (63), P-plan (72) and P-feedback (81).
 
-   The other rows were recorded as not started. The restart time is added here when the queues
-   start again; the tasks in flight are rerun with `--resume`. Haiku, GPT-6 Luna and DeepSeek
-   had already ended.
+   The other rows were recorded as not started. Haiku, GPT-6 Luna and DeepSeek had already
+   ended. Restarted 2026-12-09 09:36 on the same launcher (`31224b9`); the tasks in flight are
+   rerun with `--resume`.

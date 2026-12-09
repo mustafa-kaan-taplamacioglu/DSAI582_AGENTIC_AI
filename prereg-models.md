@@ -339,4 +339,4 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
      loop was in round 2, after round 1 kept an edit (40 of 50 against 36). On resume each
      round in progress is redone, with a new Improver call.
 
-   The restart time is added here when the queues start again.
+   Restarted 2026-12-09 20:55 on the same launcher (`31224b9`).

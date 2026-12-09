@@ -2,9 +2,9 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **PAUSED 2026-12-09 17:43 (prereg deviation 5):** the two remaining queues were stopped with
-  SIGINT because Kaan closed the Mac. No study process runs. To resume, see Next 0, then add the
-  restart time to deviation 5. The earlier pause (08:47 to 09:36) is deviation 4.
+- **Running since 2026-12-09 20:55.** Pauses: 08:47 to 09:36 (deviation 4) and 17:43 to 20:55
+  (deviation 5), both while the Mac was moved. Process groups: `local` 11894, `openrouter` 11911.
+  If the queues stop or the Mac shuts down, see Next 0.
 - **Finished (2026-12-09):** for all three, deviation 2 applied (no edit kept, so no on runs).
 
   | Model | Ended | Off reports | Spend (recorded) |

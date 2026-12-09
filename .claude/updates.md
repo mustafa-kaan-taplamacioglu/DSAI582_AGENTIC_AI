@@ -2,8 +2,23 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **The model study runs** on the launcher that applies prereg deviation 2 (`31224b9`). Three
-  queues run; the Anthropic queue is done. No queue has stopped since the 02:14 restart.
+- **PAUSED 2026-12-09 08:47 (deviation 4):** both remaining queues were stopped with SIGINT
+  because Kaan took the Mac out. To resume:
+  1. Plug the Mac in, open the lid, and check that Ollama answers (`curl -s
+     localhost:11434/api/version`).
+  2. Run `uv run --env-file .env python tools/study_queue.py start local`, then the same for
+     `openrouter`.
+  3. Add the restart time to deviation 4 in the prereg.
+  4. Re-arm the night watch.
+- **Finished:** Haiku (02:32), GPT-6 Luna (05:17) and DeepSeek (07:25), each with no edit kept,
+  so deviation 2 applied to all three. Spend: Haiku $2.47, GPT-6 Luna $2.68 (recorded),
+  DeepSeek $4.56.
+- **Still to run:**
+  - MiMo: its off dev triage is clean; off run0 had P 63, P-plan 72 and P-feedback 81 done.
+  - Qwen and GLM.
+  - Local: off run0, P 29/200 done (about 2.7 min per task on test), then the rest until the
+    cut-off.
+- **The model study** runs on the launcher that applies prereg deviation 2 (`31224b9`).
 
   | Queue | PGID | At 03:35 on 2026-12-09 |
   |---|---|---|

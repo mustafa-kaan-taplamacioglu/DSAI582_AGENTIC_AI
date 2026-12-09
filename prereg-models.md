@@ -324,3 +324,11 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
        had already ended (futility).
    - *Seen during the triage of the rejected request:* a few per-task outcome lines of GPT-6
      Luna's off run0 in the queue log. No report was made and no run was scored.
+4. 2026-12-09, 08:47: **both running queues stopped with SIGINT so this Mac could be moved**
+   (Kaan). In flight:
+   - local: off run0 P, 29 of 200 complete;
+   - MiMo: off run0 P (63), P-plan (72) and P-feedback (81).
+
+   The other rows were recorded as not started. The restart time is added here when the queues
+   start again; the tasks in flight are rerun with `--resume`. Haiku, GPT-6 Luna and DeepSeek
+   had already ended.

@@ -5985,3 +5985,5 @@ spent $0.7296; ledger total $1.6123
 2026-12-09T15:43:37+03:00 [openrouter] START mimo-v2-6-flash loops p and s
 2026-12-09T17:43:25+03:00 [openrouter] END mimo-v2-6-flash loops p and s exit [-2, -2]
 2026-12-09T17:43:25+03:00 [openrouter] stopped by SIGINT in mimo-v2-6-flash; nothing new starts
+2026-12-09T20:55:49+03:00 [openrouter] queue starts in process group 11911
+2026-12-09T20:55:49+03:00 [openrouter] deepseek-v4-1-flash-1017: ended before (done); its last commit is retried

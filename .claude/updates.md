@@ -2,21 +2,33 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **The model study runs: four queues, all restarted at 02:14 on 2026-12-09** on the launcher
-  that applies prereg deviation 2 (`31224b9`).
+- **The model study runs** on the launcher that applies prereg deviation 2 (`31224b9`). Three
+  queues run; the Anthropic queue is done. No queue has stopped since the 02:14 restart.
 
-  | Queue | PGID | At 02:15 |
+  | Queue | PGID | At 03:35 on 2026-12-09 |
   |---|---|---|
-  | `local` (`qwen3-5-4b-local`) | 54303 | off dev: P 22/22 done, P-plan resuming (about 7 min per task) |
-  | `anthropic` (`haiku-5-5`, on only) | 54321 | **done 02:32:** both loops ended by futility, no edit kept, so deviation 2 applied (no on runs); $2.47 of $29 |
-  | `openai` (`gpt-6-luna`) | 54347 | off run0: P, P-plan and P-feedback 200/200; S, P-solver and NoTools resuming |
-  | `openrouter` (DeepSeek → MiMo → Qwen → GLM) | 54371 | DeepSeek off run0: P-feedback 200, P and P-plan 175 |
+  | `local` (`qwen3-5-4b-local`) | 54303 | off dev: P and P-plan 22/22; P-feedback running (about 7 min per task); $0 |
+  | `anthropic` (`haiku-5-5`, on only) | done | **done 02:32:** both loops ended by futility with no edit kept, so deviation 2 applied (no on runs); $2.47 of $29 |
+  | `openai` (`gpt-6-luna`) | 54347 | off dev and run0 done (8 rows × 200); loops: P baseline 48/50 (a keep is impossible), S baseline 40/50 (needs 44; rounds 1 and 2 scored 43); $1.71 |
+  | `openrouter` (DeepSeek → MiMo → Qwen → GLM) | 54371 | DeepSeek off dev and run0 done; loops started (no baseline yet); $2.12 |
 
   - Logs: `runs/models/queues/<queue>.log`.
   - Stop a queue: `kill -INT -<pgid>`, never `kill <pid>`.
   - Restart a queue (it resumes): `uv run --env-file .env python tools/study_queue.py start
     <queue>`.
   - The launcher commits under `runs/` by itself. It does not push; Claude pushes at each check.
+  - **Night watch:** `/private/tmp/claude-501/s/341835498365/scratchpad/watch_queues.py` runs
+    under Claude Code's Monitor. Re-arm it every 30 minutes with the command `python3 -I` and
+    that path. It prints one line for each of these:
+    - a `STOPPED` line, a failed commit or a non-zero `END` line;
+    - a model ending, or a dev run ending;
+    - a new spike;
+    - a queue's process group gone;
+    - a new commit on `main`;
+    - a change of power source.
+
+    Its state (`watch_state.json`, next to it) keeps old events from repeating. The scratchpad can
+    be cleared by a reboot.
 - **This Mac must stay on AC power, lid open.** On 2026-12-09 it hibernated at 1% battery from
   00:33 to 01:43, and every queue paused (prereg deviation 3). `caffeinate` cannot prevent that.
 - **Kaan's decisions, 2026-12-09:**
@@ -56,7 +68,9 @@ _Where this project stands. CLAUDE.md holds how it works._
      calls");
    - `git push` of the launcher's commits;
    - traces as a release asset only with Kaan's yes.
-2. [ ] **`model_error` triage** after each model's off dev run: read every `model_error` note
+2. [ ] **`model_error` triage** after each model's off dev run. GPT-6 Luna's and DeepSeek's dev
+   and run0 traces held no `model_error` and no `too_large` (checked 2026-12-09 01:55). Still to
+   read: local (its off dev ends about midday on 12-09), then MiMo, Qwen and GLM: read every `model_error` note
    (the prereg's rule). The queue does not pause for it (decision 3 of the launcher plan). A
    parse bug means: stop that queue, follow the adapter policy (worktree, failing test, fix,
    listing in the prereg back to back), delete that model's `spike.json`, set its runs aside,

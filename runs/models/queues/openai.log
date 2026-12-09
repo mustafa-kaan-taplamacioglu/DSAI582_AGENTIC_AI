@@ -4280,3 +4280,5 @@ wrote runs/results/models/gpt-6-luna/off/dev/report.md and runs/results/models/g
 covers 22 of 22 dev tasks, 0 blind
 2026-12-09T05:17:47+03:00 [openai] END gpt-6-luna report off dev: written
 2026-12-09T05:17:47+03:00 [openai] gpt-6-luna: skipped.json records that its on condition is not run
+2026-12-09T05:17:47+03:00 [openai] gpt-6-luna: runs and reports committed 9f5a21e
+2026-12-09T05:17:47+03:00 [openai] queue done

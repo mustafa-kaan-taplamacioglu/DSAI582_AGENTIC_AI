@@ -27,6 +27,10 @@ LAUNCHER = re.compile(
 )
 CHILD = re.compile(r"^(stopped \(|refused:|Traceback|Error)")
 HEARTBEAT_S = 45 * 60
+LOW_BATTERY = 30
+"""On battery at or below this percent, a BATTERY LOW event every 5 points: stop the queues
+cleanly before the Mac hibernates (prereg deviation 3)."""
+CHARGE = re.compile(r"(\d+)%; discharging")
 
 
 def run(*args: str) -> str:
@@ -40,6 +44,7 @@ def main() -> None:
     head = state.get("head") or run("git", "-C", str(REPO), "rev-parse", "HEAD").strip()
     power = state.get("power", "")
     gone: list[str] = state.get("gone", [])
+    low: int = state.get("low", 101)
     beat = time.time()
     while True:
         events: list[str] = []
@@ -73,11 +78,17 @@ def main() -> None:
             if power:
                 events.append(f"POWER: {now_power}")
             power = now_power
+        charge = CHARGE.search(run("pmset", "-g", "batt"))
+        if charge is None:
+            low = 101
+        elif int(charge.group(1)) <= LOW_BATTERY and int(charge.group(1)) <= low - 5:
+            low = int(charge.group(1))
+            events.append(f"BATTERY LOW: {low}% and discharging")
         if time.time() - beat >= HEARTBEAT_S:
             events.append("HEARTBEAT")
             beat = time.time()
         STATE.write_text(
-            json.dumps({"offsets": offsets, "head": head, "power": power, "gone": gone})
+            json.dumps({"offsets": offsets, "head": head, "power": power, "gone": gone, "low": low})
         )
         for event in events:
             print(event, flush=True)

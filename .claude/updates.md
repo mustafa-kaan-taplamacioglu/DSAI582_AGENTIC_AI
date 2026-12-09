@@ -2,8 +2,11 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **PAUSED 2026-12-09 08:47 (prereg deviation 4):** the two remaining queues were stopped with
-  SIGINT because Kaan took the Mac out. No study process runs. To resume, see Next 0.
+- **Running again since 2026-12-09 09:36.** Paused 08:47 to 09:36 while the Mac was moved
+  (deviation 4). Process groups: `local` 83768, `openrouter` 83788. If the queues stop again or
+  the Mac shuts down, see Next 0.
+- **Charger:** at the restart the Mac was on battery (100%, discharging). The watcher emits
+  `BATTERY LOW` from 30% down; at that point stop the queues cleanly.
 - **Finished (2026-12-09):** for all three, deviation 2 applied (no edit kept, so no on runs).
 
   | Model | Ended | Off reports | Spend (recorded) |

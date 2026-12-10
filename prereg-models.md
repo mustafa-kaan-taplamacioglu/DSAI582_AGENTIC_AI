@@ -347,3 +347,12 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
      were done.
 
    Restarted 2026-12-10 09:46 on the same launcher (`31224b9`).
+7. 2026-12-10, 14:50: **local's off run0 P-feedback stopped at `test-181` on HTTP 400** "invalid
+   message content type: <nil>" (exit 4, a rejected request). P-feedback had 181 of 200
+   complete; the later rows had not started.
+   - *Cause:* `llm/adapters/chat.py` sends an assistant reply that has neither text nor a tool
+     call as `"content": null`. A direct request to Ollama confirmed that `null` gives this 400
+     and `""` is accepted. This is an adapter fault under the adapter policy.
+   - *No complete trace is affected:* any request carrying such a turn was rejected, and no
+     complete trace of any model holds a reply with neither text nor a tool call.
+   - *Resumed:* the queue was restarted at 14:51 with `--resume` while the fix is decided.

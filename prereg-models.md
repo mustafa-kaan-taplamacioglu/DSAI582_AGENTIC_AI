@@ -388,4 +388,4 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
       rows not started;
     - Qwen: off run0 P (81), P-plan (86) and P-feedback (93); the other rows not started.
 
-    The restart time is added here when the queues start again.
+    Restarted 2026-12-10 22:04 on the same launcher (`8900547`).

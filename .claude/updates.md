@@ -2,9 +2,11 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **PAUSED 2026-12-10 20:06 (prereg deviation 10):** both queues were stopped with SIGINT
-  because Kaan closed the Mac. No study process runs. To resume, see Next 0, then add the restart
-  time to deviation 10.
+- **Running since 2026-12-10 22:04** (deviation 10, 20:06 to 22:04, was the latest pause).
+  Process groups: `local` 6913, `openrouter` 6933. If the queues stop or the Mac shuts down, see
+  Next 0.
+- **Charger:** at the 22:04 restart the Mac reported battery power although Kaan had plugged it
+  in. The watcher emits `BATTERY LOW` from 30% down; stop the queues cleanly then.
   - At the pause, local was in off run0 (P-solver 32/200), and Qwen in off run0 (P 81, P-plan 86,
     P-feedback 93).
   - Deviations 7 to 9 (2026-12-10) were the adapter fix and MiMo's provider reset.

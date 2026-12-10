@@ -340,6 +340,19 @@ def test_the_last_commit_holds_the_runs_reports_ledger_and_logs(tmp_path: Path) 
     assert [str(p.relative_to(tmp_path)) for p in fake.committed[0]] == ["runs/models/haiku-5-5"]
 
 
+def test_the_logs_are_committed_without_the_provider_account_id(tmp_path: Path) -> None:
+    folder = tmp_path / "runs" / "models" / "queues"
+    folder.mkdir(parents=True)
+    line = "stopped (RequestRejected): x: HTTP 400 {'code': 400, 'user_id': 'user_ABC123'}\n"
+    (folder / "anthropic.log").write_text(line)
+    (folder / "haiku-5-5-improve-p.log").write_text(line)
+    fake = Fake(tmp_path)
+    assert sq.run_queue("anthropic", tmp_path, fake.effects()) == 0
+    for name in ("anthropic.log", "haiku-5-5-improve-p.log"):
+        text = (folder / name).read_text()
+        assert "user_ABC123" not in text and "'user_id': '[redacted]'" in text
+
+
 def test_a_copy_recorded_as_failed_stops_the_queue(tmp_path: Path) -> None:
     mimo = OPENROUTER[1]
     fake = Fake(tmp_path, copy_fails=f"run {mimo} on run0")

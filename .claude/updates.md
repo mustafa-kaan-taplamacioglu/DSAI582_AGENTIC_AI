@@ -2,8 +2,12 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **Running since 2026-12-10 09:46** (deviation 6 was the latest pause). Process groups:
-  `local` 70917, `openrouter` 45129. If the queues stop or the Mac shuts down, see Next 0.
+- **PAUSED 2026-12-10 20:06 (prereg deviation 10):** both queues were stopped with SIGINT
+  because Kaan closed the Mac. No study process runs. To resume, see Next 0, then add the restart
+  time to deviation 10.
+  - At the pause, local was in off run0 (P-solver 32/200), and Qwen in off run0 (P 81, P-plan 86,
+    P-feedback 93).
+  - Deviations 7 to 9 (2026-12-10) were the adapter fix and MiMo's provider reset.
 - **Adapter fix, 2026-12-10 (deviations 7 and 8, Kaan):**
   - Ollama rejected an assistant turn with neither text nor a tool call sent as `null`
     (HTTP 400), which stopped local at P-feedback `test-181`.
@@ -84,8 +88,8 @@ _Where this project stands. CLAUDE.md holds how it works._
       `None`.
    4. Run `uv run --env-file .env python tools/study_queue.py start local`, then the same for
       `openrouter`.
-   5. Add the restart time to the newest pause deviation in `prereg-models.md` (deviation 6, the
-      pause at 2026-12-10 08:42), commit and push.
+   5. Add the restart time to the newest pause deviation in `prereg-models.md` (deviation 10,
+      the pause at 2026-12-10 20:06), commit and push.
    6. Watch with `tools/watch_queues.py`.
 1. [ ] **Each check (at least daily):**
    - `ps -o pid,ppid,pgid -g <pgid>` for each queue;

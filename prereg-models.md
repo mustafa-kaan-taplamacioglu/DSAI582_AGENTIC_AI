@@ -382,3 +382,10 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
    - *Before the restart:* the launcher now redacts the provider account id that OpenRouter quotes
      in its error bodies (`8900547`). That id had been committed in three queue logs. It is
      redacted from `HEAD` (`02bfadf`) and stays in git history.
+10. 2026-12-10, 20:06: **both running queues stopped with SIGINT, again so this Mac could be
+    moved** (Kaan). In flight:
+    - local: off run0 P-solver, 32 of 200 complete; P, P-plan and P-feedback done; the later
+      rows not started;
+    - Qwen: off run0 P (81), P-plan (86) and P-feedback (93); the other rows not started.
+
+    The restart time is added here when the queues start again.

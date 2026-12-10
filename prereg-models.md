@@ -340,3 +340,10 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
      round in progress is redone, with a new Improver call.
 
    Restarted 2026-12-09 20:55 on the same launcher (`31224b9`).
+6. 2026-12-10, 08:42: **both running queues stopped with SIGINT, again so this Mac could be
+   moved** (Kaan). In flight:
+   - local: off run0 P-plan, 194 of 200 complete; P done, the later rows not started;
+   - MiMo: off repeats, P run 1 (54), P run 2 (59) and S run 1 (77). Its on dev and on run0
+     were done.
+
+   The restart time is added here when the queues start again.

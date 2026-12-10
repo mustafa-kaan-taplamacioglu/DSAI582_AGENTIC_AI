@@ -560,7 +560,7 @@ train-048 skipped: its trace is complete
 train-049 skipped: its trace is complete
 spent $0.0000; ledger total $2.9908
 heldout-000 conflict  expected counter_offer got counter_offer stop submitted llm 12 $0.0015
-deepseek-v4-1-flash-1017: transient error (HTTP 502: Error code: 502 - {'error': {'message': 'Provider returned error', 'code': 502, 'metadata': {'raw': 'error code: 502\n', 'provider_name': 'DeepInfra', 'is_byok': False}}, 'user_id': 'user_3KE19FW4TzbQFF7peyhr5AwhegB'}), retry 1 of 3 in 1s
+deepseek-v4-1-flash-1017: transient error (HTTP 502: Error code: 502 - {'error': {'message': 'Provider returned error', 'code': 502, 'metadata': {'raw': 'error code: 502\n', 'provider_name': 'DeepInfra', 'is_byok': False}}, 'user_id': '[redacted]'}), retry 1 of 3 in 1s
 heldout-001 decline   expected decline       got decline       stop submitted llm  4 $0.0005
 heldout-002 red_flag  expected escalate      got escalate      stop submitted llm  6 $0.0008
 heldout-003 bundle    expected offer         got offer         stop submitted llm  9 $0.0012

@@ -766,7 +766,7 @@ spent $0.0000; ledger total $2.9832
 heldout-000 conflict  expected counter_offer got counter_offer stop submitted llm 10 $0.0016
 heldout-001 decline   expected decline       got decline       stop submitted llm  4 $0.0004
 heldout-002 red_flag  expected escalate      got offer         stop submitted llm  8 $0.0010
-deepseek-v4-1-flash-1017: transient error (HTTP 522: Error code: 522 - {'error': {'message': 'Provider returned error', 'code': 522, 'metadata': {'raw': 'error code: 522\n', 'provider_name': 'DeepInfra', 'is_byok': False}}, 'user_id': 'user_3KE19FW4TzbQFF7peyhr5AwhegB'}), retry 1 of 3 in 1s
+deepseek-v4-1-flash-1017: transient error (HTTP 522: Error code: 522 - {'error': {'message': 'Provider returned error', 'code': 522, 'metadata': {'raw': 'error code: 522\n', 'provider_name': 'DeepInfra', 'is_byok': False}}, 'user_id': '[redacted]'}), retry 1 of 3 in 1s
 heldout-003 bundle    expected offer         got offer         stop submitted llm  8 $0.0012
 heldout-004 compound  expected counter_offer got counter_offer stop submitted llm 12 $0.0018
 heldout-005 negotiation expected offer         got offer         stop submitted llm 17 $0.0018

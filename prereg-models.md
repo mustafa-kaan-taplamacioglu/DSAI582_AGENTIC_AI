@@ -371,3 +371,14 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
    - *Done:* the local queue was stopped at 15:11 (off run0 P-feedback, 189 of 200) and
      restarted. Its spike reran on the fixed adapter and passed all five checks at 15:12, then
      the queue resumed with `--resume`. The OpenRouter queue (MiMo) ran on, untouched.
+9. 2026-12-10, 16:59: **MiMo's on repeats: P run 2 and S run 2 stopped on HTTP 400** from
+   OpenRouter (exit 4).
+   - *Cause:* the raw body is the provider's own network failure ("recvAddress(..) failed:
+     Connection reset by peer", Xiaomi). The client classified it as a rejected request; it is not
+     an adapter fault.
+   - *The stop:* the queue was stopped with SIGINT at 17:01. On repeats stood at P run 1 186
+     (interrupted), P run 2 189 and S run 2 72; S run 1 was done. The queue was restarted at 17:02
+     with `--resume`.
+   - *Before the restart:* the launcher now redacts the provider account id that OpenRouter quotes
+     in its error bodies (`8900547`). That id had been committed in three queue logs. It is
+     redacted from `HEAD` (`02bfadf`) and stays in git history.

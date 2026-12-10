@@ -346,4 +346,4 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
    - MiMo: off repeats, P run 1 (54), P run 2 (59) and S run 1 (77). Its on dev and on run0
      were done.
 
-   The restart time is added here when the queues start again.
+   Restarted 2026-12-10 09:46 on the same launcher (`31224b9`).

@@ -2,9 +2,9 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **PAUSED 2026-12-10 08:42 (prereg deviation 6):** both queues were stopped with SIGINT
-  because Kaan closed the Mac. No study process runs. To resume, see Next 0, then add the restart
-  time to deviation 6. Earlier pauses: deviations 4 and 5 (2026-12-09).
+- **Running since 2026-12-10 09:46.** The latest pause was 08:42 to 09:46 (deviation 6); earlier
+  pauses are deviations 4 and 5. Process groups: `local` 45114, `openrouter` 45129. If the
+  queues stop or the Mac shuts down, see Next 0.
 - **At the pause:**
   - local: off run0, P 200/200 and P-plan 194/200;
   - MiMo: on dev and on run0 done; off repeats in progress (P run 1 at 54, P run 2 at 59, S run 1

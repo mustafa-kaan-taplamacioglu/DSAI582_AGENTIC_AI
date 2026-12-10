@@ -25,15 +25,15 @@ _Where this project stands. CLAUDE.md holds how it works._
   | GPT-6 Luna | 05:17 | test and dev written; coverage 200/200 and 20 blind cases | $2.68 of $45 (cache writes undercounted; the dashboard is the reference) |
   | DeepSeek | 07:25 | test and dev written; coverage 200/200 and 20 blind cases | $4.56 of $64 |
 
+- **MiMo, done 2026-12-10 19:03,** with its full on condition. Both loops kept an edit: P 38 to 43
+  (`planner.md`), S 36 to 40. Off and on reports were written, each covering 200/200 test tasks
+  and 20 blind cases. $5.23 of $53.
 - **Still to run:**
-  - **MiMo:** off dev and run0 done; triage clean.
-    - **Both loops kept an edit**, the first keeps of the study. P kept `planner.md` in round 4
-      (43 against 38 + 4); S kept round 1 (40 against 36 + 4). Both loops ended after 8 rounds.
-    - The on instructions are committed (`ee9eb17`); on dev is done. **On run0 has run since
-      about 04:30 on 2026-12-10**, followed by off repeats and blind, then on repeats and blind.
-  - **Qwen, then GLM:** not started. Each is checked for price automatically before its spike.
-  - **Local:** off dev done (triage: 0 `model_error`, 19 registered `too_large`); off run0
-    stopped with P 180/200 done. About 3 min per P task.
+  - **Qwen:** price as recorded; spike passed; off dev since 19:04. Its `model_error` triage is
+    due when off dev ends.
+  - **GLM:** after Qwen.
+  - **Local:** off run0, with P, P-plan and P-feedback done; P-solver running. Then the
+    remaining rows, then everything else until the cut-off.
 - **Schedule (estimate from measured speeds, counted from the restart):**
   - MiMo, Qwen and GLM: about 6 to 8 h each, plus about 4 h for any model whose loop keeps an
     edit;

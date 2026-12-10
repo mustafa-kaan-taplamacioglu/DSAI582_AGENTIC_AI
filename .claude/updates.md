@@ -103,7 +103,8 @@ _Where this project stands. CLAUDE.md holds how it works._
      S 2/22). Every note reads "estimated N input tokens > ceiling 12384": the registered failure
      by construction (spec C6), not an adapter fault.
    - MiMo off dev, read 2026-12-09 08:02: 0 `model_error`, 0 `too_large`.
-   - Still to read: Qwen and GLM, after each one's off dev. read every `model_error` note
+   - Qwen off dev, read 2026-12-10 19:28: 0 `model_error`, 0 `too_large`.
+   - Still to read: GLM, after its off dev. read every `model_error` note
    (the prereg's rule). The queue does not pause for it (decision 3 of the launcher plan). A
    parse bug means: stop that queue, follow the adapter policy (worktree, failing test, fix,
    listing in the prereg back to back), delete that model's `spike.json`, set its runs aside,

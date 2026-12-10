@@ -14,10 +14,11 @@ _Where this project stands. CLAUDE.md holds how it works._
   | DeepSeek | 07:25 | test and dev written; coverage 200/200 and 20 blind cases | $4.56 of $64 |
 
 - **Still to run:**
-  - **MiMo:**
-    - spike passed; off dev done, triage clean; off run0 done (8 rows × 200);
-    - loops in progress. P's baseline is 38/50. S's baseline is 36/50, and **S kept an edit in
-      round 1 (40)**, so MiMo runs its full on condition after the loops.
+  - **MiMo:** off dev and run0 done; triage clean.
+    - **Both loops kept an edit**, the first keeps of the study. P kept `planner.md` in round 4
+      (43 against 38 + 4); S kept round 1 (40 against 36 + 4). Both loops ended after 8 rounds.
+    - The on instructions are committed (`ee9eb17`); on dev is done. **On run0 has run since
+      about 04:30 on 2026-12-10**, followed by off repeats and blind, then on repeats and blind.
   - **Qwen, then GLM:** not started. Each is checked for price automatically before its spike.
   - **Local:** off dev done (triage: 0 `model_error`, 19 registered `too_large`); off run0
     stopped with P 180/200 done. About 3 min per P task.
@@ -200,6 +201,23 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 ---
 
 ## Log
+
+### 2026-12-09, day — Two pauses for moving the Mac; MiMo's loops keep edits
+**Did**
+- **Deviations 4 and 5:** the queues were stopped with SIGINT while Kaan moved the Mac (08:47 to
+  09:36, then 17:43 to 20:55). Each restart resumed cleanly.
+- `tools/watch_queues.py` moved from the scratchpad, which a reboot clears, into the repo. It
+  gained a `BATTERY LOW` event from 30% down.
+- GPT-6 Luna and DeepSeek ended under deviation 2. MiMo's off dev triage is clean; local's off
+  dev triage found 0 `model_error` and 19 registered `too_large`.
+
+**Found**
+- Each launcher restart re-makes the last finished model's final commit, because the queue log
+  has grown. Harmless; it is noise in the history.
+- 2026-12-09 22:57 to 2026-12-10 04:57: the watcher's expiry notice reached Claude only after six
+  hours, so nobody watched. The queues ran on without a stop; MiMo's ledger shows no gap over
+  2 minutes. Its persisted state reported the missed events on re-arm.
+- 2026-12-10 04:55: a 143 s clamshell sleep (the lid closed briefly). Check for stops after it.
 
 ### 2026-12-09, night — Deviation 2, the battery hibernation, and a restart
 **Did**

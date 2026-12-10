@@ -2,9 +2,17 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **Running since 2026-12-10 09:46.** The latest pause was 08:42 to 09:46 (deviation 6); earlier
-  pauses are deviations 4 and 5. Process groups: `local` 45114, `openrouter` 45129. If the
-  queues stop or the Mac shuts down, see Next 0.
+- **Running since 2026-12-10 09:46** (deviation 6 was the latest pause). Process groups:
+  `local` 70917, `openrouter` 45129. If the queues stop or the Mac shuts down, see Next 0.
+- **Adapter fix, 2026-12-10 (deviations 7 and 8, Kaan):**
+  - Ollama rejected an assistant turn with neither text nor a tool call sent as `null`
+    (HTTP 400), which stopped local at P-feedback `test-181`.
+  - The fix `93d93d7` sends Ollama `""` there. Every other provider is sent exactly what it was
+    before: old and new requests are byte-identical for DeepSeek, MiMo, Qwen and GLM in every
+    message shape.
+  - Local's spike reran on the fixed adapter and passed. Its complete traces were kept: no
+    complete trace of any model holds such a turn.
+  - Gate at `93d93d7`: 818 passed; mypy and ruff clean.
 - **At the pause:**
   - local: off run0, P 200/200 and P-plan 194/200;
   - MiMo: on dev and on run0 done; off repeats in progress (P run 1 at 54, P run 2 at 59, S run 1

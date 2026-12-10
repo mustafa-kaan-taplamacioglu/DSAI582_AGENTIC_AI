@@ -368,3 +368,6 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
      spike on the fixed adapter, and its complete traces are kept. No complete trace of any model
      holds a turn with neither text nor a tool call (126,150 replies scanned). So every complete
      local trace came from requests the fixed adapter sends byte for byte.
+   - *Done:* the local queue was stopped at 15:11 (off run0 P-feedback, 189 of 200) and
+     restarted. Its spike reran on the fixed adapter and passed all five checks at 15:12, then
+     the queue resumed with `--resume`. The OpenRouter queue (MiMo) ran on, untouched.

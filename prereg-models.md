@@ -356,3 +356,15 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
    - *No complete trace is affected:* any request carrying such a turn was rejected, and no
      complete trace of any model holds a reply with neither text nor a tool call.
    - *Resumed:* the queue was restarted at 14:51 with `--resume` while the fix is decided.
+8. 2026-12-10, 15:10: **the adapter fix `93d93d778c59fd66445e18a3c10ca47e53e0facb`** (Kaan).
+   - *The change:* `llm/adapters/chat.py` now sends **Ollama** an assistant turn that has
+     neither text nor a tool call as `""`. Every other provider is sent exactly what it was sent
+     before, `null` included. Its test, `tests/llm/test_chat_empty_turn.py`, was seen failing
+     first; the gate then passed (818).
+   - *Only the local model is affected:* old and new `chat.py` give byte-identical requests for
+     DeepSeek, MiMo, Qwen and GLM in every message shape, the empty turn included. Haiku and
+     GPT-6 Luna use other adapters.
+   - *The restart at the spike, as Kaan read the adapter policy:* the local model reruns its
+     spike on the fixed adapter, and its complete traces are kept. No complete trace of any model
+     holds a turn with neither text nor a tool call (126,150 replies scanned). So every complete
+     local trace came from requests the fixed adapter sends byte for byte.

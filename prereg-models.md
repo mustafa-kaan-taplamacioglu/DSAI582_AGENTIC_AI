@@ -396,4 +396,4 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
     - Qwen: on run0 P-solver, 191 of 200; the other on run0 rows done. Qwen's loops had ended,
       with P keeping an edit in round 4 (43 against 39 + 4).
 
-    The restart time is added here when the queues start again.
+    Restarted 2026-12-11 09:56 on the same launcher (`8900547`).

@@ -389,3 +389,11 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
     - Qwen: off run0 P (81), P-plan (86) and P-feedback (93); the other rows not started.
 
     Restarted 2026-12-10 22:04 on the same launcher (`8900547`).
+11. 2026-12-11, 09:15: **both running queues stopped with SIGINT, again so this Mac could be
+    moved** (Kaan). In flight:
+    - local: off run0 P-solver, 144 of 200 complete; P, P-plan and P-feedback done; the later
+      rows not started;
+    - Qwen: on run0 P-solver, 191 of 200; the other on run0 rows done. Qwen's loops had ended,
+      with P keeping an edit in round 4 (43 against 39 + 4).
+
+    The restart time is added here when the queues start again.

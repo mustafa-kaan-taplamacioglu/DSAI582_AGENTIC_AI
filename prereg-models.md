@@ -403,4 +403,4 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
       R and R-gold not started;
     - GLM: off run0 P (118), P-plan (108) and P-feedback (136); the other rows not started.
 
-    The restart time is added here when the queues start again.
+    Restarted 2026-12-11 21:39 on the same launcher (`8900547`).

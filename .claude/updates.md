@@ -20,12 +20,14 @@ _Where this project stands. CLAUDE.md holds how it works._
 - **MiMo, done 2026-12-10 19:03,** with its full on condition. Both loops kept an edit: P 38 to 43
   (`planner.md`), S 36 to 40. Off and on reports were written, each covering 200/200 test tasks
   and 20 blind cases. $5.23 of $53.
+- **Qwen, done 2026-12-11 17:38,** with its full on condition. Its P loop kept `round 4` (43
+  against 39 + 4); S kept nothing in 8 rounds. Off and on reports were written, each covering
+  200/200 test tasks and 20 blind cases. $23.27 of $61, the most per task so far.
 - **Still to run:**
-  - **Qwen:** price as recorded; spike passed; off dev since 19:04. Its `model_error` triage is
-    due when off dev ends.
-  - **GLM:** after Qwen.
-  - **Local:** off run0, with P, P-plan and P-feedback done; P-solver running. Then the
-    remaining rows, then everything else until the cut-off.
+  - **GLM**, the last OpenRouter model: price as recorded; spike since 17:38. Its `model_error`
+    triage is due when off dev ends.
+  - **Local:** off run0, P-solver near 175/200; then S, NoTools, R and R-gold, then everything
+    else until the cut-off.
 - **Schedule (estimate from measured speeds, counted from the restart):**
   - MiMo, Qwen and GLM: about 6 to 8 h each, plus about 4 h for any model whose loop keeps an
     edit;

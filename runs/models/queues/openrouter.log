@@ -21806,3 +21806,5 @@ Traceback (most recent call last):
 KeyboardInterrupt
 2026-12-11T09:15:57+03:00 [openrouter] END qwen3-8-flash on run0 exit [-2]
 2026-12-11T09:15:57+03:00 [openrouter] stopped by SIGINT in qwen3-8-flash; nothing new starts
+2026-12-11T09:56:38+03:00 [openrouter] queue starts in process group 65465
+2026-12-11T09:56:38+03:00 [openrouter] deepseek-v4-1-flash-1017: ended before (done); its last commit is retried

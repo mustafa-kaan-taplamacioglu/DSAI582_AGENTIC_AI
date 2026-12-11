@@ -397,3 +397,10 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
       with P keeping an edit in round 4 (43 against 39 + 4).
 
     Restarted 2026-12-11 09:56 on the same launcher (`8900547`).
+12. 2026-12-11, 19:08: **both running queues stopped with SIGINT, again so this Mac could be
+    moved** (Kaan). In flight:
+    - local: off run0 S, 15 of 200 complete; P, P-plan, P-feedback and P-solver done; NoTools,
+      R and R-gold not started;
+    - GLM: off run0 P (118), P-plan (108) and P-feedback (136); the other rows not started.
+
+    The restart time is added here when the queues start again.

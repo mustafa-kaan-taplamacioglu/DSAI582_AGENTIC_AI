@@ -215,5 +215,19 @@ domain.
 > several agents against one [ou2025, xu2026], but none that does both, and none on healthcare
 > payment plans.
 
-**Still to do:** the paper's own version of the claim, in `sections/related.tex`, is unchanged.
-It is to be matched after the proposal is submitted.
+**Done 2026-12-12:** `sections/related.tex` now carries the same wording, with the same four
+sources.
+
+## Self-improving instructions (2026-12-12)
+
+For the model study's related work. Each work was opened at its arXiv abstract page or its
+repository on 2026-12-12 by a fetching agent of Claude Code; title and authors are copied as the
+page shows them. No search was run: these are well-known works chosen by Claude, so the
+paragraph makes no claim of novelty.
+
+| Key | Work, as the source shows it | Checked at | What the paper says it does |
+|---|---|---|---|
+| `zhou2022` | Zhou, Muresanu, Han, Paster, Pitis, Chan, Ba, "Large Language Models Are Human-Level Prompt Engineers", arXiv 2211.01910 v2 (10 Mar 2023; v1 3 Nov 2022) | arXiv abstract page | an LLM proposes candidate instructions; the one with the best score is kept |
+| `yang2023` | Yang, Wang, Lu, Liu, Le, Zhou, Chen, "Large Language Models as Optimizers", arXiv 2309.03409 v3 (15 Apr 2024); comments: ICLR 2024 | arXiv abstract page | the prompt holds earlier solutions with their values; the LLM proposes new ones |
+| `fernando2023` | Fernando, Banarse, Michalewski, Osindero, Rocktäschel, "Promptbreeder: Self-Referential Self-Improvement Via Prompt Evolution", arXiv 2309.16797 v1 (28 Sep 2023) | arXiv abstract page | evolves task-prompts and "is also improving the mutation-prompts that improve these task-prompts" |
+| `autoresearch` | Karpathy, autoresearch, GitHub README (quote dated March 2026) | the repository page | the agent edits only `train.py`, trains for a fixed 5 minutes, "keeps or discards" by `val_bpb`; `program.md` "is edited and iterated on by the human" |

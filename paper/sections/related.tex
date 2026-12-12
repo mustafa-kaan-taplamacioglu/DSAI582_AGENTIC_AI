@@ -28,6 +28,17 @@ counters, and decide success.
 simpler, static form: each agent's view of the shared memory is fixed in code, the health note
 reaches one agent, and the credit assessment takes no health input.
 
+\paragraph{Instructions that improve themselves} Language models can search for better prompts.
+APE has one model propose candidate instructions and keeps the one that scores best
+\cite{zhou2022}; OPRO shows the model earlier prompts with their scores and asks it for the next
+\cite{yang2023}. Promptbreeder evolves a population of task prompts and also the prompts that
+mutate them, which makes it self-referential \cite{fernando2023}. Karpathy's autoresearch has an
+agent edit one training script, run it for a fixed time and keep or discard the edit by its
+validation loss, while a person edits the agent's own instructions \cite{autoresearch}. Our loop
+follows autoresearch with a multi-agent system's instruction files in place of the script and
+success on held-out tasks in place of the loss, and, like Promptbreeder, lets the editing agent
+rewrite its own instructions.
+
 We found studies that elicit preferences with a solver~\cite{lawless2024,ceyhan2026} or test
 several agents against one~\cite{ou2025,xu2026}, but none that does both, and none on healthcare
 payment plans.

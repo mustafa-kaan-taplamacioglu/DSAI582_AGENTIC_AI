@@ -429,3 +429,10 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
   read traces only and start no run. The local model's on condition is listed as not run by
   the cut-off. The paper's numbers come from the reports and comparison rerun at the cut-off
   (2026-12-17 18:00), which replace these files.
+- 2026-12-12, 21:15 (Kaan): **A15 now also covers the loop logs.** For the paper's loop table
+  and its keys, `evaluation/latex.py` also reads each model's committed
+  `runs/models/<engine>/improve-<p|s>/log.jsonl`. It takes the following as recorded: the
+  start's held-out count, each kept candidate's held-out count, and the stop. It counts or sums
+  the following from the records: the rounds, the edits kept, the best reverted candidate, and
+  the Improver's cost. It computes no statistic: every test, interval and p-value still comes
+  from `study compare`.

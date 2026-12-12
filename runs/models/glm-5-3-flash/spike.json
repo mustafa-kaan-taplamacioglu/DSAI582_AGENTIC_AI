@@ -1,0 +1,13 @@
+{
+  "engine": "glm-5-3-flash",
+  "task": "dev-000",
+  "run_exit": 0,
+  "checks": {
+    "adapter": true,
+    "tool_calls": true,
+    "routing": true,
+    "data_collection": true,
+    "thinking_off": true
+  },
+  "passed": true
+}

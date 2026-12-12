@@ -60,6 +60,14 @@ _Where this project stands. CLAUDE.md holds how it works._
     - notes: the provisional comparison, and A15 widened to the loop logs.
   - `tools/gpt_cost.py`, with `runs/results/models/gpt-6-luna/cost.json`.
   - `plan/final-submission.md` (approved 2026-12-12; steps 1–12 done).
+- **The video is built (2026-12-12):** `~/Desktop/Medivade-video-4m59s.mp4`, exactly 299.000 s,
+  1920x1080 H.264 and AAC, with captions burned in and an `.srt` beside it.
+  - Source: `tools/video/script.md`, with 1,240 words in nine scenes, voiced by macOS Samantha.
+  - Builder: `tools/video/build.py` (`15e54f2`). It records the app headlessly over Chrome's
+    DevTools protocol, with one live run of P ($0.0056, `46d4b98`), and renders the paper's
+    figure and tables.
+  - The README's video section points to `tools/video/`.
+  - Kaan has not watched it yet; whether it is understandable is his judgement.
 - **How the queues run:**
   - Launcher: `tools/study_queue.py` at `8900547`. It applies deviation 2 and redacts
     OpenRouter's `user_id` from logs.
@@ -111,14 +119,18 @@ _Where this project stands. CLAUDE.md holds how it works._
       (`setup.tex`, `discussion.tex`) and the local rows of `table-loops.tex`.
    9. Merge the branch into `main`; run the gate, tectonic and `git ls-remote`; then a fresh
       read-only MS8 checker; then `updates.md`.
-3. [ ] **Optional, after the cut-off:** a recorded Linux count for `repro.tex`'s platform
+3. [ ] **After the cut-off, rebuild the video's stills and assembly** (no cost): run
+   `uv run python tools/video/build.py stills` and then `assemble`, so that the loop table
+   shows the local model's final rows. Run it once the branch is merged, or pass
+   `--paper .claude/worktrees/paper-models/paper` before that.
+4. [ ] **Optional, after the cut-off:** a recorded Linux count for `repro.tex`'s platform
    paragraph. Regenerate the tasks in a `linux/amd64` Docker container and diff them with the
    committed files. Docker Desktop is installed but not started, so as not to slow the local
    model.
-4. [ ] **Kaan:**
+5. [ ] **Kaan:**
+   - watch the video (`~/Desktop/Medivade-video-4m59s.mp4`);
    - read the paper (`.claude/worktrees/paper-models/paper/main.pdf`) and review the wording;
    - give the grader repository access;
-   - record the video from the README outline, and rehearse the demo;
    - `/security-review` on `8e827fc` and `fcd33f2`;
    - submit by 2026-12-20.
 

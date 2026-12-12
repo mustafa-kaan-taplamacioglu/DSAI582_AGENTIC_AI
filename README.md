@@ -101,46 +101,12 @@ six pages:
 A live run costs about half a cent from `budget.live.toml`. The New case and Sample cases
 pages show how much of the budget is spent.
 
-## A video in five minutes
+## The video (4:59)
 
-What to show, and what to say. The app's Results page shows the main evaluation; the model
-study is shown from the paper's tables (`paper/main.pdf`, Section VI, "Seven models").
-
-1. **The problem and the system** (0:00–0:40). Show the Overview page and the architecture
-   diagram. *"A clinic must turn a patient's request into an instalment plan that meets the
-   patient's wishes and the credit rules, and health data must never reach the credit decision.
-   Medivade's Orchestrator plans each case; LLM agents read the request and talk to the
-   patient; a CP-SAT solver makes every plan; a feedback loop revises it."*
-2. **A new case, live** (0:40–2:00). On New case:
-   - press **Fill in an example**, a rehabilitation request whose budgets conflict, then
-     **Send to P**;
-   - when P asks which budget matters less, answer, e.g. *"What matters most to me is that the
-     down payment stays under 8,500 TL."*;
-   - show the counter-offer, the explanation and the instalment table, then turn on **Show how
-     P worked on it** for the task graph and the loop.
-
-   *"Every amount comes from a tool; the explanation's numbers are checked against them."*
-3. **The feedback loop on a test case** (2:00–2:40). On Replay, run `test-p-r0`, case
-   `test-005-r0`, and open the Feedback loop tab. *"The patient hides two budgets and names each
-   only in a counter; P revises twice and the third plan is accepted, at the oracle's cost."*
-4. **The evaluation** (2:40–3:30). On Results: success with intervals and the table of P
-   against each row. *"On 200 pre-registered test tasks, P and the single ReAct agent do not
-   differ significantly; removing the feedback loop or the solver costs P significantly; a fixed
-   pipeline does not."*
-5. **Seven models, and self-improvement** (3:30–4:30). Show the paper's model table and loop
-   table. *"On six more models, untuned, P was significantly better than the single agent on none,
-   and the single agent was significantly better on two. An Improver on the same model edited the agents' instructions
-   and kept an edit only if it helped on held-out tasks; three models kept edits, but none
-   raised test success significantly. A keep needs four more held-out successes, so loops that
-   start at 47 of 50 cannot keep anything."*
-6. **A person in the loop** (4:30–5:00). On Review queue, open a red-flag case from `test-p-r0`
-   and approve it, or override it with a note. *"Escalated cases wait for a person; the decision
-   is recorded beside the run."*
-
-**Before recording:**
-- Start the app once and run one sample case, so the caches are warm and the key works.
-- Open `paper/main.pdf` at the model study's tables.
-- Keep a second terminal open in case the first one is closed.
+`tools/video/script.md` holds the video's nine scenes, their seconds and the narration.
+`tools/video/build.py` renders them into `~/Desktop/Medivade-video-4m59s.mp4`, with burned-in
+captions. It records the app headlessly, with one live run of P (about half a cent), and renders
+the paper's figure and tables. `tools/video/README.md` gives the commands.
 
 ## Layout
 

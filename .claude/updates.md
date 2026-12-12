@@ -61,12 +61,22 @@ _Where this project stands. CLAUDE.md holds how it works._
   - The provisional local off report and `summary.json` are on `main` (`162993b`; the prereg's
     notes say the cut-off rerun replaces them). Local off run0: P 29.5%, S 45.5%.
   - A15 now also covers the loop logs (Kaan, `9cb0b4e`).
-  - Branch `feat/paper-models` (worktree `.claude/worktrees/paper-models`) is at `db97852` and
-    pushed, with the gate green (829 passed). The paper compiles to 13 pages with no warning.
+  - Branch `feat/paper-models` (worktree `.claude/worktrees/paper-models`) is at `5831007` and
+    pushed, with the gate green (829 passed). The paper compiles to 14 pages with no overfull box
+    (underfull warnings remain).
+  - An independent read-only check (2026-12-12) found every number right and about ten claims
+    stronger than their sources. `5831007` fixes them, among them: the local `too_large`
+    failures come from the harness's estimate of three characters to a token, which counts
+    about 1/0.82 of Ollama's real count, so most refused requests would have fit.
   - Two sentences carry `% Recheck ... step 15` comments (`setup.tex`, `discussion.tex`); they
     assume that the local model is still running at the cut-off and never reaches its on
     condition.
   - Unverified: "42 of the 262" in `repro.tex` (no record of the Linux run is in the repo).
+  - Still unmet: `prereg-models.md` (A14, GPT-6 Luna) says "the paper reports both figures", the
+    ledger and the OpenAI dashboard. The dashboard figure needs Kaan, and a `\res` key, since
+    the prose may not type a cost.
+  - At step 15, also check the local rows of `table-loops.tex`. On 2026-12-12 local P's loop was
+    evaluating its start without a `log.jsonl` yet, so it showed "not run by the cut-off".
   - The branch merges into `main` only after the local model stops, since the gate refuses
     `src/` changes. All paper prose goes on the branch, because its `models.*` keys exist only
     there.

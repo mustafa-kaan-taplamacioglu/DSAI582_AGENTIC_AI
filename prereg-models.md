@@ -421,6 +421,20 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
       were done.
 
     Restarted 2026-12-12 16:28 on AC power, on the same launcher (`8900547`).
+15. 2026-12-12, 23:10 (Kaan): **GPT-6 Luna's cost is reported from our own data, not from
+    OpenAI's dashboard.** A14 above made the dashboard the reference and said the paper reports
+    both figures. The dashboard was not read; Kaan's decision was that the figures stay as our
+    data gives them.
+    - *What the paper reports instead:* the ledger's total, and the total with the cache writes
+      priced at their list price. The cache writes are the tokens OpenAI reported in each
+      response as `usage.input_tokens_details.cache_write_tokens`, which the frozen adapter
+      priced as input ($0.10 per million instead of $0.125).
+    - *How:* `tools/gpt_cost.py` reads the ledger and every trace into
+      `runs/results/models/gpt-6-luna/cost.json`. Its result: ledger $2.6818 over 29,266
+      calls; 4,720,715 cache-write tokens over the 29,226 traced calls; with them, $2.7998.
+    - *A lower bound:* the ledger holds 40 calls that no trace holds: the Improver's 30 (its
+      loop logs count them), and 10 more with no complete trace, likely calls of tasks or rounds
+      a stop interrupted. Their cache writes are not in the correction.
 
 **Notes (not deviations):**
 - 2026-12-12, 20:45: **a provisional comparison, for drafting the paper** (Kaan: finish the

@@ -2,9 +2,14 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **Running since 2026-12-11 21:39** (deviation 12, 19:08 to 21:39, was the latest pause).
-  Process groups: `local` 4336, `openrouter` 4353. If the queues stop or the Mac shuts down, see
-  Next 0.
+- **PAUSED 2026-12-12 12:10 (prereg deviation 13):** both queues were stopped with SIGINT
+  because Kaan closed the Mac. No study process runs. To resume, see Next 0, then add the restart
+  time to deviation 13.
+  - At the pause, local was in off run0 (NoTools 116/200; R and R-gold left). GLM was in off
+    repeats (P run 1 142, P run 2 149, S run 2 11); its on dev and on run0 were done.
+  - GLM's loops both kept an edit in round 3: P 39 to 43, S 42 to 50. So GLM runs its full on
+    condition.
+  - Check AC power first: the charger has dropped out several times.
   - At the pause, local was in off run0 (P, P-plan, P-feedback and P-solver done; S 15/200), and
     GLM in off run0 (P 118, P-plan 108, P-feedback 136).
   - Check AC power first: the charger dropped out several times on 2026-12-10 and 12-11.
@@ -81,8 +86,8 @@ _Where this project stands. CLAUDE.md holds how it works._
       `None`.
    4. Run `uv run --env-file .env python tools/study_queue.py start local`, then the same for
       `openrouter`.
-   5. Add the restart time to the newest pause deviation in `prereg-models.md` (deviation 12,
-      the pause at 2026-12-11 19:08), commit and push.
+   5. Add the restart time to the newest pause deviation in `prereg-models.md` (deviation 13,
+      the pause at 2026-12-12 12:10), commit and push.
    6. Watch with `tools/watch_queues.py`.
 1. [ ] **Each check (at least daily):**
    - `ps -o pid,ppid,pgid -g <pgid>` for each queue;

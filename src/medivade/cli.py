@@ -385,7 +385,7 @@ def _report(args: argparse.Namespace) -> int:
 
 
 def _paper(args: argparse.Namespace) -> int:
-    from medivade.evaluation.latex import Results, write
+    from medivade.evaluation.latex import Results, generate_models, read_loops, write
     from medivade.study.compare import Summary
 
     source = Path(args.results) / "report.json"
@@ -393,10 +393,17 @@ def _paper(args: argparse.Namespace) -> int:
         print(f"refused: no {source}; run medivade report first", file=sys.stderr)
         return 2
     study = Path(args.study) / "summary.json"
-    summary = Summary.model_validate_json(study.read_text()) if study.is_file() else None
-    written = write(Results.model_validate_json(source.read_text()), Path(args.out), summary)
+    files = None
+    if study.is_file():
+        summary = Summary.model_validate_json(study.read_text())
+        try:
+            files = generate_models(summary, read_loops(Path(args.models), summary))
+        except ValueError as error:
+            print(f"refused: {error}", file=sys.stderr)
+            return 2
+    written = write(Results.model_validate_json(source.read_text()), Path(args.out), files)
     print(f"wrote {len(written)} files to {args.out} from {source}")
-    if summary is None:
+    if files is None:
         print(f"no {study} yet (run medivade study compare): the study's files are not written")
     return 0
 
@@ -797,6 +804,9 @@ def build_parser() -> argparse.ArgumentParser:
     paper.add_argument("--results", default="runs/results/test-v2")
     paper.add_argument("--out", default="paper/generated")
     paper.add_argument("--study", default="runs/results/models")
+    paper.add_argument(
+        "--models", default="runs/models", help="the study's run root, for its loop logs"
+    )
     paper.set_defaults(handler=_paper)
     scored = commands.add_parser("score", help="score a run directory's traces (EV-5)")
     scored.add_argument("run_dir")

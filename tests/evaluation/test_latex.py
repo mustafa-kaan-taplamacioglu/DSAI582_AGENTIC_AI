@@ -1,7 +1,9 @@
 """PA-2: the paper's tables, figures and numbers are what report.json gives, and the prose types
 no result number of its own."""
 
+import json
 import re
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -9,11 +11,15 @@ from support.agents import REPO
 
 from medivade.evaluation.latex import (
     ORDER,
+    Improvement,
     Results,
     generate,
     generate_models,
+    loops_numbers,
     models_numbers,
     numbers,
+    read_loops,
+    table_loops,
     table_main,
     table_models,
     table_tests,
@@ -29,6 +35,8 @@ PROSE = REPO / "paper" / "sections"
 PROPOSAL = REPO / "paper" / "proposal.tex"
 SUMMARY = REPO / "runs" / "results" / "models" / "summary.json"
 """`medivade study compare`'s summary; it exists once the study's reports are compared."""
+MODELS = REPO / "runs" / "models"
+"""Each model's committed self-improvement logs, `<engine>/improve-<p|s>/log.jsonl`."""
 TYPED = re.compile(
     r"\d+(?:\.\d+)?\s*\\%(?!\s*(?:CI|interval))"  # a rate: 92.5\%
     r"|\b\d+/\d+\b"  # a count: 185/200
@@ -47,11 +55,10 @@ def _results() -> Results:
 
 def _study() -> dict[str, str]:
     """The study's generated files, when its summary exists."""
-    return (
-        generate_models(Summary.model_validate_json(SUMMARY.read_text()))
-        if SUMMARY.is_file()
-        else {}
-    )
+    if not SUMMARY.is_file():
+        return {}
+    summary = Summary.model_validate_json(SUMMARY.read_text())
+    return generate_models(summary, read_loops(MODELS, summary))
 
 
 def test_the_committed_files_are_what_report_json_gives() -> None:
@@ -113,7 +120,8 @@ QUOTING = {"related.tex"}
 def test_the_prose_types_no_result_number_and_cites_only_known_keys() -> None:
     known = numbers(_results())
     if SUMMARY.is_file():
-        known |= models_numbers(Summary.model_validate_json(SUMMARY.read_text()))
+        summary = Summary.model_validate_json(SUMMARY.read_text())
+        known |= models_numbers(summary) | loops_numbers(read_loops(MODELS, summary))
     for path in [*sorted(PROSE.glob("*.tex")), PROPOSAL]:
         text = COMMENT.sub("", path.read_text())
         if path.name not in QUOTING:
@@ -287,7 +295,7 @@ def test_the_study_numbers_hold_each_reported_cell_and_each_test() -> None:
 
 
 def test_the_study_numbers_file_defines_keys_and_leaves_res_to_numbers_tex() -> None:
-    text = generate_models(STUDY)["numbers-models.tex"]
+    text = generate_models(STUDY, LOOPS)["numbers-models.tex"]
     assert "\\newcommand" not in text
     assert "\\@namedef{mv@models.gpt-6-luna.off.P.success}{90.0\\%}" in text
     assert text.splitlines()[1] == "\\makeatletter" and text.splitlines()[-1] == "\\makeatother"
@@ -313,3 +321,177 @@ def test_an_unknown_model_or_test_is_refused() -> None:
     )
     with pytest.raises(ValueError, match="P vs R"):
         models_numbers(odd)
+
+
+LOOPS = [
+    Improvement(
+        engine="haiku-5-5",
+        system="p",
+        start=48,
+        final=48,
+        rounds=3,
+        kept=0,
+        best=50,
+        stop="futility",
+        cost=Decimal("0.004"),
+    ),
+    Improvement(
+        engine="haiku-5-5",
+        system="s",
+        start=47,
+        final=47,
+        rounds=0,
+        kept=0,
+        best=None,
+        stop="budget",
+        cost=Decimal("0"),
+    ),
+    Improvement(
+        engine="gpt-6-luna",
+        system="p",
+        start=40,
+        final=48,
+        rounds=3,
+        kept=2,
+        best=46,
+        stop="rounds",
+        cost=Decimal("0.009"),
+    ),
+    Improvement(
+        engine="gpt-6-luna",
+        system="s",
+        start=40,
+        final=40,
+        rounds=1,
+        kept=0,
+        best=41,
+        stop="cut off",
+        cost=Decimal("0.001"),
+    ),
+]
+"""What `_logs` holds, in the summary's order of models, P before S."""
+
+
+def _round(number: int, outcome: str, cost: str, heldout: int = 0) -> dict[str, object]:
+    record: dict[str, object] = {
+        "event": "round",
+        "round": number,
+        "outcome": outcome,
+        "cost_usd": cost,
+    }
+    return record | ({"candidate_heldout": heldout} if heldout else {})
+
+
+def _log(models: Path, engine: str, system: str, records: list[dict[str, object]]) -> None:
+    path = models / engine / f"improve-{system}" / "log.jsonl"
+    path.parent.mkdir(parents=True)
+    path.write_text("".join(json.dumps(record) + "\n" for record in records))
+
+
+def _logs(models: Path) -> None:
+    """Haiku's P loop ends by futility after a reverted edit, its S loop at once on the budget;
+    GPT-6 Luna's P loop keeps two edits and reverts one between them, and its S loop has not
+    ended."""
+    rewrite = {"event": "rewrite", "round": 3, "outcome": "written", "cost_usd": "0.002"}
+    _log(
+        models,
+        "haiku-5-5",
+        "p",
+        [
+            {"event": "start", "train": 47, "heldout": 48},
+            _round(1, "reverted", "0.001", 50),
+            _round(2, "no edit", "0.0005"),
+            _round(3, "refused", "0.0005"),
+            rewrite,
+            {"event": "end", "stop": "futility", "rounds": 3},
+        ],
+    )
+    _log(
+        models,
+        "haiku-5-5",
+        "s",
+        [
+            {"event": "start", "train": 46, "heldout": 47},
+            {"event": "end", "stop": "budget: the model's cap", "rounds": 0},
+        ],
+    )
+    _log(
+        models,
+        "gpt-6-luna",
+        "p",
+        [
+            {"event": "start", "train": 41, "heldout": 40},
+            _round(1, "kept", "0.003", 44),
+            _round(2, "reverted", "0.004", 46),
+            _round(3, "kept", "0.002", 48),
+            {"event": "end", "stop": "rounds", "rounds": 3},
+        ],
+    )
+    _log(
+        models,
+        "gpt-6-luna",
+        "s",
+        [{"event": "start", "train": 39, "heldout": 40}, _round(1, "reverted", "0.001", 41)],
+    )
+
+
+def _cut_off(summary: Summary) -> Summary:
+    """The summary with GPT-6 Luna's on condition not run by the cut-off."""
+    cut = Cell(engine="gpt-6-luna", condition="on", status="not run by the cut-off")
+    cells = [cut if (c.engine, c.condition) == ("gpt-6-luna", "on") else c for c in summary.cells]
+    return summary.model_copy(update={"cells": cells})
+
+
+def test_the_loop_logs_give_each_loops_start_final_rounds_kept_best_stop_and_cost(
+    tmp_path: Path,
+) -> None:
+    _logs(tmp_path)
+    assert read_loops(tmp_path, STUDY) == LOOPS
+
+
+def test_a_missing_loop_log_is_refused_unless_the_on_condition_was_cut_off(
+    tmp_path: Path,
+) -> None:
+    _logs(tmp_path)
+    (tmp_path / "gpt-6-luna" / "improve-s" / "log.jsonl").unlink()
+    with pytest.raises(ValueError, match=re.escape("gpt-6-luna/improve-s/log.jsonl")):
+        read_loops(tmp_path, STUDY)
+    assert read_loops(tmp_path, _cut_off(STUDY)) == LOOPS[:3]
+
+
+def test_a_loop_log_without_one_start_record_is_refused(tmp_path: Path) -> None:
+    _logs(tmp_path)
+    log = tmp_path / "haiku-5-5" / "improve-s" / "log.jsonl"
+    log.write_text(log.read_text().splitlines(keepends=True)[1])
+    with pytest.raises(ValueError, match="start"):
+        read_loops(tmp_path, STUDY)
+
+
+def test_the_loop_numbers_hold_each_loop_and_no_best_where_none_was_reverted() -> None:
+    found = loops_numbers(LOOPS)
+    assert found["models.gpt-6-luna.loop.p.start"] == "40"
+    assert found["models.gpt-6-luna.loop.p.final"] == "48"
+    assert found["models.gpt-6-luna.loop.p.rounds"] == "3"
+    assert found["models.gpt-6-luna.loop.p.kept"] == "2"
+    assert found["models.gpt-6-luna.loop.p.best"] == "46"
+    assert found["models.gpt-6-luna.loop.p.cost"] == "\\$0.009"
+    assert found["models.gpt-6-luna.loop.s.stop"] == "cut off"
+    assert found["models.haiku-5-5.loop.s.stop"] == "budget"
+    assert "models.haiku-5-5.loop.s.best" not in found
+    assert (
+        "\\@namedef{mv@models.haiku-5-5.loop.p.best}{50}"
+        in generate_models(STUDY, LOOPS)["numbers-models.tex"]
+    )
+
+
+def test_the_loop_table_shows_each_loop_and_a_loop_not_run_only_after_a_cut_off() -> None:
+    lines = table_loops(STUDY, LOOPS).splitlines()
+    assert "Haiku 5.5 & P & 48 & 48 & 3 & 0 & 50 & futility & \\$0.004 \\\\" in lines
+    assert " & S & 47 & 47 & 0 & 0 & -- & budget & \\$0.000 \\\\" in lines
+    assert "GPT-6 Luna & P & 40 & 48 & 3 & 2 & 46 & rounds & \\$0.009 \\\\" in lines
+    assert " & S & 40 & 40 & 1 & 0 & 41 & cut off & \\$0.001 \\\\" in lines
+    assert generate_models(STUDY, LOOPS)["table-loops.tex"].endswith(table_loops(STUDY, LOOPS))
+    cut = table_loops(_cut_off(STUDY), LOOPS[:3]).splitlines()
+    assert " & S & \\multicolumn{7}{l}{not run by the cut-off} \\\\" in cut
+    with pytest.raises(ValueError, match="gpt-6-luna"):
+        table_loops(STUDY, LOOPS[:3])

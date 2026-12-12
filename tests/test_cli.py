@@ -187,7 +187,7 @@ def test_paper_writes_the_generated_files_from_report_json(tmp_path: Path) -> No
 
 def test_paper_writes_the_study_files_only_from_a_study_summary(tmp_path: Path) -> None:
     from medivade.cli import main
-    from medivade.study.compare import Summary
+    from medivade.study.compare import Cell, Summary
 
     out, study = tmp_path / "generated", tmp_path / "study"
     study.mkdir()
@@ -198,8 +198,13 @@ def test_paper_writes_the_study_files_only_from_a_study_summary(tmp_path: Path) 
         Summary(cells=[], self_improvement=[], p_vs_s=[]).model_dump_json()
     )
     assert main(args) == 0
-    added = {"numbers-models.tex", "table-models.tex", "table-tests.tex"}
+    added = {"numbers-models.tex", "table-models.tex", "table-tests.tex", "table-loops.tex"}
     assert added <= {p.name for p in out.iterdir()}
+    haiku = Cell(engine="haiku-5-5", condition="on", status="skipped: no edit was kept")
+    (study / "summary.json").write_text(
+        Summary(cells=[haiku], self_improvement=[], p_vs_s=[]).model_dump_json()
+    )
+    assert main([*args, "--models", str(tmp_path / "models")]) == 2
 
 
 def test_the_app_starts_from_the_repo_root_whatever_the_folder(

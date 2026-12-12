@@ -10,11 +10,16 @@ decimals, or read "<0.001".
 
 The model study (prereg-models.md, A15) adds numbers-models.tex, which defines `models.*` keys for
 `\\res` from `medivade study compare`'s summary.json, and its two tables. Like the rest, they
-format what the summary holds and compute nothing.
+format what the summary holds and compute nothing. Its loop table and `models.*.loop.*` keys come
+from each model's committed loop logs (the prereg's notes, 2026-12-12): values as recorded, and
+counts and sums of the records, but no statistic.
 """
 
 from collections.abc import Callable
+from decimal import Decimal
 from pathlib import Path
+
+from pydantic import BaseModel, ConfigDict
 
 from medivade.domain.base import Frozen
 from medivade.evaluation.loop import TRIGGERS, Loop
@@ -617,23 +622,191 @@ def table_tests(summary: Summary) -> str:
     return _tabular("llrrrrr", head, body) + "\n"
 
 
-def generate_models(summary: Summary) -> dict[str, str]:
+SYSTEMS = ("p", "s")
+NOT_RUN = "not run by the cut-off"
+"""How `study compare` lists a condition never run by the cut-off."""
+UNFINISHED = "cut off"
+"""The stop of a loop whose log has no end record: the cut-off stopped it first."""
+
+
+class _Line(BaseModel):
+    """One record of a loop log (spec IM-8), as far as the paper reads it."""
+
+    model_config = ConfigDict(frozen=True, extra="ignore")
+
+
+class _Event(_Line):
+    event: str
+
+
+class _Start(_Line):
+    heldout: int
+
+
+class _Spent(_Line):
+    cost_usd: Decimal
+
+
+class _Round(_Spent):
+    outcome: str
+
+
+class _Measured(_Line):
+    candidate_heldout: int
+
+
+class _End(_Line):
+    stop: str
+
+
+class Improvement(Frozen):
+    """One self-improvement loop, as its log records it."""
+
+    engine: str
+    system: str
+    start: int
+    """The eval-v2 prompts' held-out successes, measured once when the loop starts."""
+    final: int
+    """The last kept candidate's held-out successes, or the start's when none was kept."""
+    rounds: int
+    kept: int
+    best: int | None
+    """The best held-out successes of a reverted candidate; None when none was reverted."""
+    stop: str
+    cost: Decimal
+    """The Improver's recorded cost in USD: its rounds and the rewrites of its own file."""
+
+
+def _improvement(engine: str, system: str, log: Path) -> Improvement:
+    lines = log.read_text().splitlines()
+    events = [_Event.model_validate_json(line).event for line in lines]
+    if events.count("start") != 1:
+        raise ValueError(f"{log} holds {events.count('start')} start records, not one")
+    start = _Start.model_validate_json(lines[events.index("start")]).heldout
+    rounds: list[_Round] = []
+    spent: list[Decimal] = []
+    measured: dict[str, list[int]] = {"kept": [], "reverted": []}
+    stops: list[str] = []
+    for line, event in zip(lines, events, strict=True):
+        if event == "round":
+            found = _Round.model_validate_json(line)
+            rounds.append(found)
+            if found.outcome in measured:
+                measured[found.outcome].append(
+                    _Measured.model_validate_json(line).candidate_heldout
+                )
+        if event in ("round", "rewrite"):
+            spent.append(_Spent.model_validate_json(line).cost_usd)
+        if event == "end":
+            stops.append(_End.model_validate_json(line).stop)
+    kept, reverted = measured["kept"], measured["reverted"]
+    return Improvement(
+        engine=engine,
+        system=system,
+        start=start,
+        final=kept[-1] if kept else start,
+        rounds=len(rounds),
+        kept=len(kept),
+        best=max(reverted, default=None),
+        stop=stops[-1].split(":")[0] if stops else UNFINISHED,
+        cost=sum(spent, Decimal(0)),
+    )
+
+
+def _engines(summary: Summary) -> list[str]:
+    return list(dict.fromkeys(cell.engine for cell in summary.cells))
+
+
+def _cut_off(summary: Summary, engine: str) -> bool:
+    return any(
+        (cell.engine, cell.condition, cell.status) == (engine, "on", NOT_RUN)
+        for cell in summary.cells
+    )
+
+
+def read_loops(models: Path, summary: Summary) -> list[Improvement]:
+    """Each model's P and S loops, from `<models>/<engine>/improve-<p|s>/log.jsonl`. A log may be
+    missing only where the model's on condition was not run by the cut-off."""
+    loops: list[Improvement] = []
+    for engine in _engines(summary):
+        for system in SYSTEMS:
+            log = models / engine / f"improve-{system}" / "log.jsonl"
+            if log.is_file():
+                loops.append(_improvement(engine, system, log))
+            elif not _cut_off(summary, engine):
+                raise ValueError(f"{log} is missing, and {engine}'s on condition was not cut off")
+    return loops
+
+
+def loops_numbers(loops: list[Improvement]) -> dict[str, str]:
+    """Every loop number the prose may cite: `models.<engine>.loop.<p|s>.<field>`. A loop that
+    reverted no candidate has no `best`."""
+    found: dict[str, str] = {}
+    for loop in loops:
+        base = f"models.{loop.engine}.loop.{loop.system}"
+        found |= {
+            f"{base}.start": str(loop.start),
+            f"{base}.final": str(loop.final),
+            f"{base}.rounds": str(loop.rounds),
+            f"{base}.kept": str(loop.kept),
+            f"{base}.stop": tex(loop.stop),
+            f"{base}.cost": f"\\${loop.cost:.3f}",
+        }
+        if loop.best is not None:
+            found[f"{base}.best"] = str(loop.best)
+    return found
+
+
+def table_loops(summary: Summary, loops: list[Improvement]) -> str:
+    """Each model's two loops: held-out successes at the start and at the end, the rounds, the
+    edits kept, the best reverted candidate, the stop and the Improver's cost."""
+    head = [r"Model & Loop & Start & Final & Rounds & Kept & Best rev. & Stop & Cost \\"]
+    found = {(loop.engine, loop.system): loop for loop in loops}
+    body: list[str] = []
+    for engine in _engines(summary):
+        if body:
+            body.append(r"\midrule")
+        for system in SYSTEMS:
+            name = tex(_model(engine)) if system == "p" else ""
+            loop = found.get((engine, system))
+            if loop is None:
+                if not _cut_off(summary, engine):
+                    raise ValueError(f"{engine}'s {system} loop is missing and was not cut off")
+                row = f"{name} & {system.upper()} & \\multicolumn{{7}}{{l}}{{{tex(NOT_RUN)}}} \\\\"
+                body.append(row)
+                continue
+            cells = [
+                name,
+                system.upper(),
+                str(loop.start),
+                str(loop.final),
+                str(loop.rounds),
+                str(loop.kept),
+                "--" if loop.best is None else str(loop.best),
+                tex(loop.stop),
+                f"\\${loop.cost:.3f}",
+            ]
+            body.append(" & ".join(cells) + r" \\")
+    return _tabular("llrrrrrlr", head, body) + "\n"
+
+
+def generate_models(summary: Summary, loops: list[Improvement]) -> dict[str, str]:
     """The study's files of paper/generated/, by name."""
-    header = "% Generated by `medivade paper` from summary.json. Do not edit.\n"
+    header = "% Generated by `medivade paper` from summary.json and the loop logs. Do not edit.\n"
     files = {
-        "numbers-models.tex": numbers_models_tex(models_numbers(summary)),
+        "numbers-models.tex": numbers_models_tex(models_numbers(summary) | loops_numbers(loops)),
         "table-models.tex": table_models(summary),
         "table-tests.tex": table_tests(summary),
+        "table-loops.tex": table_loops(summary, loops),
     }
     return {name: header + text for name, text in files.items()}
 
 
-def write(results: Results, out: Path, summary: Summary | None = None) -> list[Path]:
-    """eval-v2's files, and the study's when its summary is given."""
+def write(results: Results, out: Path, study: dict[str, str] | None = None) -> list[Path]:
+    """eval-v2's files, and the study's (`generate_models`) when they are given."""
     out.mkdir(parents=True, exist_ok=True)
     written = []
-    study = generate_models(summary) if summary is not None else {}
-    for name, text in (generate(results) | study).items():
+    for name, text in (generate(results) | (study or {})).items():
         path = out / name
         path.write_text(text)
         written.append(path)

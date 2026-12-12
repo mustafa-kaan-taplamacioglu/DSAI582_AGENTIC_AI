@@ -145,7 +145,7 @@ _Where this project stands. CLAUDE.md holds how it works._
   - `runs/models/queues/*.pgid`, `git.lock` and `runs/models/locks/` stay untracked, and are not
     ignored.
   - What `caffeinate` does on SIGINT is unverified; it does no harm either way.
-  - The launcher does not know the cut-off (Next 5 stops the queues by hand).
+  - The launcher does not know the cut-off (Next 2 stops the queue by hand).
   - The launcher's tests are in `tests/study/test_study_queue.py`, not `tests/` as the plan said.
 - **Not fixed, noted (2026-10-20):**
   - P asks some patients for amounts in kurus (Kaan: leave the frozen system, disclosed in the

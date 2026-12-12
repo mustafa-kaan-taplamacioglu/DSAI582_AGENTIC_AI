@@ -154,8 +154,8 @@ where one was needed and \res{P-feedback.stage.feedback_not_applied} offered a p
 patient had already expressed; of P$-$solver's \res{P-solver.failures},
 \res{P-solver.stage.plan_or_cost} were at the plan or its cost.
 
-The numbers in P's explanations matched a tool output or the request in \res{P.faithful} of
-them, against \res{S.faithful} for S. NoTools' rate of \res{NoTools.faithful} is reported but not compared,
+Every number of an explanation matched a tool output or the request in \res{P.faithful} of
+P's explanations, against \res{S.faithful} of S's. NoTools' rate of \res{NoTools.faithful} is reported but not compared,
 since by construction its numbers come from no tool. Of the tasks that needed a plan, the
 submitted decision had no plan or a plan that breaks a hard constraint in \res{P.violations}
 for P and \res{S.violations} for S (a run that stopped without a decision counts as none), against \res{P-solver.violations} for P$-$solver and

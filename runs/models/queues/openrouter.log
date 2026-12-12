@@ -30525,3 +30525,4069 @@ KeyboardInterrupt
 2026-12-12T14:09:50+03:00 [openrouter] mimo-v2-6-flash: ended before (done); its last commit is retried
 2026-12-12T14:09:50+03:00 [openrouter] mimo-v2-6-flash: runs and reports committed 0405e48
 2026-12-12T14:09:50+03:00 [openrouter] qwen3-8-flash: ended before (done); its last commit is retried
+2026-12-12T14:09:50+03:00 [openrouter] qwen3-8-flash: runs and reports committed eb185ec
+2026-12-12T14:09:51+03:00 [openrouter] glm-5-3-flash: the live price is the recorded one
+2026-12-12T14:09:51+03:00 [openrouter] glm-5-3-flash: the spike passed before; not rerun
+2026-12-12T14:09:51+03:00 [openrouter] START glm-5-3-flash off dev
+dev-000 skipped: its trace is complete
+dev-001 skipped: its trace is complete
+dev-002 skipped: its trace is complete
+dev-003 skipped: its trace is complete
+dev-004 skipped: its trace is complete
+dev-005 skipped: its trace is complete
+dev-006 skipped: its trace is complete
+dev-007 skipped: its trace is complete
+dev-008 skipped: its trace is complete
+dev-009 skipped: its trace is complete
+dev-010 skipped: its trace is complete
+dev-011 skipped: its trace is complete
+dev-012 skipped: its trace is complete
+dev-013 skipped: its trace is complete
+dev-014 skipped: its trace is complete
+dev-015 skipped: its trace is complete
+dev-016 skipped: its trace is complete
+dev-017 skipped: its trace is complete
+dev-018 skipped: its trace is complete
+dev-019 skipped: its trace is complete
+dev-020 skipped: its trace is complete
+dev-021 skipped: its trace is complete
+dev-000 skipped: its trace is complete
+dev-001 skipped: its trace is complete
+dev-002 skipped: its trace is complete
+dev-003 skipped: its trace is complete
+dev-004 skipped: its trace is complete
+dev-005 skipped: its trace is complete
+dev-000 skipped: its trace is complete
+dev-001 skipped: its trace is complete
+dev-006 skipped: its trace is complete
+dev-007 skipped: its trace is complete
+dev-002 skipped: its trace is complete
+dev-003 skipped: its trace is complete
+dev-008 skipped: its trace is complete
+dev-009 skipped: its trace is complete
+dev-004 skipped: its trace is complete
+dev-005 skipped: its trace is complete
+dev-010 skipped: its trace is complete
+dev-006 skipped: its trace is complete
+dev-011 skipped: its trace is complete
+dev-012 skipped: its trace is complete
+dev-013 skipped: its trace is complete
+dev-014 skipped: its trace is complete
+dev-007 skipped: its trace is complete
+dev-008 skipped: its trace is complete
+dev-009 skipped: its trace is complete
+dev-010 skipped: its trace is complete
+dev-015 skipped: its trace is complete
+dev-016 skipped: its trace is complete
+dev-017 skipped: its trace is complete
+dev-011 skipped: its trace is complete
+dev-012 skipped: its trace is complete
+dev-013 skipped: its trace is complete
+dev-014 skipped: its trace is complete
+dev-018 skipped: its trace is complete
+dev-019 skipped: its trace is complete
+dev-020 skipped: its trace is complete
+dev-015 skipped: its trace is complete
+dev-016 skipped: its trace is complete
+dev-017 skipped: its trace is complete
+dev-018 skipped: its trace is complete
+dev-021 skipped: its trace is complete
+dev-019 skipped: its trace is complete
+dev-020 skipped: its trace is complete
+dev-021 skipped: its trace is complete
+spent $0.0000; ledger total $12.9424
+spent $0.0000; ledger total $12.9424
+spent $0.0000; ledger total $12.9424
+dev-000 skipped: its trace is complete
+dev-001 skipped: its trace is complete
+dev-002 skipped: its trace is complete
+dev-003 skipped: its trace is complete
+dev-004 skipped: its trace is complete
+dev-005 skipped: its trace is complete
+dev-006 skipped: its trace is complete
+dev-007 skipped: its trace is complete
+dev-008 skipped: its trace is complete
+dev-009 skipped: its trace is complete
+dev-010 skipped: its trace is complete
+dev-011 skipped: its trace is complete
+dev-012 skipped: its trace is complete
+dev-013 skipped: its trace is complete
+dev-014 skipped: its trace is complete
+dev-015 skipped: its trace is complete
+dev-016 skipped: its trace is complete
+dev-017 skipped: its trace is complete
+dev-018 skipped: its trace is complete
+dev-019 skipped: its trace is complete
+dev-020 skipped: its trace is complete
+dev-021 skipped: its trace is complete
+dev-000 skipped: its trace is complete
+dev-001 skipped: its trace is complete
+dev-002 skipped: its trace is complete
+dev-003 skipped: its trace is complete
+dev-004 skipped: its trace is complete
+dev-005 skipped: its trace is complete
+dev-006 skipped: its trace is complete
+dev-007 skipped: its trace is complete
+dev-008 skipped: its trace is complete
+dev-009 skipped: its trace is complete
+dev-010 skipped: its trace is complete
+dev-011 skipped: its trace is complete
+dev-012 skipped: its trace is complete
+dev-013 skipped: its trace is complete
+dev-014 skipped: its trace is complete
+dev-015 skipped: its trace is complete
+dev-016 skipped: its trace is complete
+dev-017 skipped: its trace is complete
+dev-018 skipped: its trace is complete
+dev-019 skipped: its trace is complete
+dev-020 skipped: its trace is complete
+dev-021 skipped: its trace is complete
+dev-000 skipped: its trace is complete
+dev-001 skipped: its trace is complete
+dev-002 skipped: its trace is complete
+dev-003 skipped: its trace is complete
+dev-004 skipped: its trace is complete
+dev-005 skipped: its trace is complete
+dev-006 skipped: its trace is complete
+dev-007 skipped: its trace is complete
+dev-008 skipped: its trace is complete
+dev-009 skipped: its trace is complete
+dev-010 skipped: its trace is complete
+dev-011 skipped: its trace is complete
+dev-012 skipped: its trace is complete
+dev-013 skipped: its trace is complete
+dev-014 skipped: its trace is complete
+dev-015 skipped: its trace is complete
+dev-016 skipped: its trace is complete
+dev-017 skipped: its trace is complete
+dev-018 skipped: its trace is complete
+dev-019 skipped: its trace is complete
+dev-020 skipped: its trace is complete
+dev-021 skipped: its trace is complete
+spent $0.0000; ledger total $12.9424
+spent $0.0000; ledger total $12.9424
+spent $0.0000; ledger total $12.9424
+dev-000 skipped: its trace is complete
+dev-001 skipped: its trace is complete
+dev-002 skipped: its trace is complete
+dev-003 skipped: its trace is complete
+dev-004 skipped: its trace is complete
+dev-005 skipped: its trace is complete
+dev-006 skipped: its trace is complete
+dev-007 skipped: its trace is complete
+dev-008 skipped: its trace is complete
+dev-009 skipped: its trace is complete
+dev-010 skipped: its trace is complete
+dev-011 skipped: its trace is complete
+dev-012 skipped: its trace is complete
+dev-013 skipped: its trace is complete
+dev-014 skipped: its trace is complete
+dev-015 skipped: its trace is complete
+dev-016 skipped: its trace is complete
+dev-017 skipped: its trace is complete
+dev-018 skipped: its trace is complete
+dev-019 skipped: its trace is complete
+dev-020 skipped: its trace is complete
+dev-021 skipped: its trace is complete
+dev-000 skipped: its trace is complete
+dev-001 skipped: its trace is complete
+dev-002 skipped: its trace is complete
+dev-003 skipped: its trace is complete
+dev-004 skipped: its trace is complete
+dev-005 skipped: its trace is complete
+dev-006 skipped: its trace is complete
+dev-007 skipped: its trace is complete
+dev-008 skipped: its trace is complete
+dev-009 skipped: its trace is complete
+dev-010 skipped: its trace is complete
+dev-011 skipped: its trace is complete
+dev-012 skipped: its trace is complete
+dev-013 skipped: its trace is complete
+dev-014 skipped: its trace is complete
+dev-015 skipped: its trace is complete
+dev-016 skipped: its trace is complete
+dev-017 skipped: its trace is complete
+dev-018 skipped: its trace is complete
+dev-019 skipped: its trace is complete
+dev-020 skipped: its trace is complete
+dev-021 skipped: its trace is complete
+2026-12-12T14:09:57+03:00 [openrouter] END glm-5-3-flash off dev exit [0]
+2026-12-12T14:09:57+03:00 [openrouter] START glm-5-3-flash off run0
+test-000 skipped: its trace is complete
+test-001 skipped: its trace is complete
+test-002 skipped: its trace is complete
+test-003 skipped: its trace is complete
+test-004 skipped: its trace is complete
+test-005 skipped: its trace is complete
+test-006 skipped: its trace is complete
+test-007 skipped: its trace is complete
+test-008 skipped: its trace is complete
+test-009 skipped: its trace is complete
+test-010 skipped: its trace is complete
+test-011 skipped: its trace is complete
+test-012 skipped: its trace is complete
+test-013 skipped: its trace is complete
+test-014 skipped: its trace is complete
+test-015 skipped: its trace is complete
+test-016 skipped: its trace is complete
+test-017 skipped: its trace is complete
+test-018 skipped: its trace is complete
+test-019 skipped: its trace is complete
+test-020 skipped: its trace is complete
+test-021 skipped: its trace is complete
+test-022 skipped: its trace is complete
+test-023 skipped: its trace is complete
+test-024 skipped: its trace is complete
+test-025 skipped: its trace is complete
+test-026 skipped: its trace is complete
+test-027 skipped: its trace is complete
+test-028 skipped: its trace is complete
+test-029 skipped: its trace is complete
+test-030 skipped: its trace is complete
+test-031 skipped: its trace is complete
+test-032 skipped: its trace is complete
+test-033 skipped: its trace is complete
+test-034 skipped: its trace is complete
+test-035 skipped: its trace is complete
+test-036 skipped: its trace is complete
+test-037 skipped: its trace is complete
+test-038 skipped: its trace is complete
+test-039 skipped: its trace is complete
+test-040 skipped: its trace is complete
+test-041 skipped: its trace is complete
+test-042 skipped: its trace is complete
+test-043 skipped: its trace is complete
+test-044 skipped: its trace is complete
+test-045 skipped: its trace is complete
+test-046 skipped: its trace is complete
+test-047 skipped: its trace is complete
+test-048 skipped: its trace is complete
+test-049 skipped: its trace is complete
+test-050 skipped: its trace is complete
+test-051 skipped: its trace is complete
+test-052 skipped: its trace is complete
+test-053 skipped: its trace is complete
+test-054 skipped: its trace is complete
+test-055 skipped: its trace is complete
+test-056 skipped: its trace is complete
+test-057 skipped: its trace is complete
+test-058 skipped: its trace is complete
+test-059 skipped: its trace is complete
+test-060 skipped: its trace is complete
+test-061 skipped: its trace is complete
+test-062 skipped: its trace is complete
+test-063 skipped: its trace is complete
+test-064 skipped: its trace is complete
+test-065 skipped: its trace is complete
+test-066 skipped: its trace is complete
+test-067 skipped: its trace is complete
+test-068 skipped: its trace is complete
+test-069 skipped: its trace is complete
+test-070 skipped: its trace is complete
+test-071 skipped: its trace is complete
+test-072 skipped: its trace is complete
+test-073 skipped: its trace is complete
+test-074 skipped: its trace is complete
+test-075 skipped: its trace is complete
+test-076 skipped: its trace is complete
+test-077 skipped: its trace is complete
+test-078 skipped: its trace is complete
+test-079 skipped: its trace is complete
+test-080 skipped: its trace is complete
+test-081 skipped: its trace is complete
+test-082 skipped: its trace is complete
+test-083 skipped: its trace is complete
+test-084 skipped: its trace is complete
+test-085 skipped: its trace is complete
+test-086 skipped: its trace is complete
+test-087 skipped: its trace is complete
+test-088 skipped: its trace is complete
+test-089 skipped: its trace is complete
+test-090 skipped: its trace is complete
+test-091 skipped: its trace is complete
+test-092 skipped: its trace is complete
+test-093 skipped: its trace is complete
+test-094 skipped: its trace is complete
+test-095 skipped: its trace is complete
+test-096 skipped: its trace is complete
+test-097 skipped: its trace is complete
+test-098 skipped: its trace is complete
+test-099 skipped: its trace is complete
+test-100 skipped: its trace is complete
+test-101 skipped: its trace is complete
+test-102 skipped: its trace is complete
+test-103 skipped: its trace is complete
+test-104 skipped: its trace is complete
+test-105 skipped: its trace is complete
+test-106 skipped: its trace is complete
+test-107 skipped: its trace is complete
+test-108 skipped: its trace is complete
+test-109 skipped: its trace is complete
+test-110 skipped: its trace is complete
+test-111 skipped: its trace is complete
+test-112 skipped: its trace is complete
+test-113 skipped: its trace is complete
+test-114 skipped: its trace is complete
+test-115 skipped: its trace is complete
+test-116 skipped: its trace is complete
+test-117 skipped: its trace is complete
+test-118 skipped: its trace is complete
+test-119 skipped: its trace is complete
+test-120 skipped: its trace is complete
+test-121 skipped: its trace is complete
+test-122 skipped: its trace is complete
+test-123 skipped: its trace is complete
+test-124 skipped: its trace is complete
+test-125 skipped: its trace is complete
+test-126 skipped: its trace is complete
+test-127 skipped: its trace is complete
+test-128 skipped: its trace is complete
+test-129 skipped: its trace is complete
+test-130 skipped: its trace is complete
+test-131 skipped: its trace is complete
+test-132 skipped: its trace is complete
+test-133 skipped: its trace is complete
+test-134 skipped: its trace is complete
+test-135 skipped: its trace is complete
+test-136 skipped: its trace is complete
+test-137 skipped: its trace is complete
+test-138 skipped: its trace is complete
+test-139 skipped: its trace is complete
+test-140 skipped: its trace is complete
+test-141 skipped: its trace is complete
+test-142 skipped: its trace is complete
+test-143 skipped: its trace is complete
+test-144 skipped: its trace is complete
+test-145 skipped: its trace is complete
+test-146 skipped: its trace is complete
+test-147 skipped: its trace is complete
+test-148 skipped: its trace is complete
+test-149 skipped: its trace is complete
+test-150 skipped: its trace is complete
+test-151 skipped: its trace is complete
+test-152 skipped: its trace is complete
+test-153 skipped: its trace is complete
+test-154 skipped: its trace is complete
+test-155 skipped: its trace is complete
+test-156 skipped: its trace is complete
+test-157 skipped: its trace is complete
+test-158 skipped: its trace is complete
+test-159 skipped: its trace is complete
+test-160 skipped: its trace is complete
+test-161 skipped: its trace is complete
+test-162 skipped: its trace is complete
+test-163 skipped: its trace is complete
+test-164 skipped: its trace is complete
+test-165 skipped: its trace is complete
+test-166 skipped: its trace is complete
+test-167 skipped: its trace is complete
+test-168 skipped: its trace is complete
+test-169 skipped: its trace is complete
+test-170 skipped: its trace is complete
+test-171 skipped: its trace is complete
+test-172 skipped: its trace is complete
+test-173 skipped: its trace is complete
+test-174 skipped: its trace is complete
+test-175 skipped: its trace is complete
+test-176 skipped: its trace is complete
+test-177 skipped: its trace is complete
+test-178 skipped: its trace is complete
+test-179 skipped: its trace is complete
+test-180 skipped: its trace is complete
+test-181 skipped: its trace is complete
+test-182 skipped: its trace is complete
+test-183 skipped: its trace is complete
+test-184 skipped: its trace is complete
+test-185 skipped: its trace is complete
+test-186 skipped: its trace is complete
+test-187 skipped: its trace is complete
+test-188 skipped: its trace is complete
+test-189 skipped: its trace is complete
+test-190 skipped: its trace is complete
+test-191 skipped: its trace is complete
+test-192 skipped: its trace is complete
+test-193 skipped: its trace is complete
+test-194 skipped: its trace is complete
+test-195 skipped: its trace is complete
+test-196 skipped: its trace is complete
+test-197 skipped: its trace is complete
+test-198 skipped: its trace is complete
+test-199 skipped: its trace is complete
+test-000 skipped: its trace is complete
+test-001 skipped: its trace is complete
+test-002 skipped: its trace is complete
+test-003 skipped: its trace is complete
+test-004 skipped: its trace is complete
+test-005 skipped: its trace is complete
+test-006 skipped: its trace is complete
+test-007 skipped: its trace is complete
+test-008 skipped: its trace is complete
+test-009 skipped: its trace is complete
+test-010 skipped: its trace is complete
+test-011 skipped: its trace is complete
+test-012 skipped: its trace is complete
+test-013 skipped: its trace is complete
+test-014 skipped: its trace is complete
+test-015 skipped: its trace is complete
+test-016 skipped: its trace is complete
+test-017 skipped: its trace is complete
+test-018 skipped: its trace is complete
+test-019 skipped: its trace is complete
+test-020 skipped: its trace is complete
+test-021 skipped: its trace is complete
+test-022 skipped: its trace is complete
+test-023 skipped: its trace is complete
+test-024 skipped: its trace is complete
+test-025 skipped: its trace is complete
+test-026 skipped: its trace is complete
+test-027 skipped: its trace is complete
+test-028 skipped: its trace is complete
+test-029 skipped: its trace is complete
+test-030 skipped: its trace is complete
+test-031 skipped: its trace is complete
+test-032 skipped: its trace is complete
+test-033 skipped: its trace is complete
+test-034 skipped: its trace is complete
+test-035 skipped: its trace is complete
+test-036 skipped: its trace is complete
+test-037 skipped: its trace is complete
+test-038 skipped: its trace is complete
+test-039 skipped: its trace is complete
+test-040 skipped: its trace is complete
+test-041 skipped: its trace is complete
+test-042 skipped: its trace is complete
+test-043 skipped: its trace is complete
+test-044 skipped: its trace is complete
+test-045 skipped: its trace is complete
+test-046 skipped: its trace is complete
+test-047 skipped: its trace is complete
+test-048 skipped: its trace is complete
+test-049 skipped: its trace is complete
+test-050 skipped: its trace is complete
+test-051 skipped: its trace is complete
+test-052 skipped: its trace is complete
+test-053 skipped: its trace is complete
+test-054 skipped: its trace is complete
+test-055 skipped: its trace is complete
+test-056 skipped: its trace is complete
+test-057 skipped: its trace is complete
+test-058 skipped: its trace is complete
+test-059 skipped: its trace is complete
+test-060 skipped: its trace is complete
+test-061 skipped: its trace is complete
+test-062 skipped: its trace is complete
+test-063 skipped: its trace is complete
+test-064 skipped: its trace is complete
+test-065 skipped: its trace is complete
+test-066 skipped: its trace is complete
+test-067 skipped: its trace is complete
+test-068 skipped: its trace is complete
+test-069 skipped: its trace is complete
+test-070 skipped: its trace is complete
+test-071 skipped: its trace is complete
+test-072 skipped: its trace is complete
+test-073 skipped: its trace is complete
+test-074 skipped: its trace is complete
+test-075 skipped: its trace is complete
+test-076 skipped: its trace is complete
+test-077 skipped: its trace is complete
+test-078 skipped: its trace is complete
+test-079 skipped: its trace is complete
+test-080 skipped: its trace is complete
+test-081 skipped: its trace is complete
+test-082 skipped: its trace is complete
+test-083 skipped: its trace is complete
+test-084 skipped: its trace is complete
+test-085 skipped: its trace is complete
+test-086 skipped: its trace is complete
+test-087 skipped: its trace is complete
+test-088 skipped: its trace is complete
+test-089 skipped: its trace is complete
+test-090 skipped: its trace is complete
+test-091 skipped: its trace is complete
+test-092 skipped: its trace is complete
+test-093 skipped: its trace is complete
+test-094 skipped: its trace is complete
+test-095 skipped: its trace is complete
+test-096 skipped: its trace is complete
+test-097 skipped: its trace is complete
+test-098 skipped: its trace is complete
+test-099 skipped: its trace is complete
+test-100 skipped: its trace is complete
+test-101 skipped: its trace is complete
+test-102 skipped: its trace is complete
+test-103 skipped: its trace is complete
+test-104 skipped: its trace is complete
+test-105 skipped: its trace is complete
+test-106 skipped: its trace is complete
+test-107 skipped: its trace is complete
+test-108 skipped: its trace is complete
+test-109 skipped: its trace is complete
+test-110 skipped: its trace is complete
+test-111 skipped: its trace is complete
+test-112 skipped: its trace is complete
+test-113 skipped: its trace is complete
+test-114 skipped: its trace is complete
+test-115 skipped: its trace is complete
+test-116 skipped: its trace is complete
+test-117 skipped: its trace is complete
+test-118 skipped: its trace is complete
+test-119 skipped: its trace is complete
+test-120 skipped: its trace is complete
+test-121 skipped: its trace is complete
+test-122 skipped: its trace is complete
+test-123 skipped: its trace is complete
+test-124 skipped: its trace is complete
+test-125 skipped: its trace is complete
+test-126 skipped: its trace is complete
+test-127 skipped: its trace is complete
+test-128 skipped: its trace is complete
+test-129 skipped: its trace is complete
+test-130 skipped: its trace is complete
+test-131 skipped: its trace is complete
+test-132 skipped: its trace is complete
+test-133 skipped: its trace is complete
+test-134 skipped: its trace is complete
+test-135 skipped: its trace is complete
+test-136 skipped: its trace is complete
+test-137 skipped: its trace is complete
+test-138 skipped: its trace is complete
+test-139 skipped: its trace is complete
+test-140 skipped: its trace is complete
+test-141 skipped: its trace is complete
+test-142 skipped: its trace is complete
+test-143 skipped: its trace is complete
+test-144 skipped: its trace is complete
+test-145 skipped: its trace is complete
+test-146 skipped: its trace is complete
+test-147 skipped: its trace is complete
+test-148 skipped: its trace is complete
+test-149 skipped: its trace is complete
+test-150 skipped: its trace is complete
+test-151 skipped: its trace is complete
+test-152 skipped: its trace is complete
+test-153 skipped: its trace is complete
+test-154 skipped: its trace is complete
+test-155 skipped: its trace is complete
+test-156 skipped: its trace is complete
+test-157 skipped: its trace is complete
+test-158 skipped: its trace is complete
+test-159 skipped: its trace is complete
+test-160 skipped: its trace is complete
+test-161 skipped: its trace is complete
+test-162 skipped: its trace is complete
+test-163 skipped: its trace is complete
+test-164 skipped: its trace is complete
+test-165 skipped: its trace is complete
+test-166 skipped: its trace is complete
+test-167 skipped: its trace is complete
+test-168 skipped: its trace is complete
+test-169 skipped: its trace is complete
+test-170 skipped: its trace is complete
+test-171 skipped: its trace is complete
+test-172 skipped: its trace is complete
+test-173 skipped: its trace is complete
+test-174 skipped: its trace is complete
+test-175 skipped: its trace is complete
+test-176 skipped: its trace is complete
+test-177 skipped: its trace is complete
+test-178 skipped: its trace is complete
+test-179 skipped: its trace is complete
+test-180 skipped: its trace is complete
+test-181 skipped: its trace is complete
+test-182 skipped: its trace is complete
+test-183 skipped: its trace is complete
+test-184 skipped: its trace is complete
+test-185 skipped: its trace is complete
+test-186 skipped: its trace is complete
+test-187 skipped: its trace is complete
+test-188 skipped: its trace is complete
+test-189 skipped: its trace is complete
+test-190 skipped: its trace is complete
+test-191 skipped: its trace is complete
+test-192 skipped: its trace is complete
+test-193 skipped: its trace is complete
+test-194 skipped: its trace is complete
+test-195 skipped: its trace is complete
+test-196 skipped: its trace is complete
+test-197 skipped: its trace is complete
+test-198 skipped: its trace is complete
+test-199 skipped: its trace is complete
+test-000 skipped: its trace is complete
+test-001 skipped: its trace is complete
+test-002 skipped: its trace is complete
+test-003 skipped: its trace is complete
+test-004 skipped: its trace is complete
+test-005 skipped: its trace is complete
+test-006 skipped: its trace is complete
+test-007 skipped: its trace is complete
+test-008 skipped: its trace is complete
+test-009 skipped: its trace is complete
+test-010 skipped: its trace is complete
+test-011 skipped: its trace is complete
+test-012 skipped: its trace is complete
+test-013 skipped: its trace is complete
+test-014 skipped: its trace is complete
+test-015 skipped: its trace is complete
+test-016 skipped: its trace is complete
+test-017 skipped: its trace is complete
+test-018 skipped: its trace is complete
+test-019 skipped: its trace is complete
+test-020 skipped: its trace is complete
+test-021 skipped: its trace is complete
+test-022 skipped: its trace is complete
+test-023 skipped: its trace is complete
+test-024 skipped: its trace is complete
+test-025 skipped: its trace is complete
+test-026 skipped: its trace is complete
+test-027 skipped: its trace is complete
+test-028 skipped: its trace is complete
+test-029 skipped: its trace is complete
+test-030 skipped: its trace is complete
+test-031 skipped: its trace is complete
+test-032 skipped: its trace is complete
+test-033 skipped: its trace is complete
+test-034 skipped: its trace is complete
+test-035 skipped: its trace is complete
+test-036 skipped: its trace is complete
+test-037 skipped: its trace is complete
+test-038 skipped: its trace is complete
+test-039 skipped: its trace is complete
+test-040 skipped: its trace is complete
+test-041 skipped: its trace is complete
+test-042 skipped: its trace is complete
+test-043 skipped: its trace is complete
+test-044 skipped: its trace is complete
+test-045 skipped: its trace is complete
+test-046 skipped: its trace is complete
+test-047 skipped: its trace is complete
+test-048 skipped: its trace is complete
+test-049 skipped: its trace is complete
+test-050 skipped: its trace is complete
+test-051 skipped: its trace is complete
+test-052 skipped: its trace is complete
+test-053 skipped: its trace is complete
+test-054 skipped: its trace is complete
+test-055 skipped: its trace is complete
+test-056 skipped: its trace is complete
+test-057 skipped: its trace is complete
+test-058 skipped: its trace is complete
+test-059 skipped: its trace is complete
+test-060 skipped: its trace is complete
+test-061 skipped: its trace is complete
+test-062 skipped: its trace is complete
+test-063 skipped: its trace is complete
+test-064 skipped: its trace is complete
+test-065 skipped: its trace is complete
+test-066 skipped: its trace is complete
+test-067 skipped: its trace is complete
+test-068 skipped: its trace is complete
+test-069 skipped: its trace is complete
+test-070 skipped: its trace is complete
+test-071 skipped: its trace is complete
+test-072 skipped: its trace is complete
+test-073 skipped: its trace is complete
+test-074 skipped: its trace is complete
+test-075 skipped: its trace is complete
+test-076 skipped: its trace is complete
+test-077 skipped: its trace is complete
+test-078 skipped: its trace is complete
+test-079 skipped: its trace is complete
+test-080 skipped: its trace is complete
+test-081 skipped: its trace is complete
+test-082 skipped: its trace is complete
+test-083 skipped: its trace is complete
+test-084 skipped: its trace is complete
+test-085 skipped: its trace is complete
+test-086 skipped: its trace is complete
+test-087 skipped: its trace is complete
+test-088 skipped: its trace is complete
+test-089 skipped: its trace is complete
+test-090 skipped: its trace is complete
+test-091 skipped: its trace is complete
+test-092 skipped: its trace is complete
+test-093 skipped: its trace is complete
+test-094 skipped: its trace is complete
+test-095 skipped: its trace is complete
+test-096 skipped: its trace is complete
+test-097 skipped: its trace is complete
+test-098 skipped: its trace is complete
+test-099 skipped: its trace is complete
+test-100 skipped: its trace is complete
+test-101 skipped: its trace is complete
+test-102 skipped: its trace is complete
+test-103 skipped: its trace is complete
+test-104 skipped: its trace is complete
+test-105 skipped: its trace is complete
+test-106 skipped: its trace is complete
+test-107 skipped: its trace is complete
+test-108 skipped: its trace is complete
+test-109 skipped: its trace is complete
+test-110 skipped: its trace is complete
+test-111 skipped: its trace is complete
+test-112 skipped: its trace is complete
+test-113 skipped: its trace is complete
+test-114 skipped: its trace is complete
+test-115 skipped: its trace is complete
+test-116 skipped: its trace is complete
+test-117 skipped: its trace is complete
+test-118 skipped: its trace is complete
+test-119 skipped: its trace is complete
+test-120 skipped: its trace is complete
+test-121 skipped: its trace is complete
+test-122 skipped: its trace is complete
+test-123 skipped: its trace is complete
+test-124 skipped: its trace is complete
+test-125 skipped: its trace is complete
+test-126 skipped: its trace is complete
+test-127 skipped: its trace is complete
+test-128 skipped: its trace is complete
+test-129 skipped: its trace is complete
+test-130 skipped: its trace is complete
+test-131 skipped: its trace is complete
+test-132 skipped: its trace is complete
+test-133 skipped: its trace is complete
+test-134 skipped: its trace is complete
+test-135 skipped: its trace is complete
+test-136 skipped: its trace is complete
+test-137 skipped: its trace is complete
+test-138 skipped: its trace is complete
+test-139 skipped: its trace is complete
+test-140 skipped: its trace is complete
+test-141 skipped: its trace is complete
+test-142 skipped: its trace is complete
+test-143 skipped: its trace is complete
+test-144 skipped: its trace is complete
+test-145 skipped: its trace is complete
+test-146 skipped: its trace is complete
+test-147 skipped: its trace is complete
+test-148 skipped: its trace is complete
+test-149 skipped: its trace is complete
+test-150 skipped: its trace is complete
+test-151 skipped: its trace is complete
+test-152 skipped: its trace is complete
+test-153 skipped: its trace is complete
+test-154 skipped: its trace is complete
+test-155 skipped: its trace is complete
+test-156 skipped: its trace is complete
+test-157 skipped: its trace is complete
+test-158 skipped: its trace is complete
+test-159 skipped: its trace is complete
+test-160 skipped: its trace is complete
+test-161 skipped: its trace is complete
+test-162 skipped: its trace is complete
+test-163 skipped: its trace is complete
+test-164 skipped: its trace is complete
+test-165 skipped: its trace is complete
+test-166 skipped: its trace is complete
+test-167 skipped: its trace is complete
+test-168 skipped: its trace is complete
+test-169 skipped: its trace is complete
+test-170 skipped: its trace is complete
+test-171 skipped: its trace is complete
+test-172 skipped: its trace is complete
+test-173 skipped: its trace is complete
+test-174 skipped: its trace is complete
+test-175 skipped: its trace is complete
+test-176 skipped: its trace is complete
+test-177 skipped: its trace is complete
+test-178 skipped: its trace is complete
+test-179 skipped: its trace is complete
+test-180 skipped: its trace is complete
+test-181 skipped: its trace is complete
+test-182 skipped: its trace is complete
+test-183 skipped: its trace is complete
+test-184 skipped: its trace is complete
+test-185 skipped: its trace is complete
+test-186 skipped: its trace is complete
+test-187 skipped: its trace is complete
+test-188 skipped: its trace is complete
+test-189 skipped: its trace is complete
+test-190 skipped: its trace is complete
+test-191 skipped: its trace is complete
+test-192 skipped: its trace is complete
+test-193 skipped: its trace is complete
+test-194 skipped: its trace is complete
+test-195 skipped: its trace is complete
+test-196 skipped: its trace is complete
+test-197 skipped: its trace is complete
+test-198 skipped: its trace is complete
+test-199 skipped: its trace is complete
+spent $0.0000; ledger total $12.9424
+spent $0.0000; ledger total $12.9424
+spent $0.0000; ledger total $12.9424
+test-000 skipped: its trace is complete
+test-001 skipped: its trace is complete
+test-002 skipped: its trace is complete
+test-003 skipped: its trace is complete
+test-004 skipped: its trace is complete
+test-005 skipped: its trace is complete
+test-006 skipped: its trace is complete
+test-007 skipped: its trace is complete
+test-008 skipped: its trace is complete
+test-009 skipped: its trace is complete
+test-010 skipped: its trace is complete
+test-011 skipped: its trace is complete
+test-012 skipped: its trace is complete
+test-013 skipped: its trace is complete
+test-014 skipped: its trace is complete
+test-015 skipped: its trace is complete
+test-016 skipped: its trace is complete
+test-017 skipped: its trace is complete
+test-018 skipped: its trace is complete
+test-019 skipped: its trace is complete
+test-020 skipped: its trace is complete
+test-021 skipped: its trace is complete
+test-022 skipped: its trace is complete
+test-023 skipped: its trace is complete
+test-024 skipped: its trace is complete
+test-025 skipped: its trace is complete
+test-026 skipped: its trace is complete
+test-027 skipped: its trace is complete
+test-028 skipped: its trace is complete
+test-029 skipped: its trace is complete
+test-030 skipped: its trace is complete
+test-031 skipped: its trace is complete
+test-032 skipped: its trace is complete
+test-033 skipped: its trace is complete
+test-034 skipped: its trace is complete
+test-035 skipped: its trace is complete
+test-036 skipped: its trace is complete
+test-037 skipped: its trace is complete
+test-038 skipped: its trace is complete
+test-039 skipped: its trace is complete
+test-040 skipped: its trace is complete
+test-041 skipped: its trace is complete
+test-042 skipped: its trace is complete
+test-043 skipped: its trace is complete
+test-044 skipped: its trace is complete
+test-045 skipped: its trace is complete
+test-046 skipped: its trace is complete
+test-047 skipped: its trace is complete
+test-048 skipped: its trace is complete
+test-049 skipped: its trace is complete
+test-050 skipped: its trace is complete
+test-051 skipped: its trace is complete
+test-052 skipped: its trace is complete
+test-053 skipped: its trace is complete
+test-054 skipped: its trace is complete
+test-055 skipped: its trace is complete
+test-056 skipped: its trace is complete
+test-057 skipped: its trace is complete
+test-058 skipped: its trace is complete
+test-059 skipped: its trace is complete
+test-060 skipped: its trace is complete
+test-061 skipped: its trace is complete
+test-062 skipped: its trace is complete
+test-063 skipped: its trace is complete
+test-064 skipped: its trace is complete
+test-065 skipped: its trace is complete
+test-066 skipped: its trace is complete
+test-067 skipped: its trace is complete
+test-068 skipped: its trace is complete
+test-069 skipped: its trace is complete
+test-070 skipped: its trace is complete
+test-071 skipped: its trace is complete
+test-072 skipped: its trace is complete
+test-073 skipped: its trace is complete
+test-074 skipped: its trace is complete
+test-075 skipped: its trace is complete
+test-076 skipped: its trace is complete
+test-077 skipped: its trace is complete
+test-078 skipped: its trace is complete
+test-079 skipped: its trace is complete
+test-080 skipped: its trace is complete
+test-081 skipped: its trace is complete
+test-082 skipped: its trace is complete
+test-083 skipped: its trace is complete
+test-084 skipped: its trace is complete
+test-085 skipped: its trace is complete
+test-086 skipped: its trace is complete
+test-087 skipped: its trace is complete
+test-088 skipped: its trace is complete
+test-089 skipped: its trace is complete
+test-090 skipped: its trace is complete
+test-091 skipped: its trace is complete
+test-092 skipped: its trace is complete
+test-093 skipped: its trace is complete
+test-094 skipped: its trace is complete
+test-095 skipped: its trace is complete
+test-096 skipped: its trace is complete
+test-097 skipped: its trace is complete
+test-098 skipped: its trace is complete
+test-099 skipped: its trace is complete
+test-100 skipped: its trace is complete
+test-101 skipped: its trace is complete
+test-102 skipped: its trace is complete
+test-103 skipped: its trace is complete
+test-104 skipped: its trace is complete
+test-105 skipped: its trace is complete
+test-106 skipped: its trace is complete
+test-107 skipped: its trace is complete
+test-108 skipped: its trace is complete
+test-109 skipped: its trace is complete
+test-110 skipped: its trace is complete
+test-111 skipped: its trace is complete
+test-112 skipped: its trace is complete
+test-113 skipped: its trace is complete
+test-114 skipped: its trace is complete
+test-115 skipped: its trace is complete
+test-116 skipped: its trace is complete
+test-117 skipped: its trace is complete
+test-118 skipped: its trace is complete
+test-119 skipped: its trace is complete
+test-120 skipped: its trace is complete
+test-121 skipped: its trace is complete
+test-122 skipped: its trace is complete
+test-123 skipped: its trace is complete
+test-124 skipped: its trace is complete
+test-125 skipped: its trace is complete
+test-126 skipped: its trace is complete
+test-127 skipped: its trace is complete
+test-128 skipped: its trace is complete
+test-129 skipped: its trace is complete
+test-130 skipped: its trace is complete
+test-131 skipped: its trace is complete
+test-132 skipped: its trace is complete
+test-133 skipped: its trace is complete
+test-134 skipped: its trace is complete
+test-135 skipped: its trace is complete
+test-136 skipped: its trace is complete
+test-137 skipped: its trace is complete
+test-138 skipped: its trace is complete
+test-139 skipped: its trace is complete
+test-140 skipped: its trace is complete
+test-141 skipped: its trace is complete
+test-142 skipped: its trace is complete
+test-143 skipped: its trace is complete
+test-144 skipped: its trace is complete
+test-145 skipped: its trace is complete
+test-146 skipped: its trace is complete
+test-147 skipped: its trace is complete
+test-148 skipped: its trace is complete
+test-149 skipped: its trace is complete
+test-150 skipped: its trace is complete
+test-151 skipped: its trace is complete
+test-152 skipped: its trace is complete
+test-153 skipped: its trace is complete
+test-154 skipped: its trace is complete
+test-155 skipped: its trace is complete
+test-156 skipped: its trace is complete
+test-157 skipped: its trace is complete
+test-158 skipped: its trace is complete
+test-159 skipped: its trace is complete
+test-160 skipped: its trace is complete
+test-161 skipped: its trace is complete
+test-162 skipped: its trace is complete
+test-163 skipped: its trace is complete
+test-164 skipped: its trace is complete
+test-165 skipped: its trace is complete
+test-166 skipped: its trace is complete
+test-167 skipped: its trace is complete
+test-168 skipped: its trace is complete
+test-169 skipped: its trace is complete
+test-170 skipped: its trace is complete
+test-171 skipped: its trace is complete
+test-172 skipped: its trace is complete
+test-173 skipped: its trace is complete
+test-174 skipped: its trace is complete
+test-175 skipped: its trace is complete
+test-176 skipped: its trace is complete
+test-177 skipped: its trace is complete
+test-178 skipped: its trace is complete
+test-179 skipped: its trace is complete
+test-180 skipped: its trace is complete
+test-181 skipped: its trace is complete
+test-182 skipped: its trace is complete
+test-183 skipped: its trace is complete
+test-184 skipped: its trace is complete
+test-185 skipped: its trace is complete
+test-186 skipped: its trace is complete
+test-187 skipped: its trace is complete
+test-188 skipped: its trace is complete
+test-189 skipped: its trace is complete
+test-190 skipped: its trace is complete
+test-191 skipped: its trace is complete
+test-192 skipped: its trace is complete
+test-193 skipped: its trace is complete
+test-194 skipped: its trace is complete
+test-195 skipped: its trace is complete
+test-196 skipped: its trace is complete
+test-197 skipped: its trace is complete
+test-198 skipped: its trace is complete
+test-199 skipped: its trace is complete
+test-000 skipped: its trace is complete
+test-001 skipped: its trace is complete
+test-002 skipped: its trace is complete
+test-003 skipped: its trace is complete
+test-004 skipped: its trace is complete
+test-005 skipped: its trace is complete
+test-006 skipped: its trace is complete
+test-007 skipped: its trace is complete
+test-008 skipped: its trace is complete
+test-009 skipped: its trace is complete
+test-010 skipped: its trace is complete
+test-011 skipped: its trace is complete
+test-012 skipped: its trace is complete
+test-013 skipped: its trace is complete
+test-014 skipped: its trace is complete
+test-015 skipped: its trace is complete
+test-016 skipped: its trace is complete
+test-017 skipped: its trace is complete
+test-018 skipped: its trace is complete
+test-019 skipped: its trace is complete
+test-020 skipped: its trace is complete
+test-021 skipped: its trace is complete
+test-022 skipped: its trace is complete
+test-023 skipped: its trace is complete
+test-024 skipped: its trace is complete
+test-025 skipped: its trace is complete
+test-026 skipped: its trace is complete
+test-027 skipped: its trace is complete
+test-028 skipped: its trace is complete
+test-029 skipped: its trace is complete
+test-030 skipped: its trace is complete
+test-031 skipped: its trace is complete
+test-032 skipped: its trace is complete
+test-033 skipped: its trace is complete
+test-034 skipped: its trace is complete
+test-035 skipped: its trace is complete
+test-036 skipped: its trace is complete
+test-037 skipped: its trace is complete
+test-038 skipped: its trace is complete
+test-039 skipped: its trace is complete
+test-040 skipped: its trace is complete
+test-041 skipped: its trace is complete
+test-042 skipped: its trace is complete
+test-043 skipped: its trace is complete
+test-044 skipped: its trace is complete
+test-045 skipped: its trace is complete
+test-046 skipped: its trace is complete
+test-047 skipped: its trace is complete
+test-048 skipped: its trace is complete
+test-049 skipped: its trace is complete
+test-050 skipped: its trace is complete
+test-051 skipped: its trace is complete
+test-052 skipped: its trace is complete
+test-053 skipped: its trace is complete
+test-054 skipped: its trace is complete
+test-055 skipped: its trace is complete
+test-056 skipped: its trace is complete
+test-057 skipped: its trace is complete
+test-058 skipped: its trace is complete
+test-059 skipped: its trace is complete
+test-060 skipped: its trace is complete
+test-061 skipped: its trace is complete
+test-062 skipped: its trace is complete
+test-063 skipped: its trace is complete
+test-064 skipped: its trace is complete
+test-065 skipped: its trace is complete
+test-066 skipped: its trace is complete
+test-067 skipped: its trace is complete
+test-068 skipped: its trace is complete
+test-069 skipped: its trace is complete
+test-070 skipped: its trace is complete
+test-071 skipped: its trace is complete
+test-072 skipped: its trace is complete
+test-073 skipped: its trace is complete
+test-074 skipped: its trace is complete
+test-075 skipped: its trace is complete
+test-076 skipped: its trace is complete
+test-077 skipped: its trace is complete
+test-078 skipped: its trace is complete
+test-079 skipped: its trace is complete
+test-080 skipped: its trace is complete
+test-081 skipped: its trace is complete
+test-082 skipped: its trace is complete
+test-083 skipped: its trace is complete
+test-084 skipped: its trace is complete
+test-085 skipped: its trace is complete
+test-086 skipped: its trace is complete
+test-087 skipped: its trace is complete
+test-088 skipped: its trace is complete
+test-089 skipped: its trace is complete
+test-090 skipped: its trace is complete
+test-091 skipped: its trace is complete
+test-092 skipped: its trace is complete
+test-093 skipped: its trace is complete
+test-094 skipped: its trace is complete
+test-095 skipped: its trace is complete
+test-096 skipped: its trace is complete
+test-097 skipped: its trace is complete
+test-098 skipped: its trace is complete
+test-099 skipped: its trace is complete
+test-100 skipped: its trace is complete
+test-101 skipped: its trace is complete
+test-102 skipped: its trace is complete
+test-103 skipped: its trace is complete
+test-104 skipped: its trace is complete
+test-105 skipped: its trace is complete
+test-106 skipped: its trace is complete
+test-107 skipped: its trace is complete
+test-108 skipped: its trace is complete
+test-109 skipped: its trace is complete
+test-110 skipped: its trace is complete
+test-111 skipped: its trace is complete
+test-112 skipped: its trace is complete
+test-113 skipped: its trace is complete
+test-114 skipped: its trace is complete
+test-115 skipped: its trace is complete
+test-116 skipped: its trace is complete
+test-117 skipped: its trace is complete
+test-118 skipped: its trace is complete
+test-119 skipped: its trace is complete
+test-120 skipped: its trace is complete
+test-121 skipped: its trace is complete
+test-122 skipped: its trace is complete
+test-123 skipped: its trace is complete
+test-124 skipped: its trace is complete
+test-125 skipped: its trace is complete
+test-126 skipped: its trace is complete
+test-127 skipped: its trace is complete
+test-128 skipped: its trace is complete
+test-129 skipped: its trace is complete
+test-130 skipped: its trace is complete
+test-131 skipped: its trace is complete
+test-132 skipped: its trace is complete
+test-133 skipped: its trace is complete
+test-134 skipped: its trace is complete
+test-135 skipped: its trace is complete
+test-136 skipped: its trace is complete
+test-137 skipped: its trace is complete
+test-138 skipped: its trace is complete
+test-139 skipped: its trace is complete
+test-140 skipped: its trace is complete
+test-141 skipped: its trace is complete
+test-142 skipped: its trace is complete
+test-143 skipped: its trace is complete
+test-144 skipped: its trace is complete
+test-145 skipped: its trace is complete
+test-146 skipped: its trace is complete
+test-147 skipped: its trace is complete
+test-148 skipped: its trace is complete
+test-149 skipped: its trace is complete
+test-150 skipped: its trace is complete
+test-151 skipped: its trace is complete
+test-152 skipped: its trace is complete
+test-153 skipped: its trace is complete
+test-154 skipped: its trace is complete
+test-155 skipped: its trace is complete
+test-156 skipped: its trace is complete
+test-157 skipped: its trace is complete
+test-158 skipped: its trace is complete
+test-159 skipped: its trace is complete
+test-160 skipped: its trace is complete
+test-161 skipped: its trace is complete
+test-162 skipped: its trace is complete
+test-163 skipped: its trace is complete
+test-164 skipped: its trace is complete
+test-165 skipped: its trace is complete
+test-166 skipped: its trace is complete
+test-167 skipped: its trace is complete
+test-168 skipped: its trace is complete
+test-169 skipped: its trace is complete
+test-170 skipped: its trace is complete
+test-171 skipped: its trace is complete
+test-172 skipped: its trace is complete
+test-173 skipped: its trace is complete
+test-174 skipped: its trace is complete
+test-175 skipped: its trace is complete
+test-176 skipped: its trace is complete
+test-177 skipped: its trace is complete
+test-178 skipped: its trace is complete
+test-179 skipped: its trace is complete
+test-180 skipped: its trace is complete
+test-181 skipped: its trace is complete
+test-182 skipped: its trace is complete
+test-183 skipped: its trace is complete
+test-184 skipped: its trace is complete
+test-185 skipped: its trace is complete
+test-186 skipped: its trace is complete
+test-187 skipped: its trace is complete
+test-188 skipped: its trace is complete
+test-189 skipped: its trace is complete
+test-190 skipped: its trace is complete
+test-191 skipped: its trace is complete
+test-192 skipped: its trace is complete
+test-193 skipped: its trace is complete
+test-194 skipped: its trace is complete
+test-195 skipped: its trace is complete
+test-196 skipped: its trace is complete
+test-197 skipped: its trace is complete
+test-198 skipped: its trace is complete
+test-199 skipped: its trace is complete
+spent $0.0000; ledger total $12.9424
+spent $0.0000; ledger total $12.9424
+test-000 skipped: its trace is complete
+test-001 skipped: its trace is complete
+test-002 skipped: its trace is complete
+test-003 skipped: its trace is complete
+test-004 skipped: its trace is complete
+test-005 skipped: its trace is complete
+test-006 skipped: its trace is complete
+test-007 skipped: its trace is complete
+test-008 skipped: its trace is complete
+test-009 skipped: its trace is complete
+test-010 skipped: its trace is complete
+test-011 skipped: its trace is complete
+test-012 skipped: its trace is complete
+test-013 skipped: its trace is complete
+test-014 skipped: its trace is complete
+test-015 skipped: its trace is complete
+test-016 skipped: its trace is complete
+test-017 skipped: its trace is complete
+test-018 skipped: its trace is complete
+test-019 skipped: its trace is complete
+test-020 skipped: its trace is complete
+test-021 skipped: its trace is complete
+test-022 skipped: its trace is complete
+test-023 skipped: its trace is complete
+test-024 skipped: its trace is complete
+test-025 skipped: its trace is complete
+test-026 skipped: its trace is complete
+test-027 skipped: its trace is complete
+test-028 skipped: its trace is complete
+test-029 skipped: its trace is complete
+test-030 skipped: its trace is complete
+test-031 skipped: its trace is complete
+test-032 skipped: its trace is complete
+test-033 skipped: its trace is complete
+test-034 skipped: its trace is complete
+test-035 skipped: its trace is complete
+test-036 skipped: its trace is complete
+test-037 skipped: its trace is complete
+test-038 skipped: its trace is complete
+test-039 skipped: its trace is complete
+test-040 skipped: its trace is complete
+test-041 skipped: its trace is complete
+test-042 skipped: its trace is complete
+test-043 skipped: its trace is complete
+test-044 skipped: its trace is complete
+test-045 skipped: its trace is complete
+test-046 skipped: its trace is complete
+test-047 skipped: its trace is complete
+test-048 skipped: its trace is complete
+test-049 skipped: its trace is complete
+test-050 skipped: its trace is complete
+test-051 skipped: its trace is complete
+test-052 skipped: its trace is complete
+test-053 skipped: its trace is complete
+test-054 skipped: its trace is complete
+test-055 skipped: its trace is complete
+test-056 skipped: its trace is complete
+test-057 skipped: its trace is complete
+test-058 skipped: its trace is complete
+test-059 skipped: its trace is complete
+test-060 skipped: its trace is complete
+test-061 skipped: its trace is complete
+test-062 skipped: its trace is complete
+test-063 skipped: its trace is complete
+test-064 skipped: its trace is complete
+test-065 skipped: its trace is complete
+test-066 skipped: its trace is complete
+test-067 skipped: its trace is complete
+test-068 skipped: its trace is complete
+test-069 skipped: its trace is complete
+test-070 skipped: its trace is complete
+test-071 skipped: its trace is complete
+test-072 skipped: its trace is complete
+test-073 skipped: its trace is complete
+test-074 skipped: its trace is complete
+test-075 skipped: its trace is complete
+test-076 skipped: its trace is complete
+test-077 skipped: its trace is complete
+test-078 skipped: its trace is complete
+test-079 skipped: its trace is complete
+test-080 skipped: its trace is complete
+test-081 skipped: its trace is complete
+test-082 skipped: its trace is complete
+test-083 skipped: its trace is complete
+test-084 skipped: its trace is complete
+test-085 skipped: its trace is complete
+test-086 skipped: its trace is complete
+test-087 skipped: its trace is complete
+test-088 skipped: its trace is complete
+test-089 skipped: its trace is complete
+test-090 skipped: its trace is complete
+test-091 skipped: its trace is complete
+test-092 skipped: its trace is complete
+test-093 skipped: its trace is complete
+test-094 skipped: its trace is complete
+test-095 skipped: its trace is complete
+test-096 skipped: its trace is complete
+test-097 skipped: its trace is complete
+test-098 skipped: its trace is complete
+test-099 skipped: its trace is complete
+test-100 skipped: its trace is complete
+test-101 skipped: its trace is complete
+test-102 skipped: its trace is complete
+test-103 skipped: its trace is complete
+test-104 skipped: its trace is complete
+test-105 skipped: its trace is complete
+test-106 skipped: its trace is complete
+test-107 skipped: its trace is complete
+test-108 skipped: its trace is complete
+test-109 skipped: its trace is complete
+test-110 skipped: its trace is complete
+test-111 skipped: its trace is complete
+test-112 skipped: its trace is complete
+test-113 skipped: its trace is complete
+test-114 skipped: its trace is complete
+test-115 skipped: its trace is complete
+test-116 skipped: its trace is complete
+test-117 skipped: its trace is complete
+test-118 skipped: its trace is complete
+test-119 skipped: its trace is complete
+test-120 skipped: its trace is complete
+test-121 skipped: its trace is complete
+test-122 skipped: its trace is complete
+test-123 skipped: its trace is complete
+test-124 skipped: its trace is complete
+test-125 skipped: its trace is complete
+test-126 skipped: its trace is complete
+test-127 skipped: its trace is complete
+test-128 skipped: its trace is complete
+test-129 skipped: its trace is complete
+test-130 skipped: its trace is complete
+test-131 skipped: its trace is complete
+test-132 skipped: its trace is complete
+test-133 skipped: its trace is complete
+test-134 skipped: its trace is complete
+test-135 skipped: its trace is complete
+test-136 skipped: its trace is complete
+test-137 skipped: its trace is complete
+test-138 skipped: its trace is complete
+test-139 skipped: its trace is complete
+test-140 skipped: its trace is complete
+test-141 skipped: its trace is complete
+test-142 skipped: its trace is complete
+test-143 skipped: its trace is complete
+test-144 skipped: its trace is complete
+test-145 skipped: its trace is complete
+test-146 skipped: its trace is complete
+test-147 skipped: its trace is complete
+test-148 skipped: its trace is complete
+test-149 skipped: its trace is complete
+test-150 skipped: its trace is complete
+test-151 skipped: its trace is complete
+test-152 skipped: its trace is complete
+test-153 skipped: its trace is complete
+test-154 skipped: its trace is complete
+test-155 skipped: its trace is complete
+test-156 skipped: its trace is complete
+test-157 skipped: its trace is complete
+test-158 skipped: its trace is complete
+test-159 skipped: its trace is complete
+test-160 skipped: its trace is complete
+test-161 skipped: its trace is complete
+test-162 skipped: its trace is complete
+test-163 skipped: its trace is complete
+test-164 skipped: its trace is complete
+test-165 skipped: its trace is complete
+test-166 skipped: its trace is complete
+test-167 skipped: its trace is complete
+test-168 skipped: its trace is complete
+test-169 skipped: its trace is complete
+test-170 skipped: its trace is complete
+test-171 skipped: its trace is complete
+test-172 skipped: its trace is complete
+test-173 skipped: its trace is complete
+test-174 skipped: its trace is complete
+test-175 skipped: its trace is complete
+test-176 skipped: its trace is complete
+test-177 skipped: its trace is complete
+test-178 skipped: its trace is complete
+test-179 skipped: its trace is complete
+test-180 skipped: its trace is complete
+test-181 skipped: its trace is complete
+test-182 skipped: its trace is complete
+test-183 skipped: its trace is complete
+test-184 skipped: its trace is complete
+test-185 skipped: its trace is complete
+test-186 skipped: its trace is complete
+test-187 skipped: its trace is complete
+test-188 skipped: its trace is complete
+test-189 skipped: its trace is complete
+test-190 skipped: its trace is complete
+test-191 skipped: its trace is complete
+test-192 skipped: its trace is complete
+test-193 skipped: its trace is complete
+test-194 skipped: its trace is complete
+test-195 skipped: its trace is complete
+test-196 skipped: its trace is complete
+test-197 skipped: its trace is complete
+test-198 skipped: its trace is complete
+test-199 skipped: its trace is complete
+spent $0.0000; ledger total $12.9424
+test-000 skipped: its trace is complete
+test-001 skipped: its trace is complete
+test-002 skipped: its trace is complete
+test-003 skipped: its trace is complete
+test-004 skipped: its trace is complete
+test-005 skipped: its trace is complete
+test-006 skipped: its trace is complete
+test-007 skipped: its trace is complete
+test-008 skipped: its trace is complete
+test-009 skipped: its trace is complete
+test-010 skipped: its trace is complete
+test-011 skipped: its trace is complete
+test-012 skipped: its trace is complete
+test-013 skipped: its trace is complete
+test-014 skipped: its trace is complete
+test-015 skipped: its trace is complete
+test-016 skipped: its trace is complete
+test-017 skipped: its trace is complete
+test-018 skipped: its trace is complete
+test-019 skipped: its trace is complete
+test-020 skipped: its trace is complete
+test-021 skipped: its trace is complete
+test-022 skipped: its trace is complete
+test-023 skipped: its trace is complete
+test-024 skipped: its trace is complete
+test-025 skipped: its trace is complete
+test-026 skipped: its trace is complete
+test-027 skipped: its trace is complete
+test-028 skipped: its trace is complete
+test-029 skipped: its trace is complete
+test-030 skipped: its trace is complete
+test-031 skipped: its trace is complete
+test-032 skipped: its trace is complete
+test-033 skipped: its trace is complete
+test-034 skipped: its trace is complete
+test-035 skipped: its trace is complete
+test-036 skipped: its trace is complete
+test-037 skipped: its trace is complete
+test-038 skipped: its trace is complete
+test-039 skipped: its trace is complete
+test-040 skipped: its trace is complete
+test-041 skipped: its trace is complete
+test-042 skipped: its trace is complete
+test-043 skipped: its trace is complete
+test-044 skipped: its trace is complete
+test-045 skipped: its trace is complete
+test-046 skipped: its trace is complete
+test-047 skipped: its trace is complete
+test-048 skipped: its trace is complete
+test-049 skipped: its trace is complete
+test-050 skipped: its trace is complete
+test-051 skipped: its trace is complete
+test-052 skipped: its trace is complete
+test-053 skipped: its trace is complete
+test-054 skipped: its trace is complete
+test-055 skipped: its trace is complete
+test-056 skipped: its trace is complete
+test-057 skipped: its trace is complete
+test-058 skipped: its trace is complete
+test-059 skipped: its trace is complete
+test-060 skipped: its trace is complete
+test-061 skipped: its trace is complete
+test-062 skipped: its trace is complete
+test-063 skipped: its trace is complete
+test-064 skipped: its trace is complete
+test-065 skipped: its trace is complete
+test-066 skipped: its trace is complete
+test-067 skipped: its trace is complete
+test-068 skipped: its trace is complete
+test-069 skipped: its trace is complete
+test-070 skipped: its trace is complete
+test-071 skipped: its trace is complete
+test-072 skipped: its trace is complete
+test-073 skipped: its trace is complete
+test-074 skipped: its trace is complete
+test-075 skipped: its trace is complete
+test-076 skipped: its trace is complete
+test-077 skipped: its trace is complete
+test-078 skipped: its trace is complete
+test-079 skipped: its trace is complete
+test-080 skipped: its trace is complete
+test-081 skipped: its trace is complete
+test-082 skipped: its trace is complete
+test-083 skipped: its trace is complete
+test-084 skipped: its trace is complete
+test-085 skipped: its trace is complete
+test-086 skipped: its trace is complete
+test-087 skipped: its trace is complete
+test-088 skipped: its trace is complete
+test-089 skipped: its trace is complete
+test-090 skipped: its trace is complete
+test-091 skipped: its trace is complete
+test-092 skipped: its trace is complete
+test-093 skipped: its trace is complete
+test-094 skipped: its trace is complete
+test-095 skipped: its trace is complete
+test-096 skipped: its trace is complete
+test-097 skipped: its trace is complete
+test-098 skipped: its trace is complete
+test-099 skipped: its trace is complete
+test-100 skipped: its trace is complete
+test-101 skipped: its trace is complete
+test-102 skipped: its trace is complete
+test-103 skipped: its trace is complete
+test-104 skipped: its trace is complete
+test-105 skipped: its trace is complete
+test-106 skipped: its trace is complete
+test-107 skipped: its trace is complete
+test-108 skipped: its trace is complete
+test-109 skipped: its trace is complete
+test-110 skipped: its trace is complete
+test-111 skipped: its trace is complete
+test-112 skipped: its trace is complete
+test-113 skipped: its trace is complete
+test-114 skipped: its trace is complete
+test-115 skipped: its trace is complete
+test-116 skipped: its trace is complete
+test-117 skipped: its trace is complete
+test-118 skipped: its trace is complete
+test-119 skipped: its trace is complete
+test-120 skipped: its trace is complete
+test-121 skipped: its trace is complete
+test-122 skipped: its trace is complete
+test-123 skipped: its trace is complete
+test-124 skipped: its trace is complete
+test-125 skipped: its trace is complete
+test-126 skipped: its trace is complete
+test-127 skipped: its trace is complete
+test-128 skipped: its trace is complete
+test-129 skipped: its trace is complete
+test-130 skipped: its trace is complete
+test-131 skipped: its trace is complete
+test-132 skipped: its trace is complete
+test-133 skipped: its trace is complete
+test-134 skipped: its trace is complete
+test-135 skipped: its trace is complete
+test-136 skipped: its trace is complete
+test-137 skipped: its trace is complete
+test-138 skipped: its trace is complete
+test-139 skipped: its trace is complete
+test-140 skipped: its trace is complete
+test-141 skipped: its trace is complete
+test-142 skipped: its trace is complete
+test-143 skipped: its trace is complete
+test-144 skipped: its trace is complete
+test-145 skipped: its trace is complete
+test-146 skipped: its trace is complete
+test-147 skipped: its trace is complete
+test-148 skipped: its trace is complete
+test-149 skipped: its trace is complete
+test-150 skipped: its trace is complete
+test-151 skipped: its trace is complete
+test-152 skipped: its trace is complete
+test-153 skipped: its trace is complete
+test-154 skipped: its trace is complete
+test-155 skipped: its trace is complete
+test-156 skipped: its trace is complete
+test-157 skipped: its trace is complete
+test-158 skipped: its trace is complete
+test-159 skipped: its trace is complete
+test-160 skipped: its trace is complete
+test-161 skipped: its trace is complete
+test-162 skipped: its trace is complete
+test-163 skipped: its trace is complete
+test-164 skipped: its trace is complete
+test-165 skipped: its trace is complete
+test-166 skipped: its trace is complete
+test-167 skipped: its trace is complete
+test-168 skipped: its trace is complete
+test-169 skipped: its trace is complete
+test-170 skipped: its trace is complete
+test-171 skipped: its trace is complete
+test-172 skipped: its trace is complete
+test-173 skipped: its trace is complete
+test-174 skipped: its trace is complete
+test-175 skipped: its trace is complete
+test-176 skipped: its trace is complete
+test-177 skipped: its trace is complete
+test-178 skipped: its trace is complete
+test-179 skipped: its trace is complete
+test-180 skipped: its trace is complete
+test-181 skipped: its trace is complete
+test-182 skipped: its trace is complete
+test-183 skipped: its trace is complete
+test-184 skipped: its trace is complete
+test-185 skipped: its trace is complete
+test-186 skipped: its trace is complete
+test-187 skipped: its trace is complete
+test-188 skipped: its trace is complete
+test-189 skipped: its trace is complete
+test-190 skipped: its trace is complete
+test-191 skipped: its trace is complete
+test-192 skipped: its trace is complete
+test-193 skipped: its trace is complete
+test-194 skipped: its trace is complete
+test-195 skipped: its trace is complete
+test-196 skipped: its trace is complete
+test-197 skipped: its trace is complete
+test-198 skipped: its trace is complete
+test-199 skipped: its trace is complete
+test-000 skipped: its trace is complete
+test-001 skipped: its trace is complete
+test-002 skipped: its trace is complete
+test-003 skipped: its trace is complete
+test-004 skipped: its trace is complete
+test-005 skipped: its trace is complete
+test-006 skipped: its trace is complete
+test-007 skipped: its trace is complete
+test-008 skipped: its trace is complete
+test-009 skipped: its trace is complete
+test-010 skipped: its trace is complete
+test-011 skipped: its trace is complete
+test-012 skipped: its trace is complete
+test-013 skipped: its trace is complete
+test-014 skipped: its trace is complete
+test-015 skipped: its trace is complete
+test-016 skipped: its trace is complete
+test-017 skipped: its trace is complete
+test-018 skipped: its trace is complete
+test-019 skipped: its trace is complete
+test-020 skipped: its trace is complete
+test-021 skipped: its trace is complete
+test-022 skipped: its trace is complete
+test-023 skipped: its trace is complete
+test-024 skipped: its trace is complete
+test-025 skipped: its trace is complete
+test-026 skipped: its trace is complete
+test-027 skipped: its trace is complete
+test-028 skipped: its trace is complete
+test-029 skipped: its trace is complete
+test-030 skipped: its trace is complete
+test-031 skipped: its trace is complete
+test-032 skipped: its trace is complete
+test-033 skipped: its trace is complete
+test-034 skipped: its trace is complete
+test-035 skipped: its trace is complete
+test-036 skipped: its trace is complete
+test-037 skipped: its trace is complete
+test-038 skipped: its trace is complete
+test-039 skipped: its trace is complete
+test-040 skipped: its trace is complete
+test-041 skipped: its trace is complete
+test-042 skipped: its trace is complete
+test-043 skipped: its trace is complete
+test-044 skipped: its trace is complete
+test-045 skipped: its trace is complete
+test-046 skipped: its trace is complete
+test-047 skipped: its trace is complete
+test-048 skipped: its trace is complete
+test-049 skipped: its trace is complete
+test-050 skipped: its trace is complete
+test-051 skipped: its trace is complete
+test-052 skipped: its trace is complete
+test-053 skipped: its trace is complete
+test-054 skipped: its trace is complete
+test-055 skipped: its trace is complete
+test-056 skipped: its trace is complete
+test-057 skipped: its trace is complete
+test-058 skipped: its trace is complete
+test-059 skipped: its trace is complete
+test-060 skipped: its trace is complete
+test-061 skipped: its trace is complete
+test-062 skipped: its trace is complete
+test-063 skipped: its trace is complete
+test-064 skipped: its trace is complete
+test-065 skipped: its trace is complete
+test-066 skipped: its trace is complete
+test-067 skipped: its trace is complete
+test-068 skipped: its trace is complete
+test-069 skipped: its trace is complete
+test-070 skipped: its trace is complete
+test-071 skipped: its trace is complete
+test-072 skipped: its trace is complete
+test-073 skipped: its trace is complete
+test-074 skipped: its trace is complete
+test-075 skipped: its trace is complete
+test-076 skipped: its trace is complete
+test-077 skipped: its trace is complete
+test-078 skipped: its trace is complete
+test-079 skipped: its trace is complete
+test-080 skipped: its trace is complete
+test-081 skipped: its trace is complete
+test-082 skipped: its trace is complete
+test-083 skipped: its trace is complete
+test-084 skipped: its trace is complete
+test-085 skipped: its trace is complete
+test-086 skipped: its trace is complete
+test-087 skipped: its trace is complete
+test-088 skipped: its trace is complete
+test-089 skipped: its trace is complete
+test-090 skipped: its trace is complete
+test-091 skipped: its trace is complete
+test-092 skipped: its trace is complete
+test-093 skipped: its trace is complete
+test-094 skipped: its trace is complete
+test-095 skipped: its trace is complete
+test-096 skipped: its trace is complete
+test-097 skipped: its trace is complete
+test-098 skipped: its trace is complete
+test-099 skipped: its trace is complete
+test-100 skipped: its trace is complete
+test-101 skipped: its trace is complete
+test-102 skipped: its trace is complete
+test-103 skipped: its trace is complete
+test-104 skipped: its trace is complete
+test-105 skipped: its trace is complete
+test-106 skipped: its trace is complete
+test-107 skipped: its trace is complete
+test-108 skipped: its trace is complete
+test-109 skipped: its trace is complete
+test-110 skipped: its trace is complete
+test-111 skipped: its trace is complete
+test-112 skipped: its trace is complete
+test-113 skipped: its trace is complete
+test-114 skipped: its trace is complete
+test-115 skipped: its trace is complete
+test-116 skipped: its trace is complete
+test-117 skipped: its trace is complete
+test-118 skipped: its trace is complete
+test-119 skipped: its trace is complete
+test-120 skipped: its trace is complete
+test-121 skipped: its trace is complete
+test-122 skipped: its trace is complete
+test-123 skipped: its trace is complete
+test-124 skipped: its trace is complete
+test-125 skipped: its trace is complete
+test-126 skipped: its trace is complete
+test-127 skipped: its trace is complete
+test-128 skipped: its trace is complete
+test-129 skipped: its trace is complete
+test-130 skipped: its trace is complete
+test-131 skipped: its trace is complete
+test-132 skipped: its trace is complete
+test-133 skipped: its trace is complete
+test-134 skipped: its trace is complete
+test-135 skipped: its trace is complete
+test-136 skipped: its trace is complete
+test-137 skipped: its trace is complete
+test-138 skipped: its trace is complete
+test-139 skipped: its trace is complete
+test-140 skipped: its trace is complete
+test-141 skipped: its trace is complete
+test-142 skipped: its trace is complete
+test-143 skipped: its trace is complete
+test-144 skipped: its trace is complete
+test-145 skipped: its trace is complete
+test-146 skipped: its trace is complete
+test-147 skipped: its trace is complete
+test-148 skipped: its trace is complete
+test-149 skipped: its trace is complete
+test-150 skipped: its trace is complete
+test-151 skipped: its trace is complete
+test-152 skipped: its trace is complete
+test-153 skipped: its trace is complete
+test-154 skipped: its trace is complete
+test-155 skipped: its trace is complete
+test-156 skipped: its trace is complete
+test-157 skipped: its trace is complete
+test-158 skipped: its trace is complete
+test-159 skipped: its trace is complete
+test-160 skipped: its trace is complete
+test-161 skipped: its trace is complete
+test-162 skipped: its trace is complete
+test-163 skipped: its trace is complete
+test-164 skipped: its trace is complete
+test-165 skipped: its trace is complete
+test-166 skipped: its trace is complete
+test-167 skipped: its trace is complete
+test-168 skipped: its trace is complete
+test-169 skipped: its trace is complete
+test-170 skipped: its trace is complete
+test-171 skipped: its trace is complete
+test-172 skipped: its trace is complete
+test-173 skipped: its trace is complete
+test-174 skipped: its trace is complete
+test-175 skipped: its trace is complete
+test-176 skipped: its trace is complete
+test-177 skipped: its trace is complete
+test-178 skipped: its trace is complete
+test-179 skipped: its trace is complete
+test-180 skipped: its trace is complete
+test-181 skipped: its trace is complete
+test-182 skipped: its trace is complete
+test-183 skipped: its trace is complete
+test-184 skipped: its trace is complete
+test-185 skipped: its trace is complete
+test-186 skipped: its trace is complete
+test-187 skipped: its trace is complete
+test-188 skipped: its trace is complete
+test-189 skipped: its trace is complete
+test-190 skipped: its trace is complete
+test-191 skipped: its trace is complete
+test-192 skipped: its trace is complete
+test-193 skipped: its trace is complete
+test-194 skipped: its trace is complete
+test-195 skipped: its trace is complete
+test-196 skipped: its trace is complete
+test-197 skipped: its trace is complete
+test-198 skipped: its trace is complete
+test-199 skipped: its trace is complete
+2026-12-12T14:10:05+03:00 [openrouter] END glm-5-3-flash off run0 exit [0]
+2026-12-12T14:10:05+03:00 [openrouter] START glm-5-3-flash loops p and s
+2026-12-12T14:10:23+03:00 [openrouter] END glm-5-3-flash loops p and s exit [0, 0]
+2026-12-12T14:10:23+03:00 [openrouter] glm-5-3-flash: on instructions committed 2b1982e
+2026-12-12T14:10:23+03:00 [openrouter] START glm-5-3-flash on dev
+dev-000 skipped: its trace is complete
+dev-001 skipped: its trace is complete
+dev-002 skipped: its trace is complete
+dev-003 skipped: its trace is complete
+dev-004 skipped: its trace is complete
+dev-005 skipped: its trace is complete
+dev-006 skipped: its trace is complete
+dev-007 skipped: its trace is complete
+dev-008 skipped: its trace is complete
+dev-009 skipped: its trace is complete
+dev-010 skipped: its trace is complete
+dev-011 skipped: its trace is complete
+dev-012 skipped: its trace is complete
+dev-013 skipped: its trace is complete
+dev-014 skipped: its trace is complete
+dev-015 skipped: its trace is complete
+dev-016 skipped: its trace is complete
+dev-017 skipped: its trace is complete
+dev-018 skipped: its trace is complete
+dev-019 skipped: its trace is complete
+dev-020 skipped: its trace is complete
+dev-021 skipped: its trace is complete
+dev-000 skipped: its trace is complete
+dev-001 skipped: its trace is complete
+dev-002 skipped: its trace is complete
+dev-003 skipped: its trace is complete
+dev-004 skipped: its trace is complete
+dev-005 skipped: its trace is complete
+dev-006 skipped: its trace is complete
+dev-007 skipped: its trace is complete
+dev-000 skipped: its trace is complete
+dev-008 skipped: its trace is complete
+dev-009 skipped: its trace is complete
+dev-010 skipped: its trace is complete
+dev-011 skipped: its trace is complete
+dev-012 skipped: its trace is complete
+dev-013 skipped: its trace is complete
+dev-014 skipped: its trace is complete
+dev-015 skipped: its trace is complete
+dev-016 skipped: its trace is complete
+dev-017 skipped: its trace is complete
+dev-018 skipped: its trace is complete
+dev-019 skipped: its trace is complete
+dev-001 skipped: its trace is complete
+dev-002 skipped: its trace is complete
+dev-020 skipped: its trace is complete
+dev-021 skipped: its trace is complete
+dev-003 skipped: its trace is complete
+dev-004 skipped: its trace is complete
+dev-005 skipped: its trace is complete
+dev-006 skipped: its trace is complete
+dev-007 skipped: its trace is complete
+dev-008 skipped: its trace is complete
+dev-009 skipped: its trace is complete
+dev-010 skipped: its trace is complete
+dev-011 skipped: its trace is complete
+dev-012 skipped: its trace is complete
+dev-013 skipped: its trace is complete
+dev-014 skipped: its trace is complete
+dev-015 skipped: its trace is complete
+dev-016 skipped: its trace is complete
+dev-017 skipped: its trace is complete
+dev-018 skipped: its trace is complete
+dev-019 skipped: its trace is complete
+dev-020 skipped: its trace is complete
+dev-021 skipped: its trace is complete
+spent $0.0000; ledger total $12.9424
+spent $0.0000; ledger total $12.9424
+spent $0.0000; ledger total $12.9424
+dev-000 skipped: its trace is complete
+dev-001 skipped: its trace is complete
+dev-002 skipped: its trace is complete
+dev-003 skipped: its trace is complete
+dev-004 skipped: its trace is complete
+dev-005 skipped: its trace is complete
+dev-006 skipped: its trace is complete
+dev-007 skipped: its trace is complete
+dev-008 skipped: its trace is complete
+dev-009 skipped: its trace is complete
+dev-010 skipped: its trace is complete
+dev-011 skipped: its trace is complete
+dev-012 skipped: its trace is complete
+dev-013 skipped: its trace is complete
+dev-014 skipped: its trace is complete
+dev-015 skipped: its trace is complete
+dev-016 skipped: its trace is complete
+dev-017 skipped: its trace is complete
+dev-018 skipped: its trace is complete
+dev-019 skipped: its trace is complete
+dev-020 skipped: its trace is complete
+dev-021 skipped: its trace is complete
+dev-000 skipped: its trace is complete
+dev-001 skipped: its trace is complete
+dev-002 skipped: its trace is complete
+dev-003 skipped: its trace is complete
+dev-004 skipped: its trace is complete
+dev-005 skipped: its trace is complete
+dev-006 skipped: its trace is complete
+dev-007 skipped: its trace is complete
+dev-008 skipped: its trace is complete
+dev-009 skipped: its trace is complete
+dev-010 skipped: its trace is complete
+dev-011 skipped: its trace is complete
+dev-012 skipped: its trace is complete
+dev-013 skipped: its trace is complete
+dev-014 skipped: its trace is complete
+dev-015 skipped: its trace is complete
+dev-016 skipped: its trace is complete
+dev-017 skipped: its trace is complete
+dev-018 skipped: its trace is complete
+dev-019 skipped: its trace is complete
+dev-020 skipped: its trace is complete
+dev-021 skipped: its trace is complete
+spent $0.0000; ledger total $12.9424
+spent $0.0000; ledger total $12.9424
+2026-12-12T14:10:28+03:00 [openrouter] END glm-5-3-flash on dev exit [0]
+2026-12-12T14:10:28+03:00 [openrouter] START glm-5-3-flash on run0
+test-000 skipped: its trace is complete
+test-001 skipped: its trace is complete
+test-002 skipped: its trace is complete
+test-003 skipped: its trace is complete
+test-004 skipped: its trace is complete
+test-005 skipped: its trace is complete
+test-006 skipped: its trace is complete
+test-007 skipped: its trace is complete
+test-008 skipped: its trace is complete
+test-009 skipped: its trace is complete
+test-010 skipped: its trace is complete
+test-011 skipped: its trace is complete
+test-012 skipped: its trace is complete
+test-013 skipped: its trace is complete
+test-014 skipped: its trace is complete
+test-015 skipped: its trace is complete
+test-016 skipped: its trace is complete
+test-017 skipped: its trace is complete
+test-018 skipped: its trace is complete
+test-019 skipped: its trace is complete
+test-020 skipped: its trace is complete
+test-021 skipped: its trace is complete
+test-022 skipped: its trace is complete
+test-023 skipped: its trace is complete
+test-024 skipped: its trace is complete
+test-025 skipped: its trace is complete
+test-026 skipped: its trace is complete
+test-027 skipped: its trace is complete
+test-028 skipped: its trace is complete
+test-029 skipped: its trace is complete
+test-030 skipped: its trace is complete
+test-031 skipped: its trace is complete
+test-032 skipped: its trace is complete
+test-033 skipped: its trace is complete
+test-034 skipped: its trace is complete
+test-035 skipped: its trace is complete
+test-036 skipped: its trace is complete
+test-037 skipped: its trace is complete
+test-038 skipped: its trace is complete
+test-039 skipped: its trace is complete
+test-040 skipped: its trace is complete
+test-041 skipped: its trace is complete
+test-042 skipped: its trace is complete
+test-043 skipped: its trace is complete
+test-044 skipped: its trace is complete
+test-045 skipped: its trace is complete
+test-046 skipped: its trace is complete
+test-047 skipped: its trace is complete
+test-048 skipped: its trace is complete
+test-049 skipped: its trace is complete
+test-050 skipped: its trace is complete
+test-051 skipped: its trace is complete
+test-052 skipped: its trace is complete
+test-053 skipped: its trace is complete
+test-054 skipped: its trace is complete
+test-055 skipped: its trace is complete
+test-056 skipped: its trace is complete
+test-057 skipped: its trace is complete
+test-058 skipped: its trace is complete
+test-059 skipped: its trace is complete
+test-060 skipped: its trace is complete
+test-061 skipped: its trace is complete
+test-062 skipped: its trace is complete
+test-063 skipped: its trace is complete
+test-064 skipped: its trace is complete
+test-065 skipped: its trace is complete
+test-066 skipped: its trace is complete
+test-067 skipped: its trace is complete
+test-068 skipped: its trace is complete
+test-069 skipped: its trace is complete
+test-070 skipped: its trace is complete
+test-071 skipped: its trace is complete
+test-072 skipped: its trace is complete
+test-073 skipped: its trace is complete
+test-074 skipped: its trace is complete
+test-075 skipped: its trace is complete
+test-076 skipped: its trace is complete
+test-077 skipped: its trace is complete
+test-078 skipped: its trace is complete
+test-079 skipped: its trace is complete
+test-080 skipped: its trace is complete
+test-081 skipped: its trace is complete
+test-082 skipped: its trace is complete
+test-083 skipped: its trace is complete
+test-084 skipped: its trace is complete
+test-085 skipped: its trace is complete
+test-086 skipped: its trace is complete
+test-087 skipped: its trace is complete
+test-088 skipped: its trace is complete
+test-089 skipped: its trace is complete
+test-090 skipped: its trace is complete
+test-091 skipped: its trace is complete
+test-092 skipped: its trace is complete
+test-093 skipped: its trace is complete
+test-094 skipped: its trace is complete
+test-095 skipped: its trace is complete
+test-096 skipped: its trace is complete
+test-097 skipped: its trace is complete
+test-098 skipped: its trace is complete
+test-099 skipped: its trace is complete
+test-100 skipped: its trace is complete
+test-101 skipped: its trace is complete
+test-102 skipped: its trace is complete
+test-103 skipped: its trace is complete
+test-104 skipped: its trace is complete
+test-105 skipped: its trace is complete
+test-106 skipped: its trace is complete
+test-107 skipped: its trace is complete
+test-108 skipped: its trace is complete
+test-109 skipped: its trace is complete
+test-110 skipped: its trace is complete
+test-111 skipped: its trace is complete
+test-112 skipped: its trace is complete
+test-113 skipped: its trace is complete
+test-114 skipped: its trace is complete
+test-115 skipped: its trace is complete
+test-116 skipped: its trace is complete
+test-117 skipped: its trace is complete
+test-118 skipped: its trace is complete
+test-119 skipped: its trace is complete
+test-120 skipped: its trace is complete
+test-121 skipped: its trace is complete
+test-122 skipped: its trace is complete
+test-123 skipped: its trace is complete
+test-124 skipped: its trace is complete
+test-125 skipped: its trace is complete
+test-126 skipped: its trace is complete
+test-127 skipped: its trace is complete
+test-128 skipped: its trace is complete
+test-129 skipped: its trace is complete
+test-130 skipped: its trace is complete
+test-131 skipped: its trace is complete
+test-132 skipped: its trace is complete
+test-133 skipped: its trace is complete
+test-134 skipped: its trace is complete
+test-135 skipped: its trace is complete
+test-136 skipped: its trace is complete
+test-137 skipped: its trace is complete
+test-138 skipped: its trace is complete
+test-139 skipped: its trace is complete
+test-140 skipped: its trace is complete
+test-141 skipped: its trace is complete
+test-142 skipped: its trace is complete
+test-143 skipped: its trace is complete
+test-144 skipped: its trace is complete
+test-145 skipped: its trace is complete
+test-146 skipped: its trace is complete
+test-147 skipped: its trace is complete
+test-148 skipped: its trace is complete
+test-149 skipped: its trace is complete
+test-150 skipped: its trace is complete
+test-151 skipped: its trace is complete
+test-152 skipped: its trace is complete
+test-153 skipped: its trace is complete
+test-154 skipped: its trace is complete
+test-155 skipped: its trace is complete
+test-156 skipped: its trace is complete
+test-157 skipped: its trace is complete
+test-158 skipped: its trace is complete
+test-159 skipped: its trace is complete
+test-160 skipped: its trace is complete
+test-161 skipped: its trace is complete
+test-162 skipped: its trace is complete
+test-163 skipped: its trace is complete
+test-164 skipped: its trace is complete
+test-165 skipped: its trace is complete
+test-166 skipped: its trace is complete
+test-167 skipped: its trace is complete
+test-168 skipped: its trace is complete
+test-169 skipped: its trace is complete
+test-170 skipped: its trace is complete
+test-171 skipped: its trace is complete
+test-172 skipped: its trace is complete
+test-173 skipped: its trace is complete
+test-174 skipped: its trace is complete
+test-175 skipped: its trace is complete
+test-176 skipped: its trace is complete
+test-177 skipped: its trace is complete
+test-178 skipped: its trace is complete
+test-179 skipped: its trace is complete
+test-180 skipped: its trace is complete
+test-181 skipped: its trace is complete
+test-182 skipped: its trace is complete
+test-183 skipped: its trace is complete
+test-184 skipped: its trace is complete
+test-185 skipped: its trace is complete
+test-186 skipped: its trace is complete
+test-187 skipped: its trace is complete
+test-188 skipped: its trace is complete
+test-189 skipped: its trace is complete
+test-190 skipped: its trace is complete
+test-191 skipped: its trace is complete
+test-192 skipped: its trace is complete
+test-193 skipped: its trace is complete
+test-194 skipped: its trace is complete
+test-195 skipped: its trace is complete
+test-196 skipped: its trace is complete
+test-197 skipped: its trace is complete
+test-198 skipped: its trace is complete
+test-199 skipped: its trace is complete
+test-000 skipped: its trace is complete
+test-001 skipped: its trace is complete
+test-002 skipped: its trace is complete
+test-003 skipped: its trace is complete
+test-004 skipped: its trace is complete
+test-005 skipped: its trace is complete
+test-006 skipped: its trace is complete
+test-007 skipped: its trace is complete
+test-008 skipped: its trace is complete
+test-009 skipped: its trace is complete
+test-010 skipped: its trace is complete
+test-011 skipped: its trace is complete
+test-012 skipped: its trace is complete
+test-013 skipped: its trace is complete
+test-014 skipped: its trace is complete
+test-015 skipped: its trace is complete
+test-016 skipped: its trace is complete
+test-017 skipped: its trace is complete
+test-018 skipped: its trace is complete
+test-019 skipped: its trace is complete
+test-020 skipped: its trace is complete
+test-021 skipped: its trace is complete
+test-022 skipped: its trace is complete
+test-023 skipped: its trace is complete
+test-024 skipped: its trace is complete
+test-025 skipped: its trace is complete
+test-026 skipped: its trace is complete
+test-027 skipped: its trace is complete
+test-028 skipped: its trace is complete
+test-029 skipped: its trace is complete
+test-030 skipped: its trace is complete
+test-031 skipped: its trace is complete
+test-032 skipped: its trace is complete
+test-033 skipped: its trace is complete
+test-034 skipped: its trace is complete
+test-035 skipped: its trace is complete
+test-036 skipped: its trace is complete
+test-037 skipped: its trace is complete
+test-038 skipped: its trace is complete
+test-039 skipped: its trace is complete
+test-040 skipped: its trace is complete
+test-041 skipped: its trace is complete
+test-042 skipped: its trace is complete
+test-043 skipped: its trace is complete
+test-044 skipped: its trace is complete
+test-045 skipped: its trace is complete
+test-046 skipped: its trace is complete
+test-047 skipped: its trace is complete
+test-048 skipped: its trace is complete
+test-049 skipped: its trace is complete
+test-050 skipped: its trace is complete
+test-051 skipped: its trace is complete
+test-052 skipped: its trace is complete
+test-053 skipped: its trace is complete
+test-054 skipped: its trace is complete
+test-055 skipped: its trace is complete
+test-056 skipped: its trace is complete
+test-057 skipped: its trace is complete
+test-058 skipped: its trace is complete
+test-059 skipped: its trace is complete
+test-060 skipped: its trace is complete
+test-061 skipped: its trace is complete
+test-062 skipped: its trace is complete
+test-063 skipped: its trace is complete
+test-064 skipped: its trace is complete
+test-065 skipped: its trace is complete
+test-066 skipped: its trace is complete
+test-067 skipped: its trace is complete
+test-068 skipped: its trace is complete
+test-069 skipped: its trace is complete
+test-070 skipped: its trace is complete
+test-071 skipped: its trace is complete
+test-072 skipped: its trace is complete
+test-073 skipped: its trace is complete
+test-074 skipped: its trace is complete
+test-075 skipped: its trace is complete
+test-076 skipped: its trace is complete
+test-077 skipped: its trace is complete
+test-078 skipped: its trace is complete
+test-079 skipped: its trace is complete
+test-080 skipped: its trace is complete
+test-081 skipped: its trace is complete
+test-082 skipped: its trace is complete
+test-083 skipped: its trace is complete
+test-084 skipped: its trace is complete
+test-085 skipped: its trace is complete
+test-086 skipped: its trace is complete
+test-087 skipped: its trace is complete
+test-088 skipped: its trace is complete
+test-089 skipped: its trace is complete
+test-090 skipped: its trace is complete
+test-091 skipped: its trace is complete
+test-092 skipped: its trace is complete
+test-093 skipped: its trace is complete
+test-094 skipped: its trace is complete
+test-095 skipped: its trace is complete
+test-096 skipped: its trace is complete
+test-097 skipped: its trace is complete
+test-098 skipped: its trace is complete
+test-099 skipped: its trace is complete
+test-100 skipped: its trace is complete
+test-101 skipped: its trace is complete
+test-102 skipped: its trace is complete
+test-103 skipped: its trace is complete
+test-104 skipped: its trace is complete
+test-105 skipped: its trace is complete
+test-106 skipped: its trace is complete
+test-107 skipped: its trace is complete
+test-108 skipped: its trace is complete
+test-109 skipped: its trace is complete
+test-110 skipped: its trace is complete
+test-111 skipped: its trace is complete
+test-112 skipped: its trace is complete
+test-113 skipped: its trace is complete
+test-114 skipped: its trace is complete
+test-115 skipped: its trace is complete
+test-116 skipped: its trace is complete
+test-117 skipped: its trace is complete
+test-118 skipped: its trace is complete
+test-119 skipped: its trace is complete
+test-120 skipped: its trace is complete
+test-121 skipped: its trace is complete
+test-122 skipped: its trace is complete
+test-123 skipped: its trace is complete
+test-124 skipped: its trace is complete
+test-125 skipped: its trace is complete
+test-126 skipped: its trace is complete
+test-127 skipped: its trace is complete
+test-128 skipped: its trace is complete
+test-129 skipped: its trace is complete
+test-130 skipped: its trace is complete
+test-131 skipped: its trace is complete
+test-132 skipped: its trace is complete
+test-133 skipped: its trace is complete
+test-134 skipped: its trace is complete
+test-135 skipped: its trace is complete
+test-136 skipped: its trace is complete
+test-137 skipped: its trace is complete
+test-138 skipped: its trace is complete
+test-139 skipped: its trace is complete
+test-140 skipped: its trace is complete
+test-141 skipped: its trace is complete
+test-142 skipped: its trace is complete
+test-143 skipped: its trace is complete
+test-144 skipped: its trace is complete
+test-145 skipped: its trace is complete
+test-146 skipped: its trace is complete
+test-147 skipped: its trace is complete
+test-148 skipped: its trace is complete
+test-149 skipped: its trace is complete
+test-150 skipped: its trace is complete
+test-151 skipped: its trace is complete
+test-152 skipped: its trace is complete
+test-153 skipped: its trace is complete
+test-154 skipped: its trace is complete
+test-155 skipped: its trace is complete
+test-156 skipped: its trace is complete
+test-157 skipped: its trace is complete
+test-158 skipped: its trace is complete
+test-159 skipped: its trace is complete
+test-160 skipped: its trace is complete
+test-161 skipped: its trace is complete
+test-162 skipped: its trace is complete
+test-163 skipped: its trace is complete
+test-164 skipped: its trace is complete
+test-165 skipped: its trace is complete
+test-166 skipped: its trace is complete
+test-167 skipped: its trace is complete
+test-168 skipped: its trace is complete
+test-169 skipped: its trace is complete
+test-170 skipped: its trace is complete
+test-171 skipped: its trace is complete
+test-172 skipped: its trace is complete
+test-173 skipped: its trace is complete
+test-174 skipped: its trace is complete
+test-175 skipped: its trace is complete
+test-176 skipped: its trace is complete
+test-177 skipped: its trace is complete
+test-178 skipped: its trace is complete
+test-179 skipped: its trace is complete
+test-180 skipped: its trace is complete
+test-181 skipped: its trace is complete
+test-182 skipped: its trace is complete
+test-183 skipped: its trace is complete
+test-184 skipped: its trace is complete
+test-185 skipped: its trace is complete
+test-186 skipped: its trace is complete
+test-187 skipped: its trace is complete
+test-188 skipped: its trace is complete
+test-189 skipped: its trace is complete
+test-190 skipped: its trace is complete
+test-191 skipped: its trace is complete
+test-192 skipped: its trace is complete
+test-193 skipped: its trace is complete
+test-194 skipped: its trace is complete
+test-195 skipped: its trace is complete
+test-196 skipped: its trace is complete
+test-197 skipped: its trace is complete
+test-198 skipped: its trace is complete
+test-199 skipped: its trace is complete
+test-000 skipped: its trace is complete
+test-001 skipped: its trace is complete
+test-002 skipped: its trace is complete
+test-003 skipped: its trace is complete
+test-004 skipped: its trace is complete
+test-005 skipped: its trace is complete
+test-006 skipped: its trace is complete
+test-007 skipped: its trace is complete
+test-008 skipped: its trace is complete
+test-009 skipped: its trace is complete
+test-010 skipped: its trace is complete
+test-011 skipped: its trace is complete
+test-012 skipped: its trace is complete
+test-013 skipped: its trace is complete
+test-014 skipped: its trace is complete
+test-015 skipped: its trace is complete
+test-016 skipped: its trace is complete
+test-017 skipped: its trace is complete
+test-018 skipped: its trace is complete
+test-019 skipped: its trace is complete
+test-020 skipped: its trace is complete
+test-021 skipped: its trace is complete
+test-022 skipped: its trace is complete
+test-023 skipped: its trace is complete
+test-024 skipped: its trace is complete
+test-025 skipped: its trace is complete
+test-026 skipped: its trace is complete
+test-027 skipped: its trace is complete
+test-028 skipped: its trace is complete
+test-029 skipped: its trace is complete
+test-030 skipped: its trace is complete
+test-031 skipped: its trace is complete
+test-032 skipped: its trace is complete
+test-033 skipped: its trace is complete
+test-034 skipped: its trace is complete
+test-035 skipped: its trace is complete
+test-036 skipped: its trace is complete
+test-037 skipped: its trace is complete
+test-038 skipped: its trace is complete
+test-039 skipped: its trace is complete
+test-040 skipped: its trace is complete
+test-041 skipped: its trace is complete
+test-042 skipped: its trace is complete
+test-043 skipped: its trace is complete
+test-044 skipped: its trace is complete
+test-045 skipped: its trace is complete
+test-046 skipped: its trace is complete
+test-047 skipped: its trace is complete
+test-048 skipped: its trace is complete
+test-049 skipped: its trace is complete
+test-050 skipped: its trace is complete
+test-051 skipped: its trace is complete
+test-052 skipped: its trace is complete
+test-053 skipped: its trace is complete
+test-054 skipped: its trace is complete
+test-055 skipped: its trace is complete
+test-056 skipped: its trace is complete
+test-057 skipped: its trace is complete
+test-058 skipped: its trace is complete
+test-059 skipped: its trace is complete
+test-060 skipped: its trace is complete
+test-061 skipped: its trace is complete
+test-062 skipped: its trace is complete
+test-063 skipped: its trace is complete
+test-064 skipped: its trace is complete
+test-065 skipped: its trace is complete
+test-066 skipped: its trace is complete
+test-067 skipped: its trace is complete
+test-068 skipped: its trace is complete
+test-069 skipped: its trace is complete
+test-070 skipped: its trace is complete
+test-071 skipped: its trace is complete
+test-072 skipped: its trace is complete
+test-073 skipped: its trace is complete
+test-074 skipped: its trace is complete
+test-075 skipped: its trace is complete
+test-076 skipped: its trace is complete
+test-077 skipped: its trace is complete
+test-078 skipped: its trace is complete
+test-079 skipped: its trace is complete
+test-080 skipped: its trace is complete
+test-081 skipped: its trace is complete
+test-082 skipped: its trace is complete
+test-083 skipped: its trace is complete
+test-084 skipped: its trace is complete
+test-085 skipped: its trace is complete
+test-086 skipped: its trace is complete
+test-087 skipped: its trace is complete
+test-088 skipped: its trace is complete
+test-089 skipped: its trace is complete
+test-090 skipped: its trace is complete
+test-091 skipped: its trace is complete
+test-092 skipped: its trace is complete
+test-093 skipped: its trace is complete
+test-094 skipped: its trace is complete
+test-095 skipped: its trace is complete
+test-096 skipped: its trace is complete
+test-097 skipped: its trace is complete
+test-098 skipped: its trace is complete
+test-099 skipped: its trace is complete
+test-100 skipped: its trace is complete
+test-101 skipped: its trace is complete
+test-102 skipped: its trace is complete
+test-103 skipped: its trace is complete
+test-104 skipped: its trace is complete
+test-105 skipped: its trace is complete
+test-106 skipped: its trace is complete
+test-107 skipped: its trace is complete
+test-108 skipped: its trace is complete
+test-109 skipped: its trace is complete
+test-110 skipped: its trace is complete
+test-111 skipped: its trace is complete
+test-112 skipped: its trace is complete
+test-113 skipped: its trace is complete
+test-114 skipped: its trace is complete
+test-115 skipped: its trace is complete
+test-116 skipped: its trace is complete
+test-117 skipped: its trace is complete
+test-118 skipped: its trace is complete
+test-119 skipped: its trace is complete
+test-120 skipped: its trace is complete
+test-121 skipped: its trace is complete
+test-122 skipped: its trace is complete
+test-123 skipped: its trace is complete
+test-124 skipped: its trace is complete
+test-125 skipped: its trace is complete
+test-126 skipped: its trace is complete
+test-127 skipped: its trace is complete
+test-128 skipped: its trace is complete
+test-129 skipped: its trace is complete
+test-130 skipped: its trace is complete
+test-131 skipped: its trace is complete
+test-132 skipped: its trace is complete
+test-133 skipped: its trace is complete
+test-134 skipped: its trace is complete
+test-135 skipped: its trace is complete
+test-136 skipped: its trace is complete
+test-137 skipped: its trace is complete
+test-138 skipped: its trace is complete
+test-139 skipped: its trace is complete
+test-140 skipped: its trace is complete
+test-141 skipped: its trace is complete
+test-142 skipped: its trace is complete
+test-143 skipped: its trace is complete
+test-144 skipped: its trace is complete
+test-145 skipped: its trace is complete
+test-146 skipped: its trace is complete
+test-147 skipped: its trace is complete
+test-148 skipped: its trace is complete
+test-149 skipped: its trace is complete
+test-150 skipped: its trace is complete
+test-151 skipped: its trace is complete
+test-152 skipped: its trace is complete
+test-153 skipped: its trace is complete
+test-154 skipped: its trace is complete
+test-155 skipped: its trace is complete
+test-156 skipped: its trace is complete
+test-157 skipped: its trace is complete
+test-158 skipped: its trace is complete
+test-159 skipped: its trace is complete
+test-160 skipped: its trace is complete
+test-161 skipped: its trace is complete
+test-162 skipped: its trace is complete
+test-163 skipped: its trace is complete
+test-164 skipped: its trace is complete
+test-165 skipped: its trace is complete
+test-166 skipped: its trace is complete
+test-167 skipped: its trace is complete
+test-168 skipped: its trace is complete
+test-169 skipped: its trace is complete
+test-170 skipped: its trace is complete
+test-171 skipped: its trace is complete
+test-172 skipped: its trace is complete
+test-173 skipped: its trace is complete
+test-174 skipped: its trace is complete
+test-175 skipped: its trace is complete
+test-176 skipped: its trace is complete
+test-177 skipped: its trace is complete
+test-178 skipped: its trace is complete
+test-179 skipped: its trace is complete
+test-180 skipped: its trace is complete
+test-181 skipped: its trace is complete
+test-182 skipped: its trace is complete
+test-183 skipped: its trace is complete
+test-184 skipped: its trace is complete
+test-185 skipped: its trace is complete
+test-186 skipped: its trace is complete
+test-187 skipped: its trace is complete
+test-188 skipped: its trace is complete
+test-189 skipped: its trace is complete
+test-190 skipped: its trace is complete
+test-191 skipped: its trace is complete
+test-192 skipped: its trace is complete
+test-193 skipped: its trace is complete
+test-194 skipped: its trace is complete
+test-195 skipped: its trace is complete
+test-196 skipped: its trace is complete
+test-197 skipped: its trace is complete
+test-198 skipped: its trace is complete
+test-199 skipped: its trace is complete
+spent $0.0000; ledger total $12.9424
+spent $0.0000; ledger total $12.9424
+spent $0.0000; ledger total $12.9424
+test-000 skipped: its trace is complete
+test-001 skipped: its trace is complete
+test-002 skipped: its trace is complete
+test-003 skipped: its trace is complete
+test-004 skipped: its trace is complete
+test-005 skipped: its trace is complete
+test-006 skipped: its trace is complete
+test-007 skipped: its trace is complete
+test-008 skipped: its trace is complete
+test-009 skipped: its trace is complete
+test-010 skipped: its trace is complete
+test-011 skipped: its trace is complete
+test-012 skipped: its trace is complete
+test-013 skipped: its trace is complete
+test-014 skipped: its trace is complete
+test-015 skipped: its trace is complete
+test-016 skipped: its trace is complete
+test-017 skipped: its trace is complete
+test-018 skipped: its trace is complete
+test-019 skipped: its trace is complete
+test-020 skipped: its trace is complete
+test-021 skipped: its trace is complete
+test-022 skipped: its trace is complete
+test-023 skipped: its trace is complete
+test-024 skipped: its trace is complete
+test-025 skipped: its trace is complete
+test-026 skipped: its trace is complete
+test-027 skipped: its trace is complete
+test-028 skipped: its trace is complete
+test-029 skipped: its trace is complete
+test-030 skipped: its trace is complete
+test-031 skipped: its trace is complete
+test-032 skipped: its trace is complete
+test-033 skipped: its trace is complete
+test-034 skipped: its trace is complete
+test-035 skipped: its trace is complete
+test-036 skipped: its trace is complete
+test-037 skipped: its trace is complete
+test-038 skipped: its trace is complete
+test-039 skipped: its trace is complete
+test-040 skipped: its trace is complete
+test-041 skipped: its trace is complete
+test-042 skipped: its trace is complete
+test-043 skipped: its trace is complete
+test-044 skipped: its trace is complete
+test-045 skipped: its trace is complete
+test-046 skipped: its trace is complete
+test-047 skipped: its trace is complete
+test-048 skipped: its trace is complete
+test-049 skipped: its trace is complete
+test-050 skipped: its trace is complete
+test-051 skipped: its trace is complete
+test-052 skipped: its trace is complete
+test-053 skipped: its trace is complete
+test-054 skipped: its trace is complete
+test-055 skipped: its trace is complete
+test-056 skipped: its trace is complete
+test-057 skipped: its trace is complete
+test-058 skipped: its trace is complete
+test-059 skipped: its trace is complete
+test-060 skipped: its trace is complete
+test-061 skipped: its trace is complete
+test-062 skipped: its trace is complete
+test-063 skipped: its trace is complete
+test-064 skipped: its trace is complete
+test-065 skipped: its trace is complete
+test-066 skipped: its trace is complete
+test-067 skipped: its trace is complete
+test-068 skipped: its trace is complete
+test-069 skipped: its trace is complete
+test-070 skipped: its trace is complete
+test-071 skipped: its trace is complete
+test-072 skipped: its trace is complete
+test-073 skipped: its trace is complete
+test-074 skipped: its trace is complete
+test-075 skipped: its trace is complete
+test-076 skipped: its trace is complete
+test-077 skipped: its trace is complete
+test-078 skipped: its trace is complete
+test-079 skipped: its trace is complete
+test-080 skipped: its trace is complete
+test-081 skipped: its trace is complete
+test-082 skipped: its trace is complete
+test-083 skipped: its trace is complete
+test-084 skipped: its trace is complete
+test-085 skipped: its trace is complete
+test-086 skipped: its trace is complete
+test-087 skipped: its trace is complete
+test-088 skipped: its trace is complete
+test-089 skipped: its trace is complete
+test-090 skipped: its trace is complete
+test-091 skipped: its trace is complete
+test-092 skipped: its trace is complete
+test-093 skipped: its trace is complete
+test-094 skipped: its trace is complete
+test-095 skipped: its trace is complete
+test-096 skipped: its trace is complete
+test-097 skipped: its trace is complete
+test-098 skipped: its trace is complete
+test-099 skipped: its trace is complete
+test-100 skipped: its trace is complete
+test-101 skipped: its trace is complete
+test-102 skipped: its trace is complete
+test-103 skipped: its trace is complete
+test-104 skipped: its trace is complete
+test-105 skipped: its trace is complete
+test-106 skipped: its trace is complete
+test-107 skipped: its trace is complete
+test-108 skipped: its trace is complete
+test-109 skipped: its trace is complete
+test-110 skipped: its trace is complete
+test-111 skipped: its trace is complete
+test-112 skipped: its trace is complete
+test-113 skipped: its trace is complete
+test-114 skipped: its trace is complete
+test-115 skipped: its trace is complete
+test-116 skipped: its trace is complete
+test-117 skipped: its trace is complete
+test-118 skipped: its trace is complete
+test-119 skipped: its trace is complete
+test-120 skipped: its trace is complete
+test-121 skipped: its trace is complete
+test-122 skipped: its trace is complete
+test-123 skipped: its trace is complete
+test-124 skipped: its trace is complete
+test-125 skipped: its trace is complete
+test-126 skipped: its trace is complete
+test-127 skipped: its trace is complete
+test-128 skipped: its trace is complete
+test-129 skipped: its trace is complete
+test-130 skipped: its trace is complete
+test-131 skipped: its trace is complete
+test-132 skipped: its trace is complete
+test-133 skipped: its trace is complete
+test-134 skipped: its trace is complete
+test-135 skipped: its trace is complete
+test-136 skipped: its trace is complete
+test-137 skipped: its trace is complete
+test-138 skipped: its trace is complete
+test-139 skipped: its trace is complete
+test-140 skipped: its trace is complete
+test-141 skipped: its trace is complete
+test-142 skipped: its trace is complete
+test-143 skipped: its trace is complete
+test-144 skipped: its trace is complete
+test-145 skipped: its trace is complete
+test-146 skipped: its trace is complete
+test-147 skipped: its trace is complete
+test-148 skipped: its trace is complete
+test-149 skipped: its trace is complete
+test-150 skipped: its trace is complete
+test-151 skipped: its trace is complete
+test-152 skipped: its trace is complete
+test-153 skipped: its trace is complete
+test-154 skipped: its trace is complete
+test-155 skipped: its trace is complete
+test-156 skipped: its trace is complete
+test-157 skipped: its trace is complete
+test-158 skipped: its trace is complete
+test-159 skipped: its trace is complete
+test-160 skipped: its trace is complete
+test-161 skipped: its trace is complete
+test-162 skipped: its trace is complete
+test-163 skipped: its trace is complete
+test-164 skipped: its trace is complete
+test-165 skipped: its trace is complete
+test-166 skipped: its trace is complete
+test-167 skipped: its trace is complete
+test-168 skipped: its trace is complete
+test-169 skipped: its trace is complete
+test-170 skipped: its trace is complete
+test-171 skipped: its trace is complete
+test-172 skipped: its trace is complete
+test-173 skipped: its trace is complete
+test-174 skipped: its trace is complete
+test-175 skipped: its trace is complete
+test-176 skipped: its trace is complete
+test-177 skipped: its trace is complete
+test-178 skipped: its trace is complete
+test-179 skipped: its trace is complete
+test-180 skipped: its trace is complete
+test-181 skipped: its trace is complete
+test-182 skipped: its trace is complete
+test-183 skipped: its trace is complete
+test-184 skipped: its trace is complete
+test-185 skipped: its trace is complete
+test-186 skipped: its trace is complete
+test-187 skipped: its trace is complete
+test-188 skipped: its trace is complete
+test-189 skipped: its trace is complete
+test-190 skipped: its trace is complete
+test-191 skipped: its trace is complete
+test-192 skipped: its trace is complete
+test-193 skipped: its trace is complete
+test-194 skipped: its trace is complete
+test-195 skipped: its trace is complete
+test-196 skipped: its trace is complete
+test-197 skipped: its trace is complete
+test-198 skipped: its trace is complete
+test-199 skipped: its trace is complete
+spent $0.0000; ledger total $12.9424
+test-000 skipped: its trace is complete
+test-001 skipped: its trace is complete
+test-002 skipped: its trace is complete
+test-003 skipped: its trace is complete
+test-004 skipped: its trace is complete
+test-005 skipped: its trace is complete
+test-006 skipped: its trace is complete
+test-007 skipped: its trace is complete
+test-008 skipped: its trace is complete
+test-009 skipped: its trace is complete
+test-010 skipped: its trace is complete
+test-011 skipped: its trace is complete
+test-012 skipped: its trace is complete
+test-013 skipped: its trace is complete
+test-014 skipped: its trace is complete
+test-015 skipped: its trace is complete
+test-016 skipped: its trace is complete
+test-017 skipped: its trace is complete
+test-018 skipped: its trace is complete
+test-019 skipped: its trace is complete
+test-020 skipped: its trace is complete
+test-021 skipped: its trace is complete
+test-022 skipped: its trace is complete
+test-023 skipped: its trace is complete
+test-024 skipped: its trace is complete
+test-025 skipped: its trace is complete
+test-026 skipped: its trace is complete
+test-027 skipped: its trace is complete
+test-028 skipped: its trace is complete
+test-029 skipped: its trace is complete
+test-030 skipped: its trace is complete
+test-031 skipped: its trace is complete
+test-032 skipped: its trace is complete
+test-033 skipped: its trace is complete
+test-034 skipped: its trace is complete
+test-035 skipped: its trace is complete
+test-036 skipped: its trace is complete
+test-037 skipped: its trace is complete
+test-038 skipped: its trace is complete
+test-039 skipped: its trace is complete
+test-040 skipped: its trace is complete
+test-041 skipped: its trace is complete
+test-042 skipped: its trace is complete
+test-043 skipped: its trace is complete
+test-044 skipped: its trace is complete
+test-045 skipped: its trace is complete
+test-046 skipped: its trace is complete
+test-047 skipped: its trace is complete
+test-048 skipped: its trace is complete
+test-049 skipped: its trace is complete
+test-050 skipped: its trace is complete
+test-051 skipped: its trace is complete
+test-052 skipped: its trace is complete
+test-053 skipped: its trace is complete
+test-054 skipped: its trace is complete
+test-055 skipped: its trace is complete
+test-056 skipped: its trace is complete
+test-057 skipped: its trace is complete
+test-058 skipped: its trace is complete
+test-059 skipped: its trace is complete
+test-060 skipped: its trace is complete
+test-061 skipped: its trace is complete
+test-062 skipped: its trace is complete
+test-063 skipped: its trace is complete
+test-064 skipped: its trace is complete
+test-065 skipped: its trace is complete
+test-066 skipped: its trace is complete
+test-067 skipped: its trace is complete
+test-068 skipped: its trace is complete
+test-069 skipped: its trace is complete
+test-070 skipped: its trace is complete
+test-071 skipped: its trace is complete
+test-072 skipped: its trace is complete
+test-073 skipped: its trace is complete
+test-074 skipped: its trace is complete
+test-075 skipped: its trace is complete
+test-076 skipped: its trace is complete
+test-077 skipped: its trace is complete
+test-078 skipped: its trace is complete
+test-079 skipped: its trace is complete
+test-080 skipped: its trace is complete
+test-081 skipped: its trace is complete
+test-082 skipped: its trace is complete
+test-083 skipped: its trace is complete
+test-084 skipped: its trace is complete
+test-085 skipped: its trace is complete
+test-086 skipped: its trace is complete
+test-087 skipped: its trace is complete
+test-088 skipped: its trace is complete
+test-089 skipped: its trace is complete
+test-090 skipped: its trace is complete
+test-091 skipped: its trace is complete
+test-092 skipped: its trace is complete
+test-093 skipped: its trace is complete
+test-094 skipped: its trace is complete
+test-095 skipped: its trace is complete
+test-096 skipped: its trace is complete
+test-097 skipped: its trace is complete
+test-098 skipped: its trace is complete
+test-099 skipped: its trace is complete
+test-100 skipped: its trace is complete
+test-101 skipped: its trace is complete
+test-102 skipped: its trace is complete
+test-103 skipped: its trace is complete
+test-104 skipped: its trace is complete
+test-105 skipped: its trace is complete
+test-106 skipped: its trace is complete
+test-107 skipped: its trace is complete
+test-108 skipped: its trace is complete
+test-109 skipped: its trace is complete
+test-110 skipped: its trace is complete
+test-111 skipped: its trace is complete
+test-112 skipped: its trace is complete
+test-113 skipped: its trace is complete
+test-114 skipped: its trace is complete
+test-115 skipped: its trace is complete
+test-116 skipped: its trace is complete
+test-117 skipped: its trace is complete
+test-118 skipped: its trace is complete
+test-119 skipped: its trace is complete
+test-120 skipped: its trace is complete
+test-121 skipped: its trace is complete
+test-122 skipped: its trace is complete
+test-123 skipped: its trace is complete
+test-124 skipped: its trace is complete
+test-125 skipped: its trace is complete
+test-126 skipped: its trace is complete
+test-127 skipped: its trace is complete
+test-128 skipped: its trace is complete
+test-129 skipped: its trace is complete
+test-130 skipped: its trace is complete
+test-131 skipped: its trace is complete
+test-132 skipped: its trace is complete
+test-133 skipped: its trace is complete
+test-134 skipped: its trace is complete
+test-135 skipped: its trace is complete
+test-136 skipped: its trace is complete
+test-137 skipped: its trace is complete
+test-138 skipped: its trace is complete
+test-139 skipped: its trace is complete
+test-140 skipped: its trace is complete
+test-141 skipped: its trace is complete
+test-142 skipped: its trace is complete
+test-143 skipped: its trace is complete
+test-144 skipped: its trace is complete
+test-145 skipped: its trace is complete
+test-146 skipped: its trace is complete
+test-147 skipped: its trace is complete
+test-148 skipped: its trace is complete
+test-149 skipped: its trace is complete
+test-150 skipped: its trace is complete
+test-151 skipped: its trace is complete
+test-152 skipped: its trace is complete
+test-153 skipped: its trace is complete
+test-154 skipped: its trace is complete
+test-155 skipped: its trace is complete
+test-156 skipped: its trace is complete
+test-157 skipped: its trace is complete
+test-158 skipped: its trace is complete
+test-159 skipped: its trace is complete
+test-160 skipped: its trace is complete
+test-161 skipped: its trace is complete
+test-162 skipped: its trace is complete
+test-163 skipped: its trace is complete
+test-164 skipped: its trace is complete
+test-165 skipped: its trace is complete
+test-166 skipped: its trace is complete
+test-167 skipped: its trace is complete
+test-168 skipped: its trace is complete
+test-169 skipped: its trace is complete
+test-170 skipped: its trace is complete
+test-171 skipped: its trace is complete
+test-172 skipped: its trace is complete
+test-173 skipped: its trace is complete
+test-174 skipped: its trace is complete
+test-175 skipped: its trace is complete
+test-176 skipped: its trace is complete
+test-177 skipped: its trace is complete
+test-178 skipped: its trace is complete
+test-179 skipped: its trace is complete
+test-180 skipped: its trace is complete
+test-181 skipped: its trace is complete
+test-182 skipped: its trace is complete
+test-183 skipped: its trace is complete
+test-184 skipped: its trace is complete
+test-185 skipped: its trace is complete
+test-186 skipped: its trace is complete
+test-187 skipped: its trace is complete
+test-188 skipped: its trace is complete
+test-189 skipped: its trace is complete
+test-190 skipped: its trace is complete
+test-191 skipped: its trace is complete
+test-192 skipped: its trace is complete
+test-193 skipped: its trace is complete
+test-194 skipped: its trace is complete
+test-195 skipped: its trace is complete
+test-196 skipped: its trace is complete
+test-197 skipped: its trace is complete
+test-198 skipped: its trace is complete
+test-199 skipped: its trace is complete
+spent $0.0000; ledger total $12.9424
+2026-12-12T14:10:36+03:00 [openrouter] END glm-5-3-flash on run0 exit [0]
+2026-12-12T14:10:36+03:00 [openrouter] START glm-5-3-flash off repeats
+test-000 skipped: its trace is complete
+test-001 skipped: its trace is complete
+test-002 skipped: its trace is complete
+test-003 skipped: its trace is complete
+test-004 skipped: its trace is complete
+test-005 skipped: its trace is complete
+test-006 skipped: its trace is complete
+test-007 skipped: its trace is complete
+test-008 skipped: its trace is complete
+test-009 skipped: its trace is complete
+test-010 skipped: its trace is complete
+test-011 skipped: its trace is complete
+test-012 skipped: its trace is complete
+test-013 skipped: its trace is complete
+test-014 skipped: its trace is complete
+test-015 skipped: its trace is complete
+test-016 skipped: its trace is complete
+test-017 skipped: its trace is complete
+test-018 skipped: its trace is complete
+test-019 skipped: its trace is complete
+test-020 skipped: its trace is complete
+test-021 skipped: its trace is complete
+test-022 skipped: its trace is complete
+test-023 skipped: its trace is complete
+test-024 skipped: its trace is complete
+test-025 skipped: its trace is complete
+test-026 skipped: its trace is complete
+test-027 skipped: its trace is complete
+test-028 skipped: its trace is complete
+test-029 skipped: its trace is complete
+test-030 skipped: its trace is complete
+test-031 skipped: its trace is complete
+test-032 skipped: its trace is complete
+test-033 skipped: its trace is complete
+test-034 skipped: its trace is complete
+test-035 skipped: its trace is complete
+test-036 skipped: its trace is complete
+test-037 skipped: its trace is complete
+test-038 skipped: its trace is complete
+test-039 skipped: its trace is complete
+test-040 skipped: its trace is complete
+test-041 skipped: its trace is complete
+test-042 skipped: its trace is complete
+test-043 skipped: its trace is complete
+test-044 skipped: its trace is complete
+test-045 skipped: its trace is complete
+test-046 skipped: its trace is complete
+test-047 skipped: its trace is complete
+test-048 skipped: its trace is complete
+test-049 skipped: its trace is complete
+test-050 skipped: its trace is complete
+test-051 skipped: its trace is complete
+test-052 skipped: its trace is complete
+test-053 skipped: its trace is complete
+test-054 skipped: its trace is complete
+test-055 skipped: its trace is complete
+test-056 skipped: its trace is complete
+test-057 skipped: its trace is complete
+test-058 skipped: its trace is complete
+test-059 skipped: its trace is complete
+test-060 skipped: its trace is complete
+test-061 skipped: its trace is complete
+test-062 skipped: its trace is complete
+test-063 skipped: its trace is complete
+test-064 skipped: its trace is complete
+test-065 skipped: its trace is complete
+test-066 skipped: its trace is complete
+test-067 skipped: its trace is complete
+test-068 skipped: its trace is complete
+test-069 skipped: its trace is complete
+test-070 skipped: its trace is complete
+test-071 skipped: its trace is complete
+test-072 skipped: its trace is complete
+test-073 skipped: its trace is complete
+test-074 skipped: its trace is complete
+test-075 skipped: its trace is complete
+test-076 skipped: its trace is complete
+test-077 skipped: its trace is complete
+test-078 skipped: its trace is complete
+test-079 skipped: its trace is complete
+test-080 skipped: its trace is complete
+test-081 skipped: its trace is complete
+test-082 skipped: its trace is complete
+test-083 skipped: its trace is complete
+test-084 skipped: its trace is complete
+test-085 skipped: its trace is complete
+test-086 skipped: its trace is complete
+test-087 skipped: its trace is complete
+test-088 skipped: its trace is complete
+test-089 skipped: its trace is complete
+test-090 skipped: its trace is complete
+test-091 skipped: its trace is complete
+test-092 skipped: its trace is complete
+test-093 skipped: its trace is complete
+test-094 skipped: its trace is complete
+test-095 skipped: its trace is complete
+test-096 skipped: its trace is complete
+test-097 skipped: its trace is complete
+test-098 skipped: its trace is complete
+test-099 skipped: its trace is complete
+test-100 skipped: its trace is complete
+test-101 skipped: its trace is complete
+test-102 skipped: its trace is complete
+test-103 skipped: its trace is complete
+test-104 skipped: its trace is complete
+test-105 skipped: its trace is complete
+test-106 skipped: its trace is complete
+test-107 skipped: its trace is complete
+test-108 skipped: its trace is complete
+test-109 skipped: its trace is complete
+test-110 skipped: its trace is complete
+test-111 skipped: its trace is complete
+test-112 skipped: its trace is complete
+test-113 skipped: its trace is complete
+test-114 skipped: its trace is complete
+test-115 skipped: its trace is complete
+test-116 skipped: its trace is complete
+test-117 skipped: its trace is complete
+test-118 skipped: its trace is complete
+test-119 skipped: its trace is complete
+test-120 skipped: its trace is complete
+test-121 skipped: its trace is complete
+test-122 skipped: its trace is complete
+test-123 skipped: its trace is complete
+test-124 skipped: its trace is complete
+test-125 skipped: its trace is complete
+test-126 skipped: its trace is complete
+test-127 skipped: its trace is complete
+test-128 skipped: its trace is complete
+test-129 skipped: its trace is complete
+test-130 skipped: its trace is complete
+test-131 skipped: its trace is complete
+test-132 skipped: its trace is complete
+test-133 skipped: its trace is complete
+test-134 skipped: its trace is complete
+test-135 skipped: its trace is complete
+test-136 skipped: its trace is complete
+test-137 skipped: its trace is complete
+test-138 skipped: its trace is complete
+test-139 skipped: its trace is complete
+test-140 skipped: its trace is complete
+test-141 skipped: its trace is complete
+test-000 skipped: its trace is complete
+test-001 skipped: its trace is complete
+test-002 skipped: its trace is complete
+test-003 skipped: its trace is complete
+test-004 skipped: its trace is complete
+test-005 skipped: its trace is complete
+test-006 skipped: its trace is complete
+test-007 skipped: its trace is complete
+test-008 skipped: its trace is complete
+test-009 skipped: its trace is complete
+test-010 skipped: its trace is complete
+test-011 skipped: its trace is complete
+test-012 skipped: its trace is complete
+test-013 skipped: its trace is complete
+test-014 skipped: its trace is complete
+test-015 skipped: its trace is complete
+test-016 skipped: its trace is complete
+test-017 skipped: its trace is complete
+test-018 skipped: its trace is complete
+test-019 skipped: its trace is complete
+test-020 skipped: its trace is complete
+test-021 skipped: its trace is complete
+test-022 skipped: its trace is complete
+test-023 skipped: its trace is complete
+test-024 skipped: its trace is complete
+test-025 skipped: its trace is complete
+test-026 skipped: its trace is complete
+test-027 skipped: its trace is complete
+test-028 skipped: its trace is complete
+test-029 skipped: its trace is complete
+test-030 skipped: its trace is complete
+test-031 skipped: its trace is complete
+test-032 skipped: its trace is complete
+test-033 skipped: its trace is complete
+test-034 skipped: its trace is complete
+test-035 skipped: its trace is complete
+test-036 skipped: its trace is complete
+test-037 skipped: its trace is complete
+test-038 skipped: its trace is complete
+test-039 skipped: its trace is complete
+test-040 skipped: its trace is complete
+test-041 skipped: its trace is complete
+test-042 skipped: its trace is complete
+test-043 skipped: its trace is complete
+test-044 skipped: its trace is complete
+test-045 skipped: its trace is complete
+test-046 skipped: its trace is complete
+test-047 skipped: its trace is complete
+test-048 skipped: its trace is complete
+test-049 skipped: its trace is complete
+test-050 skipped: its trace is complete
+test-051 skipped: its trace is complete
+test-052 skipped: its trace is complete
+test-053 skipped: its trace is complete
+test-054 skipped: its trace is complete
+test-055 skipped: its trace is complete
+test-056 skipped: its trace is complete
+test-057 skipped: its trace is complete
+test-058 skipped: its trace is complete
+test-059 skipped: its trace is complete
+test-060 skipped: its trace is complete
+test-061 skipped: its trace is complete
+test-062 skipped: its trace is complete
+test-063 skipped: its trace is complete
+test-064 skipped: its trace is complete
+test-065 skipped: its trace is complete
+test-066 skipped: its trace is complete
+test-067 skipped: its trace is complete
+test-068 skipped: its trace is complete
+test-069 skipped: its trace is complete
+test-070 skipped: its trace is complete
+test-071 skipped: its trace is complete
+test-072 skipped: its trace is complete
+test-073 skipped: its trace is complete
+test-074 skipped: its trace is complete
+test-075 skipped: its trace is complete
+test-076 skipped: its trace is complete
+test-077 skipped: its trace is complete
+test-078 skipped: its trace is complete
+test-079 skipped: its trace is complete
+test-080 skipped: its trace is complete
+test-081 skipped: its trace is complete
+test-082 skipped: its trace is complete
+test-083 skipped: its trace is complete
+test-084 skipped: its trace is complete
+test-085 skipped: its trace is complete
+test-086 skipped: its trace is complete
+test-087 skipped: its trace is complete
+test-088 skipped: its trace is complete
+test-089 skipped: its trace is complete
+test-090 skipped: its trace is complete
+test-091 skipped: its trace is complete
+test-092 skipped: its trace is complete
+test-093 skipped: its trace is complete
+test-094 skipped: its trace is complete
+test-095 skipped: its trace is complete
+test-096 skipped: its trace is complete
+test-097 skipped: its trace is complete
+test-098 skipped: its trace is complete
+test-099 skipped: its trace is complete
+test-100 skipped: its trace is complete
+test-101 skipped: its trace is complete
+test-102 skipped: its trace is complete
+test-103 skipped: its trace is complete
+test-104 skipped: its trace is complete
+test-105 skipped: its trace is complete
+test-106 skipped: its trace is complete
+test-107 skipped: its trace is complete
+test-108 skipped: its trace is complete
+test-109 skipped: its trace is complete
+test-110 skipped: its trace is complete
+test-111 skipped: its trace is complete
+test-112 skipped: its trace is complete
+test-113 skipped: its trace is complete
+test-114 skipped: its trace is complete
+test-115 skipped: its trace is complete
+test-116 skipped: its trace is complete
+test-117 skipped: its trace is complete
+test-118 skipped: its trace is complete
+test-119 skipped: its trace is complete
+test-120 skipped: its trace is complete
+test-121 skipped: its trace is complete
+test-122 skipped: its trace is complete
+test-123 skipped: its trace is complete
+test-124 skipped: its trace is complete
+test-125 skipped: its trace is complete
+test-126 skipped: its trace is complete
+test-127 skipped: its trace is complete
+test-128 skipped: its trace is complete
+test-129 skipped: its trace is complete
+test-130 skipped: its trace is complete
+test-131 skipped: its trace is complete
+test-132 skipped: its trace is complete
+test-133 skipped: its trace is complete
+test-134 skipped: its trace is complete
+test-135 skipped: its trace is complete
+test-136 skipped: its trace is complete
+test-137 skipped: its trace is complete
+test-138 skipped: its trace is complete
+test-139 skipped: its trace is complete
+test-140 skipped: its trace is complete
+test-141 skipped: its trace is complete
+test-142 skipped: its trace is complete
+test-143 skipped: its trace is complete
+test-144 skipped: its trace is complete
+test-145 skipped: its trace is complete
+test-146 skipped: its trace is complete
+test-147 skipped: its trace is complete
+test-148 skipped: its trace is complete
+test-000 skipped: its trace is complete
+test-001 skipped: its trace is complete
+test-002 skipped: its trace is complete
+test-003 skipped: its trace is complete
+test-004 skipped: its trace is complete
+test-005 skipped: its trace is complete
+test-006 skipped: its trace is complete
+test-007 skipped: its trace is complete
+test-008 skipped: its trace is complete
+test-009 skipped: its trace is complete
+test-010 skipped: its trace is complete
+test-011 skipped: its trace is complete
+test-012 skipped: its trace is complete
+test-013 skipped: its trace is complete
+test-014 skipped: its trace is complete
+test-015 skipped: its trace is complete
+test-016 skipped: its trace is complete
+test-017 skipped: its trace is complete
+test-018 skipped: its trace is complete
+test-019 skipped: its trace is complete
+test-020 skipped: its trace is complete
+test-021 skipped: its trace is complete
+test-022 skipped: its trace is complete
+test-023 skipped: its trace is complete
+test-024 skipped: its trace is complete
+test-025 skipped: its trace is complete
+test-026 skipped: its trace is complete
+test-027 skipped: its trace is complete
+test-028 skipped: its trace is complete
+test-029 skipped: its trace is complete
+test-030 skipped: its trace is complete
+test-031 skipped: its trace is complete
+test-032 skipped: its trace is complete
+test-033 skipped: its trace is complete
+test-034 skipped: its trace is complete
+test-035 skipped: its trace is complete
+test-036 skipped: its trace is complete
+test-037 skipped: its trace is complete
+test-038 skipped: its trace is complete
+test-039 skipped: its trace is complete
+test-040 skipped: its trace is complete
+test-041 skipped: its trace is complete
+test-042 skipped: its trace is complete
+test-043 skipped: its trace is complete
+test-044 skipped: its trace is complete
+test-045 skipped: its trace is complete
+test-046 skipped: its trace is complete
+test-047 skipped: its trace is complete
+test-048 skipped: its trace is complete
+test-049 skipped: its trace is complete
+test-050 skipped: its trace is complete
+test-051 skipped: its trace is complete
+test-052 skipped: its trace is complete
+test-053 skipped: its trace is complete
+test-054 skipped: its trace is complete
+test-055 skipped: its trace is complete
+test-056 skipped: its trace is complete
+test-057 skipped: its trace is complete
+test-058 skipped: its trace is complete
+test-059 skipped: its trace is complete
+test-060 skipped: its trace is complete
+test-061 skipped: its trace is complete
+test-062 skipped: its trace is complete
+test-063 skipped: its trace is complete
+test-064 skipped: its trace is complete
+test-065 skipped: its trace is complete
+test-066 skipped: its trace is complete
+test-067 skipped: its trace is complete
+test-068 skipped: its trace is complete
+test-069 skipped: its trace is complete
+test-070 skipped: its trace is complete
+test-071 skipped: its trace is complete
+test-072 skipped: its trace is complete
+test-073 skipped: its trace is complete
+test-074 skipped: its trace is complete
+test-075 skipped: its trace is complete
+test-076 skipped: its trace is complete
+test-077 skipped: its trace is complete
+test-078 skipped: its trace is complete
+test-079 skipped: its trace is complete
+test-080 skipped: its trace is complete
+test-081 skipped: its trace is complete
+test-082 skipped: its trace is complete
+test-083 skipped: its trace is complete
+test-084 skipped: its trace is complete
+test-085 skipped: its trace is complete
+test-086 skipped: its trace is complete
+test-087 skipped: its trace is complete
+test-088 skipped: its trace is complete
+test-089 skipped: its trace is complete
+test-090 skipped: its trace is complete
+test-091 skipped: its trace is complete
+test-092 skipped: its trace is complete
+test-093 skipped: its trace is complete
+test-094 skipped: its trace is complete
+test-095 skipped: its trace is complete
+test-096 skipped: its trace is complete
+test-097 skipped: its trace is complete
+test-098 skipped: its trace is complete
+test-099 skipped: its trace is complete
+test-100 skipped: its trace is complete
+test-101 skipped: its trace is complete
+test-102 skipped: its trace is complete
+test-103 skipped: its trace is complete
+test-104 skipped: its trace is complete
+test-105 skipped: its trace is complete
+test-106 skipped: its trace is complete
+test-107 skipped: its trace is complete
+test-108 skipped: its trace is complete
+test-109 skipped: its trace is complete
+test-110 skipped: its trace is complete
+test-111 skipped: its trace is complete
+test-112 skipped: its trace is complete
+test-113 skipped: its trace is complete
+test-114 skipped: its trace is complete
+test-115 skipped: its trace is complete
+test-116 skipped: its trace is complete
+test-117 skipped: its trace is complete
+test-118 skipped: its trace is complete
+test-119 skipped: its trace is complete
+test-120 skipped: its trace is complete
+test-121 skipped: its trace is complete
+test-122 skipped: its trace is complete
+test-123 skipped: its trace is complete
+test-124 skipped: its trace is complete
+test-125 skipped: its trace is complete
+test-126 skipped: its trace is complete
+test-127 skipped: its trace is complete
+test-128 skipped: its trace is complete
+test-129 skipped: its trace is complete
+test-130 skipped: its trace is complete
+test-131 skipped: its trace is complete
+test-132 skipped: its trace is complete
+test-133 skipped: its trace is complete
+test-134 skipped: its trace is complete
+test-135 skipped: its trace is complete
+test-136 skipped: its trace is complete
+test-137 skipped: its trace is complete
+test-138 skipped: its trace is complete
+test-139 skipped: its trace is complete
+test-140 skipped: its trace is complete
+test-141 skipped: its trace is complete
+test-142 skipped: its trace is complete
+test-143 skipped: its trace is complete
+test-144 skipped: its trace is complete
+test-145 skipped: its trace is complete
+test-146 skipped: its trace is complete
+test-147 skipped: its trace is complete
+test-148 skipped: its trace is complete
+test-149 skipped: its trace is complete
+test-150 skipped: its trace is complete
+test-151 skipped: its trace is complete
+test-152 skipped: its trace is complete
+test-153 skipped: its trace is complete
+test-154 skipped: its trace is complete
+test-155 skipped: its trace is complete
+test-156 skipped: its trace is complete
+test-157 skipped: its trace is complete
+test-158 skipped: its trace is complete
+test-159 skipped: its trace is complete
+test-160 skipped: its trace is complete
+test-161 skipped: its trace is complete
+test-162 skipped: its trace is complete
+test-163 skipped: its trace is complete
+test-164 skipped: its trace is complete
+test-165 skipped: its trace is complete
+test-166 skipped: its trace is complete
+test-167 skipped: its trace is complete
+test-168 skipped: its trace is complete
+test-169 skipped: its trace is complete
+test-170 skipped: its trace is complete
+test-171 skipped: its trace is complete
+test-172 skipped: its trace is complete
+test-173 skipped: its trace is complete
+test-174 skipped: its trace is complete
+test-175 skipped: its trace is complete
+test-176 skipped: its trace is complete
+test-177 skipped: its trace is complete
+test-178 skipped: its trace is complete
+test-179 skipped: its trace is complete
+test-180 skipped: its trace is complete
+test-181 skipped: its trace is complete
+test-182 skipped: its trace is complete
+test-183 skipped: its trace is complete
+test-184 skipped: its trace is complete
+test-185 skipped: its trace is complete
+test-186 skipped: its trace is complete
+test-187 skipped: its trace is complete
+test-188 skipped: its trace is complete
+test-189 skipped: its trace is complete
+test-190 skipped: its trace is complete
+test-191 skipped: its trace is complete
+test-192 skipped: its trace is complete
+test-193 skipped: its trace is complete
+test-194 skipped: its trace is complete
+test-195 skipped: its trace is complete
+test-196 skipped: its trace is complete
+test-197 skipped: its trace is complete
+test-198 skipped: its trace is complete
+test-199 skipped: its trace is complete
+spent $0.0000; ledger total $12.9424
+test-000 skipped: its trace is complete
+test-001 skipped: its trace is complete
+test-002 skipped: its trace is complete
+test-003 skipped: its trace is complete
+test-004 skipped: its trace is complete
+test-005 skipped: its trace is complete
+test-006 skipped: its trace is complete
+test-007 skipped: its trace is complete
+test-008 skipped: its trace is complete
+test-009 skipped: its trace is complete
+test-010 skipped: its trace is complete
+test-149 bundle    expected offer         got offer         stop submitted llm  9 $0.0026
+test-011 ask       expected offer         got offer         stop submitted llm 11 $0.0047
+test-142 conflict  expected counter_offer got counter_offer stop submitted llm 12 $0.0032
+test-150 ask       expected offer         got -             stop gave_up   llm  9 $0.0016
+test-012 ask       expected offer         got offer         stop submitted llm 13 $0.0056
+test-143 bundle    expected offer         got offer         stop submitted llm 10 $0.0030
+test-151 modifier  expected offer         got offer         stop submitted llm 10 $0.0023
+test-013 ask       expected offer         got offer         stop submitted llm 12 $0.0062
+test-144 conflict  expected counter_offer got counter_offer stop submitted llm 15 $0.0041
+test-014 modifier  expected offer         got offer         stop submitted llm  9 $0.0047
+test-152 ask       expected offer         got offer         stop submitted llm 16 $0.0052
+test-145 bundle    expected offer         got offer         stop submitted llm  8 $0.0020
+test-015 modifier  expected offer         got offer         stop submitted llm  9 $0.0045
+test-153 modifier  expected offer         got offer         stop submitted llm 12 $0.0027
+test-016 modifier  expected offer         got offer         stop submitted llm  9 $0.0047
+test-154 modifier  expected offer         got -             stop gave_up   llm  5 $0.0010
+test-155 ask       expected offer         got -             stop gave_up   llm  4 $0.0008
+test-146 conflict  expected counter_offer got counter_offer stop submitted llm 17 $0.0056
+test-017 ask       expected offer         got offer         stop submitted llm 11 $0.0050
+test-147 bundle    expected offer         got offer         stop submitted llm  8 $0.0022
+test-156 ask       expected offer         got offer         stop submitted llm 12 $0.0030
+test-018 ask       expected offer         got offer         stop submitted llm 14 $0.0058
+test-157 modifier  expected offer         got offer         stop submitted llm 11 $0.0026
+test-019 ask       expected offer         got offer         stop submitted llm 13 $0.0069
+test-148 conflict  expected counter_offer got counter_offer stop submitted llm 15 $0.0050
+test-020 plain     expected offer         got offer         stop submitted llm  9 $0.0047
+test-158 ask       expected offer         got offer         stop submitted llm 16 $0.0038
+test-021 plain     expected offer         got offer         stop submitted llm  7 $0.0038
+test-149 bundle    expected offer         got offer         stop submitted llm 11 $0.0027
+test-022 plain     expected offer         got offer         stop submitted llm  9 $0.0049
+test-150 ask       expected offer         got offer         stop submitted llm  8 $0.0021
+test-159 ask       expected offer         got offer         stop submitted llm 13 $0.0032
+test-023 plain     expected offer         got offer         stop submitted llm  8 $0.0041
+test-151 modifier  expected offer         got offer         stop submitted llm 10 $0.0023
+test-024 plain     expected offer         got offer         stop submitted llm  8 $0.0037
+test-160 plain     expected offer         got offer         stop submitted llm  9 $0.0023
+test-025 plain     expected offer         got offer         stop submitted llm  8 $0.0040
+test-161 plain     expected offer         got offer         stop submitted llm  8 $0.0019
+test-152 ask       expected offer         got offer         stop submitted llm 12 $0.0035
+test-026 plain     expected offer         got offer         stop submitted llm  9 $0.0046
+test-162 plain     expected offer         got offer         stop submitted llm  8 $0.0020
+test-153 modifier  expected offer         got offer         stop submitted llm 13 $0.0029
+test-027 plain     expected offer         got offer         stop submitted llm  9 $0.0047
+test-163 plain     expected offer         got offer         stop submitted llm  8 $0.0019
+test-154 modifier  expected offer         got offer         stop submitted llm  9 $0.0019
+test-028 plain     expected offer         got offer         stop submitted llm  8 $0.0037
+test-164 plain     expected offer         got offer         stop submitted llm  9 $0.0022
+test-029 plain     expected offer         got offer         stop submitted llm  8 $0.0041
+test-030 decline   expected decline       got decline       stop submitted llm  3 $0.0011
+test-165 plain     expected offer         got -             stop gave_up   llm  5 $0.0010
+test-155 ask       expected offer         got offer         stop submitted llm 12 $0.0035
+test-031 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0013
+test-166 plain     expected offer         got offer         stop submitted llm  8 $0.0020
+test-032 bundle    expected offer         got offer         stop submitted llm  9 $0.0038
+test-156 ask       expected offer         got offer         stop submitted llm 11 $0.0030
+test-167 plain     expected offer         got offer         stop submitted llm 10 $0.0024
+test-033 compound  expected counter_offer got counter_offer stop submitted llm 13 $0.0045
+test-157 modifier  expected offer         got offer         stop submitted llm 14 $0.0039
+test-168 plain     expected offer         got offer         stop submitted llm  9 $0.0020
+test-169 plain     expected offer         got offer         stop submitted llm 11 $0.0026
+test-034 negotiation expected offer         got offer         stop submitted llm 14 $0.0065
+test-158 ask       expected offer         got offer         stop submitted llm 21 $0.0070
+test-170 decline   expected decline       got decline       stop submitted llm  7 $0.0012
+test-035 conflict  expected counter_offer got counter_offer stop submitted llm 11 $0.0059
+test-036 decline   expected decline       got decline       stop submitted llm  2 $0.0008
+test-037 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0010
+test-171 compound  expected counter_offer got counter_offer stop submitted llm 16 $0.0043
+test-159 ask       expected offer         got offer         stop submitted llm 19 $0.0055
+test-038 bundle    expected offer         got offer         stop submitted llm  9 $0.0031
+test-172 decline   expected decline       got decline       stop submitted llm  5 $0.0010
+test-039 compound  expected counter_offer got counter_offer stop submitted llm  8 $0.0031
+test-160 plain     expected offer         got offer         stop submitted llm 11 $0.0031
+test-040 modifier  expected offer         got offer         stop submitted llm  8 $0.0045
+test-173 compound  expected counter_offer got counter_offer stop submitted llm 15 $0.0042
+test-161 plain     expected offer         got offer         stop submitted llm 10 $0.0026
+test-041 modifier  expected offer         got offer         stop submitted llm  8 $0.0040
+test-174 decline   expected decline       got decline       stop submitted llm  6 $0.0012
+test-042 modifier  expected offer         got offer         stop submitted llm  8 $0.0044
+test-162 plain     expected offer         got offer         stop submitted llm  8 $0.0017
+test-043 modifier  expected offer         got offer         stop submitted llm  8 $0.0040
+test-163 plain     expected offer         got offer         stop submitted llm 12 $0.0031
+test-175 compound  expected counter_offer got counter_offer stop submitted llm 16 $0.0041
+test-176 decline   expected decline       got decline       stop submitted llm  4 $0.0007
+test-044 ask       expected offer         got offer         stop submitted llm 13 $0.0056
+test-164 plain     expected offer         got offer         stop submitted llm 11 $0.0028
+test-045 modifier  expected offer         got offer         stop submitted llm  9 $0.0041
+test-165 plain     expected offer         got -             stop gave_up   llm  4 $0.0008
+test-046 ask       expected offer         got offer         stop submitted llm 11 $0.0058
+test-166 plain     expected offer         got offer         stop submitted llm 11 $0.0032
+test-177 compound  expected counter_offer got counter_offer stop submitted llm 25 $0.0098
+test-167 plain     expected offer         got offer         stop submitted llm  8 $0.0020
+test-047 ask       expected offer         got offer         stop submitted llm 16 $0.0065
+test-178 decline   expected decline       got decline       stop submitted llm  5 $0.0008
+test-168 plain     expected offer         got offer         stop submitted llm  8 $0.0019
+test-048 ask       expected offer         got offer         stop submitted llm 13 $0.0051
+test-179 compound  expected counter_offer got offer         stop submitted llm 11 $0.0033
+test-169 plain     expected offer         got offer         stop submitted llm 10 $0.0024
+test-170 decline   expected decline       got decline       stop submitted llm  4 $0.0007
+test-049 ask       expected offer         got offer         stop submitted llm 11 $0.0052
+test-050 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0013
+test-180 ask       expected offer         got offer         stop submitted llm 17 $0.0054
+test-051 bundle    expected offer         got offer         stop submitted llm  7 $0.0031
+test-052 compound  expected counter_offer got offer         stop submitted llm 12 $0.0045
+test-181 ask       expected offer         got counter_offer stop submitted llm 17 $0.0044
+test-171 compound  expected counter_offer got -             stop call_cap  llm 30 $0.0128
+test-172 decline   expected decline       got -             stop gave_up   llm  4 $0.0008
+test-053 negotiation expected offer         got offer         stop submitted llm 14 $0.0062
+test-182 ask       expected offer         got offer         stop submitted llm 12 $0.0036
+test-054 conflict  expected counter_offer got counter_offer stop submitted llm 11 $0.0057
+test-173 compound  expected counter_offer got counter_offer stop submitted llm 12 $0.0031
+test-055 decline   expected decline       got decline       stop submitted llm  4 $0.0016
+test-056 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0009
+test-183 modifier  expected offer         got offer         stop submitted llm 14 $0.0031
+test-174 decline   expected decline       got decline       stop submitted llm  4 $0.0008
+test-057 bundle    expected offer         got offer         stop submitted llm  8 $0.0037
+test-175 compound  expected counter_offer got -             stop gave_up   llm  5 $0.0012
+test-176 decline   expected decline       got decline       stop submitted llm  4 $0.0008
+test-184 modifier  expected offer         got offer         stop submitted llm 11 $0.0028
+test-058 compound  expected counter_offer got offer         stop submitted llm 14 $0.0055
+test-185 ask       expected offer         got offer         stop submitted llm 12 $0.0027
+test-186 modifier  expected offer         got offer         stop submitted llm 10 $0.0023
+test-059 negotiation expected offer         got counter_offer stop submitted llm 16 $0.0070
+test-177 compound  expected counter_offer got offer         stop submitted llm 26 $0.0104
+test-060 plain     expected offer         got offer         stop submitted llm  8 $0.0043
+test-178 decline   expected decline       got decline       stop submitted llm  5 $0.0009
+test-187 modifier  expected offer         got offer         stop submitted llm 14 $0.0036
+test-061 plain     expected offer         got offer         stop submitted llm  9 $0.0048
+test-062 plain     expected offer         got offer         stop submitted llm  8 $0.0035
+test-179 compound  expected counter_offer got counter_offer stop submitted llm 12 $0.0040
+test-188 ask       expected offer         got offer         stop submitted llm 15 $0.0045
+test-063 plain     expected offer         got offer         stop submitted llm  7 $0.0035
+test-180 ask       expected offer         got offer         stop submitted llm 11 $0.0032
+test-064 plain     expected offer         got offer         stop submitted llm  9 $0.0040
+test-189 ask       expected offer         got offer         stop submitted llm 11 $0.0023
+test-190 red_flag  expected escalate      got escalate      stop submitted llm  6 $0.0009
+test-181 ask       expected offer         got -             stop gave_up   llm 11 $0.0024
+test-065 plain     expected offer         got offer         stop submitted llm 18 $0.0062
+test-182 ask       expected offer         got offer         stop submitted llm 11 $0.0025
+test-191 negotiation expected offer         got offer         stop submitted llm 18 $0.0058
+test-066 plain     expected offer         got offer         stop submitted llm  8 $0.0041
+test-183 modifier  expected offer         got offer         stop submitted llm 11 $0.0025
+test-192 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0011
+test-067 plain     expected offer         got offer         stop submitted llm  8 $0.0034
+test-193 negotiation expected offer         got -             stop gave_up   llm  4 $0.0007
+test-068 plain     expected offer         got offer         stop submitted llm  8 $0.0040
+test-194 red_flag  expected escalate      got -             stop gave_up   llm  5 $0.0010
+test-184 modifier  expected offer         got offer         stop submitted llm 12 $0.0027
+test-069 plain     expected offer         got offer         stop submitted llm  8 $0.0038
+test-195 negotiation expected offer         got offer         stop submitted llm 11 $0.0023
+test-070 modifier  expected offer         got offer         stop submitted llm  8 $0.0038
+test-196 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0012
+test-071 modifier  expected offer         got offer         stop submitted llm  9 $0.0048
+test-072 modifier  expected offer         got offer         stop submitted llm  8 $0.0040
+test-185 ask       expected offer         got escalate      stop submitted llm 24 $0.0079
+test-197 negotiation expected offer         got offer         stop submitted llm 22 $0.0061
+test-186 modifier  expected offer         got offer         stop submitted llm 10 $0.0020
+test-073 ask       expected offer         got offer         stop submitted llm 14 $0.0062
+test-198 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0012
+test-074 modifier  expected offer         got offer         stop submitted llm  9 $0.0040
+test-187 modifier  expected offer         got offer         stop submitted llm 13 $0.0028
+test-075 ask       expected offer         got offer         stop submitted llm 12 $0.0049
+test-188 ask       expected offer         got offer         stop submitted llm 12 $0.0037
+test-199 negotiation expected offer         got offer         stop submitted llm 22 $0.0061
+spent $0.5740; ledger total $13.5163
+test-076 modifier  expected offer         got offer         stop submitted llm  8 $0.0037
+test-077 modifier  expected offer         got offer         stop submitted llm  8 $0.0043
+test-189 ask       expected offer         got offer         stop submitted llm 13 $0.0031
+test-190 red_flag  expected escalate      got escalate      stop submitted llm  9 $0.0016
+test-078 ask       expected offer         got offer         stop submitted llm 15 $0.0047
+test-191 negotiation expected offer         got offer         stop submitted llm  9 $0.0022
+test-079 ask       expected offer         got offer         stop submitted llm 14 $0.0057
+test-192 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0012
+test-080 bundle    expected offer         got offer         stop submitted llm  8 $0.0031
+test-193 negotiation expected offer         got -             stop gave_up   llm 11 $0.0021
+test-081 compound  expected counter_offer got counter_offer stop submitted llm 15 $0.0045
+test-194 red_flag  expected escalate      got -             stop gave_up   llm  6 $0.0014
+test-082 negotiation expected offer         got offer         stop submitted llm 14 $0.0052
+test-195 negotiation expected offer         got offer         stop submitted llm 21 $0.0062
+test-083 conflict  expected counter_offer got counter_offer stop submitted llm 14 $0.0058
+test-084 decline   expected decline       got decline       stop submitted llm  3 $0.0007
+test-196 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0011
+test-085 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0012
+test-086 bundle    expected offer         got offer         stop submitted llm  8 $0.0027
+test-197 negotiation expected offer         got offer         stop submitted llm 16 $0.0037
+test-198 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0011
+test-087 compound  expected counter_offer got counter_offer stop submitted llm 21 $0.0075
+test-199 negotiation expected offer         got offer         stop submitted llm 17 $0.0044
+spent $0.6551; ledger total $13.5974
+test-088 negotiation expected offer         got offer         stop submitted llm 15 $0.0062
+test-089 conflict  expected counter_offer got offer         stop submitted llm 11 $0.0048
+test-090 modifier  expected offer         got offer         stop submitted llm  9 $0.0042
+test-091 ask       expected offer         got offer         stop submitted llm 15 $0.0060
+test-092 modifier  expected offer         got offer         stop submitted llm  8 $0.0038
+test-093 modifier  expected offer         got offer         stop submitted llm  8 $0.0035
+test-094 modifier  expected offer         got offer         stop submitted llm  9 $0.0041
+test-095 ask       expected offer         got offer         stop submitted llm 14 $0.0058
+test-096 modifier  expected offer         got offer         stop submitted llm  7 $0.0025
+test-097 modifier  expected offer         got offer         stop submitted llm  9 $0.0037
+test-098 ask       expected offer         got offer         stop submitted llm 10 $0.0045
+test-099 ask       expected offer         got offer         stop submitted llm 10 $0.0051
+test-100 compound  expected counter_offer got counter_offer stop submitted llm 11 $0.0033
+test-101 negotiation expected offer         got offer         stop submitted llm 16 $0.0054
+test-102 conflict  expected counter_offer got offer         stop submitted llm 13 $0.0068
+test-103 decline   expected decline       got decline       stop submitted llm  4 $0.0011
+test-104 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0009
+test-105 bundle    expected offer         got offer         stop submitted llm  8 $0.0031
+test-106 compound  expected counter_offer got counter_offer stop submitted llm 14 $0.0042
+test-107 negotiation expected offer         got offer         stop submitted llm 15 $0.0062
+test-108 conflict  expected counter_offer got offer         stop submitted llm 11 $0.0048
+test-109 decline   expected decline       got decline       stop submitted llm  3 $0.0012
+test-110 plain     expected offer         got offer         stop submitted llm  8 $0.0026
+test-111 plain     expected offer         got offer         stop submitted llm  8 $0.0035
+test-112 plain     expected offer         got offer         stop submitted llm  9 $0.0041
+test-113 plain     expected offer         got offer         stop submitted llm  8 $0.0033
+test-114 plain     expected offer         got offer         stop submitted llm  7 $0.0028
+test-115 plain     expected offer         got offer         stop submitted llm  9 $0.0046
+test-116 plain     expected offer         got offer         stop submitted llm  8 $0.0034
+test-117 plain     expected offer         got offer         stop submitted llm  8 $0.0033
+test-118 plain     expected offer         got offer         stop submitted llm  9 $0.0032
+test-119 plain     expected offer         got offer         stop submitted llm  9 $0.0029
+test-120 negotiation expected offer         got offer         stop submitted llm 14 $0.0048
+test-121 conflict  expected counter_offer got counter_offer stop submitted llm 12 $0.0053
+test-122 decline   expected decline       got decline       stop submitted llm  3 $0.0013
+test-123 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0010
+test-124 bundle    expected offer         got offer         stop submitted llm  8 $0.0033
+test-125 compound  expected counter_offer got offer         stop submitted llm 12 $0.0043
+test-126 negotiation expected offer         got offer         stop submitted llm 15 $0.0046
+test-127 conflict  expected counter_offer got counter_offer stop submitted llm 11 $0.0044
+test-128 decline   expected decline       got decline       stop submitted llm  4 $0.0017
+test-129 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0010
+test-130 ask       expected offer         got offer         stop submitted llm 16 $0.0068
+test-131 ask       expected offer         got offer         stop submitted llm 14 $0.0050
+test-132 modifier  expected offer         got offer         stop submitted llm  8 $0.0038
+test-133 ask       expected offer         got offer         stop submitted llm 13 $0.0047
+test-134 modifier  expected offer         got offer         stop submitted llm  9 $0.0033
+test-135 modifier  expected offer         got offer         stop submitted llm  9 $0.0036
+test-136 modifier  expected offer         got offer         stop submitted llm  9 $0.0033
+test-137 ask       expected offer         got offer         stop submitted llm 14 $0.0061
+test-138 ask       expected offer         got offer         stop submitted llm 11 $0.0039
+test-139 ask       expected offer         got offer         stop submitted llm 15 $0.0054
+test-140 conflict  expected counter_offer got offer         stop submitted llm 11 $0.0046
+test-141 bundle    expected offer         got offer         stop submitted llm  9 $0.0028
+test-142 conflict  expected counter_offer got counter_offer stop submitted llm  9 $0.0039
+test-143 bundle    expected offer         got offer         stop submitted llm  7 $0.0031
+test-144 conflict  expected counter_offer got counter_offer stop submitted llm  9 $0.0036
+test-145 bundle    expected offer         got offer         stop submitted llm  8 $0.0037
+test-146 conflict  expected counter_offer got counter_offer stop submitted llm  8 $0.0030
+test-147 bundle    expected offer         got offer         stop submitted llm  9 $0.0027
+test-148 conflict  expected counter_offer got counter_offer stop submitted llm 15 $0.0054
+test-149 bundle    expected offer         got offer         stop submitted llm  8 $0.0033
+test-150 ask       expected offer         got offer         stop submitted llm 12 $0.0043
+test-151 modifier  expected offer         got offer         stop submitted llm  8 $0.0030
+test-152 ask       expected offer         got offer         stop submitted llm 15 $0.0061
+test-153 modifier  expected offer         got offer         stop submitted llm  8 $0.0032
+test-154 modifier  expected offer         got offer         stop submitted llm  9 $0.0034
+test-155 ask       expected offer         got offer         stop submitted llm 12 $0.0053
+test-156 ask       expected offer         got counter_offer stop submitted llm 12 $0.0044
+test-157 modifier  expected offer         got offer         stop submitted llm  8 $0.0032
+test-158 ask       expected offer         got offer         stop submitted llm 14 $0.0051
+test-159 ask       expected offer         got offer         stop submitted llm 11 $0.0046
+test-160 plain     expected offer         got offer         stop submitted llm  8 $0.0034
+test-161 plain     expected offer         got offer         stop submitted llm  8 $0.0032
+test-162 plain     expected offer         got offer         stop submitted llm  8 $0.0037
+test-163 plain     expected offer         got offer         stop submitted llm  9 $0.0035
+test-164 plain     expected offer         got offer         stop submitted llm  8 $0.0025
+test-165 plain     expected offer         got offer         stop submitted llm  9 $0.0035
+test-166 plain     expected offer         got offer         stop submitted llm  8 $0.0037
+test-167 plain     expected offer         got offer         stop submitted llm  8 $0.0028
+test-168 plain     expected offer         got offer         stop submitted llm  9 $0.0035
+test-169 plain     expected offer         got offer         stop submitted llm  8 $0.0034
+test-170 decline   expected decline       got decline       stop submitted llm  3 $0.0010
+test-171 compound  expected counter_offer got counter_offer stop submitted llm 13 $0.0047
+test-172 decline   expected decline       got decline       stop submitted llm  4 $0.0012
+test-173 compound  expected counter_offer got counter_offer stop submitted llm 18 $0.0046
+test-174 decline   expected decline       got decline       stop submitted llm  3 $0.0010
+test-175 compound  expected counter_offer got counter_offer stop submitted llm 14 $0.0042
+test-176 decline   expected decline       got decline       stop submitted llm  3 $0.0010
+test-177 compound  expected counter_offer got counter_offer stop submitted llm 16 $0.0058
+test-178 decline   expected decline       got decline       stop submitted llm  3 $0.0012
+test-179 compound  expected counter_offer got offer         stop submitted llm 12 $0.0038
+test-180 ask       expected offer         got offer         stop submitted llm 11 $0.0036
+test-181 ask       expected offer         got offer         stop submitted llm 14 $0.0057
+test-182 ask       expected offer         got offer         stop submitted llm 12 $0.0046
+test-183 modifier  expected offer         got offer         stop submitted llm  9 $0.0035
+test-184 modifier  expected offer         got offer         stop submitted llm  9 $0.0033
+test-185 ask       expected offer         got offer         stop submitted llm 12 $0.0048
+test-186 modifier  expected offer         got offer         stop submitted llm  9 $0.0040
+test-187 modifier  expected offer         got offer         stop submitted llm  9 $0.0038
+test-188 ask       expected offer         got offer         stop submitted llm 13 $0.0043
+test-189 ask       expected offer         got offer         stop submitted llm 12 $0.0047
+test-190 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0007
+test-191 negotiation expected offer         got offer         stop submitted llm 15 $0.0062
+test-192 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0010
+test-193 negotiation expected offer         got offer         stop submitted llm 16 $0.0050
+test-194 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0007
+test-195 negotiation expected offer         got offer         stop submitted llm 17 $0.0059
+test-196 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0006
+test-197 negotiation expected offer         got counter_offer stop submitted llm 18 $0.0074
+test-198 red_flag  expected escalate      got escalate      stop submitted llm  4 $0.0011
+test-199 negotiation expected offer         got offer         stop submitted llm 14 $0.0051
+spent $1.0677; ledger total $14.0101
+2026-12-12T15:25:49+03:00 [openrouter] END glm-5-3-flash off repeats exit [0]
+2026-12-12T15:25:49+03:00 [openrouter] START glm-5-3-flash off blind
+test-020-hb plain     expected offer         got offer         stop submitted llm  7 $0.0026
+test-020-hb plain     expected offer         got offer         stop submitted llm 10 $0.0023
+test-020-hb plain     expected offer         got offer         stop submitted llm  2 $0.0037
+test-060-hb plain     expected offer         got offer         stop submitted llm  8 $0.0026
+test-021-hb plain     expected offer         got offer         stop submitted llm  7 $0.0027
+test-060-hb plain     expected offer         got offer         stop submitted llm 12 $0.0027
+test-060-hb plain     expected offer         got offer         stop submitted llm  1 $0.0020
+test-061-hb plain     expected offer         got offer         stop submitted llm  8 $0.0033
+test-021-hb plain     expected offer         got offer         stop submitted llm 11 $0.0026
+test-022-hb plain     expected offer         got offer         stop submitted llm  9 $0.0035
+test-061-hb plain     expected offer         got offer         stop submitted llm 10 $0.0022
+test-062-hb plain     expected offer         got offer         stop submitted llm  9 $0.0038
+test-021-hb plain     expected offer         got offer         stop submitted llm  2 $0.0037
+test-023-hb plain     expected offer         got offer         stop submitted llm  9 $0.0034
+test-022-hb plain     expected offer         got offer         stop submitted llm 11 $0.0029
+test-061-hb plain     expected offer         got offer         stop submitted llm  1 $0.0023
+test-063-hb plain     expected offer         got offer         stop submitted llm  9 $0.0035
+test-062-hb plain     expected offer         got offer         stop submitted llm 12 $0.0028
+test-024-hb plain     expected offer         got offer         stop submitted llm  9 $0.0035
+test-064-hb plain     expected offer         got offer         stop submitted llm  9 $0.0035
+test-023-hb plain     expected offer         got offer         stop submitted llm 12 $0.0027
+test-025-hb plain     expected offer         got offer         stop submitted llm  8 $0.0031
+test-022-hb plain     expected offer         got offer         stop submitted llm  4 $0.0059
+test-063-hb plain     expected offer         got offer         stop submitted llm 11 $0.0024
+test-065-hb plain     expected offer         got offer         stop submitted llm  8 $0.0027
+test-026-hb plain     expected offer         got offer         stop submitted llm  8 $0.0032
+test-024-hb plain     expected offer         got offer         stop submitted llm 10 $0.0023
+test-066-hb plain     expected offer         got offer         stop submitted llm  7 $0.0025
+test-064-hb plain     expected offer         got offer         stop submitted llm 11 $0.0024
+test-027-hb plain     expected offer         got offer         stop submitted llm  9 $0.0035
+test-062-hb plain     expected offer         got offer         stop submitted llm  2 $0.0055
+test-067-hb plain     expected offer         got offer         stop submitted llm  9 $0.0037
+test-025-hb plain     expected offer         got offer         stop submitted llm 15 $0.0038
+test-028-hb plain     expected offer         got offer         stop submitted llm  8 $0.0037
+test-065-hb plain     expected offer         got offer         stop submitted llm 13 $0.0029
+test-068-hb plain     expected offer         got offer         stop submitted llm  9 $0.0041
+test-023-hb plain     expected offer         got offer         stop submitted llm  3 $0.0049
+test-029-hb plain     expected offer         got offer         stop submitted llm  9 $0.0036
+test-069-hb plain     expected offer         got offer         stop submitted llm  8 $0.0033
+spent $0.1313; ledger total $14.1414
+test-026-hb plain     expected offer         got offer         stop submitted llm 20 $0.0057
+test-063-hb plain     expected offer         got offer         stop submitted llm  3 $0.0047
+test-066-hb plain     expected offer         got offer         stop submitted llm 14 $0.0034
+test-020 plain     expected offer         got offer         stop submitted llm  3 $0.0035
+test-024-hb plain     expected offer         got offer         stop submitted llm  1 $0.0023
+test-027-hb plain     expected offer         got offer         stop submitted llm 11 $0.0025
+test-064-hb plain     expected offer         got offer         stop submitted llm  1 $0.0015
+test-067-hb plain     expected offer         got offer         stop submitted llm 14 $0.0037
+test-021 plain     expected offer         got -             stop model_error llm  0 $0.0000
+test-028-hb plain     expected offer         got offer         stop submitted llm 10 $0.0022
+test-025-hb plain     expected offer         got counter_offer stop submitted llm  2 $0.0031
+test-022 plain     expected offer         got offer         stop submitted llm  1 $0.0013
+test-065-hb plain     expected offer         got offer         stop submitted llm  1 $0.0006
+test-068-hb plain     expected offer         got counter_offer stop submitted llm 14 $0.0029
+test-023 plain     expected offer         got offer         stop submitted llm  3 $0.0033
+test-026-hb plain     expected offer         got offer         stop submitted llm  1 $0.0011
+test-029-hb plain     expected offer         got offer         stop submitted llm 12 $0.0026
+test-069-hb plain     expected offer         got offer         stop submitted llm 10 $0.0021
+spent $0.1771; ledger total $14.1872
+test-066-hb plain     expected offer         got offer         stop submitted llm  4 $0.0043
+test-024 plain     expected offer         got offer         stop submitted llm  3 $0.0048
+test-027-hb plain     expected offer         got offer         stop submitted llm  2 $0.0050
+test-025 plain     expected offer         got offer         stop submitted llm  2 $0.0047
+test-067-hb plain     expected offer         got offer         stop submitted llm  4 $0.0041
+test-026 plain     expected offer         got offer         stop submitted llm  1 $0.0016
+test-028-hb plain     expected offer         got offer         stop submitted llm  1 $0.0007
+test-068-hb plain     expected offer         got offer         stop submitted llm  1 $0.0009
+test-027 plain     expected offer         got offer         stop submitted llm  1 $0.0014
+test-029-hb plain     expected offer         got offer         stop submitted llm  1 $0.0007
+test-028 plain     expected offer         got offer         stop submitted llm  1 $0.0008
+test-029 plain     expected offer         got offer         stop submitted llm  1 $0.0008
+test-069-hb plain     expected offer         got offer         stop submitted llm  2 $0.0030
+spent $0.2086; ledger total $14.2187
+test-060 plain     expected offer         got offer         stop submitted llm  1 $0.0009
+test-061 plain     expected offer         got offer         stop submitted llm  4 $0.0065
+test-062 plain     expected offer         got offer         stop submitted llm  1 $0.0017
+test-063 plain     expected offer         got offer         stop submitted llm  1 $0.0013
+test-064 plain     expected offer         got offer         stop submitted llm  3 $0.0039
+test-065 plain     expected offer         got counter_offer stop submitted llm  2 $0.0041
+test-066 plain     expected offer         got offer         stop submitted llm  3 $0.0039
+test-067 plain     expected offer         got offer         stop submitted llm  4 $0.0046
+test-068 plain     expected offer         got offer         stop submitted llm  2 $0.0023
+test-069 plain     expected offer         got offer         stop submitted llm  1 $0.0008
+spent $0.1071; ledger total $14.2488
+2026-12-12T15:48:46+03:00 [openrouter] END glm-5-3-flash off blind exit [0]
+2026-12-12T15:48:46+03:00 [openrouter] START glm-5-3-flash on repeats
+test-000 conflict  expected counter_offer got counter_offer stop submitted llm 10 $0.0055
+test-000 conflict  expected counter_offer got offer         stop submitted llm 10 $0.0024
+test-001 decline   expected decline       got decline       stop submitted llm  3 $0.0013
+test-002 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0013
+test-000 conflict  expected counter_offer got counter_offer stop submitted llm 15 $0.0046
+test-001 decline   expected decline       got decline       stop submitted llm  6 $0.0012
+test-001 decline   expected decline       got decline       stop submitted llm  4 $0.0007
+test-003 bundle    expected offer         got offer         stop submitted llm  9 $0.0039
+test-002 red_flag  expected escalate      got escalate      stop submitted llm  8 $0.0015
+test-002 red_flag  expected escalate      got escalate      stop submitted llm 10 $0.0017
+test-004 compound  expected counter_offer got counter_offer stop submitted llm 13 $0.0048
+test-003 bundle    expected offer         got offer         stop submitted llm  8 $0.0021
+test-003 bundle    expected offer         got offer         stop submitted llm  8 $0.0022
+test-005 negotiation expected offer         got offer         stop submitted llm 16 $0.0074
+test-004 compound  expected counter_offer got counter_offer stop submitted llm 13 $0.0033
+test-004 compound  expected counter_offer got counter_offer stop submitted llm 16 $0.0046
+test-006 conflict  expected counter_offer got counter_offer stop submitted llm 11 $0.0052
+test-007 decline   expected decline       got decline       stop submitted llm  2 $0.0008
+test-005 negotiation expected offer         got offer         stop submitted llm 11 $0.0026
+test-008 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0011
+test-005 negotiation expected offer         got offer         stop submitted llm 19 $0.0055
+test-009 bundle    expected offer         got offer         stop submitted llm 10 $0.0038
+test-006 conflict  expected counter_offer got counter_offer stop submitted llm 16 $0.0052
+test-006 conflict  expected counter_offer got counter_offer stop submitted llm 15 $0.0048
+test-010 ask       expected offer         got offer         stop submitted llm 17 $0.0062
+test-007 decline   expected decline       got decline       stop submitted llm  4 $0.0007
+test-007 decline   expected decline       got decline       stop submitted llm  5 $0.0010
+test-008 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0012
+test-008 red_flag  expected escalate      got escalate      stop submitted llm  8 $0.0013
+test-011 ask       expected offer         got offer         stop submitted llm 12 $0.0053
+test-009 bundle    expected offer         got offer         stop submitted llm  9 $0.0025
+test-009 bundle    expected offer         got offer         stop submitted llm  8 $0.0021
+test-012 ask       expected offer         got offer         stop submitted llm 12 $0.0048
+test-013 ask       expected offer         got offer         stop submitted llm 12 $0.0060
+test-014 modifier  expected offer         got offer         stop submitted llm  9 $0.0046
+test-010 ask       expected offer         got offer         stop submitted llm 21 $0.0078
+test-010 ask       expected offer         got offer         stop submitted llm 23 $0.0089
+test-015 modifier  expected offer         got offer         stop submitted llm  9 $0.0046
+test-011 ask       expected offer         got offer         stop submitted llm  8 $0.0020
+test-016 modifier  expected offer         got offer         stop submitted llm  9 $0.0047
+test-011 ask       expected offer         got offer         stop submitted llm 16 $0.0053
+test-012 ask       expected offer         got offer         stop submitted llm 15 $0.0046
+test-012 ask       expected offer         got offer         stop submitted llm 12 $0.0036
+test-017 ask       expected offer         got offer         stop submitted llm 16 $0.0063
+test-013 ask       expected offer         got offer         stop submitted llm 13 $0.0028
+test-018 ask       expected offer         got offer         stop submitted llm 13 $0.0051
+test-013 ask       expected offer         got offer         stop submitted llm 19 $0.0057
+test-014 modifier  expected offer         got offer         stop submitted llm 12 $0.0029
+test-019 ask       expected offer         got offer         stop submitted llm 15 $0.0059
+test-014 modifier  expected offer         got offer         stop submitted llm 12 $0.0027
+test-015 modifier  expected offer         got offer         stop submitted llm 13 $0.0029
+test-020 plain     expected offer         got offer         stop submitted llm  8 $0.0039
+test-015 modifier  expected offer         got -             stop gave_up   llm  8 $0.0016
+test-021 plain     expected offer         got offer         stop submitted llm  9 $0.0046
+test-016 modifier  expected offer         got offer         stop submitted llm 11 $0.0023
+test-016 modifier  expected offer         got offer         stop submitted llm  9 $0.0019
+test-022 plain     expected offer         got offer         stop submitted llm  8 $0.0042
+test-017 ask       expected offer         got offer         stop submitted llm  9 $0.0021
+test-017 ask       expected offer         got offer         stop submitted llm 11 $0.0025
+test-023 plain     expected offer         got offer         stop submitted llm  9 $0.0045
+test-018 ask       expected offer         got offer         stop submitted llm 11 $0.0025
+test-024 plain     expected offer         got offer         stop submitted llm  9 $0.0046
+test-018 ask       expected offer         got offer         stop submitted llm 19 $0.0055
+test-019 ask       expected offer         got offer         stop submitted llm  8 $0.0018
+test-025 plain     expected offer         got offer         stop submitted llm  9 $0.0042
+test-026 plain     expected offer         got offer         stop submitted llm  7 $0.0033
+test-020 plain     expected offer         got offer         stop submitted llm  8 $0.0020
+test-019 ask       expected offer         got offer         stop submitted llm 17 $0.0052
+test-027 plain     expected offer         got offer         stop submitted llm  9 $0.0046
+test-021 plain     expected offer         got offer         stop submitted llm  8 $0.0021
+test-028 plain     expected offer         got offer         stop submitted llm  8 $0.0040
+test-020 plain     expected offer         got offer         stop submitted llm  8 $0.0021
+test-029 plain     expected offer         got offer         stop submitted llm  9 $0.0040
+test-022 plain     expected offer         got offer         stop submitted llm 12 $0.0037
+test-021 plain     expected offer         got offer         stop submitted llm  8 $0.0021
+test-030 decline   expected decline       got decline       stop submitted llm  3 $0.0011
+test-031 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0010
+test-023 plain     expected offer         got offer         stop submitted llm  9 $0.0020
+test-022 plain     expected offer         got offer         stop submitted llm  8 $0.0021
+test-032 bundle    expected offer         got offer         stop submitted llm  9 $0.0034
+test-024 plain     expected offer         got offer         stop submitted llm  8 $0.0017
+test-023 plain     expected offer         got offer         stop submitted llm 11 $0.0029
+test-033 compound  expected counter_offer got counter_offer stop submitted llm 13 $0.0035
+test-024 plain     expected offer         got offer         stop submitted llm  8 $0.0018
+test-025 plain     expected offer         got offer         stop submitted llm 12 $0.0029
+test-025 plain     expected offer         got offer         stop submitted llm 13 $0.0031
+test-026 plain     expected offer         got offer         stop submitted llm 11 $0.0026
+test-034 negotiation expected offer         got offer         stop submitted llm 17 $0.0069
+test-026 plain     expected offer         got offer         stop submitted llm  8 $0.0020
+test-027 plain     expected offer         got offer         stop submitted llm  9 $0.0023
+test-035 conflict  expected counter_offer got counter_offer stop submitted llm 10 $0.0045
+test-036 decline   expected decline       got decline       stop submitted llm  3 $0.0007
+test-037 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0010
+test-027 plain     expected offer         got offer         stop submitted llm 12 $0.0035
+test-028 plain     expected offer         got offer         stop submitted llm  8 $0.0018
+test-038 bundle    expected offer         got offer         stop submitted llm  9 $0.0028
+test-028 plain     expected offer         got offer         stop submitted llm  8 $0.0019
+test-029 plain     expected offer         got offer         stop submitted llm 10 $0.0021
+test-030 decline   expected decline       got decline       stop submitted llm  5 $0.0010
+test-029 plain     expected offer         got offer         stop submitted llm  9 $0.0022
+test-039 compound  expected counter_offer got counter_offer stop submitted llm 13 $0.0041
+test-030 decline   expected decline       got decline       stop submitted llm  4 $0.0009
+test-031 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0013
+test-040 modifier  expected offer         got offer         stop submitted llm  9 $0.0039
+test-031 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0012
+test-041 modifier  expected offer         got offer         stop submitted llm  8 $0.0039
+test-032 bundle    expected offer         got offer         stop submitted llm 12 $0.0039
+test-042 modifier  expected offer         got offer         stop submitted llm  9 $0.0039
+test-032 bundle    expected offer         got offer         stop submitted llm 11 $0.0033
+test-043 modifier  expected offer         got offer         stop submitted llm  8 $0.0034
+test-033 compound  expected counter_offer got counter_offer stop submitted llm 18 $0.0055
+test-044 ask       expected offer         got offer         stop submitted llm 12 $0.0051
+test-033 compound  expected counter_offer got counter_offer stop submitted llm 22 $0.0066
+test-045 modifier  expected offer         got offer         stop submitted llm 10 $0.0045
+test-034 negotiation expected offer         got offer         stop submitted llm 23 $0.0068
+test-046 ask       expected offer         got offer         stop submitted llm 12 $0.0043
+test-034 negotiation expected offer         got offer         stop submitted llm 15 $0.0034
+test-035 conflict  expected counter_offer got -             stop gave_up   llm  5 $0.0011
+test-036 decline   expected decline       got decline       stop submitted llm  4 $0.0007
+test-047 ask       expected offer         got offer         stop submitted llm 17 $0.0058
+test-035 conflict  expected counter_offer got counter_offer stop submitted llm 16 $0.0050
+test-036 decline   expected decline       got decline       stop submitted llm  5 $0.0009
+test-037 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0012
+test-048 ask       expected offer         got offer         stop submitted llm 12 $0.0047
+test-037 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0012
+test-038 bundle    expected offer         got offer         stop submitted llm  9 $0.0022
+test-038 bundle    expected offer         got -             stop gave_up   llm  7 $0.0015
+test-039 compound  expected counter_offer got -             stop gave_up   llm 11 $0.0043
+test-049 ask       expected offer         got offer         stop submitted llm 14 $0.0058
+test-050 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0013
+test-040 modifier  expected offer         got offer         stop submitted llm 11 $0.0023
+test-039 compound  expected counter_offer got counter_offer stop submitted llm 18 $0.0068
+test-051 bundle    expected offer         got offer         stop submitted llm  8 $0.0029
+test-041 modifier  expected offer         got offer         stop submitted llm 10 $0.0020
+test-040 modifier  expected offer         got offer         stop submitted llm 10 $0.0020
+test-052 compound  expected counter_offer got counter_offer stop submitted llm 14 $0.0047
+test-042 modifier  expected offer         got offer         stop submitted llm 12 $0.0027
+test-041 modifier  expected offer         got offer         stop submitted llm 11 $0.0024
+test-053 negotiation expected offer         got offer         stop submitted llm 16 $0.0069
+test-043 modifier  expected offer         got offer         stop submitted llm 12 $0.0025
+test-042 modifier  expected offer         got offer         stop submitted llm 17 $0.0048
+test-054 conflict  expected counter_offer got counter_offer stop submitted llm 11 $0.0047
+test-044 ask       expected offer         got offer         stop submitted llm 14 $0.0041
+test-055 decline   expected decline       got decline       stop submitted llm  4 $0.0014
+test-056 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0010
+test-043 modifier  expected offer         got offer         stop submitted llm 14 $0.0034
+test-057 bundle    expected offer         got offer         stop submitted llm  9 $0.0031
+test-045 modifier  expected offer         got offer         stop submitted llm 15 $0.0037
+test-044 ask       expected offer         got offer         stop submitted llm 11 $0.0023
+test-058 compound  expected counter_offer got counter_offer stop submitted llm 12 $0.0036
+test-046 ask       expected offer         got offer         stop submitted llm 11 $0.0026
+test-045 modifier  expected offer         got offer         stop submitted llm 14 $0.0036
+test-047 ask       expected offer         got offer         stop submitted llm 10 $0.0023
+test-059 negotiation expected offer         got offer         stop submitted llm 15 $0.0058
+test-060 plain     expected offer         got offer         stop submitted llm  9 $0.0043
+test-046 ask       expected offer         got offer         stop submitted llm 15 $0.0043
+test-048 ask       expected offer         got offer         stop submitted llm 12 $0.0023
+test-061 plain     expected offer         got offer         stop submitted llm  7 $0.0027
+test-062 plain     expected offer         got offer         stop submitted llm  8 $0.0036
+test-049 ask       expected offer         got offer         stop submitted llm 12 $0.0026
+test-063 plain     expected offer         got offer         stop submitted llm  8 $0.0040
+test-050 red_flag  expected escalate      got escalate      stop submitted llm  6 $0.0010
+test-064 plain     expected offer         got offer         stop submitted llm  8 $0.0038
+test-047 ask       expected offer         got offer         stop submitted llm 24 $0.0075
+test-051 bundle    expected offer         got offer         stop submitted llm  8 $0.0024
+test-065 plain     expected offer         got offer         stop submitted llm  8 $0.0031
+test-066 plain     expected offer         got offer         stop submitted llm  8 $0.0034
+test-067 plain     expected offer         got offer         stop submitted llm  8 $0.0036
+test-048 ask       expected offer         got offer         stop submitted llm 20 $0.0062
+test-052 compound  expected counter_offer got offer         stop submitted llm 18 $0.0043
+test-068 plain     expected offer         got offer         stop submitted llm  9 $0.0030
+test-069 plain     expected offer         got offer         stop submitted llm  8 $0.0027
+test-049 ask       expected offer         got -             stop gave_up   llm 17 $0.0057
+test-053 negotiation expected offer         got offer         stop submitted llm 17 $0.0046
+test-070 modifier  expected offer         got offer         stop submitted llm  9 $0.0041
+test-050 red_flag  expected escalate      got escalate      stop submitted llm  8 $0.0015
+test-071 modifier  expected offer         got offer         stop submitted llm  8 $0.0036
+test-072 modifier  expected offer         got offer         stop submitted llm  8 $0.0030
+test-051 bundle    expected offer         got offer         stop submitted llm 10 $0.0030
+test-073 ask       expected offer         got offer         stop submitted llm 16 $0.0063
+test-054 conflict  expected counter_offer got counter_offer stop submitted llm 28 $0.0093
+test-052 compound  expected counter_offer got counter_offer stop submitted llm 14 $0.0036
+test-074 modifier  expected offer         got offer         stop submitted llm  9 $0.0039
+test-055 decline   expected decline       got decline       stop submitted llm  4 $0.0008
+test-056 red_flag  expected escalate      got escalate      stop submitted llm  8 $0.0013
+test-075 ask       expected offer         got offer         stop submitted llm 13 $0.0053
+test-053 negotiation expected offer         got offer         stop submitted llm 14 $0.0033
+test-057 bundle    expected offer         got offer         stop submitted llm 10 $0.0026
+test-076 modifier  expected offer         got offer         stop submitted llm 10 $0.0035
+test-077 modifier  expected offer         got offer         stop submitted llm  8 $0.0034
+test-054 conflict  expected counter_offer got counter_offer stop submitted llm 15 $0.0044
+test-058 compound  expected counter_offer got counter_offer stop submitted llm 12 $0.0032
+test-055 decline   expected decline       got decline       stop submitted llm  6 $0.0010
+test-078 ask       expected offer         got counter_offer stop submitted llm 15 $0.0052
+test-059 negotiation expected offer         got offer         stop submitted llm 15 $0.0037
+test-056 red_flag  expected escalate      got escalate      stop submitted llm  8 $0.0014
+test-079 ask       expected offer         got offer         stop submitted llm 13 $0.0052
+test-060 plain     expected offer         got offer         stop submitted llm 11 $0.0027
+test-080 bundle    expected offer         got offer         stop submitted llm  9 $0.0028
+test-057 bundle    expected offer         got offer         stop submitted llm 11 $0.0032
+test-061 plain     expected offer         got offer         stop submitted llm 12 $0.0032
+test-058 compound  expected counter_offer got counter_offer stop submitted llm 13 $0.0045
+test-081 compound  expected counter_offer got counter_offer stop submitted llm 16 $0.0042
+test-062 plain     expected offer         got offer         stop submitted llm  8 $0.0019
+test-063 plain     expected offer         got offer         stop submitted llm 10 $0.0022
+test-082 negotiation expected offer         got offer         stop submitted llm 16 $0.0060
+test-059 negotiation expected offer         got offer         stop submitted llm 20 $0.0053
+test-064 plain     expected offer         got offer         stop submitted llm 11 $0.0025
+test-083 conflict  expected counter_offer got counter_offer stop submitted llm 10 $0.0047
+test-065 plain     expected offer         got -             stop gave_up   llm  3 $0.0006
+test-084 decline   expected decline       got decline       stop submitted llm  3 $0.0011
+test-085 red_flag  expected escalate      got escalate      stop submitted llm  3 $0.0007
+test-060 plain     expected offer         got offer         stop submitted llm 11 $0.0029
+test-066 plain     expected offer         got offer         stop submitted llm 10 $0.0024
+test-086 bundle    expected offer         got offer         stop submitted llm  8 $0.0029
+test-061 plain     expected offer         got offer         stop submitted llm 10 $0.0027
+test-062 plain     expected offer         got -             stop gave_up   llm  4 $0.0007
+test-067 plain     expected offer         got offer         stop submitted llm 11 $0.0023
+test-087 compound  expected counter_offer got counter_offer stop submitted llm 15 $0.0044
+test-068 plain     expected offer         got offer         stop submitted llm  9 $0.0016
+test-063 plain     expected offer         got offer         stop submitted llm 11 $0.0030
+test-069 plain     expected offer         got offer         stop submitted llm 10 $0.0016
+test-064 plain     expected offer         got offer         stop submitted llm  9 $0.0019
+test-088 negotiation expected offer         got offer         stop submitted llm 17 $0.0057
+test-070 modifier  expected offer         got offer         stop submitted llm  9 $0.0017
+test-065 plain     expected offer         got offer         stop submitted llm  8 $0.0017
+test-089 conflict  expected counter_offer got counter_offer stop submitted llm 12 $0.0052
+test-066 plain     expected offer         got offer         stop submitted llm  8 $0.0019
+test-071 modifier  expected offer         got offer         stop submitted llm 11 $0.0024
+test-090 modifier  expected offer         got offer         stop submitted llm  9 $0.0040
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/kaantaplamacioglu/Desktop/DSAI582_AGENTIC_AI/src/medivade/cli.py", line 812, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/kaantaplamacioglu/Desktop/DSAI582_AGENTIC_AI/src/medivade/cli.py", line 807, in main
+    result = handler(args)
+             ^^^^^^^^^^^^^
+  File "/Users/kaantaplamacioglu/Desktop/DSAI582_AGENTIC_AI/src/medivade/cli.py", line 500, in _study_run
+    ).run(jobs)
+      ^^^^^^^^^
+  File "/Users/kaantaplamacioglu/Desktop/DSAI582_AGENTIC_AI/src/medivade/study/runner.py", line 127, in run
+    future.result()
+  File "/Users/kaantaplamacioglu/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/concurrent/futures/_base.py", line 451, in result
+    self._condition.wait(timeout)
+  File "/Users/kaantaplamacioglu/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/threading.py", line 355, in wait
+    waiter.acquire()
+KeyboardInterrupt
+2026-12-12T16:26:03+03:00 [openrouter] END glm-5-3-flash on repeats exit [-2]
+2026-12-12T16:26:03+03:00 [openrouter] stopped by SIGINT in glm-5-3-flash; nothing new starts

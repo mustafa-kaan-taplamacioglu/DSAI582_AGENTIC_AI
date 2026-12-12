@@ -412,3 +412,12 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
       and on run0 were done; both its loops had kept an edit.
 
     Restarted 2026-12-12 14:09 on the same launcher (`8900547`).
+14. 2026-12-12, 16:26: **both running queues stopped with SIGINT on a low battery** (34%). The
+    Mac had reported battery power since the 14:09 restart, although Kaan had plugged it in.
+    The queues were stopped before the battery could force the Mac to hibernate (deviation 3).
+    In flight:
+    - local: off run0 NoTools, 153 of 200 complete; R and R-gold not started;
+    - GLM: on repeats, P run 1 (67), P run 2 (72) and S run 1 (91). Its off repeats and off blind
+      were done.
+
+    The restart time is added here when the queues start again, on AC power.

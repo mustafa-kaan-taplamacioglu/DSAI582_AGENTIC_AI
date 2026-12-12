@@ -2,9 +2,14 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **Running since 2026-12-12 14:09** (deviation 13, 12:10 to 14:09, was the latest pause).
-  Process groups: `local` 54985, `openrouter` 55001. If the queues stop or the Mac shuts down, see
-  Next 0. At the restart the Mac again reported battery power although plugged in.
+- **PAUSED 2026-12-12 16:26 (prereg deviation 14), on a low battery (34%):** the charger was
+  not detected after the 14:09 restart. No study process runs.
+  - To resume: get the Mac on AC power (`pmset -g batt` must say AC), see Next 0, then add the
+    restart time to deviation 14.
+  - At the pause, local was in off run0 (NoTools 153/200; R and R-gold left). GLM was in on repeats
+    (P run 1 67, P run 2 72, S run 1 91).
+  - **The charger or its cable seems faulty:** the charger has failed to register several times
+    since 2026-12-10.
   - At the pause, local was in off run0 (NoTools 116/200; R and R-gold left). GLM was in off
     repeats (P run 1 142, P run 2 149, S run 2 11); its on dev and on run0 were done.
   - GLM's loops both kept an edit in round 3: P 39 to 43, S 42 to 50. So GLM runs its full on
@@ -86,8 +91,8 @@ _Where this project stands. CLAUDE.md holds how it works._
       `None`.
    4. Run `uv run --env-file .env python tools/study_queue.py start local`, then the same for
       `openrouter`.
-   5. Add the restart time to the newest pause deviation in `prereg-models.md` (deviation 13,
-      the pause at 2026-12-12 12:10), commit and push.
+   5. Add the restart time to the newest pause deviation in `prereg-models.md` (deviation 14,
+      the pause at 2026-12-12 16:26), commit and push.
    6. Watch with `tools/watch_queues.py`.
 1. [ ] **Each check (at least daily):**
    - `ps -o pid,ppid,pgid -g <pgid>` for each queue;

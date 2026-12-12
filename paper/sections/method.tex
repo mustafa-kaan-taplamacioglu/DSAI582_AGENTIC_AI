@@ -114,7 +114,8 @@ the folder it used. A loop modelled on autoresearch~\cite{autoresearch} then imp
 system's files on one model. Its \emph{Improver} is an LLM agent on the same model as the system
 it improves. A round shows it a digest of the current instructions' failures on the train tasks:
 for each failed task, the score fields, the failure stage, the end note and a condensed
-transcript, never the task's hidden truth. The Improver may then replace one file: one of the
+transcript. It never reads the task's truth record, though the scorer's fields name the
+expected action, the oracle's cost and the preferences a plan missed. The Improver may then replace one file: one of the
 six files P runs, or S's one file. The two Planner files of the ablations stay as they were.
 Code checks every edit: it must keep the file's first line, which names the agent, must not be
 empty, must stay within three times the original's size, and must not repeat an edit already
@@ -126,9 +127,9 @@ every file is restored. The margin was fixed in the pre-registration from how mu
 the same P differ by chance. The champion's held-out count is measured once, when the loop
 starts, and changes only when a candidate is kept. After rounds three and six, the Improver
 rewrites its own instruction file from the log of kept and reverted edits, which makes the loop
-recursive. A loop ends after eight rounds, after three rounds in a row with no valid edit, at
-the model's spending cap, or on an error that stops a batch; its last champion is the model's
-\emph{on} instructions. Each round allows at most 12 LLM calls of at most 4,000 output tokens,
+recursive. A loop ends after eight rounds, after three rounds in a row with no valid edit, or at
+the model's spending cap, and its last champion is the model's \emph{on} instructions; an error
+that stops a batch pauses the loop, which resumes by redoing the round in progress. Each round allows at most 12 LLM calls of at most 4,000 output tokens,
 and the digest takes at most half of the model's request ceiling. The code, the tools, the
 scorer and the task sets are out of the Improver's reach: its only write tool replaces one
 instruction file, and no loop runs on test tasks.

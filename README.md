@@ -46,9 +46,11 @@ All cases are synthetic. It is a course project, not financial advice.
 | Build the paper | `cd paper && tectonic -X compile main.tex` |
 | Build the proposal | `cd paper && tectonic -X compile proposal.tex` |
 
-**The model study's commands.** Each refuses to start a run unless the code equals the tag
-`eval-models` (apart from the fixes `prereg-models.md` lists), and one model per provider
-account runs at a time.
+**The model study's commands.** Each command that starts a run refuses unless the code equals
+the tag `eval-models` (apart from the fixes `prereg-models.md` lists), and one model per
+provider account runs at a time. The paper's code was merged after the runs, so a rerun starts
+from the tag with the fix `93d93d7`, not from `main`; `study report` and `study compare` run
+from any commit.
 
 | What | Command |
 |---|---|
@@ -68,8 +70,8 @@ test, health-blind and English dev run of the evaluation are the release asset
 `traces-v2-2026-10-19` of this repository; live runs made in the app since then stay on the
 machine that ran them. Extract the asset at the repo root with
 `tar xzf medivade-traces-v2-2026-10-19.tar.gz`. The model study's traces (about 3.3 GB) are
-kept on the machine that ran them; its loop logs, every candidate's instruction files, the
-reports and the comparison are committed. An earlier, non-English version of the project
+kept on the machine that ran them; its loop logs, the instruction files of every candidate the logs
+record, the reports and the comparison are committed. An earlier, non-English version of the project
 and its withdrawn evaluation are kept in a separate private repository, `Medivade-v1-archive`.
 
 **Spending.** Every paid call goes through a budget file: `budget.approved.toml` for dev runs,
@@ -126,8 +128,8 @@ study is shown from the paper's tables (`paper/main.pdf`, Section VI, "Seven mod
    differ significantly; removing the feedback loop or the solver costs P significantly; a fixed
    pipeline does not."*
 5. **Seven models, and self-improvement** (3:30–4:30). Show the paper's model table and loop
-   table. *"On six more models, untuned, the single agent kept up with or beat P, and P was
-   significantly better on none. An Improver on the same model edited the agents' instructions
+   table. *"On six more models, untuned, P was significantly better than the single agent on none,
+   and the single agent was significantly better on two. An Improver on the same model edited the agents' instructions
    and kept an edit only if it helped on held-out tasks; three models kept edits, but none
    raised test success significantly. A keep needs four more held-out successes, so loops that
    start at 47 of 50 cannot keep anything."*

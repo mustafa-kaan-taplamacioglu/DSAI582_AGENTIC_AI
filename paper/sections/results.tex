@@ -200,7 +200,10 @@ Per task, P read \res{P.tokensIn} input tokens against S's \res{S.tokensIn}, and
 Table~\ref{tab:models} gives P's and S's success on the 200 test tasks for each model and
 condition of the model study (Section~\ref{sec:setup-models}), Table~\ref{tab:loops} each
 self-improvement loop, and Table~\ref{tab:tests} the two confirmatory families. Haiku's off row
-is run~0 of the evaluation above.
+is run~0 of the evaluation above. Each model's report in the repository gives the rest of the
+evaluation's analysis for each condition (every row, the breakdowns, the failure stages, cost,
+latency and tokens), and each loop's log records every round's held-out successes, the file
+edited and the Improver's rewrites of its own instructions.
 
 \begin{table*}[t]
 \caption{The model study: success of P and S on the 200 test tasks (run~0), with Wilson 95\%
@@ -265,15 +268,17 @@ self-improvement tests that ran (top), and over the P-against-S tests of each co
 significant after Holm's adjustment (Table~\ref{tab:tests}). The smallest adjusted $p$ is
 GLM-5.3-Flash's for S, \res{models.glm-5-3-flash.onoff.S.holm}, where S solved
 \res{models.glm-5-3-flash.on.S.success} of the test tasks on and
-\res{models.glm-5-3-flash.off.S.success} off. Gains on the held-out tasks did not carry over to
-the test tasks: MiMo-V2.6-Flash's P loop rose from \res{models.mimo-v2-6-flash.loop.p.start} to
-\res{models.mimo-v2-6-flash.loop.p.final} held-out successes, yet its P solved
-\res{models.mimo-v2-6-flash.on.P.success} of the test tasks on and
+\res{models.glm-5-3-flash.off.S.success} off. Gains on the held-out tasks carried over only in part,
+and nowhere significantly: of the five kept edits, four moved test success in the same
+direction but by less, and MiMo-V2.6-Flash's P, whose loop rose from
+\res{models.mimo-v2-6-flash.loop.p.start} to \res{models.mimo-v2-6-flash.loop.p.final}
+held-out successes, solved \res{models.mimo-v2-6-flash.on.P.success} of the test tasks on and
 \res{models.mimo-v2-6-flash.off.P.success} off.
 
-\paragraph{The local model} \texttt{qwen3.5:4b} solved far fewer test tasks than the other
-models: P \res{models.qwen3-5-4b-local.off.P.success}, S
-\res{models.qwen3-5-4b-local.off.S.success} and NoTools
+\paragraph{The local model} With \texttt{qwen3.5:4b}, P and S solved far fewer test tasks
+than with the other models: P \res{models.qwen3-5-4b-local.off.P.success} and S
+\res{models.qwen3-5-4b-local.off.S.success}; NoTools solved
 \res{models.qwen3-5-4b-local.off.NoTools.success}. Most of its NoTools tasks and some of its S
-tasks ended as too large, their requests having outgrown its input ceiling; none of P's did,
-and P's runs failed mostly by giving up.
+tasks ended as too large, their requests estimated above its input ceiling; none of P's did.
+Most of P's failures were runs that the harness ended because the model's output stayed
+invalid: no valid report within an agent's turns, or two invalid task graphs.

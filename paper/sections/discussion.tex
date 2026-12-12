@@ -31,8 +31,9 @@ on the local model, and P solved significantly more on none
 (Section~\ref{sec:results-models}). One reading, which we did not test, is that P's six prompts,
 each tuned on Haiku, carry more of that model's habits than S's one prompt and so transfer less
 well. Another is that a weaker model fails more often in a chain of agents in which several
-steps can end the run. The local model fits the second reading: its P failed mostly by giving up, while S,
-although some of its requests outgrew the model's input ceiling, solved more.
+steps can end the run. The local model fits the second reading: most of its P's failures were runs ended because an
+agent's output stayed invalid, while S, although some of its requests were refused as too large,
+solved more.
 
 \paragraph{Self-improvement did not reach the test set} Edits kept on the held-out tasks did not
 raise test success significantly for any model, and MiMo-V2.6-Flash's P solved fewer test tasks
@@ -40,9 +41,9 @@ with its kept edit than without it. Three things limit what the loops could show
 keep rule's margin ruled out a keep for any loop that started at 47 or more of the 50 held-out
 tasks; this held for Haiku's two loops, GPT-6 Luna's P loop and DeepSeek-V4.1-Flash-1017's S
 loop before any edit was made. Second, a candidate is kept on one run of 50 tasks, so a kept
-gain is the best of several noisy measurements and overstates the edit's effect; the test
-results agree with this. Third, the Improver runs on the model it improves, so a weak model is
-also a weak editor. A loop that re-measures the champion, decides on more held-out tasks, or
+gain is the best of several noisy measurements and is likely to overstate the edit's effect;
+the smaller test gains fit this reading, which we did not test. Third, the Improver runs on the
+model it improves, so a weak model may also be a weak editor. A loop that re-measures the champion, decides on more held-out tasks, or
 edits with a stronger model would test this further; we did not run one.
 
 \subsection{Re-planning the task graph}
@@ -134,14 +135,19 @@ without a decision as having no violation (Table~\ref{tab:errors}).
 upward no candidate can meet the margin. This came to light when Haiku's loops started there.
 Rather than rerun the off prompts as an on condition whose two tests would be null by
 construction, the on condition of a model whose loops kept no edit was not run. This deviation
-was decided from the loops' held-out counts before any test run of the study was scored.
+was decided from the loops' held-out counts before any test run of the study was scored, though
+a few per-task outcomes of GPT-6 Luna's off run had appeared in a log.
 \item \textbf{Deviations during the study's runs.} The study's pre-registration lists each one.
-Besides the deviation above, one changed code during the runs. Ollama rejected the local model's
-requests when an earlier reply had neither text nor a tool call, and the request adapter was
-fixed for Ollama alone. Every other model's requests stayed byte for byte the same, and the
-local model's complete traces were kept, since none holds such a reply. The rest are stops of
-the runs, to move the machine, on a low battery, or after a provider's connection errors, each
-resumed on the tasks with no complete trace.
+Besides the deviation above, one changed the system's code during the runs. Ollama rejected the
+local model's requests when an earlier reply had neither text nor a tool call, and the request
+adapter was fixed for Ollama alone. Every other model's requests stayed byte for byte the same,
+and the local model's complete traces were kept, since none holds such a reply. The launcher
+that ran the queues, outside the frozen code, was changed three times: to fix it, to apply the
+deviation above, and to remove an account identifier from its logs. The rest are stops of the
+runs, to move the machine, on a low battery, or after a provider's errors. Each stopped batch
+resumed on the tasks with no complete trace, and each interrupted loop redid its round with a new
+Improver call, so MiMo-V2.6-Flash's two loops each drew one candidate more than their logs
+record.
 \item \textbf{Providers.} DeepSeek-V4.1-Flash-1017 ran on a third-party host in FP8, and the
 local model quantized to four bits, so their results may differ from the same models served
 otherwise. A pinned provider may also change a model without notice; prices were checked
@@ -150,8 +156,10 @@ before each model's first paid call.
 writing its prompt cache, so its costs are lower bounds; for the four models called through
 OpenRouter, the provider's own account reports less than our ledgers.
 % Recheck the next item at the cut-off (plan/final-submission.md, step 15).
-\item \textbf{The local model.} Its input ceiling makes many NoTools requests and some of S's fail
-by construction, and the cut-off stopped its runs before its on condition.
+\item \textbf{The local model.} The harness enforces its input ceiling on an estimate of three
+characters to a token, which counts more tokens than Ollama reported for the same requests, so
+most of the NoTools and S requests refused as too large would have fit. The cut-off stopped its
+runs before its on condition.
 \end{itemize}
 
 \subsection{Ethics}

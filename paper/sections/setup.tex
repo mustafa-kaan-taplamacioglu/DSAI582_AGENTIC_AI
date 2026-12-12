@@ -91,9 +91,10 @@ GLM-5.3-Flash and \texttt{qwen3.5:4b}. Haiku is called through the Anthropic API
 Luna through OpenAI's. The next four are called through OpenRouter, each pinned to one
 provider with no fallback and with data collection denied: DeepSeek to DeepInfra, which serves
 it in FP8, since DeepSeek's own host does not deny data collection, and the other three to the
-labs that made them. \texttt{qwen3.5:4b}, a model of about four billion parameters quantized to
-four bits, runs on the authors' laptop through Ollama with a context of 16,384 tokens; a
-request of more than 12,384 input tokens, which leaves room for the reply, fails its task as
+labs that made them. \texttt{qwen3.5:4b}, a model of four and a half billion parameters as
+Ollama reports it, quantized to four bits (NVFP4), runs on the authors' laptop through Ollama
+with a context of 16,384 tokens; a request that the harness estimates, at three characters to
+a token, at more than 12,384 input tokens, which leaves room for the reply, fails its task as
 \emph{too large}. Thinking is off for every model but GLM-5.3-Flash, which cannot turn it off
 and runs at its lowest level, and no sampling parameter is sent.
 
@@ -101,7 +102,7 @@ Each model runs two conditions. \emph{Off} is the protocol of this section with 
 tuned on Haiku, untuned for every other model; Haiku's off results are those of
 Section~\ref{sec:results}. \emph{On} first runs the self-improvement loop of
 Section~\ref{sec:method-improve} for P and for S, then reruns P, its three ablations and S on
-the test and health-blind tasks with the improved instructions. NoTools, R and R-gold read no
+the test tasks, and P and S on the health-blind cases, with the improved instructions. NoTools, R and R-gold read no
 instruction file and keep their off runs. Two new task sets of 50 serve the loop:
 \emph{train}, whose failures the Improver reads, and \emph{held-out}, which decides whether an
 edit is kept. Both have seen phrasings only, 10 easy, 20 medium and 20 hard tasks, and share no

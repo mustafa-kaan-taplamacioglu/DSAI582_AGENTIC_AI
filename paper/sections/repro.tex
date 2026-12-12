@@ -18,12 +18,13 @@ checks that nothing changes.
 
 \paragraph{The model study} The study's code is that of the git tag \texttt{eval-models}, with
 one change that its pre-registration (\texttt{prereg-models.md}) lists: the Ollama-only adapter
-fix of Section~\ref{sec:discussion}. Every study command refuses to start a run unless the code
-matches. \texttt{medivade study spike}, \texttt{run}, \texttt{improve}, \texttt{report} and
+fix of Section~\ref{sec:discussion}. Every study command that starts a run refuses unless the code
+matches; since the paper's formatting code was merged after the runs, a rerun starts from the
+tag with the listed fix, not from the latest commit. \texttt{medivade study spike}, \texttt{run}, \texttt{improve}, \texttt{report} and
 \texttt{compare} run each model's protocol, its two loops, its reports and the two families of
 tests. A launcher outside the frozen code ran one queue per provider account in the registered
-order, between 8 and 17 December 2026. The loops' logs, every candidate's files, the reports and
-the comparison are committed; the traces are kept beside the repository, as for the main
+order, between 8 and 17 December 2026. The loops' logs, the files of every candidate they record, the
+reports and the comparison are committed; the traces are kept beside the repository, as for the main
 evaluation. \texttt{medivade paper} also writes the study's tables and numbers from the
 comparison and the loop logs.
 

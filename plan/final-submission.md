@@ -120,7 +120,13 @@
 14. **Final reports:**
     - `study report` for the local model's conditions (and dev, and on if it has runs);
     - `study compare --cut-off`;
+    - commit `runs/models/qwen3-5-4b-local` too (its loop logs and rounds; the traces are
+      ignored), check every `log.jsonl` line parses, and check no `'user_id': 'user_` is left
+      in the queue logs;
     - commit and push.
+
+    Without the loop logs on the branch, `medivade paper` lists the local model's loops as
+    not run by the cut-off (added 2026-12-12, at step 3).
 15. **Merge `main` into the branch again,** then:
     - run `medivade paper`;
     - diff the provisional `summary.json` against the final one;

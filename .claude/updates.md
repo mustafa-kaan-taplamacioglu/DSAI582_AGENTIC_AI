@@ -54,8 +54,19 @@ _Where this project stands. CLAUDE.md holds how it works._
     `93d93d7`, and the study gate is open.
   - Gate at `93d93d7`: 818 passed; mypy (`src tests`, and both tools), ruff check and format
     clean.
-- **Paper code:** branch `feat/paper-models` (`f543800`, worktree
-  `.claude/worktrees/paper-models`) holds step 28. It merges only after the local model stops.
+- **Finishing the submission: `plan/final-submission.md`** (Kaan approved it on 2026-12-12). The
+  paper is written now with the results we have, and the local model is added at the cut-off.
+  - Steps 1–4 are done.
+  - The provisional local off report and `summary.json` are on `main` (`162993b`; the prereg's
+    notes say the cut-off rerun replaces them). Local off run0: P 29.5%, S 45.5%.
+  - A15 now also covers the loop logs (Kaan, `9cb0b4e`).
+  - Branch `feat/paper-models` (worktree `.claude/worktrees/paper-models`) is at `237f3d5`,
+    with the gate green (829 passed). It holds the loop table and keys, the generated study
+    files, and `\input{generated/numbers-models.tex}`.
+  - The branch merges into `main` only after the local model stops, since the gate refuses
+    `src/` changes. All paper prose goes on the branch, because its `models.*` keys exist only
+    there.
+  - `main` is merged into the branch, never rebased, so it needs no force-push.
 - **Ollama:** PID 64850, `OLLAMA_CONTEXT_LENGTH=16384`, log `~/.ollama/serve.log`.
 - **Deadline 2026-12-20:** a GitHub link (the repo is private), a video of at most 5 minutes, the
   IEEE article. The paper's run cut-off is 2026-12-17 18:00.
@@ -83,15 +94,21 @@ _Where this project stands. CLAUDE.md holds how it works._
    - `uv run medivade study compare --cut-off`;
    - commit and push `runs/results/models/` (`summary.json`, `summary.md`) and the deviation for
      the stop.
-3. [ ] **Step 29, after local stops:**
-   - rebase `feat/paper-models` onto `main` and run the gate in the worktree; merge;
-   - add `\input{generated/numbers-models.tex}` to `main.tex`; run `uv run medivade paper`;
-   - write the prose (WR-2): the study in setup and method, results from `\res{models.*}`,
-     threats and reproducibility. It must cover the +4 keep rule's ceiling from 47/50,
-     deviations 1–14 (notably 2 and 8), local `too_large` by construction, DeepSeek on DeepInfra
-     FP8, and GPT-6 Luna's cache-write undercount;
-   - the README's study commands (WR-3);
-   - checks: the gate, `tectonic -X compile main.tex`, and a fresh read-only checker (MS8).
+3. [ ] **`plan/final-submission.md`, steps 5–12, on the branch, now:**
+   - the prose (WR-2): setup, method, results with the three tables, threats, repro, the
+     abstract, intro and conclusion, related work;
+   - the October fixes;
+   - the README (WR-3) with a 5-minute video outline, and `docs/rubric.md`.
+
+   The prose must cover:
+   - the +4 keep rule's ceiling from 47/50;
+   - deviations 1–14 (notably 2 and 8);
+   - the local model's `too_large` failures, by construction;
+   - DeepSeek on DeepInfra FP8;
+   - GPT-6 Luna's cache-write undercount.
+
+   Then steps 13–16 at the cut-off (Next 2): merge `main` in again, regenerate, write the
+   local-only sentences, merge into `main`, the gate, tectonic, and an MS8 checker.
 4. [ ] **Kaan:** repository access for the grader; the video (Claude drafts its outline); submit
    by 2026-12-20; read GPT-6 Luna's cost on the OpenAI dashboard.
 5. [ ] **Still open from October:**
@@ -107,9 +124,6 @@ _Where this project stands. CLAUDE.md holds how it works._
   - It is redacted from `HEAD` since `02bfadf`, and the launcher redacts it since `8900547`.
   - Removing it from history needs a force-push. Claude recommends leaving it: the repo is
     private, and the id is an identifier, not a credential.
-- **Whether to start the paper's results-independent parts now** (Kaan; asked 2026-12-09, no
-  answer yet): setup, method, threats, reproducibility and the README, on `feat/paper-models`,
-  before the cut-off.
 - Whether the local model keeps running past the cut-off, for the viva (Kaan, at the cut-off).
 - Traces as release assets, per model (Kaan's yes each time).
 - **FACTCHECK:** whether the TDB 2026 tariff is a binding minimum stays open. No rubric line

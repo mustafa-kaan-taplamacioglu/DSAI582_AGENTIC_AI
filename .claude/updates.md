@@ -28,11 +28,17 @@ _Where this project stands. CLAUDE.md holds how it works._
     of three characters to a token counts about 1/0.82 of Ollama's real count, so most of those
     requests would have fit. The registered rule was followed, and the paper says so.
 - **Local (`qwen3-5-4b-local`), process group 61904, on AC power:**
-  - The P loop started 2026-12-12 19:17. Its start measure (50 train, 50 held-out) was at
-    84/100 tasks at 22:50, at about 3.5 minutes a task.
-  - Each round needs up to 100 more tasks, about 6 hours. Expect the P loop to end around
-    2026-12-15/16, and the S loop to be cut off.
-  - `runs/models/qwen3-5-4b-local/improve-p/log.jsonl` exists only once the start measure ends.
+  - **The P loop ended at 2026-12-12 23:57 by futility,** with no edit kept. Its start was 14
+    of 50 held-out tasks; it ran 3 rounds, rewrote its own file after round 3, and every edit
+    was refused. The refusals:
+    - the 4B Improver never kept a file's first line exactly, which the code requires;
+    - rounds 1 and 3 also hit the estimated request ceiling (13,069 and 12,763 against 12,384).
+  - This is evidence for the paper's "a weak model may also be a weak editor"; write it in at
+    the cut-off.
+  - The S loop started at 23:57 and measures its start first (100 tasks, about 6 hours).
+  - **If the S loop also keeps no edit,** deviation 2 skips the on condition. The launcher then
+    runs off repeats and blind, so the two `% Recheck` sentences change: "skipped", not "not
+    run by the cut-off".
 - **The paper, on `feat/paper-models`** (worktree `.claude/worktrees/paper-models`, head
   `d599c70`, pushed):
   - The gate is green (832 passed). `tectonic` exits 0 with no overfull box. 14 pages.

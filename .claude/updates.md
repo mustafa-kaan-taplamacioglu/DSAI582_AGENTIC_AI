@@ -228,7 +228,8 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
   of the loops.
 
 **Didn't work**
-- **UTF-8 "Boğaziçi" in the author block:** the Times font has no ğ, so it printed "Boaziçi".
+- **The UTF-8 university name in the author block:** the Times font has no g with breve (U+011F),
+  so the g was dropped from the printed name.
   The LaTeX spelling is now allowed by the English-only test.
 - **Reading OpenAI's dashboard:** the costs API needs an admin key (403), and the Chrome
   extension was not connected.

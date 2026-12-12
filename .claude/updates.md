@@ -71,10 +71,26 @@ _Where this project stands. CLAUDE.md holds how it works._
   - Two sentences carry `% Recheck ... step 15` comments (`setup.tex`, `discussion.tex`); they
     assume that the local model is still running at the cut-off and never reaches its on
     condition.
-  - Unverified: "42 of the 262" in `repro.tex` (no record of the Linux run is in the repo).
-  - Still unmet: `prereg-models.md` (A14, GPT-6 Luna) says "the paper reports both figures", the
-    ledger and the OpenAI dashboard. The dashboard figure needs Kaan, and a `\res` key, since
-    the prose may not type a cost.
+  - `repro.tex`'s platform paragraph no longer types "42 of the 262" (no record of that Linux run
+    is in the repo). It now says what is verified: the six task files regenerate byte for byte on
+    macOS on Apple silicon, CP-SAT may pick another plan of equal cost elsewhere, and the
+    committed files are the reference (Kaan, 2026-12-12: "write it informatively"). A recorded
+    Linux count is possible after the cut-off: regenerate in a `linux/amd64` Docker container and
+    diff. Docker Desktop is installed but was not started, so as not to slow the local model.
+  - The author block is in (`4f068b1`). It says "Institute **for** Data Science and Artificial
+    Intelligence", as the course outline writes it; Kaan wrote "of". City "Istanbul, Turkey"
+    was added by Claude.
+  - Branch head `e70c9e5`; the paper has 14 pages.
+  - **Still unmet, Kaan said keep it (2026-12-12):** `prereg-models.md` (A14, GPT-6 Luna) says
+    "the paper reports both figures", the ledger and the OpenAI dashboard.
+    - The ledger says $2.6818 (29,266 records, 2026-12-08 20:54 to 2026-12-09 02:17 UTC).
+    - OpenAI's own usage fields in the traces (`input_tokens_details.cache_write_tokens`, which the
+      frozen adapter folds into input) total 4,720,715 cache-write tokens. That adds $0.118 at
+      $0.125/M, for about $2.80.
+    - The OpenAI costs API answered 403 (it needs an admin key), and the Chrome extension was not
+      connected. So the dashboard figure must come from Kaan, from platform.openai.com/usage.
+    - Then: a small committed record of both figures, read by `latex.py` as `\res` keys, and a
+      sentence in the Costs threat.
   - At step 15, also check the local rows of `table-loops.tex`. On 2026-12-12 local P's loop was
     evaluating its start without a `log.jsonl` yet, so it showed "not run by the cut-off".
   - The branch merges into `main` only after the local model stops, since the gate refuses

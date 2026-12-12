@@ -411,4 +411,4 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
     - GLM: off repeats, P run 1 (142), P run 2 (149) and S run 2 (11); S run 1 done. GLM's on dev
       and on run0 were done; both its loops had kept an edit.
 
-    The restart time is added here when the queues start again.
+    Restarted 2026-12-12 14:09 on the same launcher (`8900547`).

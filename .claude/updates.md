@@ -80,17 +80,16 @@ _Where this project stands. CLAUDE.md holds how it works._
   - The author block is in (`4f068b1`). It says "Institute **for** Data Science and Artificial
     Intelligence", as the course outline writes it; Kaan wrote "of". City "Istanbul, Turkey"
     was added by Claude.
-  - Branch head `e70c9e5`; the paper has 14 pages.
-  - **Still unmet, Kaan said keep it (2026-12-12):** `prereg-models.md` (A14, GPT-6 Luna) says
-    "the paper reports both figures", the ledger and the OpenAI dashboard.
-    - The ledger says $2.6818 (29,266 records, 2026-12-08 20:54 to 2026-12-09 02:17 UTC).
-    - OpenAI's own usage fields in the traces (`input_tokens_details.cache_write_tokens`, which the
-      frozen adapter folds into input) total 4,720,715 cache-write tokens. That adds $0.118 at
-      $0.125/M, for about $2.80.
-    - The OpenAI costs API answered 403 (it needs an admin key), and the Chrome extension was not
-      connected. So the dashboard figure must come from Kaan, from platform.openai.com/usage.
-    - Then: a small committed record of both figures, read by `latex.py` as `\res` keys, and a
-      sentence in the Costs threat.
+  - Branch head `d599c70`; the paper has 14 pages; gate 832 passed.
+  - `tests/test_english_only.py` now also allows `Bo\u{g}azi\c{c}i`, since the Times font has no
+    ğ. The UTF-8 name printed "Boaziçi".
+  - Between `4f068b1` and `d599c70` the branch's full suite was red, because only the paper tests
+    were run after the author block.
+  - **GPT-6 Luna's cost, done (Kaan, 2026-12-12):** the dashboard is not read (deviation 15,
+    `5d1610b`). `tools/gpt_cost.py` writes `runs/results/models/gpt-6-luna/cost.json`: ledger
+    $2.6818, and $2.7998 with the cache writes OpenAI reported, priced at list. This is a lower
+    bound: 40 calls have no trace, 30 of them the Improver's. The paper cites both figures as
+    `\res` keys in the Costs threat.
   - At step 15, also check the local rows of `table-loops.tex`. On 2026-12-12 local P's loop was
     evaluating its start without a `log.jsonl` yet, so it showed "not run by the cut-off".
   - The branch merges into `main` only after the local model stops, since the gate refuses

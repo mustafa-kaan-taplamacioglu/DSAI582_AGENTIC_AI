@@ -194,3 +194,86 @@ and \res{spread.p.2}. On run~0, P spent \res{P.cost} on the 200 tasks and S \res
 Per task, P read \res{P.tokensIn} input tokens against S's \res{S.tokensIn}, and wrote
 \res{P.tokensOut} against \res{S.tokensOut}; P took \res{P.latency}\,s against S's
 \res{S.latency}\,s.
+
+\subsection{Seven models, with self-improvement off and on}\label{sec:results-models}
+
+Table~\ref{tab:models} gives P's and S's success on the 200 test tasks for each model and
+condition of the model study (Section~\ref{sec:setup-models}), Table~\ref{tab:loops} each
+self-improvement loop, and Table~\ref{tab:tests} the two confirmatory families. Haiku's off row
+is run~0 of the evaluation above.
+
+\begin{table*}[t]
+\caption{The model study: success of P and S on the 200 test tasks (run~0), with Wilson 95\%
+intervals, and P $-$ S in percentage points with Newcombe's 95\% interval and the exact
+McNemar $p$. An on condition that did not run gives its reason: \emph{skipped} when neither
+self-improvement loop kept an edit, and \emph{not run by the cut-off} when the runs were stopped
+first.}
+\label{tab:models}
+\centering\footnotesize
+\input{generated/table-models.tex}
+\end{table*}
+
+\paragraph{P against S} With the prompts tuned on Haiku and left untuned for the other models,
+S solved more test tasks than P on every model but GPT-6 Luna and MiMo-V2.6-Flash. After Holm's
+adjustment over the seven models of the off condition, the difference is significant for
+Qwen3.8-Flash (P \res{models.qwen3-8-flash.off.P.success}, S
+\res{models.qwen3-8-flash.off.S.success}; Holm $p$ \res{models.qwen3-8-flash.off.PvsS.holm})
+and for the local model (\res{models.qwen3-5-4b-local.off.P.success} against
+\res{models.qwen3-5-4b-local.off.S.success}; Holm $p$
+\res{models.qwen3-5-4b-local.off.PvsS.holm}). DeepSeek-V4.1-Flash-1017's difference has an
+unadjusted $p$ of \res{models.deepseek-v4-1-flash-1017.off.PvsS.p} and a Holm $p$ of
+\res{models.deepseek-v4-1-flash-1017.off.PvsS.holm}. On no model did P solve significantly more
+tasks than S. The on condition ran for MiMo-V2.6-Flash, Qwen3.8-Flash and GLM-5.3-Flash, whose
+loops kept an edit; there, too, S solved more tasks than P on each model, significantly after
+adjustment for Qwen3.8-Flash and GLM-5.3-Flash (Holm $p$ \res{models.qwen3-8-flash.on.PvsS.holm}
+and \res{models.glm-5-3-flash.on.PvsS.holm}).
+
+\begin{table}[t]
+\caption{Each self-improvement loop: held-out successes of 50 at the start and at the end, the
+rounds run, the edits kept, the best reverted candidate (Best rev.), the stop (\emph{rounds}:
+eight rounds; \emph{futility}: three rounds in a row with no valid edit; \emph{cut off}: still
+running at the cut-off), and the Improver's recorded cost in US dollars.}
+\label{tab:loops}
+\centering\scriptsize\setlength{\tabcolsep}{1.5pt}
+\input{generated/table-loops.tex}
+\end{table}
+
+\paragraph{The loops} The loops kept an edit for MiMo-V2.6-Flash, in both systems, for
+Qwen3.8-Flash, in P, and for GLM-5.3-Flash, in both (Table~\ref{tab:loops}), and each of these
+loops kept a single edit; GLM's S loop, for instance, rose from
+\res{models.glm-5-3-flash.loop.s.start} to \res{models.glm-5-3-flash.loop.s.final} held-out
+successes. No loop of Haiku~5.5, GPT-6 Luna or DeepSeek-V4.1-Flash-1017 kept an edit. Haiku's
+two loops, GPT-6 Luna's P loop and DeepSeek's S loop started at 47 or more of the 50 held-out
+tasks, where no candidate can be four tasks better than the champion: GPT-6 Luna's P loop, for
+one, reverted a candidate that solved \res{models.gpt-6-luna.loop.p.best} against its start of
+\res{models.gpt-6-luna.loop.p.start}. Below that ceiling, candidates also fell short of the
+margin: DeepSeek's P loop reverted one that solved
+\res{models.deepseek-v4-1-flash-1017.loop.p.best} against
+\res{models.deepseek-v4-1-flash-1017.loop.p.start}.
+
+\begin{table*}[t]
+\caption{The two confirmatory families (run~0): the tasks each test pairs, the tasks only the
+first or only the second solved, the exact McNemar $p$ and its Holm adjustment over the
+self-improvement tests that ran (top), and over the P-against-S tests of each condition
+(bottom).}
+\label{tab:tests}
+\centering\footnotesize
+\input{generated/table-tests.tex}
+\end{table*}
+
+\paragraph{Self-improvement on the test set} None of the on-against-off tests that ran is
+significant after Holm's adjustment (Table~\ref{tab:tests}). The smallest adjusted $p$ is
+GLM-5.3-Flash's for S, \res{models.glm-5-3-flash.onoff.S.holm}, where S solved
+\res{models.glm-5-3-flash.on.S.success} of the test tasks on and
+\res{models.glm-5-3-flash.off.S.success} off. Gains on the held-out tasks did not carry over to
+the test tasks: MiMo-V2.6-Flash's P loop rose from \res{models.mimo-v2-6-flash.loop.p.start} to
+\res{models.mimo-v2-6-flash.loop.p.final} held-out successes, yet its P solved
+\res{models.mimo-v2-6-flash.on.P.success} of the test tasks on and
+\res{models.mimo-v2-6-flash.off.P.success} off.
+
+\paragraph{The local model} \texttt{qwen3.5:4b} solved far fewer test tasks than the other
+models: P \res{models.qwen3-5-4b-local.off.P.success}, S
+\res{models.qwen3-5-4b-local.off.S.success} and NoTools
+\res{models.qwen3-5-4b-local.off.NoTools.success}. Most of its NoTools tasks and some of its S
+tasks ended as too large, their requests having outgrown its input ceiling; none of P's did,
+and P's runs failed mostly by giving up.

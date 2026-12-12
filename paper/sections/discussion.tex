@@ -152,9 +152,14 @@ record.
 local model quantized to four bits, so their results may differ from the same models served
 otherwise. A pinned provider may also change a model without notice; prices were checked
 before each model's first paid call.
-\item \textbf{Costs.} Costs come from our ledgers. GPT-6 Luna's ledger undercounts the cost of
-writing its prompt cache, so its costs are lower bounds; for the four models called through
-OpenRouter, the provider's own account reports less than our ledgers.
+\item \textbf{Costs.} Costs come from our ledgers. GPT-6 Luna's ledger prices the tokens OpenAI
+wrote to its prompt cache as input, below their list price, and records
+\res{models.gpt-6-luna.cost.ledger}; priced at the list price, the cache writes OpenAI reported
+in its responses bring it to \res{models.gpt-6-luna.cost.billed}, still a lower bound, since
+calls with no trace, the Improver's among them, are not counted. The registration named OpenAI's
+dashboard as the reference for this cost; it was not read, a deviation the pre-registration
+records. For the four models called through OpenRouter, the provider's own account reports less
+than our ledgers.
 % Recheck the next item at the cut-off (plan/final-submission.md, step 15).
 \item \textbf{The local model.} The harness enforces its input ceiling on an estimate of three
 characters to a token, which counts more tokens than Ollama reported for the same requests, so

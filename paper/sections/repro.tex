@@ -28,4 +28,11 @@ reports and the comparison are committed; the traces are kept beside the reposit
 evaluation. \texttt{medivade paper} also writes the study's tables and numbers from the
 comparison and the loop logs.
 
-\paragraph{Platform} The task files and the oracle's plans were generated on macOS on Apple silicon. CP-SAT may break a tie between plans of equal cost differently on another platform: on Linux (x86-64), 42 of the 262 regenerated tasks hold a different plan, always with the same cost and the same action.
+\paragraph{Platform} The task files and the oracle's plans were generated on macOS on Apple
+silicon, where a test regenerates all six task files byte for byte. Another platform may not:
+when several plans share the lowest cost, CP-SAT may pick a different one, so a task regenerated
+elsewhere can hold a different oracle plan of the same cost. Such a plan can still matter: where
+the oracle had to soften a preference, the simulated patient and the scorer read how far the
+oracle's plan goes on it (Section~\ref{sec:setup}). The committed task files are therefore the
+reference, and reproducing the results means running on them, not on tasks regenerated on
+another platform.

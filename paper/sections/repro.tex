@@ -16,4 +16,15 @@ reports:
 A test regenerates the paper's tables, figures and numbers from the committed result files and
 checks that nothing changes.
 
+\paragraph{The model study} The study's code is that of the git tag \texttt{eval-models}, with
+one change that its pre-registration (\texttt{prereg-models.md}) lists: the Ollama-only adapter
+fix of Section~\ref{sec:discussion}. Every study command refuses to start a run unless the code
+matches. \texttt{medivade study spike}, \texttt{run}, \texttt{improve}, \texttt{report} and
+\texttt{compare} run each model's protocol, its two loops, its reports and the two families of
+tests. A launcher outside the frozen code ran one queue per provider account in the registered
+order, between 8 and 17 December 2026. The loops' logs, every candidate's files, the reports and
+the comparison are committed; the traces are kept beside the repository, as for the main
+evaluation. \texttt{medivade paper} also writes the study's tables and numbers from the
+comparison and the loop logs.
+
 \paragraph{Platform} The task files and the oracle's plans were generated on macOS on Apple silicon. CP-SAT may break a tie between plans of equal cost differently on another platform: on Linux (x86-64), 42 of the 262 regenerated tasks hold a different plan, always with the same cost and the same action.

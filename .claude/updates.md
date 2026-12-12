@@ -56,13 +56,17 @@ _Where this project stands. CLAUDE.md holds how it works._
     clean.
 - **Finishing the submission: `plan/final-submission.md`** (Kaan approved it on 2026-12-12). The
   paper is written now with the results we have, and the local model is added at the cut-off.
-  - Steps 1–4 are done.
+  - Steps 1–12 are done (2026-12-12): the code, the prose of every section, the October fixes,
+    the README's study commands with a 5-minute video outline, and `docs/rubric.md`.
   - The provisional local off report and `summary.json` are on `main` (`162993b`; the prereg's
     notes say the cut-off rerun replaces them). Local off run0: P 29.5%, S 45.5%.
   - A15 now also covers the loop logs (Kaan, `9cb0b4e`).
-  - Branch `feat/paper-models` (worktree `.claude/worktrees/paper-models`) is at `237f3d5`,
-    with the gate green (829 passed). It holds the loop table and keys, the generated study
-    files, and `\input{generated/numbers-models.tex}`.
+  - Branch `feat/paper-models` (worktree `.claude/worktrees/paper-models`) is at `db97852` and
+    pushed, with the gate green (829 passed). The paper compiles to 13 pages with no warning.
+  - Two sentences carry `% Recheck ... step 15` comments (`setup.tex`, `discussion.tex`); they
+    assume that the local model is still running at the cut-off and never reaches its on
+    condition.
+  - Unverified: "42 of the 262" in `repro.tex` (no record of the Linux run is in the repo).
   - The branch merges into `main` only after the local model stops, since the gate refuses
     `src/` changes. All paper prose goes on the branch, because its `models.*` keys exist only
     there.
@@ -94,7 +98,8 @@ _Where this project stands. CLAUDE.md holds how it works._
    - `uv run medivade study compare --cut-off`;
    - commit and push `runs/results/models/` (`summary.json`, `summary.md`) and the deviation for
      the stop.
-3. [ ] **`plan/final-submission.md`, steps 5–12, on the branch, now:**
+3. [x] **`plan/final-submission.md`, steps 5–12, on the branch** (done 2026-12-12; kept here for
+   what the prose must cover):
    - the prose (WR-2): setup, method, results with the three tables, threats, repro, the
      abstract, intro and conclusion, related work;
    - the October fixes;

@@ -385,7 +385,7 @@ def _report(args: argparse.Namespace) -> int:
 
 
 def _paper(args: argparse.Namespace) -> int:
-    from medivade.evaluation.latex import Results, generate_models, read_loops, write
+    from medivade.evaluation.latex import Results, generate_models, read_costs, read_loops, write
     from medivade.study.compare import Summary
 
     source = Path(args.results) / "report.json"
@@ -397,7 +397,8 @@ def _paper(args: argparse.Namespace) -> int:
     if study.is_file():
         summary = Summary.model_validate_json(study.read_text())
         try:
-            files = generate_models(summary, read_loops(Path(args.models), summary))
+            loops = read_loops(Path(args.models), summary)
+            files = generate_models(summary, loops, read_costs(Path(args.study), summary))
         except ValueError as error:
             print(f"refused: {error}", file=sys.stderr)
             return 2

@@ -205,6 +205,19 @@ def test_paper_writes_the_study_files_only_from_a_study_summary(tmp_path: Path) 
         Summary(cells=[haiku], self_improvement=[], p_vs_s=[]).model_dump_json()
     )
     assert main([*args, "--models", str(tmp_path / "models")]) == 2
+    (study / "summary.json").write_text(
+        Summary(cells=[], self_improvement=[], p_vs_s=[]).model_dump_json()
+    )
+    (study / "haiku-5-5").mkdir()
+    (study / "haiku-5-5" / "cost.json").write_text("{}")
+    assert main([*args, "--models", str(tmp_path / "models")]) == 0
+    haiku_only = Summary(cells=[haiku], self_improvement=[], p_vs_s=[])
+    (study / "summary.json").write_text(haiku_only.model_dump_json())
+    for side in ("p", "s"):
+        log = tmp_path / "models" / "haiku-5-5" / f"improve-{side}" / "log.jsonl"
+        log.parent.mkdir(parents=True)
+        log.write_text('{"event": "start", "heldout": 40}\n')
+    assert main([*args, "--models", str(tmp_path / "models")]) == 2
 
 
 def test_the_app_starts_from_the_repo_root_whatever_the_folder(

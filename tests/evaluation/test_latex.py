@@ -13,11 +13,13 @@ from medivade.evaluation.latex import (
     ORDER,
     Improvement,
     Results,
+    costs_numbers,
     generate,
     generate_models,
     loops_numbers,
     models_numbers,
     numbers,
+    read_costs,
     read_loops,
     table_loops,
     table_main,
@@ -58,7 +60,8 @@ def _study() -> dict[str, str]:
     if not SUMMARY.is_file():
         return {}
     summary = Summary.model_validate_json(SUMMARY.read_text())
-    return generate_models(summary, read_loops(MODELS, summary))
+    costs = read_costs(SUMMARY.parent, summary)
+    return generate_models(summary, read_loops(MODELS, summary), costs)
 
 
 def test_the_committed_files_are_what_report_json_gives() -> None:
@@ -122,6 +125,7 @@ def test_the_prose_types_no_result_number_and_cites_only_known_keys() -> None:
     if SUMMARY.is_file():
         summary = Summary.model_validate_json(SUMMARY.read_text())
         known |= models_numbers(summary) | loops_numbers(read_loops(MODELS, summary))
+        known |= costs_numbers(read_costs(SUMMARY.parent, summary))
     for path in [*sorted(PROSE.glob("*.tex")), PROPOSAL]:
         text = COMMENT.sub("", path.read_text())
         if path.name not in QUOTING:
@@ -295,7 +299,7 @@ def test_the_study_numbers_hold_each_reported_cell_and_each_test() -> None:
 
 
 def test_the_study_numbers_file_defines_keys_and_leaves_res_to_numbers_tex() -> None:
-    text = generate_models(STUDY, LOOPS)["numbers-models.tex"]
+    text = generate_models(STUDY, LOOPS, [])["numbers-models.tex"]
     assert "\\newcommand" not in text
     assert "\\@namedef{mv@models.gpt-6-luna.off.P.success}{90.0\\%}" in text
     assert text.splitlines()[1] == "\\makeatletter" and text.splitlines()[-1] == "\\makeatother"
@@ -480,7 +484,7 @@ def test_the_loop_numbers_hold_each_loop_and_no_best_where_none_was_reverted() -
     assert "models.haiku-5-5.loop.s.best" not in found
     assert (
         "\\@namedef{mv@models.haiku-5-5.loop.p.best}{50}"
-        in generate_models(STUDY, LOOPS)["numbers-models.tex"]
+        in generate_models(STUDY, LOOPS, [])["numbers-models.tex"]
     )
 
 
@@ -490,8 +494,40 @@ def test_the_loop_table_shows_each_loop_and_a_loop_not_run_only_after_a_cut_off(
     assert " & S & 47 & 47 & 0 & 0 & -- & budget & \\$0.000 \\\\" in lines
     assert "GPT-6 Luna & P & 40 & 48 & 3 & 2 & 46 & rounds & \\$0.009 \\\\" in lines
     assert " & S & 40 & 40 & 1 & 0 & 41 & cut off & \\$0.001 \\\\" in lines
-    assert generate_models(STUDY, LOOPS)["table-loops.tex"].endswith(table_loops(STUDY, LOOPS))
+    assert generate_models(STUDY, LOOPS, [])["table-loops.tex"].endswith(table_loops(STUDY, LOOPS))
     cut = table_loops(_cut_off(STUDY), LOOPS[:3]).splitlines()
     assert " & S & \\multicolumn{7}{l}{not run by the cut-off} \\\\" in cut
     with pytest.raises(ValueError, match="gpt-6-luna"):
         table_loops(STUDY, LOOPS[:3])
+
+
+COST = {
+    "engine": "gpt-6-luna",
+    "ledger_usd": "2.6818",
+    "ledger_calls": 29266,
+    "traced_calls": 29226,
+    "cache_write_tokens": 4720715,
+    "input_price_per_million": "0.10",
+    "cache_write_price_per_million": "0.125",
+    "billed_usd": "2.7998",
+}
+"""A cost record as `tools/gpt_cost.py` writes it (prereg-models.md, deviation 15)."""
+
+
+def test_a_cost_record_gives_the_ledger_and_the_total_with_cache_writes(tmp_path: Path) -> None:
+    (tmp_path / "gpt-6-luna").mkdir()
+    (tmp_path / "gpt-6-luna" / "cost.json").write_text(json.dumps(COST))
+    costs = read_costs(tmp_path, STUDY)
+    assert [cost.engine for cost in costs] == ["gpt-6-luna"]
+    found = costs_numbers(costs)
+    assert found == {
+        "models.gpt-6-luna.cost.ledger": "\\$2.68",
+        "models.gpt-6-luna.cost.billed": "\\$2.80",
+    }
+    assert (
+        "\\@namedef{mv@models.gpt-6-luna.cost.billed}{\\$2.80}"
+        in generate_models(STUDY, LOOPS, costs)["numbers-models.tex"]
+    )
+    (tmp_path / "gpt-6-luna" / "cost.json").write_text(json.dumps(COST | {"billed_usd": "x"}))
+    with pytest.raises(ValueError, match="billed_usd"):
+        read_costs(tmp_path, STUDY)

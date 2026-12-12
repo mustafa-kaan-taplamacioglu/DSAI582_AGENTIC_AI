@@ -420,4 +420,4 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
     - GLM: on repeats, P run 1 (67), P run 2 (72) and S run 1 (91). Its off repeats and off blind
       were done.
 
-    The restart time is added here when the queues start again, on AC power.
+    Restarted 2026-12-12 16:28 on AC power, on the same launcher (`8900547`).

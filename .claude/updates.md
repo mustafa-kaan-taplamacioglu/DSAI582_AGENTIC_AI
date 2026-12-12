@@ -2,12 +2,9 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **PAUSED 2026-12-12 16:26 (prereg deviation 14), on a low battery (34%):** the charger was
-  not detected after the 14:09 restart. No study process runs.
-  - To resume: get the Mac on AC power (`pmset -g batt` must say AC), see Next 0, then add the
-    restart time to deviation 14.
-  - At the pause, local was in off run0 (NoTools 153/200; R and R-gold left). GLM was in on repeats
-    (P run 1 67, P run 2 72, S run 1 91).
+- **Running since 2026-12-12 16:28 on AC power** (deviation 14, 16:26 to 16:28, a stop on a
+  low battery, was the latest pause). Process groups: `local` 61904, `openrouter` 61928. If the
+  queues stop or the Mac shuts down, see Next 0.
   - **The charger or its cable seems faulty:** the charger has failed to register several times
     since 2026-12-10.
   - At the pause, local was in off run0 (NoTools 116/200; R and R-gold left). GLM was in off

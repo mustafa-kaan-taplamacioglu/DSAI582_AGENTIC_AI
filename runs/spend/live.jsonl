@@ -52,3 +52,16 @@
 {"at": "2026-10-19T20:18:08.820086Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.0004186"}
 {"at": "2026-10-19T20:18:10.760402Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.0002394"}
 {"at": "2026-10-19T20:18:13.348569Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.0004979"}
+{"at": "2026-12-12T20:11:48.938180Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.0004494"}
+{"at": "2026-12-12T20:11:49.934937Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.000213"}
+{"at": "2026-12-12T20:11:51.459368Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.0003622"}
+{"at": "2026-12-12T20:11:52.837715Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.0003724"}
+{"at": "2026-12-12T20:11:54.291391Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.0004321"}
+{"at": "2026-12-12T20:11:55.689156Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.0004623"}
+{"at": "2026-12-12T20:12:02.159896Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.0005044"}
+{"at": "2026-12-12T20:12:03.296858Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.0004735"}
+{"at": "2026-12-12T20:12:04.888036Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.000576"}
+{"at": "2026-12-12T20:12:06.712828Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.0005608"}
+{"at": "2026-12-12T20:12:11.419559Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.0001789"}
+{"at": "2026-12-12T20:12:14.369221Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.0004621"}
+{"at": "2026-12-12T20:12:17.174788Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.0005609"}

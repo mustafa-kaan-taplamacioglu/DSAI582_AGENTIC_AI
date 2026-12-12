@@ -24,5 +24,10 @@ problem whose infeasibility core yields a counter-offer (Section~\ref{sec:proble
 \item Medivade, a hierarchical multi-agent system with typed tools, a feedback loop and data
 boundaries enforced in code (Section~\ref{sec:method});
 \item a pre-registered evaluation with an oracle, an independent checker and an error
-taxonomy (Sections~\ref{sec:setup} and~\ref{sec:results}). It finds no significant difference in success between the multi-agent system and the single agent, but a difference in their commonest failure; removing the feedback loop or the solver costs the multi-agent system significantly, while a fixed pipeline in place of per-case task graphs does not differ significantly.
+taxonomy (Sections~\ref{sec:setup} and~\ref{sec:results}). It finds no significant difference in success between the multi-agent system and the single agent, but a difference in their commonest failure; removing the feedback loop or the solver costs the multi-agent system significantly, while a fixed pipeline in place of per-case task graphs does not differ significantly;
+\item a pre-registered study of the same evaluation on seven models, with a recursive loop that
+edits the agents' instructions from their failures on training tasks and keeps an edit only if
+it helps on held-out tasks (Sections~\ref{sec:setup-models}, \ref{sec:method-improve}
+and~\ref{sec:results-models}). The multi-agent system led the single agent significantly on no
+model, and the edits kept did not raise test success significantly.
 \end{itemize}

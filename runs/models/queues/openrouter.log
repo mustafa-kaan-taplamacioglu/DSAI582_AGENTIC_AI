@@ -39278,3 +39278,5 @@ covers 200 of 200 test tasks, 20 blind
 wrote runs/results/models/glm-5-3-flash/on/dev/report.md and runs/results/models/glm-5-3-flash/on/dev/report.json (P, P-plan, P-feedback, P-solver, S, NoTools, R, R-gold)
 covers 22 of 22 dev tasks, 0 blind
 2026-12-12T18:52:59+03:00 [openrouter] END glm-5-3-flash report on dev: written
+2026-12-12T18:53:00+03:00 [openrouter] glm-5-3-flash: runs and reports committed daf1764
+2026-12-12T18:53:00+03:00 [openrouter] queue done

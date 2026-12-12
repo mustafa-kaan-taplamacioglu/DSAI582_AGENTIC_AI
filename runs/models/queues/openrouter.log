@@ -34591,3 +34591,5 @@ Traceback (most recent call last):
 KeyboardInterrupt
 2026-12-12T16:26:03+03:00 [openrouter] END glm-5-3-flash on repeats exit [-2]
 2026-12-12T16:26:03+03:00 [openrouter] stopped by SIGINT in glm-5-3-flash; nothing new starts
+2026-12-12T16:28:03+03:00 [openrouter] queue starts in process group 61928
+2026-12-12T16:28:03+03:00 [openrouter] deepseek-v4-1-flash-1017: ended before (done); its last commit is retried

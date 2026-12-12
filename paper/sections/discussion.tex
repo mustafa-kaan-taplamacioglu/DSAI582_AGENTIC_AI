@@ -24,6 +24,27 @@ more than parsed slots, since it also knows what the patient keeps back, so this
 what reading the request costs rather than measuring it. R also solved \res{R.phrasing.seen}
 tasks in seen phrasings and \res{R.phrasing.unseen} in unseen ones, while P and S held steady.
 
+\paragraph{Across models, the single agent keeps up} The null result of the main comparison does
+not turn into a lead for P on other models. On six further models, with prompts tuned on Haiku
+alone, S solved as many test tasks as P or more on most, significantly more on Qwen3.8-Flash and
+on the local model, and P solved significantly more on none
+(Section~\ref{sec:results-models}). One reading, which we did not test, is that P's six prompts,
+each tuned on Haiku, carry more of that model's habits than S's one prompt and so transfer less
+well. Another is that a weaker model fails more often in a chain of agents in which several
+steps can end the run. The local model fits the second reading: its P failed mostly by giving up, while S,
+although some of its requests outgrew the model's input ceiling, solved more.
+
+\paragraph{Self-improvement did not reach the test set} Edits kept on the held-out tasks did not
+raise test success significantly for any model, and MiMo-V2.6-Flash's P solved fewer test tasks
+with its kept edit than without it. Three things limit what the loops could show. First, the
+keep rule's margin ruled out a keep for any loop that started at 47 or more of the 50 held-out
+tasks; this held for Haiku's two loops, GPT-6 Luna's P loop and DeepSeek-V4.1-Flash-1017's S
+loop before any edit was made. Second, a candidate is kept on one run of 50 tasks, so a kept
+gain is the best of several noisy measurements and overstates the edit's effect; the test
+results agree with this. Third, the Improver runs on the model it improves, so a weak model is
+also a weak editor. A loop that re-measures the champion, decides on more held-out tasks, or
+edits with a stronger model would test this further; we did not run one.
+
 \subsection{Re-planning the task graph}
 
 The Orchestrator writes its task graph once, at the start of a case. When feedback comes back,
@@ -77,8 +98,10 @@ ask \texttt{finance\_apr} for them.
 \item \textbf{Synthetic tasks and a rule-based patient.} The tasks, the prices outside dentistry
 and of three dental implant items, and the patient are ours. A real patient answers less predictably, and a real request may
 mention things no template covers.
-\item \textbf{One model.} Every LLM row uses Claude Haiku~5.5; the ranking of P and S may differ
-with another model.
+\item \textbf{One model for tuning.} The main evaluation uses Claude Haiku~5.5 alone, and the
+prompts were tuned on it. The model study repeats the evaluation on six more models without
+tuning for them, so it measures how the design transfers, not how well each model does with
+prompts made for it.
 \item \textbf{Tuning.} Prompts were tuned on dev and on the pilot. The pilot's rule for keeping a
 task kind was amended after its results were seen, and negotiation, the kind on which P leads
 S most, was kept by that amendment. The withdrawn evaluation of the earlier language version ran
@@ -107,6 +130,28 @@ after the pre-registration and carry no test.
 \item \textbf{One solver behind the yardstick.} The oracle's plan, the cost bar of the scoring rule and the simulated patient's view of a softened preference all come from the same CP-SAT model that P and S call, so a row that uses the solver meets the cost bar more easily than one that does not; this favours the solver's margin over P$-$solver and NoTools.
 \item \textbf{Metric definitions.} The pre-registered violation rate counts a run that stopped
 without a decision as having no violation (Table~\ref{tab:errors}).
+\item \textbf{The keep rule.} The champion's held-out count is measured once, and from 47 of 50
+upward no candidate can meet the margin. This came to light when Haiku's loops started there.
+Rather than rerun the off prompts as an on condition whose two tests would be null by
+construction, the on condition of a model whose loops kept no edit was not run. This deviation
+was decided from the loops' held-out counts before any test run of the study was scored.
+\item \textbf{Deviations during the study's runs.} The study's pre-registration lists each one.
+Besides the deviation above, one changed code during the runs. Ollama rejected the local model's
+requests when an earlier reply had neither text nor a tool call, and the request adapter was
+fixed for Ollama alone. Every other model's requests stayed byte for byte the same, and the
+local model's complete traces were kept, since none holds such a reply. The rest are stops of
+the runs, to move the machine, on a low battery, or after a provider's connection errors, each
+resumed on the tasks with no complete trace.
+\item \textbf{Providers.} DeepSeek-V4.1-Flash-1017 ran on a third-party host in FP8, and the
+local model quantized to four bits, so their results may differ from the same models served
+otherwise. A pinned provider may also change a model without notice; prices were checked
+before each model's first paid call.
+\item \textbf{Costs.} Costs come from our ledgers. GPT-6 Luna's ledger undercounts the cost of
+writing its prompt cache, so its costs are lower bounds; for the four models called through
+OpenRouter, the provider's own account reports less than our ledgers.
+% Recheck the next item at the cut-off (plan/final-submission.md, step 15).
+\item \textbf{The local model.} Its input ceiling makes many NoTools requests and some of S's fail
+by construction, and the cut-off stopped its runs before its on condition.
 \end{itemize}
 
 \subsection{Ethics}

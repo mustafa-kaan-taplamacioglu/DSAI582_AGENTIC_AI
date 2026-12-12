@@ -421,3 +421,11 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
       were done.
 
     Restarted 2026-12-12 16:28 on AC power, on the same launcher (`8900547`).
+
+**Notes (not deviations):**
+- 2026-12-12, 20:45: **a provisional comparison, for drafting the paper** (Kaan: finish the
+  paper without waiting for the local model). The local model's off report (`--prefix test` and
+  `--prefix dev`) and `study compare --cut-off` were run while its P loop continued. They
+  read traces only and start no run. The local model's on condition is listed as not run by
+  the cut-off. The paper's numbers come from the reports and comparison rerun at the cut-off
+  (2026-12-17 18:00), which replace these files.

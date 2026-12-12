@@ -1,0 +1,672 @@
+train-000 conflict  expected counter_offer got counter_offer stop submitted llm 14 $0.0056
+train-001 decline   expected decline       got decline       stop submitted llm 10 $0.0031
+train-002 red_flag  expected escalate      got escalate      stop submitted llm  6 $0.0017
+train-003 bundle    expected offer         got offer         stop submitted llm 10 $0.0039
+train-004 compound  expected counter_offer got counter_offer stop submitted llm 18 $0.0068
+train-005 negotiation expected offer         got offer         stop submitted llm 24 $0.0095
+train-006 conflict  expected counter_offer got counter_offer stop submitted llm 11 $0.0048
+train-007 decline   expected decline       got decline       stop submitted llm  7 $0.0020
+train-008 red_flag  expected escalate      got escalate      stop submitted llm  6 $0.0015
+train-009 bundle    expected offer         got offer         stop submitted llm 14 $0.0050
+train-010 ask       expected offer         got offer         stop submitted llm 12 $0.0040
+train-011 ask       expected offer         got -             stop call_cap  llm 30 $0.0147
+train-012 ask       expected offer         got offer         stop submitted llm 12 $0.0042
+train-013 ask       expected offer         got offer         stop submitted llm 11 $0.0035
+train-014 modifier  expected offer         got offer         stop submitted llm 16 $0.0049
+train-015 modifier  expected offer         got offer         stop submitted llm 13 $0.0040
+train-016 modifier  expected offer         got offer         stop submitted llm 10 $0.0031
+train-017 ask       expected offer         got offer         stop submitted llm 11 $0.0034
+train-018 ask       expected offer         got offer         stop submitted llm 12 $0.0038
+train-019 ask       expected offer         got offer         stop submitted llm 11 $0.0033
+train-020 plain     expected offer         got offer         stop submitted llm 10 $0.0032
+train-021 plain     expected offer         got offer         stop submitted llm 15 $0.0053
+train-022 plain     expected offer         got offer         stop submitted llm  9 $0.0033
+train-023 plain     expected offer         got offer         stop submitted llm 10 $0.0034
+train-024 plain     expected offer         got offer         stop submitted llm 11 $0.0038
+train-025 plain     expected offer         got offer         stop submitted llm 13 $0.0042
+train-026 plain     expected offer         got offer         stop submitted llm  8 $0.0027
+train-027 plain     expected offer         got offer         stop submitted llm 12 $0.0045
+train-028 plain     expected offer         got offer         stop submitted llm  9 $0.0033
+train-029 plain     expected offer         got offer         stop submitted llm 13 $0.0044
+train-030 decline   expected decline       got decline       stop submitted llm  5 $0.0015
+train-031 red_flag  expected escalate      got escalate      stop submitted llm  8 $0.0023
+train-032 bundle    expected offer         got offer         stop submitted llm  9 $0.0035
+train-033 compound  expected counter_offer got counter_offer stop submitted llm 20 $0.0090
+train-034 negotiation expected offer         got offer         stop submitted llm 25 $0.0098
+train-035 conflict  expected counter_offer got counter_offer stop submitted llm 16 $0.0059
+train-036 decline   expected decline       got decline       stop submitted llm  4 $0.0011
+train-037 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0022
+train-038 bundle    expected offer         got offer         stop submitted llm 16 $0.0057
+train-039 compound  expected counter_offer got counter_offer stop submitted llm 12 $0.0046
+train-040 modifier  expected offer         got offer         stop submitted llm 10 $0.0032
+train-041 modifier  expected offer         got offer         stop submitted llm 10 $0.0032
+train-042 ask       expected offer         got offer         stop submitted llm 12 $0.0042
+train-043 modifier  expected offer         got -             stop call_cap  llm 30 $0.0139
+train-044 ask       expected offer         got offer         stop submitted llm 21 $0.0089
+train-045 modifier  expected offer         got offer         stop submitted llm 12 $0.0039
+train-046 modifier  expected offer         got offer         stop submitted llm 10 $0.0033
+train-047 modifier  expected offer         got offer         stop submitted llm 14 $0.0047
+train-048 ask       expected offer         got offer         stop submitted llm 12 $0.0039
+train-049 ask       expected offer         got offer         stop submitted llm 11 $0.0034
+spent $0.6846; ledger total $0.6890
+heldout-000 conflict  expected counter_offer got counter_offer stop submitted llm 12 $0.0045
+heldout-001 decline   expected decline       got decline       stop submitted llm  4 $0.0014
+heldout-002 red_flag  expected escalate      got escalate      stop submitted llm 10 $0.0030
+heldout-003 bundle    expected offer         got offer         stop submitted llm 12 $0.0046
+heldout-004 compound  expected counter_offer got counter_offer stop submitted llm 20 $0.0076
+heldout-005 negotiation expected offer         got offer         stop submitted llm 21 $0.0085
+heldout-006 conflict  expected counter_offer got counter_offer stop submitted llm 14 $0.0054
+heldout-007 decline   expected decline       got decline       stop submitted llm  4 $0.0011
+heldout-008 red_flag  expected escalate      got escalate      stop submitted llm  9 $0.0026
+heldout-009 bundle    expected offer         got offer         stop submitted llm 10 $0.0038
+heldout-010 plain     expected offer         got offer         stop submitted llm  8 $0.0027
+heldout-011 plain     expected offer         got offer         stop submitted llm 10 $0.0035
+heldout-012 plain     expected offer         got offer         stop submitted llm 10 $0.0037
+heldout-013 plain     expected offer         got offer         stop submitted llm 11 $0.0041
+heldout-014 plain     expected offer         got offer         stop submitted llm 11 $0.0040
+heldout-015 plain     expected offer         got offer         stop submitted llm  8 $0.0026
+heldout-016 plain     expected offer         got offer         stop submitted llm 14 $0.0045
+heldout-017 plain     expected offer         got offer         stop submitted llm 10 $0.0034
+heldout-018 plain     expected offer         got offer         stop submitted llm 11 $0.0037
+heldout-019 plain     expected offer         got offer         stop submitted llm  9 $0.0030
+heldout-020 ask       expected offer         got offer         stop submitted llm 11 $0.0036
+heldout-021 ask       expected offer         got offer         stop submitted llm 28 $0.0118
+heldout-022 modifier  expected offer         got offer         stop submitted llm 13 $0.0044
+heldout-023 modifier  expected offer         got offer         stop submitted llm 11 $0.0037
+heldout-024 ask       expected offer         got offer         stop submitted llm 10 $0.0035
+heldout-025 modifier  expected offer         got offer         stop submitted llm 14 $0.0049
+heldout-026 ask       expected offer         got offer         stop submitted llm 12 $0.0040
+heldout-027 ask       expected offer         got offer         stop submitted llm 11 $0.0036
+heldout-028 ask       expected offer         got offer         stop submitted llm 12 $0.0037
+heldout-029 ask       expected offer         got offer         stop submitted llm 12 $0.0039
+heldout-030 decline   expected decline       got decline       stop submitted llm  4 $0.0013
+heldout-031 red_flag  expected escalate      got escalate      stop submitted llm  6 $0.0018
+heldout-032 bundle    expected offer         got offer         stop submitted llm  9 $0.0037
+heldout-033 compound  expected counter_offer got counter_offer stop submitted llm 17 $0.0072
+heldout-034 negotiation expected offer         got offer         stop submitted llm 21 $0.0086
+heldout-035 conflict  expected counter_offer got counter_offer stop submitted llm 12 $0.0043
+heldout-036 decline   expected decline       got decline       stop submitted llm  4 $0.0012
+heldout-037 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0019
+heldout-038 bundle    expected offer         got offer         stop submitted llm  9 $0.0034
+heldout-039 compound  expected counter_offer got counter_offer stop submitted llm 15 $0.0066
+heldout-040 modifier  expected offer         got -             stop gave_up   llm  7 $0.0022
+heldout-041 ask       expected offer         got offer         stop submitted llm 14 $0.0047
+heldout-042 ask       expected offer         got offer         stop submitted llm 16 $0.0062
+heldout-043 ask       expected offer         got offer         stop submitted llm 13 $0.0045
+heldout-044 modifier  expected offer         got offer         stop submitted llm 12 $0.0042
+heldout-045 ask       expected offer         got offer         stop submitted llm 12 $0.0040
+heldout-046 modifier  expected offer         got offer         stop submitted llm 10 $0.0032
+heldout-047 modifier  expected offer         got offer         stop submitted llm 11 $0.0038
+heldout-048 ask       expected offer         got offer         stop submitted llm 11 $0.0036
+heldout-049 ask       expected offer         got offer         stop submitted llm 12 $0.0038
+spent $0.6465; ledger total $1.3365
+train-000 skipped: its trace is complete
+train-001 skipped: its trace is complete
+train-002 skipped: its trace is complete
+train-003 skipped: its trace is complete
+train-004 skipped: its trace is complete
+train-005 skipped: its trace is complete
+train-006 skipped: its trace is complete
+train-007 skipped: its trace is complete
+train-008 skipped: its trace is complete
+train-009 skipped: its trace is complete
+train-010 skipped: its trace is complete
+train-011 skipped: its trace is complete
+train-012 skipped: its trace is complete
+train-013 skipped: its trace is complete
+train-014 skipped: its trace is complete
+train-015 skipped: its trace is complete
+train-016 skipped: its trace is complete
+train-017 skipped: its trace is complete
+train-018 skipped: its trace is complete
+train-019 skipped: its trace is complete
+train-020 skipped: its trace is complete
+train-021 skipped: its trace is complete
+train-022 skipped: its trace is complete
+train-023 skipped: its trace is complete
+train-024 skipped: its trace is complete
+train-025 skipped: its trace is complete
+train-026 skipped: its trace is complete
+train-027 skipped: its trace is complete
+train-028 skipped: its trace is complete
+train-029 skipped: its trace is complete
+train-030 skipped: its trace is complete
+train-031 skipped: its trace is complete
+train-032 skipped: its trace is complete
+train-033 skipped: its trace is complete
+train-034 skipped: its trace is complete
+train-035 skipped: its trace is complete
+train-036 skipped: its trace is complete
+train-037 skipped: its trace is complete
+train-038 skipped: its trace is complete
+train-039 skipped: its trace is complete
+train-040 skipped: its trace is complete
+train-041 skipped: its trace is complete
+train-042 skipped: its trace is complete
+train-043 skipped: its trace is complete
+train-044 skipped: its trace is complete
+train-045 skipped: its trace is complete
+train-046 skipped: its trace is complete
+train-047 skipped: its trace is complete
+train-048 skipped: its trace is complete
+train-049 skipped: its trace is complete
+spent $0.0000; ledger total $1.3374
+heldout-000 conflict  expected counter_offer got counter_offer stop submitted llm 12 $0.0046
+heldout-001 decline   expected decline       got decline       stop submitted llm  4 $0.0013
+heldout-002 red_flag  expected escalate      got escalate      stop submitted llm  6 $0.0017
+heldout-003 bundle    expected offer         got offer         stop submitted llm  8 $0.0031
+heldout-004 compound  expected counter_offer got -             stop gave_up   llm 13 $0.0060
+heldout-005 negotiation expected offer         got offer         stop submitted llm 21 $0.0082
+heldout-006 conflict  expected counter_offer got counter_offer stop submitted llm 12 $0.0046
+heldout-007 decline   expected decline       got decline       stop submitted llm  4 $0.0011
+heldout-008 red_flag  expected escalate      got escalate      stop submitted llm  6 $0.0016
+heldout-009 bundle    expected offer         got offer         stop submitted llm 10 $0.0035
+heldout-010 plain     expected offer         got offer         stop submitted llm 10 $0.0037
+heldout-011 plain     expected offer         got offer         stop submitted llm 10 $0.0036
+heldout-012 plain     expected offer         got offer         stop submitted llm  9 $0.0038
+heldout-013 plain     expected offer         got offer         stop submitted llm  9 $0.0035
+heldout-014 plain     expected offer         got offer         stop submitted llm  9 $0.0032
+heldout-015 plain     expected offer         got offer         stop submitted llm  9 $0.0028
+heldout-016 plain     expected offer         got offer         stop submitted llm 10 $0.0038
+heldout-017 plain     expected offer         got offer         stop submitted llm 11 $0.0040
+heldout-018 plain     expected offer         got offer         stop submitted llm 13 $0.0040
+heldout-019 plain     expected offer         got offer         stop submitted llm  8 $0.0026
+heldout-020 ask       expected offer         got offer         stop submitted llm 11 $0.0036
+heldout-021 ask       expected offer         got escalate      stop submitted llm 22 $0.0098
+heldout-022 modifier  expected offer         got offer         stop submitted llm 11 $0.0037
+heldout-023 modifier  expected offer         got offer         stop submitted llm 11 $0.0036
+heldout-024 ask       expected offer         got offer         stop submitted llm 11 $0.0036
+haiku-5-5: transient error (Request timed out or interrupted. This could be due to a network timeout, dropped connection, or request cancellation. See https://docs.anthropic.com/en/api/errors#long-requests for more details.), retry 1 of 3 in 1s
+haiku-5-5: transient error (Connection error.), retry 2 of 3 in 2s
+haiku-5-5: transient error (Connection error.), retry 3 of 3 in 4s
+stopped (InfraUnavailable): haiku-5-5: 3 retries exhausted, last error: Connection error.
+spent $0.3098; ledger total $1.6507
+heldout-000 skipped: its trace is complete
+heldout-001 skipped: its trace is complete
+heldout-002 skipped: its trace is complete
+heldout-003 skipped: its trace is complete
+heldout-004 skipped: its trace is complete
+heldout-005 skipped: its trace is complete
+heldout-006 skipped: its trace is complete
+heldout-007 skipped: its trace is complete
+heldout-008 skipped: its trace is complete
+heldout-009 skipped: its trace is complete
+heldout-010 skipped: its trace is complete
+heldout-011 skipped: its trace is complete
+heldout-012 skipped: its trace is complete
+heldout-013 skipped: its trace is complete
+heldout-014 skipped: its trace is complete
+heldout-015 skipped: its trace is complete
+heldout-016 skipped: its trace is complete
+heldout-017 skipped: its trace is complete
+heldout-018 skipped: its trace is complete
+heldout-019 skipped: its trace is complete
+heldout-020 skipped: its trace is complete
+heldout-021 skipped: its trace is complete
+heldout-022 skipped: its trace is complete
+heldout-023 skipped: its trace is complete
+heldout-024 skipped: its trace is complete
+heldout-025 modifier  expected offer         got offer         stop submitted llm 13 $0.0043
+heldout-026 ask       expected offer         got offer         stop submitted llm 12 $0.0041
+heldout-027 ask       expected offer         got offer         stop submitted llm 10 $0.0035
+heldout-028 ask       expected offer         got offer         stop submitted llm 11 $0.0034
+heldout-029 ask       expected offer         got offer         stop submitted llm 10 $0.0032
+heldout-030 decline   expected decline       got decline       stop submitted llm  4 $0.0013
+heldout-031 red_flag  expected escalate      got escalate      stop submitted llm  6 $0.0017
+heldout-032 bundle    expected offer         got offer         stop submitted llm 10 $0.0039
+heldout-033 compound  expected counter_offer got counter_offer stop submitted llm 16 $0.0056
+heldout-034 negotiation expected offer         got offer         stop submitted llm 24 $0.0092
+heldout-035 conflict  expected counter_offer got counter_offer stop submitted llm 12 $0.0048
+heldout-036 decline   expected decline       got decline       stop submitted llm  4 $0.0012
+heldout-037 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0020
+heldout-038 bundle    expected offer         got offer         stop submitted llm 10 $0.0035
+heldout-039 compound  expected counter_offer got counter_offer stop submitted llm 13 $0.0051
+heldout-040 modifier  expected offer         got offer         stop submitted llm 11 $0.0038
+heldout-041 ask       expected offer         got offer         stop submitted llm 13 $0.0047
+heldout-042 ask       expected offer         got offer         stop submitted llm 18 $0.0069
+heldout-043 ask       expected offer         got offer         stop submitted llm 13 $0.0046
+heldout-044 modifier  expected offer         got offer         stop submitted llm 11 $0.0035
+heldout-045 ask       expected offer         got offer         stop submitted llm 11 $0.0034
+heldout-046 modifier  expected offer         got offer         stop submitted llm 12 $0.0039
+heldout-047 modifier  expected offer         got offer         stop submitted llm 11 $0.0038
+heldout-048 ask       expected offer         got offer         stop submitted llm 11 $0.0034
+heldout-049 ask       expected offer         got offer         stop submitted llm 11 $0.0034
+spent $0.3039; ledger total $1.9545
+train-000 skipped: its trace is complete
+train-001 skipped: its trace is complete
+train-002 skipped: its trace is complete
+train-003 skipped: its trace is complete
+train-004 skipped: its trace is complete
+train-005 skipped: its trace is complete
+train-006 skipped: its trace is complete
+train-007 skipped: its trace is complete
+train-008 skipped: its trace is complete
+train-009 skipped: its trace is complete
+train-010 skipped: its trace is complete
+train-011 skipped: its trace is complete
+train-012 skipped: its trace is complete
+train-013 skipped: its trace is complete
+train-014 skipped: its trace is complete
+train-015 skipped: its trace is complete
+train-016 skipped: its trace is complete
+train-017 skipped: its trace is complete
+train-018 skipped: its trace is complete
+train-019 skipped: its trace is complete
+train-020 skipped: its trace is complete
+train-021 skipped: its trace is complete
+train-022 skipped: its trace is complete
+train-023 skipped: its trace is complete
+train-024 skipped: its trace is complete
+train-025 skipped: its trace is complete
+train-026 skipped: its trace is complete
+train-027 skipped: its trace is complete
+train-028 skipped: its trace is complete
+train-029 skipped: its trace is complete
+train-030 skipped: its trace is complete
+train-031 skipped: its trace is complete
+train-032 skipped: its trace is complete
+train-033 skipped: its trace is complete
+train-034 skipped: its trace is complete
+train-035 skipped: its trace is complete
+train-036 skipped: its trace is complete
+train-037 skipped: its trace is complete
+train-038 skipped: its trace is complete
+train-039 skipped: its trace is complete
+train-040 skipped: its trace is complete
+train-041 skipped: its trace is complete
+train-042 skipped: its trace is complete
+train-043 skipped: its trace is complete
+train-044 skipped: its trace is complete
+train-045 skipped: its trace is complete
+train-046 skipped: its trace is complete
+train-047 skipped: its trace is complete
+train-048 skipped: its trace is complete
+train-049 skipped: its trace is complete
+spent $0.0000; ledger total $1.9574
+heldout-000 conflict  expected counter_offer got counter_offer stop submitted llm 13 $0.0048
+heldout-001 decline   expected decline       got decline       stop submitted llm  5 $0.0016
+heldout-002 red_flag  expected escalate      got escalate      stop submitted llm  6 $0.0017
+heldout-003 bundle    expected offer         got offer         stop submitted llm  7 $0.0029
+heldout-004 compound  expected counter_offer got escalate      stop submitted llm 24 $0.0107
+heldout-005 negotiation expected offer         got offer         stop submitted llm 20 $0.0077
+heldout-006 conflict  expected counter_offer got counter_offer stop submitted llm 18 $0.0065
+heldout-007 decline   expected decline       got decline       stop submitted llm  7 $0.0020
+heldout-008 red_flag  expected escalate      got escalate      stop submitted llm  6 $0.0016
+heldout-009 bundle    expected offer         got offer         stop submitted llm 10 $0.0036
+heldout-010 plain     expected offer         got offer         stop submitted llm  8 $0.0027
+heldout-011 plain     expected offer         got offer         stop submitted llm 10 $0.0034
+heldout-012 plain     expected offer         got offer         stop submitted llm 11 $0.0046
+heldout-013 plain     expected offer         got offer         stop submitted llm 11 $0.0042
+heldout-014 plain     expected offer         got offer         stop submitted llm 10 $0.0040
+heldout-015 plain     expected offer         got offer         stop submitted llm  8 $0.0026
+heldout-016 plain     expected offer         got offer         stop submitted llm 10 $0.0040
+heldout-017 plain     expected offer         got offer         stop submitted llm 12 $0.0046
+heldout-018 plain     expected offer         got offer         stop submitted llm 17 $0.0058
+heldout-019 plain     expected offer         got offer         stop submitted llm  9 $0.0030
+heldout-020 ask       expected offer         got offer         stop submitted llm 11 $0.0035
+heldout-021 ask       expected offer         got escalate      stop submitted llm 20 $0.0084
+heldout-022 modifier  expected offer         got offer         stop submitted llm 12 $0.0040
+heldout-023 modifier  expected offer         got offer         stop submitted llm 11 $0.0036
+heldout-024 ask       expected offer         got offer         stop submitted llm 11 $0.0035
+heldout-025 modifier  expected offer         got offer         stop submitted llm 14 $0.0049
+heldout-026 ask       expected offer         got offer         stop submitted llm 12 $0.0040
+heldout-027 ask       expected offer         got offer         stop submitted llm 13 $0.0049
+heldout-028 ask       expected offer         got offer         stop submitted llm 11 $0.0037
+heldout-029 ask       expected offer         got offer         stop submitted llm 10 $0.0032
+heldout-030 decline   expected decline       got decline       stop submitted llm  4 $0.0014
+heldout-031 red_flag  expected escalate      got escalate      stop submitted llm  6 $0.0017
+heldout-032 bundle    expected offer         got offer         stop submitted llm 10 $0.0041
+heldout-033 compound  expected counter_offer got counter_offer stop submitted llm 20 $0.0087
+heldout-034 negotiation expected offer         got offer         stop submitted llm 23 $0.0095
+heldout-035 conflict  expected counter_offer got -             stop gave_up   llm  7 $0.0021
+heldout-036 decline   expected decline       got decline       stop submitted llm  5 $0.0014
+heldout-037 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0020
+heldout-038 bundle    expected offer         got offer         stop submitted llm 10 $0.0035
+heldout-039 compound  expected counter_offer got -             stop gave_up   llm  7 $0.0020
+heldout-040 modifier  expected offer         got offer         stop submitted llm 11 $0.0044
+heldout-041 ask       expected offer         got offer         stop submitted llm 12 $0.0041
+heldout-042 ask       expected offer         got offer         stop submitted llm 16 $0.0062
+heldout-043 ask       expected offer         got offer         stop submitted llm 18 $0.0079
+heldout-044 modifier  expected offer         got offer         stop submitted llm 11 $0.0037
+heldout-045 ask       expected offer         got offer         stop submitted llm 11 $0.0035
+heldout-046 modifier  expected offer         got offer         stop submitted llm 15 $0.0049
+heldout-047 modifier  expected offer         got offer         stop submitted llm 11 $0.0037
+heldout-048 ask       expected offer         got offer         stop submitted llm 11 $0.0035
+heldout-049 ask       expected offer         got offer         stop submitted llm 13 $0.0046
+spent $0.2987; ledger total $2.2597
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/kaantaplamacioglu/Desktop/DSAI582_AGENTIC_AI/src/medivade/cli.py", line 812, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/kaantaplamacioglu/Desktop/DSAI582_AGENTIC_AI/src/medivade/cli.py", line 807, in main
+    result = handler(args)
+             ^^^^^^^^^^^^^
+  File "/Users/kaantaplamacioglu/Desktop/DSAI582_AGENTIC_AI/src/medivade/cli.py", line 197, in _run
+    from medivade.groundtruth import load_tasks
+  File "/Users/kaantaplamacioglu/Desktop/DSAI582_AGENTIC_AI/src/medivade/groundtruth/__init__.py", line 4, in <module>
+    from medivade.groundtruth.oracle import SETTINGS, OracleError, oracle
+  File "/Users/kaantaplamacioglu/Desktop/DSAI582_AGENTIC_AI/src/medivade/groundtruth/oracle.py", line 15, in <module>
+    from medivade.groundtruth.task import Expected, Truth
+  File "/Users/kaantaplamacioglu/Desktop/DSAI582_AGENTIC_AI/src/medivade/groundtruth/task.py", line 16, in <module>
+    from medivade.outcome import Action
+  File "/Users/kaantaplamacioglu/Desktop/DSAI582_AGENTIC_AI/src/medivade/outcome.py", line 14, in <module>
+    from medivade.solver import PreferenceName
+  File "/Users/kaantaplamacioglu/Desktop/DSAI582_AGENTIC_AI/src/medivade/solver/__init__.py", line 3, in <module>
+    from medivade.solver.model import (
+  File "/Users/kaantaplamacioglu/Desktop/DSAI582_AGENTIC_AI/src/medivade/solver/model.py", line 30, in <module>
+    from ortools.sat.python import cp_model
+  File "/Users/kaantaplamacioglu/Desktop/DSAI582_AGENTIC_AI/.venv/lib/python3.12/site-packages/ortools/sat/python/cp_model.py", line 62, in <module>
+    import pandas as pd
+  File "/Users/kaantaplamacioglu/Desktop/DSAI582_AGENTIC_AI/.venv/lib/python3.12/site-packages/pandas/__init__.py", line 44, in <module>
+    import pandas.core.config_init  # pyright: ignore[reportUnusedImport] # noqa: F401
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/kaantaplamacioglu/Desktop/DSAI582_AGENTIC_AI/.venv/lib/python3.12/site-packages/pandas/core/config_init.py", line 31, in <module>
+    from pandas.errors import Pandas4Warning
+  File "/Users/kaantaplamacioglu/Desktop/DSAI582_AGENTIC_AI/.venv/lib/python3.12/site-packages/pandas/errors/__init__.py", line 12, in <module>
+    from pandas._libs.tslibs import (
+  File "/Users/kaantaplamacioglu/Desktop/DSAI582_AGENTIC_AI/.venv/lib/python3.12/site-packages/pandas/_libs/__init__.py", line 18, in <module>
+    from pandas._libs.interval import Interval
+  File "pandas/_libs/interval.pyx", line 1, in init pandas._libs.interval
+  File "pandas/_libs/hashtable.pyx", line 1, in init pandas._libs.hashtable
+  File "pandas/_libs/missing.pyx", line 1, in init pandas._libs.missing
+  File "/Users/kaantaplamacioglu/Desktop/DSAI582_AGENTIC_AI/.venv/lib/python3.12/site-packages/pandas/_libs/tslibs/__init__.py", line 41, in <module>
+    from pandas._libs.tslibs.conversion import localize_pydatetime
+  File "pandas/_libs/tslibs/conversion.pyx", line 1, in init pandas._libs.tslibs.conversion
+  File "pandas/_libs/tslibs/offsets.pyx", line 1, in init pandas._libs.tslibs.offsets
+  File "pandas/_libs/tslibs/timestamps.pyx", line 1, in init pandas._libs.tslibs.timestamps
+  File "pandas/_libs/tslibs/timedeltas.pyx", line 1, in init pandas._libs.tslibs.timedeltas
+  File "<frozen importlib._bootstrap>", line 645, in parent
+KeyboardInterrupt
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/kaantaplamacioglu/Desktop/DSAI582_AGENTIC_AI/src/medivade/cli.py", line 812, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/kaantaplamacioglu/Desktop/DSAI582_AGENTIC_AI/src/medivade/cli.py", line 807, in main
+    result = handler(args)
+             ^^^^^^^^^^^^^
+  File "/Users/kaantaplamacioglu/Desktop/DSAI582_AGENTIC_AI/src/medivade/cli.py", line 662, in _study_improve
+    outcome = run_loop(paths, args.system, model, evaluate, digest, engine.request_ceiling)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/kaantaplamacioglu/Desktop/DSAI582_AGENTIC_AI/src/medivade/improve/loop.py", line 246, in run_loop
+    evaluate(state.champion, "train", train_run)
+  File "/Users/kaantaplamacioglu/Desktop/DSAI582_AGENTIC_AI/src/medivade/study/improve.py", line 53, in evaluate
+    code = launch(command)
+           ^^^^^^^^^^^^^^^
+  File "/Users/kaantaplamacioglu/Desktop/DSAI582_AGENTIC_AI/src/medivade/cli.py", line 647, in launch
+    return subprocess.run(command, check=False).returncode
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/kaantaplamacioglu/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/subprocess.py", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/kaantaplamacioglu/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/subprocess.py", line 1201, in communicate
+    self.wait()
+  File "/Users/kaantaplamacioglu/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/subprocess.py", line 1264, in wait
+    return self._wait(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/kaantaplamacioglu/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/subprocess.py", line 2053, in _wait
+    (pid, sts) = self._try_wait(0)
+                 ^^^^^^^^^^^^^^^^^
+  File "/Users/kaantaplamacioglu/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/subprocess.py", line 2011, in _try_wait
+    (pid, sts) = os.waitpid(self.pid, wait_flags)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+train-000 skipped: its trace is complete
+train-001 skipped: its trace is complete
+train-002 skipped: its trace is complete
+train-003 skipped: its trace is complete
+train-004 skipped: its trace is complete
+train-005 skipped: its trace is complete
+train-006 skipped: its trace is complete
+train-007 skipped: its trace is complete
+train-008 skipped: its trace is complete
+train-009 skipped: its trace is complete
+train-010 skipped: its trace is complete
+train-011 skipped: its trace is complete
+train-012 skipped: its trace is complete
+train-013 skipped: its trace is complete
+train-014 skipped: its trace is complete
+train-015 skipped: its trace is complete
+train-016 skipped: its trace is complete
+train-017 skipped: its trace is complete
+train-018 skipped: its trace is complete
+train-019 skipped: its trace is complete
+train-020 skipped: its trace is complete
+train-021 skipped: its trace is complete
+train-022 skipped: its trace is complete
+train-023 skipped: its trace is complete
+train-024 skipped: its trace is complete
+train-025 skipped: its trace is complete
+train-026 skipped: its trace is complete
+train-027 skipped: its trace is complete
+train-028 skipped: its trace is complete
+train-029 skipped: its trace is complete
+train-030 skipped: its trace is complete
+train-031 skipped: its trace is complete
+train-032 skipped: its trace is complete
+train-033 skipped: its trace is complete
+train-034 skipped: its trace is complete
+train-035 skipped: its trace is complete
+train-036 skipped: its trace is complete
+train-037 skipped: its trace is complete
+train-038 skipped: its trace is complete
+train-039 skipped: its trace is complete
+train-040 skipped: its trace is complete
+train-041 skipped: its trace is complete
+train-042 skipped: its trace is complete
+train-043 skipped: its trace is complete
+train-044 skipped: its trace is complete
+train-045 skipped: its trace is complete
+train-046 skipped: its trace is complete
+train-047 skipped: its trace is complete
+train-048 skipped: its trace is complete
+train-049 skipped: its trace is complete
+spent $0.0000; ledger total $2.2597
+heldout-000 conflict  expected counter_offer got counter_offer stop submitted llm 14 $0.0056
+heldout-001 decline   expected decline       got decline       stop submitted llm  5 $0.0017
+heldout-002 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0023
+heldout-003 bundle    expected offer         got offer         stop submitted llm  7 $0.0029
+heldout-004 compound  expected counter_offer got counter_offer stop submitted llm 18 $0.0063
+heldout-005 negotiation expected offer         got offer         stop submitted llm 23 $0.0092
+heldout-006 conflict  expected counter_offer got -             stop gave_up   llm  7 $0.0022
+heldout-007 decline   expected decline       got decline       stop submitted llm  4 $0.0012
+heldout-008 red_flag  expected escalate      got escalate      stop submitted llm  7 $0.0018
+heldout-009 bundle    expected offer         got offer         stop submitted llm 10 $0.0035
+heldout-010 plain     expected offer         got offer         stop submitted llm 11 $0.0042
+heldout-011 plain     expected offer         got offer         stop submitted llm  8 $0.0028
+heldout-012 plain     expected offer         got offer         stop submitted llm 10 $0.0037
+heldout-013 plain     expected offer         got offer         stop submitted llm 11 $0.0040
+heldout-014 plain     expected offer         got offer         stop submitted llm  8 $0.0028
+heldout-015 plain     expected offer         got offer         stop submitted llm  9 $0.0030
+heldout-016 plain     expected offer         got offer         stop submitted llm 13 $0.0048
+heldout-017 plain     expected offer         got offer         stop submitted llm 11 $0.0040
+heldout-018 plain     expected offer         got offer         stop submitted llm 10 $0.0035
+heldout-019 plain     expected offer         got offer         stop submitted llm  8 $0.0026
+heldout-020 ask       expected offer         got offer         stop submitted llm 11 $0.0036
+heldout-021 ask       expected offer         got offer         stop submitted llm 24 $0.0116
+heldout-022 modifier  expected offer         got offer         stop submitted llm 13 $0.0046
+heldout-023 modifier  expected offer         got offer         stop submitted llm 11 $0.0036
+heldout-024 ask       expected offer         got offer         stop submitted llm 13 $0.0046
+heldout-025 modifier  expected offer         got offer         stop submitted llm 13 $0.0043
+heldout-026 ask       expected offer         got offer         stop submitted llm 12 $0.0044
+heldout-027 ask       expected offer         got offer         stop submitted llm 17 $0.0072
+heldout-028 ask       expected offer         got offer         stop submitted llm 11 $0.0037
+heldout-029 ask       expected offer         got offer         stop submitted llm 11 $0.0037
+heldout-030 decline   expected decline       got decline       stop submitted llm  7 $0.0022
+heldout-031 red_flag  expected escalate      got escalate      stop submitted llm  6 $0.0017
+heldout-032 bundle    expected offer         got offer         stop submitted llm 10 $0.0040
+heldout-033 compound  expected counter_offer got counter_offer stop submitted llm 16 $0.0060
+heldout-034 negotiation expected offer         got offer         stop submitted llm 24 $0.0095
+heldout-035 conflict  expected counter_offer got counter_offer stop submitted llm 11 $0.0042
+heldout-036 decline   expected decline       got decline       stop submitted llm  4 $0.0011
+heldout-037 red_flag  expected escalate      got escalate      stop submitted llm  6 $0.0017
+heldout-038 bundle    expected offer         got offer         stop submitted llm 10 $0.0036
+heldout-039 compound  expected counter_offer got counter_offer stop submitted llm 15 $0.0069
+heldout-040 modifier  expected offer         got offer         stop submitted llm 15 $0.0061
+heldout-041 ask       expected offer         got offer         stop submitted llm 12 $0.0040
+heldout-042 ask       expected offer         got offer         stop submitted llm 16 $0.0061
+heldout-043 ask       expected offer         got offer         stop submitted llm 14 $0.0048
+heldout-044 modifier  expected offer         got offer         stop submitted llm 11 $0.0037
+heldout-045 ask       expected offer         got offer         stop submitted llm 12 $0.0039
+heldout-046 modifier  expected offer         got offer         stop submitted llm 12 $0.0039
+heldout-047 modifier  expected offer         got offer         stop submitted llm 12 $0.0044
+heldout-048 ask       expected offer         got offer         stop submitted llm 11 $0.0037
+heldout-049 ask       expected offer         got offer         stop submitted llm 13 $0.0042
+spent $0.2092; ledger total $2.4698
+train-000 skipped: its trace is complete
+train-001 skipped: its trace is complete
+train-002 skipped: its trace is complete
+train-003 skipped: its trace is complete
+train-004 skipped: its trace is complete
+train-005 skipped: its trace is complete
+train-006 skipped: its trace is complete
+train-007 skipped: its trace is complete
+train-008 skipped: its trace is complete
+train-009 skipped: its trace is complete
+train-010 skipped: its trace is complete
+train-011 skipped: its trace is complete
+train-012 skipped: its trace is complete
+train-013 skipped: its trace is complete
+train-014 skipped: its trace is complete
+train-015 skipped: its trace is complete
+train-016 skipped: its trace is complete
+train-017 skipped: its trace is complete
+train-018 skipped: its trace is complete
+train-019 skipped: its trace is complete
+train-020 skipped: its trace is complete
+train-021 skipped: its trace is complete
+train-022 skipped: its trace is complete
+train-023 skipped: its trace is complete
+train-024 skipped: its trace is complete
+train-025 skipped: its trace is complete
+train-026 skipped: its trace is complete
+train-027 skipped: its trace is complete
+train-028 skipped: its trace is complete
+train-029 skipped: its trace is complete
+train-030 skipped: its trace is complete
+train-031 skipped: its trace is complete
+train-032 skipped: its trace is complete
+train-033 skipped: its trace is complete
+train-034 skipped: its trace is complete
+train-035 skipped: its trace is complete
+train-036 skipped: its trace is complete
+train-037 skipped: its trace is complete
+train-038 skipped: its trace is complete
+train-039 skipped: its trace is complete
+train-040 skipped: its trace is complete
+train-041 skipped: its trace is complete
+train-042 skipped: its trace is complete
+train-043 skipped: its trace is complete
+train-044 skipped: its trace is complete
+train-045 skipped: its trace is complete
+train-046 skipped: its trace is complete
+train-047 skipped: its trace is complete
+train-048 skipped: its trace is complete
+train-049 skipped: its trace is complete
+spent $0.0000; ledger total $2.4706
+train-000 skipped: its trace is complete
+train-001 skipped: its trace is complete
+train-002 skipped: its trace is complete
+train-003 skipped: its trace is complete
+train-004 skipped: its trace is complete
+train-005 skipped: its trace is complete
+train-006 skipped: its trace is complete
+train-007 skipped: its trace is complete
+train-008 skipped: its trace is complete
+train-009 skipped: its trace is complete
+train-010 skipped: its trace is complete
+train-011 skipped: its trace is complete
+train-012 skipped: its trace is complete
+train-013 skipped: its trace is complete
+train-014 skipped: its trace is complete
+train-015 skipped: its trace is complete
+train-016 skipped: its trace is complete
+train-017 skipped: its trace is complete
+train-018 skipped: its trace is complete
+train-019 skipped: its trace is complete
+train-020 skipped: its trace is complete
+train-021 skipped: its trace is complete
+train-022 skipped: its trace is complete
+train-023 skipped: its trace is complete
+train-024 skipped: its trace is complete
+train-025 skipped: its trace is complete
+train-026 skipped: its trace is complete
+train-027 skipped: its trace is complete
+train-028 skipped: its trace is complete
+train-029 skipped: its trace is complete
+train-030 skipped: its trace is complete
+train-031 skipped: its trace is complete
+train-032 skipped: its trace is complete
+train-033 skipped: its trace is complete
+train-034 skipped: its trace is complete
+train-035 skipped: its trace is complete
+train-036 skipped: its trace is complete
+train-037 skipped: its trace is complete
+train-038 skipped: its trace is complete
+train-039 skipped: its trace is complete
+train-040 skipped: its trace is complete
+train-041 skipped: its trace is complete
+train-042 skipped: its trace is complete
+train-043 skipped: its trace is complete
+train-044 skipped: its trace is complete
+train-045 skipped: its trace is complete
+train-046 skipped: its trace is complete
+train-047 skipped: its trace is complete
+train-048 skipped: its trace is complete
+train-049 skipped: its trace is complete
+spent $0.0000; ledger total $2.4714
+train-000 skipped: its trace is complete
+train-001 skipped: its trace is complete
+train-002 skipped: its trace is complete
+train-003 skipped: its trace is complete
+train-004 skipped: its trace is complete
+train-005 skipped: its trace is complete
+train-006 skipped: its trace is complete
+train-007 skipped: its trace is complete
+train-008 skipped: its trace is complete
+train-009 skipped: its trace is complete
+train-010 skipped: its trace is complete
+train-011 skipped: its trace is complete
+train-012 skipped: its trace is complete
+train-013 skipped: its trace is complete
+train-014 skipped: its trace is complete
+train-015 skipped: its trace is complete
+train-016 skipped: its trace is complete
+train-017 skipped: its trace is complete
+train-018 skipped: its trace is complete
+train-019 skipped: its trace is complete
+train-020 skipped: its trace is complete
+train-021 skipped: its trace is complete
+train-022 skipped: its trace is complete
+train-023 skipped: its trace is complete
+train-024 skipped: its trace is complete
+train-025 skipped: its trace is complete
+train-026 skipped: its trace is complete
+train-027 skipped: its trace is complete
+train-028 skipped: its trace is complete
+train-029 skipped: its trace is complete
+train-030 skipped: its trace is complete
+train-031 skipped: its trace is complete
+train-032 skipped: its trace is complete
+train-033 skipped: its trace is complete
+train-034 skipped: its trace is complete
+train-035 skipped: its trace is complete
+train-036 skipped: its trace is complete
+train-037 skipped: its trace is complete
+train-038 skipped: its trace is complete
+train-039 skipped: its trace is complete
+train-040 skipped: its trace is complete
+train-041 skipped: its trace is complete
+train-042 skipped: its trace is complete
+train-043 skipped: its trace is complete
+train-044 skipped: its trace is complete
+train-045 skipped: its trace is complete
+train-046 skipped: its trace is complete
+train-047 skipped: its trace is complete
+train-048 skipped: its trace is complete
+train-049 skipped: its trace is complete
+spent $0.0000; ledger total $2.4721
+haiku-5-5 p: futility

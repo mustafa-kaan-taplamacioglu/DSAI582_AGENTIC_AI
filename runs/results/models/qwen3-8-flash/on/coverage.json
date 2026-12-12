@@ -1,0 +1,24 @@
+{
+  "split": "test",
+  "tasks": 200,
+  "of": 200,
+  "missing": {
+    "test-notools-r0": 0,
+    "test-notools-r1": 180,
+    "test-p-r0": 0,
+    "test-p-r1": 0,
+    "test-p-r2": 0,
+    "test-pfeedback-r0": 0,
+    "test-pplan-r0": 0,
+    "test-psolver-r0": 0,
+    "test-r-r0": 0,
+    "test-rgold-r0": 0,
+    "test-s-r0": 0,
+    "test-s-r1": 0,
+    "test-s-r2": 0
+  },
+  "left_out": [],
+  "rows_missing": [],
+  "blind_cases": 20,
+  "report_sha256": "68b0318d52ee2ab10531302a7be89000fec521ba046006f82bc5425b138c491f"
+}

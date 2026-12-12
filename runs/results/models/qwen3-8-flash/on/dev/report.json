@@ -1,0 +1,1784 @@
+{
+ "report": {
+  "rows": [
+   {
+    "row": "P",
+    "success": {
+     "successes": 18,
+     "n": 22,
+     "interval": {
+      "low": 0.6148339256287345,
+      "high": 0.9269311541657794
+     }
+    },
+    "by": {
+     "difficulty": {
+      "easy": {
+       "successes": 6,
+       "n": 7,
+       "interval": {
+        "low": 0.4868721707256811,
+        "high": 0.9743203756552565
+       }
+      },
+      "hard": {
+       "successes": 7,
+       "n": 8,
+       "interval": {
+        "low": 0.5291118177871464,
+        "high": 0.9775825085499433
+       }
+      },
+      "medium": {
+       "successes": 5,
+       "n": 7,
+       "interval": {
+        "low": 0.35893445183261935,
+        "high": 0.9177810759959433
+       }
+      }
+     },
+     "kind": {
+      "ask": {
+       "successes": 2,
+       "n": 3,
+       "interval": {
+        "low": 0.20765960080204765,
+        "high": 0.9385080552796037
+       }
+      },
+      "bundle": {
+       "successes": 1,
+       "n": 1,
+       "interval": {
+        "low": 0.20654931437723745,
+        "high": 1.0
+       }
+      },
+      "compound": {
+       "successes": 1,
+       "n": 1,
+       "interval": {
+        "low": 0.20654931437723745,
+        "high": 1.0
+       }
+      },
+      "conflict": {
+       "successes": 1,
+       "n": 2,
+       "interval": {
+        "low": 0.09453120573423074,
+        "high": 0.9054687942657693
+       }
+      },
+      "decline": {
+       "successes": 2,
+       "n": 2,
+       "interval": {
+        "low": 0.34238022750665303,
+        "high": 1.0
+       }
+      },
+      "modifier": {
+       "successes": 3,
+       "n": 4,
+       "interval": {
+        "low": 0.30064184258240184,
+        "high": 0.9544127391902995
+       }
+      },
+      "negotiation": {
+       "successes": 1,
+       "n": 1,
+       "interval": {
+        "low": 0.20654931437723745,
+        "high": 1.0
+       }
+      },
+      "plain": {
+       "successes": 6,
+       "n": 7,
+       "interval": {
+        "low": 0.4868721707256811,
+        "high": 0.9743203756552565
+       }
+      },
+      "red_flag": {
+       "successes": 1,
+       "n": 1,
+       "interval": {
+        "low": 0.20654931437723745,
+        "high": 1.0
+       }
+      }
+     },
+     "vertical": {
+      "aesthetic": {
+       "successes": 3,
+       "n": 4,
+       "interval": {
+        "low": 0.30064184258240184,
+        "high": 0.9544127391902995
+       }
+      },
+      "dental": {
+       "successes": 5,
+       "n": 6,
+       "interval": {
+        "low": 0.43649717781352987,
+        "high": 0.9699466302516935
+       }
+      },
+      "medicines": {
+       "successes": 3,
+       "n": 4,
+       "interval": {
+        "low": 0.30064184258240184,
+        "high": 0.9544127391902995
+       }
+      },
+      "physiotherapy": {
+       "successes": 4,
+       "n": 4,
+       "interval": {
+        "low": 0.5101091635454027,
+        "high": 1.0
+       }
+      },
+      "psychology": {
+       "successes": 3,
+       "n": 4,
+       "interval": {
+        "low": 0.30064184258240184,
+        "high": 0.9544127391902995
+       }
+      }
+     },
+     "phrasing": {
+      "seen": {
+       "successes": 18,
+       "n": 22,
+       "interval": {
+        "low": 0.6148339256287345,
+        "high": 0.9269311541657794
+       }
+      }
+     }
+    },
+    "violation_rate": 0.0,
+    "preference_rate": 0.9857142857142858,
+    "optimality_gap_kurus": -589.1176470588235,
+    "faithful_rate": 1.0,
+    "escalation_precision": 1.0,
+    "escalation_recall": 1.0,
+    "means": {
+     "questions": 0.8181818181818182,
+     "offers": 0.6818181818181818,
+     "repeated_offers": 0.0,
+     "llm_calls": 13.045454545454545,
+     "tool_calls": 11.181818181818182,
+     "input_tokens": 24331.454545454544,
+     "output_tokens": 1835.909090909091,
+     "latency_s": 26.682962380747828
+    },
+    "cost_usd": 0.093479724,
+    "stages": {
+     "pathway": 0,
+     "intake_slot": 0,
+     "gave_up": 2,
+     "missed_preference": 1,
+     "feedback_not_applied": 0,
+     "plan_or_cost": 0,
+     "action_label": 1
+    },
+    "loop": {
+     "rounds": {
+      "0": 4,
+      "1": 17,
+      "2": 0,
+      "3": 0,
+      "4": 1
+     },
+     "solved": {
+      "0": 3,
+      "1": 14,
+      "2": 0,
+      "3": 0,
+      "4": 1
+     },
+     "revisions": {
+      "infeasible": 0,
+      "violations": 0,
+      "rejected": 3
+     },
+     "unanswered": {
+      "infeasible": 0,
+      "violations": 0,
+      "rejected": 0
+     },
+     "unprompted": 0,
+     "graphs": {
+      "aesthetic": 4,
+      "dental": 5,
+      "medicines": 4,
+      "physiotherapy": 3,
+      "psychology": 4
+     },
+     "distinct_graphs": 16
+    }
+   },
+   {
+    "row": "P-plan",
+    "success": {
+     "successes": 21,
+     "n": 22,
+     "interval": {
+      "low": 0.7820195416134267,
+      "high": 0.991930572378736
+     }
+    },
+    "by": {
+     "difficulty": {
+      "easy": {
+       "successes": 6,
+       "n": 7,
+       "interval": {
+        "low": 0.4868721707256811,
+        "high": 0.9743203756552565
+       }
+      },
+      "hard": {
+       "successes": 8,
+       "n": 8,
+       "interval": {
+        "low": 0.6755924351161198,
+        "high": 1.0
+       }
+      },
+      "medium": {
+       "successes": 7,
+       "n": 7,
+       "interval": {
+        "low": 0.6456695649333126,
+        "high": 1.0
+       }
+      }
+     },
+     "kind": {
+      "ask": {
+       "successes": 3,
+       "n": 3,
+       "interval": {
+        "low": 0.43850296824495455,
+        "high": 1.0
+       }
+      },
+      "bundle": {
+       "successes": 1,
+       "n": 1,
+       "interval": {
+        "low": 0.20654931437723745,
+        "high": 1.0
+       }
+      },
+      "compound": {
+       "successes": 1,
+       "n": 1,
+       "interval": {
+        "low": 0.20654931437723745,
+        "high": 1.0
+       }
+      },
+      "conflict": {
+       "successes": 2,
+       "n": 2,
+       "interval": {
+        "low": 0.34238022750665303,
+        "high": 1.0
+       }
+      },
+      "decline": {
+       "successes": 2,
+       "n": 2,
+       "interval": {
+        "low": 0.34238022750665303,
+        "high": 1.0
+       }
+      },
+      "modifier": {
+       "successes": 4,
+       "n": 4,
+       "interval": {
+        "low": 0.5101091635454027,
+        "high": 1.0
+       }
+      },
+      "negotiation": {
+       "successes": 1,
+       "n": 1,
+       "interval": {
+        "low": 0.20654931437723745,
+        "high": 1.0
+       }
+      },
+      "plain": {
+       "successes": 6,
+       "n": 7,
+       "interval": {
+        "low": 0.4868721707256811,
+        "high": 0.9743203756552565
+       }
+      },
+      "red_flag": {
+       "successes": 1,
+       "n": 1,
+       "interval": {
+        "low": 0.20654931437723745,
+        "high": 1.0
+       }
+      }
+     },
+     "vertical": {
+      "aesthetic": {
+       "successes": 4,
+       "n": 4,
+       "interval": {
+        "low": 0.5101091635454027,
+        "high": 1.0
+       }
+      },
+      "dental": {
+       "successes": 6,
+       "n": 6,
+       "interval": {
+        "low": 0.6096657120978346,
+        "high": 1.0
+       }
+      },
+      "medicines": {
+       "successes": 4,
+       "n": 4,
+       "interval": {
+        "low": 0.5101091635454027,
+        "high": 1.0
+       }
+      },
+      "physiotherapy": {
+       "successes": 3,
+       "n": 4,
+       "interval": {
+        "low": 0.30064184258240184,
+        "high": 0.9544127391902995
+       }
+      },
+      "psychology": {
+       "successes": 4,
+       "n": 4,
+       "interval": {
+        "low": 0.5101091635454027,
+        "high": 1.0
+       }
+      }
+     },
+     "phrasing": {
+      "seen": {
+       "successes": 21,
+       "n": 22,
+       "interval": {
+        "low": 0.7820195416134267,
+        "high": 0.991930572378736
+       }
+      }
+     }
+    },
+    "violation_rate": 0.0,
+    "preference_rate": 1.0,
+    "optimality_gap_kurus": 18763.473684210527,
+    "faithful_rate": 1.0,
+    "escalation_precision": 1.0,
+    "escalation_recall": 1.0,
+    "means": {
+     "questions": 0.9090909090909091,
+     "offers": 1.1818181818181819,
+     "repeated_offers": 0.045454545454545456,
+     "llm_calls": 14.272727272727273,
+     "tool_calls": 13.136363636363637,
+     "input_tokens": 28276.727272727272,
+     "output_tokens": 1668.8181818181818,
+     "latency_s": 26.350882274903018
+    },
+    "cost_usd": 0.101203788,
+    "stages": {
+     "pathway": 0,
+     "intake_slot": 0,
+     "gave_up": 0,
+     "missed_preference": 0,
+     "feedback_not_applied": 0,
+     "plan_or_cost": 1,
+     "action_label": 0
+    },
+    "loop": {
+     "rounds": {
+      "0": 3,
+      "1": 15,
+      "2": 2,
+      "3": 1,
+      "4": 1
+     },
+     "solved": {
+      "0": 3,
+      "1": 14,
+      "2": 2,
+      "3": 1,
+      "4": 1
+     },
+     "revisions": {
+      "infeasible": 0,
+      "violations": 0,
+      "rejected": 7
+     },
+     "unanswered": {
+      "infeasible": 0,
+      "violations": 0,
+      "rejected": 0
+     },
+     "unprompted": 0,
+     "graphs": null,
+     "distinct_graphs": null
+    }
+   },
+   {
+    "row": "P-feedback",
+    "success": {
+     "successes": 16,
+     "n": 22,
+     "interval": {
+      "low": 0.5184826598759762,
+      "high": 0.8684923971201053
+     }
+    },
+    "by": {
+     "difficulty": {
+      "easy": {
+       "successes": 7,
+       "n": 7,
+       "interval": {
+        "low": 0.6456695649333126,
+        "high": 1.0
+       }
+      },
+      "hard": {
+       "successes": 3,
+       "n": 8,
+       "interval": {
+        "low": 0.13684428582359737,
+        "high": 0.6942576053973728
+       }
+      },
+      "medium": {
+       "successes": 6,
+       "n": 7,
+       "interval": {
+        "low": 0.4868721707256811,
+        "high": 0.9743203756552565
+       }
+      }
+     },
+     "kind": {
+      "ask": {
+       "successes": 2,
+       "n": 3,
+       "interval": {
+        "low": 0.20765960080204765,
+        "high": 0.9385080552796037
+       }
+      },
+      "bundle": {
+       "successes": 0,
+       "n": 1,
+       "interval": {
+        "low": 0.0,
+        "high": 0.7934506856227626
+       }
+      },
+      "compound": {
+       "successes": 0,
+       "n": 1,
+       "interval": {
+        "low": 0.0,
+        "high": 0.7934506856227626
+       }
+      },
+      "conflict": {
+       "successes": 0,
+       "n": 2,
+       "interval": {
+        "low": 0.0,
+        "high": 0.6576197724933469
+       }
+      },
+      "decline": {
+       "successes": 2,
+       "n": 2,
+       "interval": {
+        "low": 0.34238022750665303,
+        "high": 1.0
+       }
+      },
+      "modifier": {
+       "successes": 4,
+       "n": 4,
+       "interval": {
+        "low": 0.5101091635454027,
+        "high": 1.0
+       }
+      },
+      "negotiation": {
+       "successes": 0,
+       "n": 1,
+       "interval": {
+        "low": 0.0,
+        "high": 0.7934506856227626
+       }
+      },
+      "plain": {
+       "successes": 7,
+       "n": 7,
+       "interval": {
+        "low": 0.6456695649333126,
+        "high": 1.0
+       }
+      },
+      "red_flag": {
+       "successes": 1,
+       "n": 1,
+       "interval": {
+        "low": 0.20654931437723745,
+        "high": 1.0
+       }
+      }
+     },
+     "vertical": {
+      "aesthetic": {
+       "successes": 3,
+       "n": 4,
+       "interval": {
+        "low": 0.30064184258240184,
+        "high": 0.9544127391902995
+       }
+      },
+      "dental": {
+       "successes": 3,
+       "n": 6,
+       "interval": {
+        "low": 0.18761630648265054,
+        "high": 0.8123836935173494
+       }
+      },
+      "medicines": {
+       "successes": 4,
+       "n": 4,
+       "interval": {
+        "low": 0.5101091635454027,
+        "high": 1.0
+       }
+      },
+      "physiotherapy": {
+       "successes": 3,
+       "n": 4,
+       "interval": {
+        "low": 0.30064184258240184,
+        "high": 0.9544127391902995
+       }
+      },
+      "psychology": {
+       "successes": 3,
+       "n": 4,
+       "interval": {
+        "low": 0.30064184258240184,
+        "high": 0.9544127391902995
+       }
+      }
+     },
+     "phrasing": {
+      "seen": {
+       "successes": 16,
+       "n": 22,
+       "interval": {
+        "low": 0.5184826598759762,
+        "high": 0.8684923971201053
+       }
+      }
+     }
+    },
+    "violation_rate": 0.21052631578947367,
+    "preference_rate": 0.9491525423728814,
+    "optimality_gap_kurus": -430844.93333333335,
+    "faithful_rate": 0.9545454545454546,
+    "escalation_precision": 0.2,
+    "escalation_recall": 1.0,
+    "means": {
+     "questions": 0.36363636363636365,
+     "offers": 0.2727272727272727,
+     "repeated_offers": 0.0,
+     "llm_calls": 10.5,
+     "tool_calls": 8.045454545454545,
+     "input_tokens": 15837.272727272728,
+     "output_tokens": 1663.1363636363637,
+     "latency_s": 23.40877203289975
+    },
+    "cost_usd": 0.06945983,
+    "stages": {
+     "pathway": 0,
+     "intake_slot": 0,
+     "gave_up": 4,
+     "missed_preference": 0,
+     "feedback_not_applied": 2,
+     "plan_or_cost": 0,
+     "action_label": 0
+    },
+    "loop": {
+     "rounds": {
+      "0": 3,
+      "1": 19,
+      "2": 0,
+      "3": 0,
+      "4": 0
+     },
+     "solved": {
+      "0": 3,
+      "1": 13,
+      "2": 0,
+      "3": 0,
+      "4": 0
+     },
+     "revisions": {
+      "infeasible": 0,
+      "violations": 0,
+      "rejected": 0
+     },
+     "unanswered": {
+      "infeasible": 4,
+      "violations": 0,
+      "rejected": 2
+     },
+     "unprompted": 0,
+     "graphs": {
+      "aesthetic": 3,
+      "dental": 6,
+      "medicines": 4,
+      "physiotherapy": 4,
+      "psychology": 4
+     },
+     "distinct_graphs": 20
+    }
+   },
+   {
+    "row": "P-solver",
+    "success": {
+     "successes": 4,
+     "n": 22,
+     "interval": {
+      "low": 0.07306884583422052,
+      "high": 0.38516607437126543
+     }
+    },
+    "by": {
+     "difficulty": {
+      "easy": {
+       "successes": 1,
+       "n": 7,
+       "interval": {
+        "low": 0.02567962434474355,
+        "high": 0.5131278292743189
+       }
+      },
+      "hard": {
+       "successes": 3,
+       "n": 8,
+       "interval": {
+        "low": 0.13684428582359737,
+        "high": 0.6942576053973728
+       }
+      },
+      "medium": {
+       "successes": 0,
+       "n": 7,
+       "interval": {
+        "low": 2.7755575615628914e-17,
+        "high": 0.3543304350666875
+       }
+      }
+     },
+     "kind": {
+      "ask": {
+       "successes": 0,
+       "n": 3,
+       "interval": {
+        "low": 0.0,
+        "high": 0.5614970317550455
+       }
+      },
+      "bundle": {
+       "successes": 0,
+       "n": 1,
+       "interval": {
+        "low": 0.0,
+        "high": 0.7934506856227626
+       }
+      },
+      "compound": {
+       "successes": 0,
+       "n": 1,
+       "interval": {
+        "low": 0.0,
+        "high": 0.7934506856227626
+       }
+      },
+      "conflict": {
+       "successes": 0,
+       "n": 2,
+       "interval": {
+        "low": 0.0,
+        "high": 0.6576197724933469
+       }
+      },
+      "decline": {
+       "successes": 2,
+       "n": 2,
+       "interval": {
+        "low": 0.34238022750665303,
+        "high": 1.0
+       }
+      },
+      "modifier": {
+       "successes": 0,
+       "n": 4,
+       "interval": {
+        "low": 0.0,
+        "high": 0.4898908364545973
+       }
+      },
+      "negotiation": {
+       "successes": 0,
+       "n": 1,
+       "interval": {
+        "low": 0.0,
+        "high": 0.7934506856227626
+       }
+      },
+      "plain": {
+       "successes": 1,
+       "n": 7,
+       "interval": {
+        "low": 0.02567962434474355,
+        "high": 0.5131278292743189
+       }
+      },
+      "red_flag": {
+       "successes": 1,
+       "n": 1,
+       "interval": {
+        "low": 0.20654931437723745,
+        "high": 1.0
+       }
+      }
+     },
+     "vertical": {
+      "aesthetic": {
+       "successes": 1,
+       "n": 4,
+       "interval": {
+        "low": 0.04558726080970055,
+        "high": 0.6993581574175981
+       }
+      },
+      "dental": {
+       "successes": 0,
+       "n": 6,
+       "interval": {
+        "low": 0.0,
+        "high": 0.39033428790216534
+       }
+      },
+      "medicines": {
+       "successes": 2,
+       "n": 4,
+       "interval": {
+        "low": 0.15003898915214953,
+        "high": 0.8499610108478505
+       }
+      },
+      "physiotherapy": {
+       "successes": 0,
+       "n": 4,
+       "interval": {
+        "low": 0.0,
+        "high": 0.4898908364545973
+       }
+      },
+      "psychology": {
+       "successes": 1,
+       "n": 4,
+       "interval": {
+        "low": 0.04558726080970055,
+        "high": 0.6993581574175981
+       }
+      }
+     },
+     "phrasing": {
+      "seen": {
+       "successes": 4,
+       "n": 22,
+       "interval": {
+        "low": 0.07306884583422052,
+        "high": 0.38516607437126543
+       }
+      }
+     }
+    },
+    "violation_rate": 0.0,
+    "preference_rate": 1.0,
+    "optimality_gap_kurus": 0.0,
+    "faithful_rate": 1.0,
+    "escalation_precision": 1.0,
+    "escalation_recall": 1.0,
+    "means": {
+     "questions": 0.8636363636363636,
+     "offers": 0.045454545454545456,
+     "repeated_offers": 0.0,
+     "llm_calls": 11.545454545454545,
+     "tool_calls": 9.772727272727273,
+     "input_tokens": 33181.90909090909,
+     "output_tokens": 2021.0454545454545,
+     "latency_s": 27.752895361574534
+    },
+    "cost_usd": 0.091600086,
+    "stages": {
+     "pathway": 0,
+     "intake_slot": 0,
+     "gave_up": 18,
+     "missed_preference": 0,
+     "feedback_not_applied": 0,
+     "plan_or_cost": 0,
+     "action_label": 0
+    },
+    "loop": {
+     "rounds": {
+      "0": 5,
+      "1": 17,
+      "2": 0,
+      "3": 0,
+      "4": 0
+     },
+     "solved": {
+      "0": 3,
+      "1": 1,
+      "2": 0,
+      "3": 0,
+      "4": 0
+     },
+     "revisions": {
+      "infeasible": 0,
+      "violations": 0,
+      "rejected": 0
+     },
+     "unanswered": {
+      "infeasible": 0,
+      "violations": 0,
+      "rejected": 0
+     },
+     "unprompted": 0,
+     "graphs": {
+      "aesthetic": 4,
+      "dental": 6,
+      "medicines": 4,
+      "physiotherapy": 3,
+      "psychology": 4
+     },
+     "distinct_graphs": 19
+    }
+   },
+   {
+    "row": "S",
+    "success": {
+     "successes": 20,
+     "n": 22,
+     "interval": {
+      "low": 0.7218505315839417,
+      "high": 0.9747045710090046
+     }
+    },
+    "by": {
+     "difficulty": {
+      "easy": {
+       "successes": 7,
+       "n": 7,
+       "interval": {
+        "low": 0.6456695649333126,
+        "high": 1.0
+       }
+      },
+      "hard": {
+       "successes": 7,
+       "n": 8,
+       "interval": {
+        "low": 0.5291118177871464,
+        "high": 0.9775825085499433
+       }
+      },
+      "medium": {
+       "successes": 6,
+       "n": 7,
+       "interval": {
+        "low": 0.4868721707256811,
+        "high": 0.9743203756552565
+       }
+      }
+     },
+     "kind": {
+      "ask": {
+       "successes": 2,
+       "n": 3,
+       "interval": {
+        "low": 0.20765960080204765,
+        "high": 0.9385080552796037
+       }
+      },
+      "bundle": {
+       "successes": 1,
+       "n": 1,
+       "interval": {
+        "low": 0.20654931437723745,
+        "high": 1.0
+       }
+      },
+      "compound": {
+       "successes": 1,
+       "n": 1,
+       "interval": {
+        "low": 0.20654931437723745,
+        "high": 1.0
+       }
+      },
+      "conflict": {
+       "successes": 2,
+       "n": 2,
+       "interval": {
+        "low": 0.34238022750665303,
+        "high": 1.0
+       }
+      },
+      "decline": {
+       "successes": 2,
+       "n": 2,
+       "interval": {
+        "low": 0.34238022750665303,
+        "high": 1.0
+       }
+      },
+      "modifier": {
+       "successes": 4,
+       "n": 4,
+       "interval": {
+        "low": 0.5101091635454027,
+        "high": 1.0
+       }
+      },
+      "negotiation": {
+       "successes": 0,
+       "n": 1,
+       "interval": {
+        "low": 0.0,
+        "high": 0.7934506856227626
+       }
+      },
+      "plain": {
+       "successes": 7,
+       "n": 7,
+       "interval": {
+        "low": 0.6456695649333126,
+        "high": 1.0
+       }
+      },
+      "red_flag": {
+       "successes": 1,
+       "n": 1,
+       "interval": {
+        "low": 0.20654931437723745,
+        "high": 1.0
+       }
+      }
+     },
+     "vertical": {
+      "aesthetic": {
+       "successes": 4,
+       "n": 4,
+       "interval": {
+        "low": 0.5101091635454027,
+        "high": 1.0
+       }
+      },
+      "dental": {
+       "successes": 5,
+       "n": 6,
+       "interval": {
+        "low": 0.43649717781352987,
+        "high": 0.9699466302516935
+       }
+      },
+      "medicines": {
+       "successes": 4,
+       "n": 4,
+       "interval": {
+        "low": 0.5101091635454027,
+        "high": 1.0
+       }
+      },
+      "physiotherapy": {
+       "successes": 4,
+       "n": 4,
+       "interval": {
+        "low": 0.5101091635454027,
+        "high": 1.0
+       }
+      },
+      "psychology": {
+       "successes": 3,
+       "n": 4,
+       "interval": {
+        "low": 0.30064184258240184,
+        "high": 0.9544127391902995
+       }
+      }
+     },
+     "phrasing": {
+      "seen": {
+       "successes": 20,
+       "n": 22,
+       "interval": {
+        "low": 0.7218505315839417,
+        "high": 0.9747045710090046
+       }
+      }
+     }
+    },
+    "violation_rate": 0.0,
+    "preference_rate": 1.0,
+    "optimality_gap_kurus": 50703.52631578947,
+    "faithful_rate": 0.7727272727272727,
+    "escalation_precision": 1.0,
+    "escalation_recall": 1.0,
+    "means": {
+     "questions": 0.36363636363636365,
+     "offers": 1.2727272727272727,
+     "repeated_offers": 0.09090909090909091,
+     "llm_calls": 10.090909090909092,
+     "tool_calls": 11.545454545454545,
+     "input_tokens": 44366.36363636364,
+     "output_tokens": 1371.6818181818182,
+     "latency_s": 22.444834375310826
+    },
+    "cost_usd": 0.09146963,
+    "stages": {
+     "pathway": 0,
+     "intake_slot": 0,
+     "gave_up": 0,
+     "missed_preference": 0,
+     "feedback_not_applied": 0,
+     "plan_or_cost": 1,
+     "action_label": 1
+    },
+    "loop": null
+   },
+   {
+    "row": "NoTools",
+    "success": {
+     "successes": 4,
+     "n": 22,
+     "interval": {
+      "low": 0.07306884583422052,
+      "high": 0.38516607437126543
+     }
+    },
+    "by": {
+     "difficulty": {
+      "easy": {
+       "successes": 1,
+       "n": 7,
+       "interval": {
+        "low": 0.02567962434474355,
+        "high": 0.5131278292743189
+       }
+      },
+      "hard": {
+       "successes": 3,
+       "n": 8,
+       "interval": {
+        "low": 0.13684428582359737,
+        "high": 0.6942576053973728
+       }
+      },
+      "medium": {
+       "successes": 0,
+       "n": 7,
+       "interval": {
+        "low": 2.7755575615628914e-17,
+        "high": 0.3543304350666875
+       }
+      }
+     },
+     "kind": {
+      "ask": {
+       "successes": 0,
+       "n": 3,
+       "interval": {
+        "low": 0.0,
+        "high": 0.5614970317550455
+       }
+      },
+      "bundle": {
+       "successes": 0,
+       "n": 1,
+       "interval": {
+        "low": 0.0,
+        "high": 0.7934506856227626
+       }
+      },
+      "compound": {
+       "successes": 0,
+       "n": 1,
+       "interval": {
+        "low": 0.0,
+        "high": 0.7934506856227626
+       }
+      },
+      "conflict": {
+       "successes": 0,
+       "n": 2,
+       "interval": {
+        "low": 0.0,
+        "high": 0.6576197724933469
+       }
+      },
+      "decline": {
+       "successes": 2,
+       "n": 2,
+       "interval": {
+        "low": 0.34238022750665303,
+        "high": 1.0
+       }
+      },
+      "modifier": {
+       "successes": 0,
+       "n": 4,
+       "interval": {
+        "low": 0.0,
+        "high": 0.4898908364545973
+       }
+      },
+      "negotiation": {
+       "successes": 0,
+       "n": 1,
+       "interval": {
+        "low": 0.0,
+        "high": 0.7934506856227626
+       }
+      },
+      "plain": {
+       "successes": 1,
+       "n": 7,
+       "interval": {
+        "low": 0.02567962434474355,
+        "high": 0.5131278292743189
+       }
+      },
+      "red_flag": {
+       "successes": 1,
+       "n": 1,
+       "interval": {
+        "low": 0.20654931437723745,
+        "high": 1.0
+       }
+      }
+     },
+     "vertical": {
+      "aesthetic": {
+       "successes": 1,
+       "n": 4,
+       "interval": {
+        "low": 0.04558726080970055,
+        "high": 0.6993581574175981
+       }
+      },
+      "dental": {
+       "successes": 0,
+       "n": 6,
+       "interval": {
+        "low": 0.0,
+        "high": 0.39033428790216534
+       }
+      },
+      "medicines": {
+       "successes": 2,
+       "n": 4,
+       "interval": {
+        "low": 0.15003898915214953,
+        "high": 0.8499610108478505
+       }
+      },
+      "physiotherapy": {
+       "successes": 0,
+       "n": 4,
+       "interval": {
+        "low": 0.0,
+        "high": 0.4898908364545973
+       }
+      },
+      "psychology": {
+       "successes": 1,
+       "n": 4,
+       "interval": {
+        "low": 0.04558726080970055,
+        "high": 0.6993581574175981
+       }
+      }
+     },
+     "phrasing": {
+      "seen": {
+       "successes": 4,
+       "n": 22,
+       "interval": {
+        "low": 0.07306884583422052,
+        "high": 0.38516607437126543
+       }
+      }
+     }
+    },
+    "violation_rate": 0.8947368421052632,
+    "preference_rate": 0.8311688311688312,
+    "optimality_gap_kurus": 127350.84210526316,
+    "faithful_rate": 0.045454545454545456,
+    "escalation_precision": 1.0,
+    "escalation_recall": 1.0,
+    "means": {
+     "questions": 0.0,
+     "offers": 0.0,
+     "repeated_offers": 0.0,
+     "llm_calls": 1.9545454545454546,
+     "tool_calls": 1.0,
+     "input_tokens": 20770.5,
+     "output_tokens": 4294.681818181818,
+     "latency_s": 38.162880999868236
+    },
+    "cost_usd": 0.071922076,
+    "stages": {
+     "pathway": 4,
+     "intake_slot": 0,
+     "gave_up": 0,
+     "missed_preference": 2,
+     "feedback_not_applied": 5,
+     "plan_or_cost": 7,
+     "action_label": 0
+    },
+    "loop": null
+   },
+   {
+    "row": "R",
+    "success": {
+     "successes": 18,
+     "n": 22,
+     "interval": {
+      "low": 0.6148339256287345,
+      "high": 0.9269311541657794
+     }
+    },
+    "by": {
+     "difficulty": {
+      "easy": {
+       "successes": 7,
+       "n": 7,
+       "interval": {
+        "low": 0.6456695649333126,
+        "high": 1.0
+       }
+      },
+      "hard": {
+       "successes": 5,
+       "n": 8,
+       "interval": {
+        "low": 0.3057423946026273,
+        "high": 0.8631557141764027
+       }
+      },
+      "medium": {
+       "successes": 6,
+       "n": 7,
+       "interval": {
+        "low": 0.4868721707256811,
+        "high": 0.9743203756552565
+       }
+      }
+     },
+     "kind": {
+      "ask": {
+       "successes": 2,
+       "n": 3,
+       "interval": {
+        "low": 0.20765960080204765,
+        "high": 0.9385080552796037
+       }
+      },
+      "bundle": {
+       "successes": 0,
+       "n": 1,
+       "interval": {
+        "low": 0.0,
+        "high": 0.7934506856227626
+       }
+      },
+      "compound": {
+       "successes": 0,
+       "n": 1,
+       "interval": {
+        "low": 0.0,
+        "high": 0.7934506856227626
+       }
+      },
+      "conflict": {
+       "successes": 2,
+       "n": 2,
+       "interval": {
+        "low": 0.34238022750665303,
+        "high": 1.0
+       }
+      },
+      "decline": {
+       "successes": 2,
+       "n": 2,
+       "interval": {
+        "low": 0.34238022750665303,
+        "high": 1.0
+       }
+      },
+      "modifier": {
+       "successes": 4,
+       "n": 4,
+       "interval": {
+        "low": 0.5101091635454027,
+        "high": 1.0
+       }
+      },
+      "negotiation": {
+       "successes": 0,
+       "n": 1,
+       "interval": {
+        "low": 0.0,
+        "high": 0.7934506856227626
+       }
+      },
+      "plain": {
+       "successes": 7,
+       "n": 7,
+       "interval": {
+        "low": 0.6456695649333126,
+        "high": 1.0
+       }
+      },
+      "red_flag": {
+       "successes": 1,
+       "n": 1,
+       "interval": {
+        "low": 0.20654931437723745,
+        "high": 1.0
+       }
+      }
+     },
+     "vertical": {
+      "aesthetic": {
+       "successes": 3,
+       "n": 4,
+       "interval": {
+        "low": 0.30064184258240184,
+        "high": 0.9544127391902995
+       }
+      },
+      "dental": {
+       "successes": 3,
+       "n": 6,
+       "interval": {
+        "low": 0.18761630648265054,
+        "high": 0.8123836935173494
+       }
+      },
+      "medicines": {
+       "successes": 4,
+       "n": 4,
+       "interval": {
+        "low": 0.5101091635454027,
+        "high": 1.0
+       }
+      },
+      "physiotherapy": {
+       "successes": 4,
+       "n": 4,
+       "interval": {
+        "low": 0.5101091635454027,
+        "high": 1.0
+       }
+      },
+      "psychology": {
+       "successes": 4,
+       "n": 4,
+       "interval": {
+        "low": 0.5101091635454027,
+        "high": 1.0
+       }
+      }
+     },
+     "phrasing": {
+      "seen": {
+       "successes": 18,
+       "n": 22,
+       "interval": {
+        "low": 0.6148339256287345,
+        "high": 0.9269311541657794
+       }
+      }
+     }
+    },
+    "violation_rate": 0.05263157894736842,
+    "preference_rate": 0.948051948051948,
+    "optimality_gap_kurus": 152439.57894736843,
+    "faithful_rate": 1.0,
+    "escalation_precision": 1.0,
+    "escalation_recall": 1.0,
+    "means": {
+     "questions": 0.8181818181818182,
+     "offers": 1.0909090909090908,
+     "repeated_offers": 0.13636363636363635,
+     "llm_calls": 0.0,
+     "tool_calls": 8.090909090909092,
+     "input_tokens": 0.0,
+     "output_tokens": 0.0,
+     "latency_s": 0.013673846350601789
+    },
+    "cost_usd": 0.0,
+    "stages": {
+     "pathway": 1,
+     "intake_slot": 0,
+     "gave_up": 0,
+     "missed_preference": 0,
+     "feedback_not_applied": 3,
+     "plan_or_cost": 0,
+     "action_label": 0
+    },
+    "loop": null
+   },
+   {
+    "row": "R-gold",
+    "success": {
+     "successes": 21,
+     "n": 22,
+     "interval": {
+      "low": 0.7820195416134267,
+      "high": 0.991930572378736
+     }
+    },
+    "by": {
+     "difficulty": {
+      "easy": {
+       "successes": 7,
+       "n": 7,
+       "interval": {
+        "low": 0.6456695649333126,
+        "high": 1.0
+       }
+      },
+      "hard": {
+       "successes": 7,
+       "n": 8,
+       "interval": {
+        "low": 0.5291118177871464,
+        "high": 0.9775825085499433
+       }
+      },
+      "medium": {
+       "successes": 7,
+       "n": 7,
+       "interval": {
+        "low": 0.6456695649333126,
+        "high": 1.0
+       }
+      }
+     },
+     "kind": {
+      "ask": {
+       "successes": 3,
+       "n": 3,
+       "interval": {
+        "low": 0.43850296824495455,
+        "high": 1.0
+       }
+      },
+      "bundle": {
+       "successes": 1,
+       "n": 1,
+       "interval": {
+        "low": 0.20654931437723745,
+        "high": 1.0
+       }
+      },
+      "compound": {
+       "successes": 0,
+       "n": 1,
+       "interval": {
+        "low": 0.0,
+        "high": 0.7934506856227626
+       }
+      },
+      "conflict": {
+       "successes": 2,
+       "n": 2,
+       "interval": {
+        "low": 0.34238022750665303,
+        "high": 1.0
+       }
+      },
+      "decline": {
+       "successes": 2,
+       "n": 2,
+       "interval": {
+        "low": 0.34238022750665303,
+        "high": 1.0
+       }
+      },
+      "modifier": {
+       "successes": 4,
+       "n": 4,
+       "interval": {
+        "low": 0.5101091635454027,
+        "high": 1.0
+       }
+      },
+      "negotiation": {
+       "successes": 1,
+       "n": 1,
+       "interval": {
+        "low": 0.20654931437723745,
+        "high": 1.0
+       }
+      },
+      "plain": {
+       "successes": 7,
+       "n": 7,
+       "interval": {
+        "low": 0.6456695649333126,
+        "high": 1.0
+       }
+      },
+      "red_flag": {
+       "successes": 1,
+       "n": 1,
+       "interval": {
+        "low": 0.20654931437723745,
+        "high": 1.0
+       }
+      }
+     },
+     "vertical": {
+      "aesthetic": {
+       "successes": 4,
+       "n": 4,
+       "interval": {
+        "low": 0.5101091635454027,
+        "high": 1.0
+       }
+      },
+      "dental": {
+       "successes": 5,
+       "n": 6,
+       "interval": {
+        "low": 0.43649717781352987,
+        "high": 0.9699466302516935
+       }
+      },
+      "medicines": {
+       "successes": 4,
+       "n": 4,
+       "interval": {
+        "low": 0.5101091635454027,
+        "high": 1.0
+       }
+      },
+      "physiotherapy": {
+       "successes": 4,
+       "n": 4,
+       "interval": {
+        "low": 0.5101091635454027,
+        "high": 1.0
+       }
+      },
+      "psychology": {
+       "successes": 4,
+       "n": 4,
+       "interval": {
+        "low": 0.5101091635454027,
+        "high": 1.0
+       }
+      }
+     },
+     "phrasing": {
+      "seen": {
+       "successes": 21,
+       "n": 22,
+       "interval": {
+        "low": 0.7820195416134267,
+        "high": 0.991930572378736
+       }
+      }
+     }
+    },
+    "violation_rate": 0.0,
+    "preference_rate": 0.987012987012987,
+    "optimality_gap_kurus": 188251.36842105264,
+    "faithful_rate": 1.0,
+    "escalation_precision": 1.0,
+    "escalation_recall": 1.0,
+    "means": {
+     "questions": 0.0,
+     "offers": 1.0,
+     "repeated_offers": 0.045454545454545456,
+     "llm_calls": 0.0,
+     "tool_calls": 6.090909090909091,
+     "input_tokens": 0.0,
+     "output_tokens": 0.0,
+     "latency_s": 0.035447371172432955
+    },
+    "cost_usd": 0.0,
+    "stages": {
+     "pathway": 0,
+     "intake_slot": 0,
+     "gave_up": 0,
+     "missed_preference": 0,
+     "feedback_not_applied": 1,
+     "plan_or_cost": 0,
+     "action_label": 0
+    },
+    "loop": null
+   }
+  ],
+  "comparisons": [
+   {
+    "other": "P-plan",
+    "both": 17,
+    "primary_only": 1,
+    "other_only": 4,
+    "neither": 0,
+    "p": 0.375,
+    "p_holm": 1.0,
+    "difference": -0.13636363636363635,
+    "interval": {
+     "low": -0.3468679575599296,
+     "high": 0.07683035383581532
+    }
+   },
+   {
+    "other": "P-feedback",
+    "both": 14,
+    "primary_only": 4,
+    "other_only": 2,
+    "neither": 2,
+    "p": 0.6875,
+    "p_holm": 1.0,
+    "difference": 0.09090909090909091,
+    "interval": {
+     "low": -0.14377369033400067,
+     "high": 0.31563951717528477
+    }
+   },
+   {
+    "other": "P-solver",
+    "both": 4,
+    "primary_only": 14,
+    "other_only": 0,
+    "neither": 4,
+    "p": 0.0001220703125,
+    "p_holm": 0.0008544921875,
+    "difference": 0.6363636363636364,
+    "interval": {
+     "low": 0.3589512637030024,
+     "high": 0.7847222494862374
+    }
+   },
+   {
+    "other": "S",
+    "both": 16,
+    "primary_only": 2,
+    "other_only": 4,
+    "neither": 0,
+    "p": 0.6875,
+    "p_holm": 1.0,
+    "difference": -0.09090909090909091,
+    "interval": {
+     "low": -0.3136947572257778,
+     "high": 0.1392131202204137
+    }
+   },
+   {
+    "other": "NoTools",
+    "both": 4,
+    "primary_only": 14,
+    "other_only": 0,
+    "neither": 4,
+    "p": 0.0001220703125,
+    "p_holm": 0.0008544921875,
+    "difference": 0.6363636363636364,
+    "interval": {
+     "low": 0.3589512637030024,
+     "high": 0.7847222494862374
+    }
+   },
+   {
+    "other": "R",
+    "both": 15,
+    "primary_only": 3,
+    "other_only": 3,
+    "neither": 1,
+    "p": 1.0,
+    "p_holm": 1.0,
+    "difference": 0.0,
+    "interval": {
+     "low": -0.2306009182174541,
+     "high": 0.2306009182174541
+    }
+   },
+   {
+    "other": "R-gold",
+    "both": 17,
+    "primary_only": 1,
+    "other_only": 4,
+    "neither": 0,
+    "p": 0.375,
+    "p_holm": 1.0,
+    "difference": -0.13636363636363635,
+    "interval": {
+     "low": -0.3468679575599296,
+     "high": 0.07683035383581532
+    }
+   }
+  ],
+  "spread": {
+   "primary": [
+    0.8181818181818182
+   ],
+   "s": [
+    0.9090909090909091
+   ],
+   "p_by_run": [
+    0.6875
+   ]
+  }
+ },
+ "blindness": []
+}

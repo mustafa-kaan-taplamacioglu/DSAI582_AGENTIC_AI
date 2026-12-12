@@ -42,7 +42,7 @@ def openrouter_routing(engine: EngineConfig) -> JsonObject:
     }
 
 
-def _messages(request: LLMRequest) -> list[JsonValue]:
+def _messages(request: LLMRequest, *, ollama: bool) -> list[JsonValue]:
     out: list[JsonValue] = [{"role": "system", "content": request.system}]
     for message in request.messages:
         if message.role == "user":
@@ -53,7 +53,10 @@ def _messages(request: LLMRequest) -> list[JsonValue]:
                 for r in message.tool_results
             )
         else:
-            turn: JsonObject = {"role": "assistant", "content": message.text or None}
+            # Ollama rejects a null content without tool calls (HTTP 400, prereg deviations 7 and
+            # 8), so it alone gets "" there; every other provider is sent what it always was.
+            empty = "" if ollama and not message.tool_calls else None
+            turn: JsonObject = {"role": "assistant", "content": message.text or empty}
             if message.tool_calls:
                 turn["tool_calls"] = [
                     {
@@ -75,7 +78,7 @@ def _messages(request: LLMRequest) -> list[JsonValue]:
 def build_request(engine: EngineConfig, request: LLMRequest) -> JsonObject:
     payload: JsonObject = {
         "model": engine.model_id,
-        "messages": _messages(request),
+        "messages": _messages(request, ollama=engine.provider == "ollama"),
         "max_tokens": request.max_output_tokens,
     }
     if request.tools:

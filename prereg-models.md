@@ -324,3 +324,108 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
        had already ended (futility).
    - *Seen during the triage of the rejected request:* a few per-task outcome lines of GPT-6
      Luna's off run0 in the queue log. No report was made and no run was scored.
+4. 2026-12-09, 08:47: **both running queues stopped with SIGINT so this Mac could be moved**
+   (Kaan). In flight:
+   - local: off run0 P, 29 of 200 complete;
+   - MiMo: off run0 P (63), P-plan (72) and P-feedback (81).
+
+   The other rows were recorded as not started. Haiku, GPT-6 Luna and DeepSeek had already
+   ended. Restarted 2026-12-09 09:36 on the same launcher (`31224b9`); the tasks in flight are
+   rerun with `--resume`.
+5. 2026-12-09, 17:43: **both running queues stopped with SIGINT, again so this Mac could be
+   moved** (Kaan). In flight:
+   - local: off run0 P, 180 of 200 complete; the other rows not started;
+   - MiMo: both loops. The P loop was in round 1 (baseline 38 of 50, no round finished). The S
+     loop was in round 2, after round 1 kept an edit (40 of 50 against 36). On resume each
+     round in progress is redone, with a new Improver call.
+
+   Restarted 2026-12-09 20:55 on the same launcher (`31224b9`).
+6. 2026-12-10, 08:42: **both running queues stopped with SIGINT, again so this Mac could be
+   moved** (Kaan). In flight:
+   - local: off run0 P-plan, 194 of 200 complete; P done, the later rows not started;
+   - MiMo: off repeats, P run 1 (54), P run 2 (59) and S run 1 (77). Its on dev and on run0
+     were done.
+
+   Restarted 2026-12-10 09:46 on the same launcher (`31224b9`).
+7. 2026-12-10, 14:50: **local's off run0 P-feedback stopped at `test-181` on HTTP 400** "invalid
+   message content type: <nil>" (exit 4, a rejected request). P-feedback had 181 of 200
+   complete; the later rows had not started.
+   - *Cause:* `llm/adapters/chat.py` sends an assistant reply that has neither text nor a tool
+     call as `"content": null`. A direct request to Ollama confirmed that `null` gives this 400
+     and `""` is accepted. This is an adapter fault under the adapter policy.
+   - *No complete trace is affected:* any request carrying such a turn was rejected, and no
+     complete trace of any model holds a reply with neither text nor a tool call.
+   - *Resumed:* the queue was restarted at 14:51 with `--resume` while the fix is decided.
+8. 2026-12-10, 15:10: **the adapter fix `93d93d778c59fd66445e18a3c10ca47e53e0facb`** (Kaan).
+   - *The change:* `llm/adapters/chat.py` now sends **Ollama** an assistant turn that has
+     neither text nor a tool call as `""`. Every other provider is sent exactly what it was sent
+     before, `null` included. Its test, `tests/llm/test_chat_empty_turn.py`, was seen failing
+     first; the gate then passed (818).
+   - *Only the local model is affected:* old and new `chat.py` give byte-identical requests for
+     DeepSeek, MiMo, Qwen and GLM in every message shape, the empty turn included. Haiku and
+     GPT-6 Luna use other adapters.
+   - *The restart at the spike, as Kaan read the adapter policy:* the local model reruns its
+     spike on the fixed adapter, and its complete traces are kept. No complete trace of any model
+     holds a turn with neither text nor a tool call (126,150 replies scanned). So every complete
+     local trace came from requests the fixed adapter sends byte for byte.
+   - *Done:* the local queue was stopped at 15:11 (off run0 P-feedback, 189 of 200) and
+     restarted. Its spike reran on the fixed adapter and passed all five checks at 15:12, then
+     the queue resumed with `--resume`. The OpenRouter queue (MiMo) ran on, untouched.
+9. 2026-12-10, 16:59: **MiMo's on repeats: P run 2 and S run 2 stopped on HTTP 400** from
+   OpenRouter (exit 4).
+   - *Cause:* the raw body is the provider's own network failure ("recvAddress(..) failed:
+     Connection reset by peer", Xiaomi). The client classified it as a rejected request; it is not
+     an adapter fault.
+   - *The stop:* the queue was stopped with SIGINT at 17:01. On repeats stood at P run 1 186
+     (interrupted), P run 2 189 and S run 2 72; S run 1 was done. The queue was restarted at 17:02
+     with `--resume`.
+   - *Before the restart:* the launcher now redacts the provider account id that OpenRouter quotes
+     in its error bodies (`8900547`). That id had been committed in three queue logs. It is
+     redacted from `HEAD` (`02bfadf`) and stays in git history.
+10. 2026-12-10, 20:06: **both running queues stopped with SIGINT, again so this Mac could be
+    moved** (Kaan). In flight:
+    - local: off run0 P-solver, 32 of 200 complete; P, P-plan and P-feedback done; the later
+      rows not started;
+    - Qwen: off run0 P (81), P-plan (86) and P-feedback (93); the other rows not started.
+
+    Restarted 2026-12-10 22:04 on the same launcher (`8900547`).
+11. 2026-12-11, 09:15: **both running queues stopped with SIGINT, again so this Mac could be
+    moved** (Kaan). In flight:
+    - local: off run0 P-solver, 144 of 200 complete; P, P-plan and P-feedback done; the later
+      rows not started;
+    - Qwen: on run0 P-solver, 191 of 200; the other on run0 rows done. Qwen's loops had ended,
+      with P keeping an edit in round 4 (43 against 39 + 4).
+
+    Restarted 2026-12-11 09:56 on the same launcher (`8900547`).
+12. 2026-12-11, 19:08: **both running queues stopped with SIGINT, again so this Mac could be
+    moved** (Kaan). In flight:
+    - local: off run0 S, 15 of 200 complete; P, P-plan, P-feedback and P-solver done; NoTools,
+      R and R-gold not started;
+    - GLM: off run0 P (118), P-plan (108) and P-feedback (136); the other rows not started.
+
+    Restarted 2026-12-11 21:39 on the same launcher (`8900547`).
+13. 2026-12-12, 12:10: **both running queues stopped with SIGINT, again so this Mac could be
+    moved** (Kaan). In flight:
+    - local: off run0 NoTools, 116 of 200 complete; P, P-plan, P-feedback, P-solver and S done;
+      R and R-gold not started;
+    - GLM: off repeats, P run 1 (142), P run 2 (149) and S run 2 (11); S run 1 done. GLM's on dev
+      and on run0 were done; both its loops had kept an edit.
+
+    Restarted 2026-12-12 14:09 on the same launcher (`8900547`).
+14. 2026-12-12, 16:26: **both running queues stopped with SIGINT on a low battery** (34%). The
+    Mac had reported battery power since the 14:09 restart, although Kaan had plugged it in.
+    The queues were stopped before the battery could force the Mac to hibernate (deviation 3).
+    In flight:
+    - local: off run0 NoTools, 153 of 200 complete; R and R-gold not started;
+    - GLM: on repeats, P run 1 (67), P run 2 (72) and S run 1 (91). Its off repeats and off blind
+      were done.
+
+    Restarted 2026-12-12 16:28 on AC power, on the same launcher (`8900547`).
+
+**Notes (not deviations):**
+- 2026-12-12, 20:45: **a provisional comparison, for drafting the paper** (Kaan: finish the
+  paper without waiting for the local model). The local model's off report (`--prefix test` and
+  `--prefix dev`) and `study compare --cut-off` were run while its P loop continued. They
+  read traces only and start no run. The local model's on condition is listed as not run by
+  the cut-off. The paper's numbers come from the reports and comparison rerun at the cut-off
+  (2026-12-17 18:00), which replace these files.

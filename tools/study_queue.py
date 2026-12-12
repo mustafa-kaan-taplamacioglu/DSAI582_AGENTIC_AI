@@ -32,6 +32,7 @@ import argparse
 import fcntl
 import json
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -299,6 +300,18 @@ def reports(queue: str, engine: str, model: Path, effects: Effects) -> None:
             log(queue, f"END {label}: {state}")
 
 
+ACCOUNT_ID = re.compile(r"'user_id': '[^']*'")
+"""OpenRouter quotes the account's id in its error bodies; logs are committed without it."""
+
+
+def redact(path: Path) -> None:
+    """Remove the provider account id from a log before it is committed."""
+    if path.is_file():
+        text = path.read_text(errors="replace")
+        if ACCOUNT_ID.search(text):
+            path.write_text(ACCOUNT_ID.sub("'user_id': '[redacted]'", text))
+
+
 def end_commit(queue: str, engine: str, ended: str, root: Path, effects: Effects) -> bool:
     """Commit a finished model's runs, reports, ledger and logs; False when the commit failed."""
     folder = root / QUEUE_DIR
@@ -310,6 +323,8 @@ def end_commit(queue: str, engine: str, ended: str, root: Path, effects: Effects
         folder / f"{engine}-improve-p.log",
         folder / f"{engine}-improve-s.log",
     ]
+    for path in paths[3:]:
+        redact(path)
     subject = f"chore(runs): {engine}'s study runs and reports ({ended})"
     result = effects.commit(subject + TRAILER, paths)
     log(queue, f"{engine}: runs and reports {result}")

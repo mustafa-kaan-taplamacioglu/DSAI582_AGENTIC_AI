@@ -1,0 +1,10 @@
+{
+  "engine": "gpt-6-luna",
+  "ledger_usd": "2.6818",
+  "ledger_calls": 29266,
+  "traced_calls": 29226,
+  "cache_write_tokens": 4720715,
+  "input_price_per_million": "0.10",
+  "cache_write_price_per_million": "0.125",
+  "billed_usd": "2.7998"
+}

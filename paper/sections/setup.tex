@@ -81,3 +81,41 @@ phrase list uses, and S's prompt names the currency's abbreviation. The catalog'
 were written in English together with the phrase list, unseen phrasings included, and catalog
 search was checked on the unseen test phrasings before the freeze. Prompts and the harness were tuned on a 22-task development set and on a 20-task difficulty
 pilot, neither of which shares a task or an unseen phrasing with the test set. The pilot screened the two new hard kinds, compound and negotiation, against a rule fixed in advance: keep a kind if S solves between 4 and 8 of its 10 tasks. After seeing the results, the rule was amended to keep negotiation, on which S had solved 1 of 10; after its tuning step S solved 7 of 10, which the original rule keeps. P and S each got one tuning step after the pilot, both on the action label. In English, P and S each solved 21 of the 22 development tasks before any change, so no further tuning step was taken for either. The pre-registration lists two deviations: the provider stopped the runs twice, when the account's credit ran out and at its monthly usage limit, and each time the runs resumed on the tasks with no trace, with no change to the code.
+
+\subsection{The model study}\label{sec:setup-models}
+
+A second pre-registration, frozen with the code under its own git tag, repeats this evaluation
+on six further models and adds a self-improvement condition. The seven models are Claude
+Haiku~5.5, GPT-6 Luna, DeepSeek-V4.1-Flash-1017, MiMo-V2.6-Flash, Qwen3.8-Flash,
+GLM-5.3-Flash and \texttt{qwen3.5:4b}. Haiku is called through the Anthropic API and GPT-6
+Luna through OpenAI's. The next four are called through OpenRouter, each pinned to one
+provider with no fallback and with data collection denied: DeepSeek to DeepInfra, which serves
+it in FP8, since DeepSeek's own host does not deny data collection, and the other three to the
+labs that made them. \texttt{qwen3.5:4b}, a model of about four billion parameters quantized to
+four bits, runs on the authors' laptop through Ollama with a context of 16,384 tokens; a
+request of more than 12,384 input tokens, which leaves room for the reply, fails its task as
+\emph{too large}. Thinking is off for every model but GLM-5.3-Flash, which cannot turn it off
+and runs at its lowest level, and no sampling parameter is sent.
+
+Each model runs two conditions. \emph{Off} is the protocol of this section with the prompts
+tuned on Haiku, untuned for every other model; Haiku's off results are those of
+Section~\ref{sec:results}. \emph{On} first runs the self-improvement loop of
+Section~\ref{sec:method-improve} for P and for S, then reruns P, its three ablations and S on
+the test and health-blind tasks with the improved instructions. NoTools, R and R-gold read no
+instruction file and keep their off runs. Two new task sets of 50 serve the loop:
+\emph{train}, whose failures the Improver reads, and \emph{held-out}, which decides whether an
+edit is kept. Both have seen phrasings only, 10 easy, 20 medium and 20 hard tasks, and share no
+request with the development, pilot or test sets. A model whose two loops kept no edit would
+rerun its off prompts as on; its on condition was therefore not run, a deviation from the
+registration decided before any on run.
+
+Two confirmatory families are tested on run~0, each with exact two-sided McNemar tests and
+Holm's adjustment at the five per cent level over the tests that ran: P-on against P-off and
+S-on against S-off for each model, and P against S for each model in each condition, one family
+per condition. Within each model and condition, the analysis of this section applies
+unchanged; the loops are described, not tested. Each model ran under a spending cap approved in
+advance, and none reached it. Models on different provider accounts ran in parallel, one model
+per account at a time.
+% Recheck the next sentence at the cut-off (plan/final-submission.md, step 15).
+The runs were stopped at a cut-off fixed in advance, 17 December 2026 at 18:00, when only the
+local model was still running.

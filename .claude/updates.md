@@ -2,104 +2,82 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **The model study: all six remote models are done (2026-12-12 18:53); only the local model runs.**
+- **Where things stand (2026-12-12 22:50):**
+  - The six remote models are done.
+  - The local model is in its P loop.
+  - The paper is written with the results we have, on the branch `feat/paper-models`. It waits
+    for the cut-off (2026-12-17 18:00) to add the local model's final state and merge.
+- **The model study's results** (`runs/results/models/summary.md`; the local cells are
+  provisional):
 
-  | Model | Loops kept an edit | On condition | Spend (recorded) |
-  |---|---|---|---|
-  | Haiku | no (futility) | skipped (deviation 2) | $2.47 of $29 |
-  | GPT-6 Luna | no | skipped (deviation 2) | $2.68 of $45 (cache writes undercounted; the OpenAI dashboard is the reference) |
-  | DeepSeek | no | skipped (deviation 2) | $4.56 of $64 |
-  | MiMo | P (38 to 43) and S (36 to 40) | ran | $5.23 of $53 |
-  | Qwen | P (39 to 43) | ran | $23.26 of $61 |
-  | GLM | P (39 to 43) and S (42 to 50) | ran | $17.08 of $65 |
+  | Model | P / S off (%) | Loops kept an edit | On condition | Recorded spend |
+  |---|---|---|---|---|
+  | Haiku 5.5 | 88.0 / 91.0 | none (starts 48, 47) | skipped (deviation 2) | $2.47 of $29 |
+  | GPT-6 Luna | 84.5 / 80.0 | none | skipped | $2.68 ledger, $2.80 with cache writes |
+  | DeepSeek | 87.5 / 94.0 | none | skipped | $4.56 of $64 |
+  | MiMo | 82.0 / 81.5 | P 38→43, S 36→40 | P 78.0, S 85.0 | $5.23 of $53 |
+  | Qwen3.8 | 75.0 / 86.0 | P 39→43 | P 76.5, S 86.5 | $23.26 of $61 |
+  | GLM | 82.0 / 87.5 | P 39→43, S 42→50 | P 84.0, S 93.0 | $17.08 of $65 |
+  | local | 29.5 / 45.5 | P loop running | not run by the cut-off (expected) | $0 |
 
-  - Recorded total: $55.28 of the $317 of caps.
-  - OpenRouter reports $42.78 against our $50.13 for its four models (A14: the ledgers err high).
-  - Every finished model has off reports (test and dev) in `runs/results/models/<E>/`, each
-    covering 200/200 test tasks and 20 blind cases. MiMo, Qwen and GLM also have on reports.
-- **Local (`qwen3-5-4b-local`), process group 61904:**
-  - off dev and off run0 are done (all 8 rows × 200 by 2026-12-12 19:30);
-  - its P loop started then, and its S loop follows (A12);
-  - at about 3 to 7 min per task its on condition will likely not be reached by the cut-off,
-    2026-12-17 18:00.
+  - **P against S, Holm-adjusted:**
+    - P is significantly ahead on no model;
+    - S is significantly ahead off on Qwen3.8 and local, and on on Qwen3.8 and GLM.
+  - **On against off:** none is significant; the smallest Holm p is GLM S at 0.313.
+  - **Local `too_large`:** NoTools 146/200 and S 25/200 ended `too_large`. The harness's estimate
+    of three characters to a token counts about 1/0.82 of Ollama's real count, so most of those
+    requests would have fit. The registered rule was followed, and the paper says so.
+- **Local (`qwen3-5-4b-local`), process group 61904, on AC power:**
+  - The P loop started 2026-12-12 19:17. Its start measure (50 train, 50 held-out) was at
+    84/100 tasks at 22:50, at about 3.5 minutes a task.
+  - Each round needs up to 100 more tasks, about 6 hours. Expect the P loop to end around
+    2026-12-15/16, and the S loop to be cut off.
+  - `runs/models/qwen3-5-4b-local/improve-p/log.jsonl` exists only once the start measure ends.
+- **The paper, on `feat/paper-models`** (worktree `.claude/worktrees/paper-models`, head
+  `d599c70`, pushed):
+  - The gate is green (832 passed). `tectonic` exits 0 with no overfull box. 14 pages.
+  - **Written:**
+    - setup "The model study";
+    - method "Self-improving instructions";
+    - results "Seven models" with three generated tables (models, loops, tests);
+    - two discussion paragraphs and five threats;
+    - repro;
+    - the abstract, intro and conclusion;
+    - related work on self-improving instructions (APE, OPRO, Promptbreeder, autoresearch,
+      checked at their sources in `paper/litsearch.md`);
+    - the author block;
+    - the README's study commands with a 5-minute video outline;
+    - `docs/rubric.md`.
+  - **Code on the branch only:** `latex.py` reads `summary.json`, the loop logs and
+    `cost.json`; `cli.py` gains `paper --models`.
+  - **It merges into `main` only after the local model stops,** since the gate refuses `src/`
+    changes. `main` is merged into the branch, never rebased, so no force-push.
+  - **An independent read-only check** (2026-12-12) found every number right and about ten
+    claims too strong. All are fixed (`5831007`).
+- **Records on `main`** (head `f7da438`):
+  - `prereg-models.md`:
+    - deviations 1–15 (15: GPT-6 Luna's cost from our data, not the dashboard; Kaan);
+    - notes: the provisional comparison, and A15 widened to the loop logs.
+  - `tools/gpt_cost.py`, with `runs/results/models/gpt-6-luna/cost.json`.
+  - `plan/final-submission.md` (approved 2026-12-12; steps 1–12 done).
 - **How the queues run:**
-  - Launcher: `tools/study_queue.py` at `8900547`. It applies deviation 2 and redacts OpenRouter's
-    `user_id` from logs before committing them.
+  - Launcher: `tools/study_queue.py` at `8900547`. It applies deviation 2 and redacts
+    OpenRouter's `user_id` from logs.
   - Logs are in `runs/models/queues/<queue>.log`.
   - Stop a queue: `kill -INT -$(cat runs/models/queues/<queue>.pgid)`, never `kill <pid>`.
-  - Restart a queue (it resumes): `uv run --env-file .env python tools/study_queue.py start
-    <queue>`.
-  - Restarts re-make the finished models' final commits (log growth only).
+  - Restart (it resumes): `uv run --env-file .env python tools/study_queue.py start <queue>`.
   - The launcher commits under `runs/` but does not push; Claude pushes.
-  - The watch: run `python3 -I tools/watch_queues.py` from the repo under Claude Code's Monitor
-    tool, re-armed every 30 minutes. It covers stops, model ends, commits, power and
-    `BATTERY LOW`.
-- **Power:** the charger connection is unreliable; since 2026-12-10 it has repeatedly failed to
-  register or dropped out. Stop the queues cleanly at about 35% on battery (deviation 14). Never
-  restart on battery without that safeguard.
-- **Deviations during the runs, all in `prereg-models.md`:**
-  1. the local restart onto the fixed launcher;
-  2. no on condition when no loop kept an edit;
-  3. the 70-minute battery hibernation, the connection-error resumes and GPT-6 Luna's blocked
-     request;
-  4–6 and 10–13. stops while the Mac was moved;
-  7. the local model's request rejected for a null content;
-  8. the Ollama-only adapter fix `93d93d7` (Kaan: traces kept, spike rerun);
-  9. MiMo's provider connection reset, and the account-id redaction;
-  14. the stop on a low battery.
-
-  Each stop records what was in flight and when the queue restarted.
+  - Claude's own commits on `main` take `runs/models/queues/git.lock` (`fcntl.flock`).
+  - The watch: `python3 -I tools/watch_queues.py` under the Monitor tool, re-armed every 30
+    minutes.
+- **Power:** the charger connection is unreliable. Stop the queues cleanly at about 35% on
+  battery (deviation 14).
 - **Code:**
-  - Tag `eval-models` = `a13285f`. The only change to frozen code is the listed adapter fix
-    `93d93d7`, and the study gate is open.
-  - Gate at `93d93d7`: 818 passed; mypy (`src tests`, and both tools), ruff check and format
-    clean.
-- **Finishing the submission: `plan/final-submission.md`** (Kaan approved it on 2026-12-12). The
-  paper is written now with the results we have, and the local model is added at the cut-off.
-  - Steps 1–12 are done (2026-12-12): the code, the prose of every section, the October fixes,
-    the README's study commands with a 5-minute video outline, and `docs/rubric.md`.
-  - The provisional local off report and `summary.json` are on `main` (`162993b`; the prereg's
-    notes say the cut-off rerun replaces them). Local off run0: P 29.5%, S 45.5%.
-  - A15 now also covers the loop logs (Kaan, `9cb0b4e`).
-  - Branch `feat/paper-models` (worktree `.claude/worktrees/paper-models`) is at `5831007` and
-    pushed, with the gate green (829 passed). The paper compiles to 14 pages with no overfull box
-    (underfull warnings remain).
-  - An independent read-only check (2026-12-12) found every number right and about ten claims
-    stronger than their sources. `5831007` fixes them, among them: the local `too_large`
-    failures come from the harness's estimate of three characters to a token, which counts
-    about 1/0.82 of Ollama's real count, so most refused requests would have fit.
-  - Two sentences carry `% Recheck ... step 15` comments (`setup.tex`, `discussion.tex`); they
-    assume that the local model is still running at the cut-off and never reaches its on
-    condition.
-  - `repro.tex`'s platform paragraph no longer types "42 of the 262" (no record of that Linux run
-    is in the repo). It now says what is verified: the six task files regenerate byte for byte on
-    macOS on Apple silicon, CP-SAT may pick another plan of equal cost elsewhere, and the
-    committed files are the reference (Kaan, 2026-12-12: "write it informatively"). A recorded
-    Linux count is possible after the cut-off: regenerate in a `linux/amd64` Docker container and
-    diff. Docker Desktop is installed but was not started, so as not to slow the local model.
-  - The author block is in (`4f068b1`). It says "Institute **for** Data Science and Artificial
-    Intelligence", as the course outline writes it; Kaan wrote "of". City "Istanbul, Turkey"
-    was added by Claude.
-  - Branch head `e70c9e5`; the paper has 14 pages.
-  - **Still unmet, Kaan said keep it (2026-12-12):** `prereg-models.md` (A14, GPT-6 Luna) says
-    "the paper reports both figures", the ledger and the OpenAI dashboard.
-    - The ledger says $2.6818 (29,266 records, 2026-12-08 20:54 to 2026-12-09 02:17 UTC).
-    - OpenAI's own usage fields in the traces (`input_tokens_details.cache_write_tokens`, which the
-      frozen adapter folds into input) total 4,720,715 cache-write tokens. That adds $0.118 at
-      $0.125/M, for about $2.80.
-    - The OpenAI costs API answered 403 (it needs an admin key), and the Chrome extension was not
-      connected. So the dashboard figure must come from Kaan, from platform.openai.com/usage.
-    - Then: a small committed record of both figures, read by `latex.py` as `\res` keys, and a
-      sentence in the Costs threat.
-  - At step 15, also check the local rows of `table-loops.tex`. On 2026-12-12 local P's loop was
-    evaluating its start without a `log.jsonl` yet, so it showed "not run by the cut-off".
-  - The branch merges into `main` only after the local model stops, since the gate refuses
-    `src/` changes. All paper prose goes on the branch, because its `models.*` keys exist only
-    there.
-  - `main` is merged into the branch, never rebased, so it needs no force-push.
+  - Tag `eval-models` = `a13285f`; the only change to frozen code is the listed fix `93d93d7`.
+  - The study gate is open on `main`.
 - **Ollama:** PID 64850, `OLLAMA_CONTEXT_LENGTH=16384`, log `~/.ollama/serve.log`.
 - **Deadline 2026-12-20:** a GitHub link (the repo is private), a video of at most 5 minutes, the
-  IEEE article. The paper's run cut-off is 2026-12-17 18:00.
+  IEEE article.
 
 ## Next
 0. [ ] **Resume after a pause or a shutdown:**
@@ -108,46 +86,41 @@ _Where this project stands. CLAUDE.md holds how it works._
       nohup ollama serve >> ~/.ollama/serve.log 2>&1 &` and check that `qwen3.5:4b` is listed.
    3. Check that the shell exports no API key (key names only) and that `guard.refusal` is
       `None`.
-   4. Run `uv run --env-file .env python tools/study_queue.py start local` (the OpenRouter queue
-      is done).
+   4. Run `uv run --env-file .env python tools/study_queue.py start local`.
    5. Write a dated deviation with what was in flight and the restart time; commit and push.
    6. Re-arm the watch.
 1. [ ] **Each check:**
-   - the process group alive, and `grep -E 'STOPPED|FAILED|refused' runs/models/queues/local.log`;
+   - the process group is alive, and `grep -E 'STOPPED|FAILED|refused'
+     runs/models/queues/local.log` finds nothing;
    - push the launcher's commits;
-   - before committing any `runs/models/queues/*.log`, check that no `'user_id': 'user_` is left.
-2. [ ] **At the cut-off, 2026-12-17 18:00:**
-   - stop local with `kill -INT -<pgid>` (unless Kaan decides it keeps running, for the viva;
-     anything after the cut-off stays out of the paper);
-   - `uv run medivade study report --engine qwen3-5-4b-local --condition off`, and again with
-     `--prefix dev`; the same for `on` if it has runs;
-   - `uv run medivade study compare --cut-off`;
-   - commit and push `runs/results/models/` (`summary.json`, `summary.md`) and the deviation for
-     the stop.
-3. [x] **`plan/final-submission.md`, steps 5–12, on the branch** (done 2026-12-12; kept here for
-   what the prose must cover):
-   - the prose (WR-2): setup, method, results with the three tables, threats, repro, the
-     abstract, intro and conclusion, related work;
-   - the October fixes;
-   - the README (WR-3) with a 5-minute video outline, and `docs/rubric.md`.
-
-   The prose must cover:
-   - the +4 keep rule's ceiling from 47/50;
-   - deviations 1–14 (notably 2 and 8);
-   - the local model's `too_large` failures, by construction;
-   - DeepSeek on DeepInfra FP8;
-   - GPT-6 Luna's cache-write undercount.
-
-   Then steps 13–16 at the cut-off (Next 2): merge `main` in again, regenerate, write the
-   local-only sentences, merge into `main`, the gate, tectonic, and an MS8 checker.
-4. [ ] **Kaan:** repository access for the grader; the video (Claude drafts its outline); submit
-   by 2026-12-20; read GPT-6 Luna's cost on the OpenAI dashboard.
-5. [ ] **Still open from October:**
-   - `repro.tex:19` says 264 regenerated tasks where the files hold 262;
-   - the novelty paragraph in `related.tex` (from line 31);
-   - the three overstated paper sentences (Open questions);
-   - Kaan's list: read the paper, a demo rehearsal, the wording review, `/security-review` on
-     `8e827fc` and `fcd33f2`, the paper's author block.
+   - before committing any `runs/models/queues/*.log`, check that no `'user_id': 'user_` is
+     left.
+2. [ ] **At the cut-off, 2026-12-17 18:00** (`plan/final-submission.md`, steps 13–16):
+   1. Stop local with `kill -INT -<pgid>`, unless Kaan keeps it running for the viva. If it
+      keeps running, the merge waits.
+   2. Record the stop in the prereg.
+   3. Run `uv run medivade study report --engine qwen3-5-4b-local --condition off`, and again
+      with `--prefix dev`; the same for `on` if it has runs.
+   4. Run `uv run medivade study compare --cut-off`.
+   5. Commit `runs/models/qwen3-5-4b-local` (loop logs and rounds; check every `log.jsonl` line
+      parses) and `runs/results/models/`; push.
+   6. Merge `main` into the branch and run `uv run medivade paper`.
+   7. Diff the provisional `summary.json` against the final one. Reread every sentence that
+      reads a significance, since Holm depends on the family.
+   8. Write the local-only sentences (its loops). Settle the two `% Recheck ... step 15` lines
+      (`setup.tex`, `discussion.tex`) and the local rows of `table-loops.tex`.
+   9. Merge the branch into `main`; run the gate, tectonic and `git ls-remote`; then a fresh
+      read-only MS8 checker; then `updates.md`.
+3. [ ] **Optional, after the cut-off:** a recorded Linux count for `repro.tex`'s platform
+   paragraph. Regenerate the tasks in a `linux/amd64` Docker container and diff them with the
+   committed files. Docker Desktop is installed but not started, so as not to slow the local
+   model.
+4. [ ] **Kaan:**
+   - read the paper (`.claude/worktrees/paper-models/paper/main.pdf`) and review the wording;
+   - give the grader repository access;
+   - record the video from the README outline, and rehearse the demo;
+   - `/security-review` on `8e827fc` and `fcd33f2`;
+   - submit by 2026-12-20.
 
 ## Open questions
 - **The account id in git history (Kaan to decide):**
@@ -156,6 +129,11 @@ _Where this project stands. CLAUDE.md holds how it works._
   - Removing it from history needs a force-push. Claude recommends leaving it: the repo is
     private, and the id is an identifier, not a credential.
 - Whether the local model keeps running past the cut-off, for the viva (Kaan, at the cut-off).
+- **The author block** says "Institute **for** Data Science and Artificial Intelligence", as the
+  course outline writes it. Kaan wrote "of"; switching is one line in `paper/main.tex`.
+- **The page limit** for the paper is unknown. It is 14 pages now.
+- **Proposed global CLAUDE.md line** (2026-12-12): "Before pushing, run the full gate, not a
+  subset." The branch was red for two commits after only the paper tests were run.
 - Traces as release assets, per model (Kaan's yes each time).
 - **FACTCHECK:** whether the TDB 2026 tariff is a binding minimum stays open. No rubric line
   depends on it.
@@ -167,15 +145,8 @@ _Where this project stands. CLAUDE.md holds how it works._
   - `runs/models/queues/*.pgid`, `git.lock` and `runs/models/locks/` stay untracked, and are not
     ignored.
   - What `caffeinate` does on SIGINT is unverified; it does no harm either way.
-  - The launcher does not know the cut-off (Next 5 stops the queues by hand).
+  - The launcher does not know the cut-off (Next 2 stops the queue by hand).
   - The launcher's tests are in `tests/study/test_study_queue.py`, not `tests/` as the plan said.
-- **Not fixed, noted (2026-10-24, verifier 11):** three paper sentences say more than their
-  sources. They are corrected in the proposal, not in the paper.
-  - `discussion.tex` says the dental prices follow a published tariff, but three implant items
-    in `prices.toml` are synthetic.
-  - `conclusion.tex:5` says the envelope "never moved with a health note"; what the data
-    support is "no envelope computed twice ever differed".
-  - `results.tex:157` reads per number, but faithfulness counts per explanation.
 - **Not fixed, noted (2026-10-20):**
   - P asks some patients for amounts in kurus (Kaan: leave the frozen system, disclosed in the
     paper).
@@ -231,6 +202,41 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 
 ## Log
 
+### 2026-12-12 — The paper written without waiting for the local model
+**Did**
+- **The plan:** `plan/final-submission.md` (Kaan approved). Steps 1–12 done.
+- **Provisional numbers:**
+  - the local off report and `study compare --cut-off` on `main` (`162993b`);
+  - neither command checks the gate or takes a lock, so the queue was untouched.
+- **Code on the branch:**
+  - the loop table and keys read from the loop logs (A15 widened, Kaan);
+  - the cost keys read from `cost.json`;
+  - each tested first, and each seen failing on mutants.
+- **Prose:** every section, as listed in Now.
+- **October fixes:**
+  - four overstated sentences corrected;
+  - the novelty wording matched to the proposal;
+  - "42 of the 262" replaced by what is verified.
+- **GPT-6 Luna's cost:** `tools/gpt_cost.py`; deviation 15.
+- **Checking:** an independent read-only check; its ten findings were verified and fixed.
+
+**Why**
+- **The prose is on the branch:** its `models.*` keys exist only there, and `\res` stops the
+  compile on an unknown key.
+- **Merge, not rebase:** a rebase would need a force-push.
+- **Loop numbers as keys:** the prose may type no result number, and `summary.json` holds none
+  of the loops.
+
+**Didn't work**
+- **The UTF-8 university name in the author block:** the Times font has no g with breve (U+011F),
+  so the g was dropped from the printed name.
+  The LaTeX spelling is now allowed by the English-only test.
+- **Reading OpenAI's dashboard:** the costs API needs an admin key (403), and the Chrome
+  extension was not connected.
+- **Running only the paper tests after a change:** the full suite was red for two commits.
+
+**Stopped at** the branch at `d599c70`, waiting for the cut-off (Next 2).
+
 ### 2026-12-08 to 2026-12-12 — The model study: build, freeze, runs
 **Did**
 - **Build and freeze:** steps 0–27 (A1–A16); tag `eval-models` = `a13285f`.
@@ -258,8 +264,7 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 - A Monitor notice once arrived six hours late, so stop on battery at 35%, not 30%.
 - The scratchpad is cleared by a reboot, so the watcher moved into `tools/`.
 
-**Stopped at** local in its P loop (group 61904); the next fixed point is the cut-off
-(Next 2).
+**Stopped at** local in its P loop (group 61904).
 
 ### Earlier (2026-10-12 to 2026-10-26)
 - **The design that holds:** a hierarchical P (Orchestrator, Intake, Clinical, Credit, Planner,

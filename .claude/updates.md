@@ -46,9 +46,12 @@ _Where this project stands. CLAUDE.md holds how it works._
     high, as designed (A14).
   - Every model with runs has its off reports; the three with an on condition have their on
     reports.
-- **Still to run: only the local model** (group 61904). It is in off run0 (NoTools, then R and
-  R-gold). Then come its loops, run one after the other (A12), and its later stages, until the
-  cut-off, 2026-12-17 18:00. At the cut-off: stop it (`kill -INT`), run `study report` for local's
+- **Still to run: only the local model** (group 61904).
+  - Its off run0 finished 2026-12-12 at about 19:30, all 8 rows × 200, so its off P-against-S
+    test has its data.
+  - Its P loop started then; the S loop follows (A12). At about 3 to 7 min per task each loop may
+    take a day or more, so its on condition will likely not be reached by the cut-off,
+    2026-12-17 18:00. At the cut-off: stop it (`kill -INT`), run `study report` for local's
   conditions with runs, then `study compare --cut-off` (Next 5).
 - **Schedule (estimate from measured speeds, counted from the restart):**
   - MiMo, Qwen and GLM: about 6 to 8 h each, plus about 4 h for any model whose loop keeps an

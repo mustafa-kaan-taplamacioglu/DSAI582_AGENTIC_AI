@@ -2,11 +2,16 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **Where things stand (2026-12-12 22:50):**
+- **Where things stand (2026-12-13 03:10):**
   - The six remote models are done.
-  - The local model is in its P loop.
-  - The paper is written with the results we have, on the branch `feat/paper-models`. It waits
-    for the cut-off (2026-12-17 18:00) to add the local model's final state and merge.
+  - The local model's P loop is done (futility, no edit); its S loop is measuring its start
+    (70 of 100 tasks at 03:10, about 2.7 minutes a task).
+  - The paper is written with the results we have, on `feat/paper-models`. It waits for the
+    cut-off (2026-12-17 18:00) to add the local model's final state and merge.
+  - The video and a Turkish guide are on the Desktop.
+  - **Three of Kaan's decisions are pending** (Open questions): the proposed further
+    developments, stopping the local model early, and the video's voice. Nothing is started
+    until he decides.
 - **The model study's results** (`runs/results/models/summary.md`; the local cells are
   provisional):
 
@@ -35,32 +40,25 @@ _Where this project stands. CLAUDE.md holds how it works._
     - rounds 1 and 3 also hit the estimated request ceiling (13,069 and 12,763 against 12,384).
   - This is evidence for the paper's "a weak model may also be a weak editor"; write it in at
     the cut-off.
-  - The S loop started at 23:57 and measures its start first (100 tasks, about 6 hours).
+  - The S loop started at 2026-12-12 23:57. It measures its start first (100 tasks); it was at
+    70 at 03:10, so its rounds start around 04:30.
   - **If the S loop also keeps no edit,** deviation 2 skips the on condition. The launcher then
     runs off repeats and blind, so the two `% Recheck` sentences change: "skipped", not "not
     run by the cut-off".
 - **The paper, on `feat/paper-models`** (worktree `.claude/worktrees/paper-models`, head
   `d599c70`, pushed):
   - The gate is green (832 passed). `tectonic` exits 0 with no overfull box. 14 pages.
-  - **Written:**
-    - setup "The model study";
-    - method "Self-improving instructions";
-    - results "Seven models" with three generated tables (models, loops, tests);
-    - two discussion paragraphs and five threats;
-    - repro;
-    - the abstract, intro and conclusion;
-    - related work on self-improving instructions (APE, OPRO, Promptbreeder, autoresearch,
-      checked at their sources in `paper/litsearch.md`);
-    - the author block;
-    - the README's study commands with a 5-minute video outline;
-    - `docs/rubric.md`.
+  - Branch head `cabe1a7` (`d599c70` plus `main` merged in and the README's video section).
+  - **Written:** setup, method, results (three generated tables), discussion and threats,
+    repro, the abstract, intro and conclusion, related work (sources in `paper/litsearch.md`),
+    the author block, the README's study commands, and `docs/rubric.md`.
   - **Code on the branch only:** `latex.py` reads `summary.json`, the loop logs and
     `cost.json`; `cli.py` gains `paper --models`.
   - **It merges into `main` only after the local model stops,** since the gate refuses `src/`
     changes. `main` is merged into the branch, never rebased, so no force-push.
   - **An independent read-only check** (2026-12-12) found every number right and about ten
     claims too strong. All are fixed (`5831007`).
-- **Records on `main`** (head `f7da438`):
+- **Records on `main`** (head `d485e3d`):
   - `prereg-models.md`:
     - deviations 1–15 (15: GPT-6 Luna's cost from our data, not the dashboard; Kaan);
     - notes: the provisional comparison, and A15 widened to the loop logs.
@@ -74,6 +72,23 @@ _Where this project stands. CLAUDE.md holds how it works._
     figure and tables.
   - The README's video section points to `tools/video/`.
   - Kaan has not watched it yet; whether it is understandable is his judgement.
+  - Its builder has no option yet to take Kaan's own voice in place of `say`. The video plan
+    said it had one; that was wrong, and adding it would take 45–60 minutes.
+- **On the Desktop only, outside the repo** (Kaan: save there, send nowhere):
+  - `~/Desktop/Medivade-Proje-Rehberi.pdf` (2026-12-12): a 6-page Turkish guide for the
+    presentation. It covers the system, the rows, the metrics, every model's success on every
+    row, the loops, and likely questions with answers. Its sources are the committed reports;
+    the HTML source was in the scratchpad.
+  - `~/Desktop/Further-Developments.md` (2026-12-13): proposals with time estimates and risks.
+    Nothing in it is started.
+    - **(a)** The paper's Orchestrator-transfer finding: P-plan beats P on all six non-Haiku
+      models, significantly within each model's own Holm family on MiMo (0.033), GLM (0.040)
+      and local (0.0015). Across models the multiplicity is not corrected, so do not claim
+      "systematic".
+    - **(3)** A concrete future-work list.
+    - (a2) a matrix table, (c) Kaan's voice, and (d) an "S with the action in code" ablation
+      (excluded: Kaan wants no new model runs).
+    - The option to stop the local model when its S loop ends.
 - **How the queues run:**
   - Launcher: `tools/study_queue.py` at `8900547`. It applies deviation 2 and redacts
     OpenRouter's `user_id` from logs.
@@ -141,6 +156,13 @@ _Where this project stands. CLAUDE.md holds how it works._
    - submit by 2026-12-20.
 
 ## Open questions
+- **Pending decisions (Kaan, from `~/Desktop/Further-Developments.md`):**
+  1. Do (a) the Orchestrator-transfer paragraph and (3) future work, about 2–2.5 hours on the
+     branch, with no model runs? Claude recommends yes.
+  2. Stop the local model when its S loop ends, 1–3 days early? That is a dated deviation.
+     Otherwise wait for the cut-off.
+  3. Keep the TTS voice in the video, or record his own?
+- **No new model runs** (Kaan, 2026-12-13): nothing that runs a model again, or a new row.
 - **The account id in git history (Kaan to decide):**
   - OpenRouter's `user_id` was committed in three queue logs before `02bfadf`.
   - It is redacted from `HEAD` since `02bfadf`, and the launcher redacts it since `8900547`.
@@ -220,69 +242,70 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 
 ## Log
 
-### 2026-12-12 — The paper written without waiting for the local model
+### 2026-12-12 night to 2026-12-13 — The video, the Turkish guide, the further developments
 **Did**
-- **The plan:** `plan/final-submission.md` (Kaan approved). Steps 1–12 done.
-- **Provisional numbers:**
-  - the local off report and `study compare --cut-off` on `main` (`162993b`);
-  - neither command checks the gate or takes a lock, so the queue was untouched.
-- **Code on the branch:**
-  - the loop table and keys read from the loop logs (A15 widened, Kaan);
-  - the cost keys read from `cost.json`;
-  - each tested first, and each seen failing on mutants.
-- **Prose:** every section, as listed in Now.
-- **October fixes:**
-  - four overstated sentences corrected;
-  - the novelty wording matched to the proposal;
-  - "42 of the 262" replaced by what is verified.
-- **GPT-6 Luna's cost:** `tools/gpt_cost.py`; deviation 15.
-- **Checking:** an independent read-only check; its ten findings were verified and fixed.
+- **The video:** `tools/video/` (`15e54f2`): a narration script, and a builder that speaks it
+  with `say`, records the app headlessly over Chrome's DevTools protocol (one live run,
+  $0.0056), renders the paper's figure and tables, and assembles exactly 299 s with burned-in
+  captions.
+- **The Turkish guide (6 pages):** written for the presentation, on the Desktop only.
+- **`~/Desktop/Further-Developments.md`:** time estimates and risks; nothing started.
 
 **Why**
+- The video is made by code, not by screen recording: no permission is needed, nothing opens on
+  Kaan's screen, and a change is a re-run.
+- The guide and the further developments are on the Desktop only, at Kaan's request.
+
+**Didn't work**
+- **Fitting `say`'s rate by proportion:** duration does not scale linearly with the rate, so it
+  oscillated. Bisection on the rate works.
+- **The toggle in the live run:** clicking "Show how P worked on it" did not switch it, so the
+  trace is shown from Replay instead, at no cost.
+- **Choosing a case right after a run in Replay:** the rerun undid the choice. The case is now
+  chosen only when it is not already shown.
+- **Turkish letters:** written in `updates.md`, they turned `main`'s English-only test red
+  between `f7da438` and `0fb66be`. The author's name in tools is written as HTML entities.
+
+**Stopped at** the local S loop measuring its start, with three decisions pending (Open
+questions).
+
+### 2026-12-08 to 2026-12-12 — The model study: build, freeze, runs, and the paper
+**Did**
+- **Build and freeze:** steps 0–27 (A1–A16); tag `eval-models` = `a13285f`.
+- **The launcher** `tools/study_queue.py` (two independent checks):
+  - the final commit and copy failures stop the queue;
+  - a restart honours the skip rule;
+  - parallel loops are staggered by 15 s;
+  - logs are redacted.
+- **The runs:** six remote models finished. The dev triage found 0 `model_error`.
+- **The paper:** `plan/final-submission.md` steps 1–12 on `feat/paper-models`.
+  - Provisional local numbers are on `main` (`162993b`). Neither command checks the gate or
+    takes a lock.
+  - The loop and cost keys come from the logs and `cost.json`, tested first.
+  - The October fixes are done.
+  - GPT-6 Luna's cost: `tools/gpt_cost.py`, deviation 15.
+  - An independent check's ten findings were verified and fixed.
+
+**Why**
+- **Deviation 2 (Kaan):** the +4 keep rule cannot be met from 47/50, so a model with no kept
+  edit would rerun its off prompts as "on".
+- **Parallel queues (Kaan):** they save time, and the caps are per model.
+- **The adapter fix (Kaan):** Ollama-only (proven byte-equal for OpenRouter); traces kept.
 - **The prose is on the branch:** its `models.*` keys exist only there, and `\res` stops the
   compile on an unknown key.
 - **Merge, not rebase:** a rebase would need a force-push.
-- **Loop numbers as keys:** the prose may type no result number, and `summary.json` holds none
-  of the loops.
 
 **Didn't work**
-- **The UTF-8 university name in the author block:** the Times font has no g with breve (U+011F),
-  so the g was dropped from the printed name.
-  The LaTeX spelling is now allowed by the English-only test.
-- **Reading OpenAI's dashboard:** the costs API needs an admin key (403), and the Chrome
-  extension was not connected.
-- **Running only the paper tests after a change:** the full suite was red for two commits.
-
-**Stopped at** the branch at `d599c70`, waiting for the cut-off (Next 2).
-
-### 2026-12-08 to 2026-12-12 — The model study: build, freeze, runs
-**Did**
-- **Build and freeze:** steps 0–27 (A1–A16); tag `eval-models` = `a13285f`.
-- **The launcher** `tools/study_queue.py`:
-  - it went through two independent checks;
-  - the fixes: the final commit and copy failures stop the queue; a restart honours the skip
-    rule; parallel loops are staggered by 15 s; the price check is tolerant and covers cache
-    writes; logs are redacted.
-- **Step 28** (the study's `\res` keys and tables) is on `feat/paper-models`.
-- **The runs:** all six remote models finished; local is in its loops. Every dev triage is done:
-  0 `model_error` in any model; local has 19 registered `too_large`.
-
-**Why**
-- **Deviation 2 (Kaan):** the +4 keep rule cannot be met from 47/50, so a model with no kept edit
-  would rerun its off prompts as "on".
-- **The parallel queues (Kaan):** they save time and no money is lost (caps per model).
-- **The adapter fix (Kaan):** Ollama-only, so no OpenRouter request changes (proven byte-equal in
-  every message shape); traces kept.
-
-**Didn't work**
-- A general `chat.py` fix would also have changed OpenRouter requests in a rare case. It was
-  scoped to Ollama after Kaan asked "only local?".
+- A general `chat.py` fix would also have changed OpenRouter requests in a rare case.
 - `git cherry-pick -q` is not a flag.
 - An `exit` inside an `until` condition ends the shell.
-- A Monitor notice once arrived six hours late, so stop on battery at 35%, not 30%.
-- The scratchpad is cleared by a reboot, so the watcher moved into `tools/`.
-
-**Stopped at** local in its P loop (group 61904).
+- A Monitor notice once arrived six hours late, so stop on battery at 35%.
+- The scratchpad is cleared by a reboot, so the watcher lives in `tools/`.
+- **The UTF-8 university name in the author block:** the Times font has no g with breve, so the
+  LaTeX spelling is used and allowed by the English-only test.
+- **OpenAI's dashboard:** the costs API needs an admin key (403), and the Chrome extension was
+  not connected.
+- **Running only a subset of the tests before pushing:** the full suite went red twice.
 
 ### Earlier (2026-10-12 to 2026-10-26)
 - **The design that holds:** a hierarchical P (Orchestrator, Intake, Clinical, Credit, Planner,

@@ -2,12 +2,15 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **Where things stand (2026-12-13 03:10):**
+- **Where things stand (2026-12-13 05:20):**
   - The six remote models are done.
-  - The local model's P loop is done (futility, no edit); its S loop is measuring its start
-    (70 of 100 tasks at 03:10, about 2.7 minutes a task).
+  - **Both local loops ended by futility with no edit kept** (P 2026-12-12 23:57, S 2026-12-13
+    04:59). Deviation 2 applied: the on condition is not run (`660ae88`, pushed).
+  - The local queue now runs its off repeats (P and S, runs 1 and 2) and then blind. At the
+    measured pace (P 191 s, S 158 s a task) that is about 41 hours: **it should end on its own
+    around 2026-12-14 22:00**, well before the cut-off.
   - The paper is written with the results we have, on `feat/paper-models`. It waits for the
-    cut-off (2026-12-17 18:00) to add the local model's final state and merge.
+    local model's final state to merge.
   - The video and a Turkish guide are on the Desktop.
   - **Three of Kaan's decisions are pending** (Open questions): the proposed further
     developments, stopping the local model early, and the video's voice. Nothing is started
@@ -23,7 +26,7 @@ _Where this project stands. CLAUDE.md holds how it works._
   | MiMo | 82.0 / 81.5 | P 38→43, S 36→40 | P 78.0, S 85.0 | $5.23 of $53 |
   | Qwen3.8 | 75.0 / 86.0 | P 39→43 | P 76.5, S 86.5 | $23.26 of $61 |
   | GLM | 82.0 / 87.5 | P 39→43, S 42→50 | P 84.0, S 93.0 | $17.08 of $65 |
-  | local | 29.5 / 45.5 | P loop running | not run by the cut-off (expected) | $0 |
+  | local | 29.5 / 45.5 | none (starts 14, 23) | skipped (deviation 2) | $0 |
 
   - **P against S, Holm-adjusted:**
     - P is significantly ahead on no model;
@@ -40,11 +43,13 @@ _Where this project stands. CLAUDE.md holds how it works._
     - rounds 1 and 3 also hit the estimated request ceiling (13,069 and 12,763 against 12,384).
   - This is evidence for the paper's "a weak model may also be a weak editor"; write it in at
     the cut-off.
-  - The S loop started at 2026-12-12 23:57. It measures its start first (100 tasks); it was at
-    70 at 03:10, so its rounds start around 04:30.
-  - **If the S loop also keeps no edit,** deviation 2 skips the on condition. The launcher then
-    runs off repeats and blind, so the two `% Recheck` sentences change: "skipped", not "not
-    run by the cut-off".
+  - **The S loop ended at 2026-12-13 04:59 by futility,** with no edit kept. Its start was 23
+    of 50 held-out tasks; 3 rounds, all refused (the first-line rule in each; round 3 also over
+    the estimated ceiling, 12,770 against 12,384); its own rewrite after round 3 made no edit.
+  - **So the two `% Recheck` sentences change:** the on condition was "skipped" (deviation 2),
+    not "not run by the cut-off". The local rows of `table-loops.tex` get a full start and
+    final, not "cut off".
+  - The off repeats started 2026-12-13 04:59; blind follows, then the queue's reports.
 - **The paper, on `feat/paper-models`** (worktree `.claude/worktrees/paper-models`, head
   `d599c70`, pushed):
   - The gate is green (832 passed). `tectonic` exits 0 with no overfull box. 14 pages.
@@ -58,7 +63,7 @@ _Where this project stands. CLAUDE.md holds how it works._
     changes. `main` is merged into the branch, never rebased, so no force-push.
   - **An independent read-only check** (2026-12-12) found every number right and about ten
     claims too strong. All are fixed (`5831007`).
-- **Records on `main`** (head `d485e3d`):
+- **Records on `main`** (head `660ae88` before this checkpoint):
   - `prereg-models.md`:
     - deviations 1–15 (15: GPT-6 Luna's cost from our data, not the dashboard; Kaan);
     - notes: the provisional comparison, and A15 widened to the loop logs.
@@ -159,8 +164,10 @@ _Where this project stands. CLAUDE.md holds how it works._
 - **Pending decisions (Kaan, from `~/Desktop/Further-Developments.md`):**
   1. Do (a) the Orchestrator-transfer paragraph and (3) future work, about 2–2.5 hours on the
      branch, with no model runs? Claude recommends yes.
-  2. Stop the local model when its S loop ends, 1–3 days early? That is a dated deviation.
-     Otherwise wait for the cut-off.
+  2. **Now live:** the S loop ended at 04:59. Stop the local model now, as a dated deviation
+     (its off results stay on run 0 only, without repeats or blind), or let it finish on its
+     own around 2026-12-14 22:00 (full design, no deviation, $0)? Claude recommends letting it
+     finish: the cut-off steps can then run on 2026-12-15, five days before the deadline.
   3. Keep the TTS voice in the video, or record his own?
 - **No new model runs** (Kaan, 2026-12-13): nothing that runs a model again, or a new row.
 - **The account id in git history (Kaan to decide):**
@@ -266,8 +273,11 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 - **Turkish letters:** written in `updates.md`, they turned `main`'s English-only test red
   between `f7da438` and `0fb66be`. The author's name in tools is written as HTML entities.
 
-**Stopped at** the local S loop measuring its start, with three decisions pending (Open
-questions).
+- **The local S loop** ended at 2026-12-13 04:59 by futility; deviation 2 skipped the on
+  condition, and the queue moved on to its off repeats.
+
+**Stopped at** the local off repeats running (expected end around 2026-12-14 22:00), with
+three decisions pending (Open questions).
 
 ### 2026-12-08 to 2026-12-12 — The model study: build, freeze, runs, and the paper
 **Did**

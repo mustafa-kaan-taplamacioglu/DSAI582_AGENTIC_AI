@@ -2,16 +2,15 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **Where things stand (2026-12-13 05:40):**
+- **Where things stand (2026-12-13 17:10):**
   - The six remote models are done.
   - **Both local loops ended by futility with no edit kept** (P 2026-12-12 23:57, S 2026-12-13
     04:59). Deviation 2 applied: the on condition is not run (`660ae88`, pushed).
-  - **The local queue is STOPPED** (2026-12-13 05:36, SIGINT, deviation 16) so Kaan could
-    close the lid. It was in its off repeats: P run 1 at 11 of 200. **Restart it with Next 0**
-    when Kaan is back; it resumes where it stopped.
+  - **The local queue runs its off repeats again** since 2026-12-13 17:05 (process group 89993).
+    It was stopped 05:36–17:05 for the lid and then for the charger (deviation 16).
   - The off repeats (P and S, runs 1 and 2) and then blind take about 41 hours of running at
-    the measured pace (P 191 s, S 158 s a task). Counted from the restart, that still ends
-    before the cut-off if the restart is before about 2026-12-16 00:00.
+    the measured pace (P 191 s, S 158 s a task): **expected end around 2026-12-15 10:00**,
+    before the cut-off.
   - The paper is written with the results we have, on `feat/paper-models`. It waits for the
     local model's final state to merge.
   - The video and a Turkish guide are on the Desktop.
@@ -38,7 +37,7 @@ _Where this project stands. CLAUDE.md holds how it works._
   - **Local `too_large`:** NoTools 146/200 and S 25/200 ended `too_large`. The harness's estimate
     of three characters to a token counts about 1/0.82 of Ollama's real count, so most of those
     requests would have fit. The registered rule was followed, and the paper says so.
-- **Local (`qwen3-5-4b-local`), stopped 2026-12-13 05:36 (last process group 61904):**
+- **Local (`qwen3-5-4b-local`), process group 89993 since 2026-12-13 17:05, on AC power:**
   - **The P loop ended at 2026-12-12 23:57 by futility,** with no edit kept. Its start was 14
     of 50 held-out tasks; it ran 3 rounds, rewrote its own file after round 3, and every edit
     was refused. The refusals:
@@ -117,8 +116,7 @@ _Where this project stands. CLAUDE.md holds how it works._
   IEEE article.
 
 ## Next
-0. [ ] **Resume after a pause or a shutdown** (due now: stopped 2026-12-13 05:36, deviation
-   16):
+0. [ ] **Resume after a pause or a shutdown:**
    1. Plug the Mac in, lid open; `pmset -g batt` must say AC Power.
    2. If `curl -s localhost:11434/api/version` does not answer, run `OLLAMA_CONTEXT_LENGTH=16384
       nohup ollama serve >> ~/.ollama/serve.log 2>&1 &` and check that `qwen3.5:4b` is listed.
@@ -282,10 +280,12 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 - **The local S loop** ended at 2026-12-13 04:59 by futility; deviation 2 skipped the on
   condition, and the queue moved on to its off repeats.
 
-- **The local queue stopped** at 2026-12-13 05:36 with SIGINT for the lid (deviation 16).
+- **The local queue stopped** at 2026-12-13 05:36 with SIGINT for the lid (deviation 16), and
+  restarted at 17:05: the Mac had stayed on battery from about 13:48, so the restart waited
+  for AC power.
 
-**Stopped at** the local queue stopped in its off repeats (P run 1, 11 of 200); restart with
-Next 0. Three decisions pending (Open questions).
+**Stopped at** the local off repeats running again (expected end around 2026-12-15 10:00).
+Three decisions pending (Open questions).
 
 ### 2026-12-08 to 2026-12-12 — The model study: build, freeze, runs, and the paper
 **Did**

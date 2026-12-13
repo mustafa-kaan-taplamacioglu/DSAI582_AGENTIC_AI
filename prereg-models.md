@@ -441,6 +441,9 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
       Both its loops had ended by futility with no edit kept (P 2026-12-12 23:57, S 2026-12-13
       04:59), so its on condition is not run (deviation 2).
 
+    Restarted 2026-12-13 17:05 on AC power, on the same launcher (`8900547`). The Mac had been
+    on battery from about 13:48 until then, so the restart waited for the charger.
+
 **Notes (not deviations):**
 - 2026-12-12, 20:45: **a provisional comparison, for drafting the paper** (Kaan: finish the
   paper without waiting for the local model). The local model's off report (`--prefix test` and

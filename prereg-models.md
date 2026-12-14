@@ -443,6 +443,9 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
 
     Restarted 2026-12-13 17:05 on AC power, on the same launcher (`8900547`). The Mac had been
     on battery from about 13:48 until then, so the restart waited for the charger.
+17. 2026-12-14, 03:31: **the local queue stopped with SIGINT, again so the Mac's lid could be
+    closed** (Kaan). Only the local queue was running. In flight:
+    - local: off repeats, P run 1, 180 of 200 complete; S run 1 and both runs 2 not started.
 
 **Notes (not deviations):**
 - 2026-12-12, 20:45: **a provisional comparison, for drafting the paper** (Kaan: finish the

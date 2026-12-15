@@ -76,7 +76,7 @@ _Where this project stands. CLAUDE.md holds how it works._
   - `plan/paper-additions.md` (approved 2026-12-15; part A done).
 - **The video is built (2026-12-12):** `~/Desktop/Medivade-video-4m59s.mp4`, exactly 299.000 s,
   1920x1080 H.264 and AAC, with captions burned in and an `.srt` beside it.
-  - Source: `tools/video/script.md`, with 1,240 words in nine scenes, voiced by macOS Samantha.
+  - Source: `tools/video/script.md`, with 1,240 words in nine scenes.
   - Builder: `tools/video/build.py` (`15e54f2`). It records the app headlessly over Chrome's
     DevTools protocol, with one live run of P ($0.0056, `46d4b98`), and renders the paper's
     figure and tables.

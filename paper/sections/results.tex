@@ -198,8 +198,9 @@ Per task, P read \res{P.tokensIn} input tokens against S's \res{S.tokensIn}, and
 \subsection{Seven models, with self-improvement off and on}\label{sec:results-models}
 
 Table~\ref{tab:models} gives P's and S's success on the 200 test tasks for each model and
-condition of the model study (Section~\ref{sec:setup-models}), Table~\ref{tab:loops} each
-self-improvement loop, and Table~\ref{tab:tests} the two confirmatory families. Haiku's off row
+condition of the model study (Section~\ref{sec:setup-models}), Table~\ref{tab:transfer} P against
+the fixed pipeline, Table~\ref{tab:loops} each self-improvement loop, and Table~\ref{tab:tests}
+the two confirmatory families. Haiku's off row
 is run~0 of the evaluation above. Each model's report in the repository gives the rest of the
 evaluation's analysis for each condition (every row, the breakdowns, the failure stages, cost,
 latency and tokens), and each loop's log records every round's held-out successes, the file
@@ -231,6 +232,29 @@ tasks than S. The on condition ran for MiMo-V2.6-Flash, Qwen3.8-Flash and GLM-5.
 loops kept an edit; there, too, S solved more tasks than P on each model, significantly after
 adjustment for Qwen3.8-Flash and GLM-5.3-Flash (Holm $p$ \res{models.qwen3-8-flash.on.PvsS.holm}
 and \res{models.glm-5-3-flash.on.PvsS.holm}).
+
+\paragraph{P against the fixed pipeline} Each model's report also tests P against its other rows,
+with Holm's adjustment over those seven comparisons within the model. These tests lie outside the
+study's two confirmatory families and are not adjusted across models (Table~\ref{tab:transfer}).
+P$-$plan runs the same agents through one fixed graph, so it differs from P only in the
+Orchestrator's step. It solved more test tasks than P on all six models other than Haiku~5.5,
+the model the prompts were tuned on, where P was ahead by \res{models.haiku-5-5.off.P-plan.diff}
+points (Holm $p$ \res{models.haiku-5-5.off.P-plan.holm}). Within its model's family the
+difference is significant for MiMo-V2.6-Flash (\res{models.mimo-v2-6-flash.off.P-plan.diff}
+points; Holm $p$ \res{models.mimo-v2-6-flash.off.P-plan.holm}), for GLM-5.3-Flash
+(\res{models.glm-5-3-flash.off.P-plan.diff}; \res{models.glm-5-3-flash.off.P-plan.holm}) and for
+the local model (\res{models.qwen3-5-4b-local.off.P-plan.diff};
+\res{models.qwen3-5-4b-local.off.P-plan.holm}), and not for the other three.
+
+\begin{table}[t]
+\caption{P against P$-$plan, the fixed pipeline, in each model's off condition (test run~0):
+success in percent, P $-$ (P$-$plan) in percentage points with Newcombe's 95\% interval, and the
+exact McNemar $p$ after Holm's adjustment over the model's own seven comparisons of P with the
+other rows, not across models. Haiku's row is the evaluation above.}
+\label{tab:transfer}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\input{generated/table-transfer.tex}
+\end{table}
 
 \begin{table}[t]
 \caption{Each self-improvement loop: held-out successes of 50 at the start and at the end, the

@@ -33,7 +33,11 @@ each tuned on Haiku, carry more of that model's habits than S's one prompt and s
 well. Another is that a weaker model fails more often in a chain of agents in which several
 steps can end the run. The local model fits the second reading: most of its P's failures were runs ended because an
 agent's output stayed invalid, while S, although some of its requests were refused as too large,
-solved more.
+solved more. The fixed pipeline narrows the first reading: P$-$plan keeps P's agents and their
+prompts and replaces only the Orchestrator's per-case graph, and it solved more test tasks than P
+on every model but Haiku, significantly within three models' own families
+(Table~\ref{tab:transfer}). The part of P that transfers least may be the Orchestrator's
+planning; we did not test this either.
 
 \paragraph{Self-improvement did not reach the test set} Edits kept on the held-out tasks did not
 raise test success significantly for any model, and MiMo-V2.6-Flash's P solved fewer test tasks

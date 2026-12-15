@@ -385,24 +385,34 @@ def _report(args: argparse.Namespace) -> int:
 
 
 def _paper(args: argparse.Namespace) -> int:
-    from medivade.evaluation.latex import Results, generate_models, read_costs, read_loops, write
+    from medivade.evaluation.latex import (
+        Results,
+        generate_models,
+        read_costs,
+        read_loops,
+        read_transfer,
+        write,
+    )
     from medivade.study.compare import Summary
 
     source = Path(args.results) / "report.json"
     if not source.is_file():
         print(f"refused: no {source}; run medivade report first", file=sys.stderr)
         return 2
+    results = Results.model_validate_json(source.read_text())
     study = Path(args.study) / "summary.json"
     files = None
     if study.is_file():
         summary = Summary.model_validate_json(study.read_text())
         try:
             loops = read_loops(Path(args.models), summary)
-            files = generate_models(summary, loops, read_costs(Path(args.study), summary))
+            costs = read_costs(Path(args.study), summary)
+            transfer = read_transfer(Path(args.study), summary, results)
+            files = generate_models(summary, loops, costs, transfer)
         except ValueError as error:
             print(f"refused: {error}", file=sys.stderr)
             return 2
-    written = write(Results.model_validate_json(source.read_text()), Path(args.out), files)
+    written = write(results, Path(args.out), files)
     print(f"wrote {len(written)} files to {args.out} from {source}")
     if files is None:
         print(f"no {study} yet (run medivade study compare): the study's files are not written")

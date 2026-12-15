@@ -21,13 +21,17 @@ from medivade.evaluation.latex import (
     numbers,
     read_costs,
     read_loops,
+    read_transfer,
     table_loops,
     table_main,
     table_models,
     table_tests,
+    table_transfer,
     table_verticals,
     tex,
+    transfer_numbers,
 )
+from medivade.stats.inference import Interval
 from medivade.study.compare import Cell, Summary
 from medivade.study.compare import Test as McNemar
 
@@ -61,7 +65,8 @@ def _study() -> dict[str, str]:
         return {}
     summary = Summary.model_validate_json(SUMMARY.read_text())
     costs = read_costs(SUMMARY.parent, summary)
-    return generate_models(summary, read_loops(MODELS, summary), costs)
+    transfer = read_transfer(SUMMARY.parent, summary, _results())
+    return generate_models(summary, read_loops(MODELS, summary), costs, transfer)
 
 
 def test_the_committed_files_are_what_report_json_gives() -> None:
@@ -126,6 +131,7 @@ def test_the_prose_types_no_result_number_and_cites_only_known_keys() -> None:
         summary = Summary.model_validate_json(SUMMARY.read_text())
         known |= models_numbers(summary) | loops_numbers(read_loops(MODELS, summary))
         known |= costs_numbers(read_costs(SUMMARY.parent, summary))
+        known |= transfer_numbers(read_transfer(SUMMARY.parent, summary, _results()))
     for path in [*sorted(PROSE.glob("*.tex")), PROPOSAL]:
         text = COMMENT.sub("", path.read_text())
         if path.name not in QUOTING:
@@ -299,7 +305,7 @@ def test_the_study_numbers_hold_each_reported_cell_and_each_test() -> None:
 
 
 def test_the_study_numbers_file_defines_keys_and_leaves_res_to_numbers_tex() -> None:
-    text = generate_models(STUDY, LOOPS, [])["numbers-models.tex"]
+    text = generate_models(STUDY, LOOPS, [], [])["numbers-models.tex"]
     assert "\\newcommand" not in text
     assert "\\@namedef{mv@models.gpt-6-luna.off.P.success}{90.0\\%}" in text
     assert text.splitlines()[1] == "\\makeatletter" and text.splitlines()[-1] == "\\makeatother"
@@ -484,7 +490,7 @@ def test_the_loop_numbers_hold_each_loop_and_no_best_where_none_was_reverted() -
     assert "models.haiku-5-5.loop.s.best" not in found
     assert (
         "\\@namedef{mv@models.haiku-5-5.loop.p.best}{50}"
-        in generate_models(STUDY, LOOPS, [])["numbers-models.tex"]
+        in generate_models(STUDY, LOOPS, [], [])["numbers-models.tex"]
     )
 
 
@@ -494,7 +500,8 @@ def test_the_loop_table_shows_each_loop_and_a_loop_not_run_only_after_a_cut_off(
     assert " & S & 47 & 47 & 0 & 0 & -- & budget & \\$0.000 \\\\" in lines
     assert "GPT-6 Luna & P & 40 & 48 & 3 & 2 & 46 & rounds & \\$0.009 \\\\" in lines
     assert " & S & 40 & 40 & 1 & 0 & 41 & cut off & \\$0.001 \\\\" in lines
-    assert generate_models(STUDY, LOOPS, [])["table-loops.tex"].endswith(table_loops(STUDY, LOOPS))
+    loops = generate_models(STUDY, LOOPS, [], [])["table-loops.tex"]
+    assert loops.endswith(table_loops(STUDY, LOOPS))
     cut = table_loops(_cut_off(STUDY), LOOPS[:3]).splitlines()
     assert " & S & \\multicolumn{7}{l}{not run by the cut-off} \\\\" in cut
     with pytest.raises(ValueError, match="gpt-6-luna"):
@@ -526,8 +533,73 @@ def test_a_cost_record_gives_the_ledger_and_the_total_with_cache_writes(tmp_path
     }
     assert (
         "\\@namedef{mv@models.gpt-6-luna.cost.billed}{\\$2.80}"
-        in generate_models(STUDY, LOOPS, costs)["numbers-models.tex"]
+        in generate_models(STUDY, LOOPS, costs, [])["numbers-models.tex"]
     )
     (tmp_path / "gpt-6-luna" / "cost.json").write_text(json.dumps(COST | {"billed_usd": "x"}))
     with pytest.raises(ValueError, match="billed_usd"):
         read_costs(tmp_path, STUDY)
+
+
+def _luna() -> Results:
+    """eval-v2's report, with GPT-6 Luna's P at 169 of 200, its P-plan at 174 and their test."""
+    results = _results()
+    report = results.report
+    counts = {"P": 169, "P-plan": 174}
+    rows = [
+        row.model_copy(
+            update={"success": row.success.model_copy(update={"successes": counts[row.row]})}
+        )
+        if row.row in counts
+        else row
+        for row in report.rows
+    ]
+    test = {
+        "difference": -0.025,
+        "interval": Interval(low=-0.08, high=0.03),
+        "p": 0.458,
+        "p_holm": 0.506,
+    }
+    comparisons = [
+        c.model_copy(update=test) if c.other == "P-plan" else c for c in report.comparisons
+    ]
+    found = report.model_copy(update={"rows": rows, "comparisons": comparisons})
+    return results.model_copy(update={"report": found})
+
+
+def _off_report(study: Path, engine: str, results: Results) -> None:
+    path = study / engine / "off" / "report.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(results.model_dump_json())
+
+
+def test_each_off_report_gives_p_against_the_fixed_pipeline(tmp_path: Path) -> None:
+    _off_report(tmp_path, "gpt-6-luna", _luna())
+    transfer = read_transfer(tmp_path, STUDY, _results())
+    assert [entry.engine for entry in transfer] == ["haiku-5-5", "gpt-6-luna"]
+    found = transfer_numbers(transfer)
+    assert found["models.haiku-5-5.off.P-plan.diff"] == "+3.0"
+    assert found["models.haiku-5-5.off.P-plan.holm"] == "0.690"
+    assert found["models.gpt-6-luna.off.P-plan.diff"] == "$-$2.5"
+    assert found["models.gpt-6-luna.off.P-plan.diffci"] == "[$-$8.0, +3.0]"
+    assert found["models.gpt-6-luna.off.P-plan.p"] == "0.458"
+    assert found["models.gpt-6-luna.off.P-plan.holm"] == "0.506"
+    lines = table_transfer(transfer).splitlines()
+    haiku = "Haiku 5.5 & 88.0 & 85.0 & +3.0 [$-$2.3, +8.4] & 0.690 \\\\"
+    luna = "GPT-6 Luna & 84.5 & 87.0 & $-$2.5 [$-$8.0, +3.0] & 0.506 \\\\"
+    assert lines.index(haiku) < lines.index(luna)
+    files = generate_models(STUDY, LOOPS, [], transfer)
+    assert files["table-transfer.tex"].endswith(table_transfer(transfer))
+    assert "\\@namedef{mv@models.gpt-6-luna.off.P-plan.holm}{0.506}" in files["numbers-models.tex"]
+
+
+def test_a_missing_off_report_or_one_without_its_p_plan_test_is_refused(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match=re.escape("gpt-6-luna/off/report.json")):
+        read_transfer(tmp_path, STUDY, _results())
+    luna = _luna()
+    kept = [c for c in luna.report.comparisons if c.other != "P-plan"]
+    without = luna.model_copy(
+        update={"report": luna.report.model_copy(update={"comparisons": kept})}
+    )
+    _off_report(tmp_path, "gpt-6-luna", without)
+    with pytest.raises(ValueError, match="P-plan"):
+        read_transfer(tmp_path, STUDY, _results())

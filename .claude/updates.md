@@ -2,17 +2,16 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **Where things stand (2026-12-14 03:35):**
+- **Where things stand (2026-12-15 11:15):**
   - The six remote models are done.
   - **Both local loops ended by futility with no edit kept** (P 2026-12-12 23:57, S 2026-12-13
     04:59). Deviation 2 applied: the on condition is not run (`660ae88`, pushed).
-  - **The local queue is STOPPED** (2026-12-14 03:31, SIGINT, deviation 17) so Kaan could
-    close the lid. It was in its off repeats: P run 1 at 180 of 200. **Restart it with Next 0**
-    when Kaan is back; it resumes where it stopped. (It was also stopped 2026-12-13 05:36–17:05,
-    deviation 16.)
-  - Left after the restart: P run 1 (20), S run 1, P and S run 2, then blind. About 31 hours of
-    running at the measured pace (P about 3.2 min, S 2.6 min a task), so a restart before
-    about 2026-12-16 10:00 still ends before the cut-off.
+  - **The local queue runs its off repeats again** since 2026-12-15 11:12 (process group 49142).
+    It was stopped for the lid 2026-12-13 05:36–17:05 (deviation 16) and 2026-12-14 03:31 to
+    2026-12-15 11:12 (deviation 17).
+  - Left: P run 1 (20), S run 1, P and S run 2, then blind. About 31 hours of running at the
+    measured pace (P about 3.2 min, S 2.6 min a task): **expected end around 2026-12-16
+    18:00**, a day before the cut-off.
   - The paper is written with the results we have, on `feat/paper-models`. It waits for the
     local model's final state to merge.
   - The video and a Turkish guide are on the Desktop.
@@ -39,7 +38,7 @@ _Where this project stands. CLAUDE.md holds how it works._
   - **Local `too_large`:** NoTools 146/200 and S 25/200 ended `too_large`. The harness's estimate
     of three characters to a token counts about 1/0.82 of Ollama's real count, so most of those
     requests would have fit. The registered rule was followed, and the paper says so.
-- **Local (`qwen3-5-4b-local`), stopped 2026-12-14 03:31 (last process group 89993):**
+- **Local (`qwen3-5-4b-local`), process group 49142 since 2026-12-15 11:12, on AC power:**
   - **The P loop ended at 2026-12-12 23:57 by futility,** with no edit kept. Its start was 14
     of 50 held-out tasks; it ran 3 rounds, rewrote its own file after round 3, and every edit
     was refused. The refusals:
@@ -289,8 +288,9 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 - **The local queue stopped again** at 2026-12-14 03:31 with SIGINT for the lid (deviation
   17), with P run 1 of its off repeats at 180 of 200.
 
-**Stopped at** the local queue stopped in its off repeats (P run 1, 180 of 200); restart with
-Next 0.
+- **Restarted** at 2026-12-15 11:12 on AC power.
+
+**Stopped at** the local off repeats running again (expected end around 2026-12-16 18:00).
 Three decisions pending (Open questions).
 
 ### 2026-12-08 to 2026-12-12 — The model study: build, freeze, runs, and the paper

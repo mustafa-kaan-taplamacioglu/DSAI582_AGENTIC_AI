@@ -447,6 +447,8 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
     closed** (Kaan). Only the local queue was running. In flight:
     - local: off repeats, P run 1, 180 of 200 complete; S run 1 and both runs 2 not started.
 
+    Restarted 2026-12-15 11:12 on AC power, on the same launcher (`8900547`).
+
 **Notes (not deviations):**
 - 2026-12-12, 20:45: **a provisional comparison, for drafting the paper** (Kaan: finish the
   paper without waiting for the local model). The local model's off report (`--prefix test` and

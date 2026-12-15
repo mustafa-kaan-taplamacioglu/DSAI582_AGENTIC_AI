@@ -16,7 +16,6 @@ _Where this project stands. CLAUDE.md holds how it works._
     (`ac72dda`, `b8fb4be`): the fixed-pipeline table (Table VIII) and paragraph, two
     discussion sentences, and a future-work paragraph. Part B waits for the local queue's end.
   - The video and a Turkish guide are on the Desktop.
-  - **One decision is pending** (Open questions): the video's voice.
 - **The model study's results** (`runs/results/models/summary.md`; the local cells are
   provisional):
 
@@ -83,8 +82,6 @@ _Where this project stands. CLAUDE.md holds how it works._
     figure and tables.
   - The README's video section points to `tools/video/`.
   - Kaan has not watched it yet; whether it is understandable is his judgement.
-  - Its builder has no option yet to take Kaan's own voice in place of `say`. The video plan
-    said it had one; that was wrong, and adding it would take 45–60 minutes.
 - **On the Desktop only, outside the repo** (Kaan: save there, send nowhere):
   - `~/Desktop/Medivade-Proje-Rehberi.pdf` (2026-12-12): a 6-page Turkish guide for the
     presentation. It covers the system, the rows, the metrics, every model's success on every
@@ -98,7 +95,7 @@ _Where this project stands. CLAUDE.md holds how it works._
       and local (0.0015). Across models the multiplicity is not corrected, so do not claim
       "systematic".
     - **(3)** A concrete future-work list.
-    - (a2) a matrix table, (c) Kaan's voice, and (d) an "S with the action in code" ablation
+    - (a2) a matrix table, and (d) an "S with the action in code" ablation
       (excluded: Kaan wants no new model runs).
     - The option to stop the local model when its S loop ends.
 - **How the queues run:**
@@ -167,7 +164,6 @@ _Where this project stands. CLAUDE.md holds how it works._
 ## Open questions
 - **Decided (Kaan, 2026-12-15):** (a) and (3) go into the paper, (a) as a small generated
   table and a paragraph (`plan/paper-additions.md`); the local model runs to the end.
-- **Pending:** keep the TTS voice in the video, or record his own?
 - **No new model runs** (Kaan, 2026-12-13): nothing that runs a model again, or a new row.
 - **The account id in git history (Kaan to decide):**
   - OpenRouter's `user_id` was committed in three queue logs before `02bfadf`.

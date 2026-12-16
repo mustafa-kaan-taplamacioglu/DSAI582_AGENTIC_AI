@@ -33,11 +33,12 @@ each tuned on Haiku, carry more of that model's habits than S's one prompt and s
 well. Another is that a weaker model fails more often in a chain of agents in which several
 steps can end the run. The local model fits the second reading: most of its P's failures were runs ended because an
 agent's output stayed invalid, while S, although some of its requests were refused as too large,
-solved more. The fixed pipeline narrows the first reading: P$-$plan keeps P's agents and their
-prompts and replaces only the Orchestrator's per-case graph, and it solved more test tasks than P
-on every model but Haiku, significantly within three models' own families
-(Table~\ref{tab:transfer}). The part of P that transfers least may be the Orchestrator's
-planning; we did not test this either.
+solved more. The fixed pipeline bears on both readings without separating them: P$-$plan keeps
+P's agents and their prompts and replaces only the Orchestrator's per-case graph, and it solved
+more test tasks than P on every model but Haiku, significantly within three models' own families
+(Table~\ref{tab:transfer}). The Orchestrator's planning may be the part of P that transfers
+least, and its step is also one that can end a run when its graphs stay invalid; we tested
+neither.
 
 \paragraph{Self-improvement did not reach the test set} Edits kept on the held-out tasks did not
 raise test success significantly for any model, and MiMo-V2.6-Flash's P solved fewer test tasks
@@ -64,8 +65,9 @@ only plan again.
 We left it out for three reasons. The evaluation was frozen before it could be built and
 measured, and a feature added afterwards would carry no evidence. Part of what it would do is
 already done inside a round, where the Planner asks the patient which preference matters least
-before solving again. And the graph's measured contribution is small: a fixed pipeline came
-within \res{P-plan.diffabs} points of per-case graphs. It may still be needed. Cases in which
+before solving again. And on Haiku the graph's measured contribution is small: a fixed pipeline
+came within \res{P-plan.diffabs} points of per-case graphs, and on the other models it solved more
+(Section~\ref{sec:results-models}). It may still be needed. Cases in which
 feedback calls for a different kind of step, rather than another plan, are where a fixed loop
 is weakest, and our tasks may hold too few of them to show it. Building it would need its own
 evaluation against the present design.
@@ -168,7 +170,8 @@ than our ledgers.
 \item \textbf{The local model.} The harness enforces its input ceiling on an estimate of three
 characters to a token, which counts more tokens than Ollama reported for the same requests, so
 most of the NoTools and S requests refused as too large would have fit. The same estimate ended
-some of its Improver's rounds.
+some of its Improver's rounds, and neither of its loops kept an edit, so its on condition was
+skipped.
 \end{itemize}
 
 \subsection{Ethics}

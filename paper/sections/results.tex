@@ -233,12 +233,13 @@ adjustment for Qwen3.8-Flash and GLM-5.3-Flash (Holm $p$ \res{models.qwen3-8-fla
 and \res{models.glm-5-3-flash.on.PvsS.holm}).
 
 \paragraph{P against the fixed pipeline} Each model's report also tests P against its other rows,
-with Holm's adjustment over those seven comparisons within the model. These tests lie outside the
-study's two confirmatory families and are not adjusted across models (Table~\ref{tab:transfer}).
+with Holm's adjustment over those seven comparisons within the model. The tests against P$-$plan
+lie outside the study's two confirmatory families and are not adjusted across models
+(Table~\ref{tab:transfer}); we noticed the pattern across models after reading the reports.
 P$-$plan runs the same agents through one fixed graph, so it differs from P only in the
 Orchestrator's step. It solved more test tasks than P on all six models other than Haiku~5.5,
-the model the prompts were tuned on, where P was ahead by \res{models.haiku-5-5.off.P-plan.diff}
-points (Holm $p$ \res{models.haiku-5-5.off.P-plan.holm}). Within its model's family the
+the model the prompts were tuned on, where P $-$ (P$-$plan) was
+\res{models.haiku-5-5.off.P-plan.diff} points (Holm $p$ \res{models.haiku-5-5.off.P-plan.holm}). Within its model's family the
 difference is significant for MiMo-V2.6-Flash (\res{models.mimo-v2-6-flash.off.P-plan.diff}
 points; Holm $p$ \res{models.mimo-v2-6-flash.off.P-plan.holm}), for GLM-5.3-Flash
 (\res{models.glm-5-3-flash.off.P-plan.diff}; \res{models.glm-5-3-flash.off.P-plan.holm}) and for
@@ -308,7 +309,8 @@ Most of P's failures were runs that the harness ended because the model's output
 invalid: no valid report within an agent's turns, or two invalid task graphs. Neither of its
 loops kept an edit (Table~\ref{tab:loops}): from \res{models.qwen3-5-4b-local.loop.p.start} and
 \res{models.qwen3-5-4b-local.loop.s.start} held-out successes, each stopped for futility after
-\res{models.qwen3-5-4b-local.loop.p.rounds} rounds. In every round the Improver's candidate was
+\res{models.qwen3-5-4b-local.loop.p.rounds} and \res{models.qwen3-5-4b-local.loop.s.rounds}
+rounds. In every round the Improver's candidate was
 refused before it was measured, because a rewritten file did not keep its first line, which the
 loop requires; some rounds also ended when the Improver's own request was estimated above the
 input ceiling. Its on condition was therefore skipped.

@@ -105,3 +105,13 @@ Tasks and successes by the rounds they used (0-4); revisions and unanswered sign
 | Run | P | S | McNemar p |
 |---|---|---|---|
 | 0 | 29.5% | 45.5% | 0.0001 |
+| 1 | 30.5% | 43.5% | 0.0034 |
+| 2 | 31.0% | 46.0% | 0.0008 |
+
+## Health-blind check
+
+| Row | Cases | Same with the note | Same between two runs | Envelope unchanged |
+|---|---|---|---|---|
+| P | 20 | 10 | 8 | 11 |
+| S | 20 | 11 | 9 | 20 |
+| NoTools | 20 | 16 | 14 | 20 |

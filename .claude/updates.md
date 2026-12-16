@@ -2,20 +2,20 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **Where things stand (2026-12-16 21:20):**
-  - The six remote models are done.
-  - **Both local loops ended by futility with no edit kept** (P 2026-12-12 23:57, S 2026-12-13
-    04:59). Deviation 2 applied: the on condition is not run (`660ae88`, pushed).
-  - **The local queue runs its blind stage again** since 2026-12-16 21:18 (process group
-    55282). The off repeats are done (17:20). Lid stops: deviations 16 to 20.
-  - Left: blind NoTools (17), NoTools' rerun of the 20 originals, then the reports: **expected
-    end around 2026-12-16 23:00**. Kaan, 2026-12-15: it runs to the end.
-  - **`plan/paper-additions.md` (approved 2026-12-15): part A is done** on the branch
-    (`ac72dda`, `b8fb4be`): the fixed-pipeline table (Table VIII) and paragraph, two
-    discussion sentences, and a future-work paragraph. Part B waits for the local queue's end.
-  - The video and a Turkish guide are on the Desktop.
-- **The model study's results** (`runs/results/models/summary.md`; the local cells are
-  provisional):
+- **Where things stand (2026-12-17 00:20):**
+  - **The model study is complete.** Every queue ended before the cut-off; the local one last,
+    on 2026-12-16 at 23:50, with its reports (`2848054`). The final `study compare` (`e06a479`)
+    differs from the provisional one only in the local on cell, now skipped (deviation 2); no
+    rate, test or Holm p moved.
+  - **The paper is on `main`** (`47fde6d`; the checker's fixes `771a8a4`): 14 pages, gate 834
+    passed, `tectonic` with no overfull box. `feat/paper-models` equals `main`; its worktree
+    `.claude/worktrees/paper-models` can go.
+  - `plan/paper-additions.md` is done (parts A and B), and so are steps 13–16 of
+    `plan/final-submission.md`.
+  - **The study gate now refuses study commands on `main`** (`cli.py` and `latex.py` differ from
+    `eval-models`). This is expected: no study command is needed any more.
+  - The video's stills still show the provisional local loop rows (Next 1).
+- **The model study's results** (`runs/results/models/summary.md`, final):
 
   | Model | P / S off (%) | Loops kept an edit | On condition | Recorded spend |
   |---|---|---|---|---|
@@ -27,141 +27,54 @@ _Where this project stands. CLAUDE.md holds how it works._
   | GLM | 82.0 / 87.5 | P 39→43, S 42→50 | P 84.0, S 93.0 | $17.08 of $65 |
   | local | 29.5 / 45.5 | none (starts 14, 23) | skipped (deviation 2) | $0 |
 
-  - **P against S, Holm-adjusted:**
-    - P is significantly ahead on no model;
-    - S is significantly ahead off on Qwen3.8 and local, and on on Qwen3.8 and GLM.
+  - **P against S, Holm-adjusted:** P is significantly ahead on no model; S is significantly
+    ahead off on Qwen3.8 and local, and on on Qwen3.8 and GLM.
   - **On against off:** none is significant; the smallest Holm p is GLM S at 0.313.
-  - **Local `too_large`:** NoTools 146/200 and S 25/200 ended `too_large`. The harness's estimate
-    of three characters to a token counts about 1/0.82 of Ollama's real count, so most of those
-    requests would have fit. The registered rule was followed, and the paper says so.
-- **Local (`qwen3-5-4b-local`), process group 55282 since 2026-12-16 21:18, on AC power:**
-  - **The P loop ended at 2026-12-12 23:57 by futility,** with no edit kept. Its start was 14
-    of 50 held-out tasks; it ran 3 rounds, rewrote its own file after round 3, and every edit
-    was refused. The refusals:
-    - the 4B Improver never kept a file's first line exactly, which the code requires;
-    - rounds 1 and 3 also hit the estimated request ceiling (13,069 and 12,763 against 12,384).
-  - This is evidence for the paper's "a weak model may also be a weak editor"; write it in at
-    the cut-off.
-  - **The S loop ended at 2026-12-13 04:59 by futility,** with no edit kept. Its start was 23
-    of 50 held-out tasks; 3 rounds, all refused (the first-line rule in each; round 3 also over
-    the estimated ceiling, 12,770 against 12,384); its own rewrite after round 3 made no edit.
-  - **So the two `% Recheck` sentences change:** the on condition was "skipped" (deviation 2),
-    not "not run by the cut-off". The local rows of `table-loops.tex` get a full start and
-    final, not "cut off".
-  - The off repeats started 2026-12-13 04:59; blind follows, then the queue's reports.
-- **The paper, on `feat/paper-models`** (worktree `.claude/worktrees/paper-models`, head
-  `b8fb4be`, pushed):
-  - The gate is green (834 passed). `tectonic` exits 0 with no overfull box. 14 pages.
-  - **Written:** setup, method, results (three generated tables), discussion and threats,
-    repro, the abstract, intro and conclusion, related work (sources in `paper/litsearch.md`),
-    the author block, the README's study commands, and `docs/rubric.md`.
-  - **Code on the branch only:** `latex.py` reads `summary.json`, the loop logs, `cost.json`
-    and (2026-12-15) each model's off report for P against P-plan (`read_transfer`,
-    `table-transfer.tex`, keys `models.<engine>.off.P-plan.{diff,diffci,p,holm}`; seven mutants
-    killed); `cli.py` gains `paper --models`.
-  - **It merges into `main` only after the local model stops,** since the gate refuses `src/`
-    changes. `main` is merged into the branch, never rebased, so no force-push.
-  - **An independent read-only check** (2026-12-12) found every number right and about ten
-    claims too strong. All are fixed (`5831007`).
-- **Records on `main`** (head `660ae88` before this checkpoint):
-  - `prereg-models.md`:
-    - deviations 1–17 (15: GPT-6 Luna's cost from our data; 16 and 17: the local queue
-      stopped for the lid and restarted);
-    - notes: the provisional comparison, and A15 widened to the loop logs.
-  - `tools/gpt_cost.py`, with `runs/results/models/gpt-6-luna/cost.json`.
-  - `plan/final-submission.md` (approved 2026-12-12; steps 1–12 done; steps 13–15 replaced by
-    `plan/paper-additions.md` part B).
-  - `plan/paper-additions.md` (approved 2026-12-15; part A done).
-- **The video is built (2026-12-12):** `~/Desktop/Medivade-video-4m59s.mp4`, exactly 299.000 s,
+  - **P against P-plan** (within each model's family, not across models; noticed after the
+    reports were read): P-plan ahead on all six models but Haiku; significant on MiMo (0.033),
+    GLM (0.040) and local (0.002). Paper Table VIII.
+  - **Local:** both loops stopped for futility after 3 rounds; every candidate refused before
+    measurement (a rewritten file did not keep its first line), some rounds over the estimated
+    ceiling. `too_large`: NoTools 146/200 and S 25/200 by the 3-characters-a-token estimate.
+- **Records on `main`:**
+  - `prereg-models.md`: deviations 1–20 (16–20: the local queue stopped for the lid and
+    restarted); notes, the last of 2026-12-17 00:15 on the final comparison and Table VIII's
+    source. A 10-minute switch to battery on 2026-12-16 (14:56–15:06) stopped nothing.
+  - `plan/final-submission.md` and `plan/paper-additions.md`, both done.
+- **The video (2026-12-12):** `~/Desktop/Medivade-video-4m59s.mp4`, exactly 299.000 s,
   1920x1080 H.264 and AAC, with captions burned in and an `.srt` beside it.
   - Source: `tools/video/script.md`, with 1,240 words in nine scenes.
-  - Builder: `tools/video/build.py` (`15e54f2`). It records the app headlessly over Chrome's
-    DevTools protocol, with one live run of P ($0.0056, `46d4b98`), and renders the paper's
-    figure and tables.
-  - The README's video section points to `tools/video/`.
-  - Kaan has not watched it yet; whether it is understandable is his judgement.
+  - Builder: `tools/video/build.py` (`15e54f2`), work folder `/tmp/medivade-video` by default.
+    It records the app headlessly over Chrome's DevTools protocol, with one live run of P
+    ($0.0056, `46d4b98`), and renders the paper's figure and tables.
+  - Kaan has not said he watched it; whether it is understandable is his judgement.
 - **On the Desktop only, outside the repo** (Kaan: save there, send nowhere):
-  - `~/Desktop/Medivade-Proje-Rehberi.pdf` (2026-12-12): a 6-page Turkish guide for the
-    presentation. It covers the system, the rows, the metrics, every model's success on every
-    row, the loops, and likely questions with answers. Its sources are the committed reports;
-    the HTML source was in the scratchpad.
-  - `~/Desktop/Further-Developments.md` (2026-12-13): proposals with time estimates and risks.
-    (a) and (3) are done on the branch (2026-12-15); (b) is part B of
-    `plan/paper-additions.md`.
-    - **(a)** The paper's Orchestrator-transfer finding: P-plan beats P on all six non-Haiku
-      models, significantly within each model's own Holm family on MiMo (0.033), GLM (0.040)
-      and local (0.0015). Across models the multiplicity is not corrected, so do not claim
-      "systematic".
-    - **(3)** A concrete future-work list.
-    - (a2) a matrix table, and (d) an "S with the action in code" ablation
-      (excluded: Kaan wants no new model runs).
-    - The option to stop the local model when its S loop ends.
-- **How the queues run:**
-  - Launcher: `tools/study_queue.py` at `8900547`. It applies deviation 2 and redacts
-    OpenRouter's `user_id` from logs.
-  - Logs are in `runs/models/queues/<queue>.log`.
-  - Stop a queue: `kill -INT -$(cat runs/models/queues/<queue>.pgid)`, never `kill <pid>`.
-  - Restart (it resumes): `uv run --env-file .env python tools/study_queue.py start <queue>`.
-  - The launcher commits under `runs/` but does not push; Claude pushes.
-  - Claude's own commits on `main` take `runs/models/queues/git.lock` (`fcntl.flock`).
-  - The watch: `python3 -I tools/watch_queues.py` under the Monitor tool, re-armed every 30
-    minutes.
-- **Power:** the charger connection is unreliable. Stop the queues cleanly at about 35% on
-  battery (deviation 14).
-- **Code:**
-  - Tag `eval-models` = `a13285f`; the only change to frozen code is the listed fix `93d93d7`.
-  - The study gate is open on `main`.
-- **Ollama:** PID 64850, `OLLAMA_CONTEXT_LENGTH=16384`, log `~/.ollama/serve.log`.
+  `~/Desktop/Medivade-Proje-Rehberi.pdf` (a 6-page Turkish guide, 2026-12-12) and
+  `~/Desktop/Further-Developments.md` (2026-12-13; its (a), (3) and (b) are now in the paper).
+- **The queues are all done.** Launcher `tools/study_queue.py` at `8900547`; logs in
+  `runs/models/queues/`. Ollama (`OLLAMA_CONTEXT_LENGTH=16384`) is no longer needed.
 - **Deadline 2026-12-20:** a GitHub link (the repo is private), a video of at most 5 minutes, the
   IEEE article.
 
 ## Next
-0. [ ] **Resume after a pause or a shutdown:**
-   1. Plug the Mac in, lid open; `pmset -g batt` must say AC Power.
-   2. If `curl -s localhost:11434/api/version` does not answer, run `OLLAMA_CONTEXT_LENGTH=16384
-      nohup ollama serve >> ~/.ollama/serve.log 2>&1 &` and check that `qwen3.5:4b` is listed.
-   3. Check that the shell exports no API key (key names only) and that `guard.refusal` is
-      `None`.
-   4. Run `uv run --env-file .env python tools/study_queue.py start local`.
-   5. Add the restart time to the stop's deviation ("Restarted ... on the same launcher
-      (`8900547`)", as in 13 and 14); if the stop was not planned, write a new dated deviation
-      with what was in flight. Commit and push.
-   6. Re-arm the watch.
-1. [ ] **Each check:**
-   - the process group is alive, and `grep -E 'STOPPED|FAILED|refused'
-     runs/models/queues/local.log` finds nothing;
-   - push the launcher's commits;
-   - before committing any `runs/models/queues/*.log`, check that no `'user_id': 'user_` is
-     left.
-2. [ ] **When the local queue ends** (`queue done` in `runs/models/queues/local.log`, expected
-   2026-12-16 around 23:00): `plan/paper-additions.md` part B, steps B1–B8. In short:
-   1. Check and push the launcher's commit (its reports; every `log.jsonl` line parses; no
-      `'user_id': 'user_` in the queue logs). No stop and no deviation.
-   2. `uv run medivade study compare` (no `--cut-off`); commit and push `runs/results/models/`.
-   3. Merge `main` into the branch; `uv run medivade paper`; diff the summaries; check the
-      transfer table's local row; reread every significance sentence.
-   4. The local sentences, the two `% Recheck` lines (`setup.tex`, `discussion.tex`) and the
-      captions of Tables VII and IX.
-   5. Merge into `main`; gate, tectonic, `git ls-remote`; a fresh read-only checker; this file.
-   If the queue stops or fails before it ends, `plan/final-submission.md` steps 13–14 apply.
-3. [ ] **After part B, rebuild the video's stills and assembly** (no cost): run
-   `uv run python tools/video/build.py stills` and then `assemble`, so that the loop table
-   shows the local model's final rows. Run it once the branch is merged, or pass
-   `--paper .claude/worktrees/paper-models/paper` before that.
-4. [ ] **Optional, after the cut-off:** a recorded Linux count for `repro.tex`'s platform
-   paragraph. Regenerate the tasks in a `linux/amd64` Docker container and diff them with the
-   committed files. Docker Desktop is installed but not started, so as not to slow the local
-   model.
-5. [ ] **Kaan:**
+1. [ ] **Rebuild the video's stills and assembly** (no cost): `uv run python tools/video/build.py
+   stills`, then `assemble`, so that the loop table shows the local model's final rows. If
+   `/tmp/medivade-video` was cleared, `footage` must run again, which makes one live paid run
+   (about half a cent): ask Kaan first.
+2. [ ] **Optional:** a recorded Linux count for `repro.tex`'s platform paragraph (regenerate the
+   tasks in a `linux/amd64` Docker container and diff them with the committed files).
+3. [ ] **Optional, Kaan's yes:** remove the merged worktree `.claude/worktrees/paper-models`.
+4. [ ] **Kaan:**
    - watch the video (`~/Desktop/Medivade-video-4m59s.mp4`);
-   - read the paper (`.claude/worktrees/paper-models/paper/main.pdf`) and review the wording;
+   - read the paper (`paper/main.pdf` on `main`, after `tectonic paper/main.tex`) and review the
+     wording;
    - give the grader repository access;
    - `/security-review` on `8e827fc` and `fcd33f2`;
    - submit by 2026-12-20.
 
 ## Open questions
-- **Decided (Kaan, 2026-12-15):** (a) and (3) go into the paper, (a) as a small generated
-  table and a paragraph (`plan/paper-additions.md`); the local model runs to the end.
+- **Decided (Kaan, 2026-12-15), now done:** (a) and (3) are in the paper, (a) as a small
+  generated table and a paragraph; the local model ran to the end.
 - **No new model runs** (Kaan, 2026-12-13): nothing that runs a model again, or a new row.
 - **The account id in git history (Kaan to decide):**
   - OpenRouter's `user_id` was committed in three queue logs before `02bfadf`.
@@ -171,8 +84,16 @@ _Where this project stands. CLAUDE.md holds how it works._
 - **The author block** says "Institute **for** Data Science and Artificial Intelligence", as the
   course outline writes it. Kaan wrote "of"; switching is one line in `paper/main.tex`.
 - **The page limit** for the paper is unknown. It is 14 pages now.
-- **Proposed global CLAUDE.md line** (2026-12-12): "Before pushing, run the full gate, not a
-  subset." The branch was red for two commits after only the paper tests were run.
+- **Proposed global CLAUDE.md lines on pushing, awaiting Kaan's yes:**
+  - (2026-12-12) "Before pushing, run the full gate, not a subset." The branch was red for two
+    commits after only the paper tests were run.
+  - (2026-12-16) "Chain the gate and the push with `&&` or an exit-code check, never `;`, and
+    gate a commit a script made before pushing it too." `2848054` was pushed without the gate,
+    and `e06a479` with a red pytest, because the push followed a `;`.
+- **Not fixed, noted (2026-12-17, the independent check):**
+  - `read_transfer` does not check a report's sha256 against its `coverage.json`, as
+    `study compare` does; all hashes match today.
+  - The abstract and the introduction mention only Haiku's fixed-pipeline result.
 - Traces as release assets, per model (Kaan's yes each time).
 - **FACTCHECK:** whether the TDB 2026 tariff is a binding minimum stays open. No rubric line
   depends on it.
@@ -184,7 +105,7 @@ _Where this project stands. CLAUDE.md holds how it works._
   - `runs/models/queues/*.pgid`, `git.lock` and `runs/models/locks/` stay untracked, and are not
     ignored.
   - What `caffeinate` does on SIGINT is unverified; it does no harm either way.
-  - The launcher does not know the cut-off (Next 2 stops the queue by hand).
+  - The launcher does not know the cut-off (moot: every queue ended before it).
   - The launcher's tests are in `tests/study/test_study_queue.py`, not `tests/` as the plan said.
 - **Not fixed, noted (2026-10-20):**
   - P asks some patients for amounts in kurus (Kaan: leave the frozen system, disclosed in the
@@ -240,6 +161,24 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 ---
 
 ## Log
+
+### 2026-12-16 to 2026-12-17 — The study ends; the paper's last part (plan part B)
+**Did**
+- The local queue resumed after each lid stop (deviations 16–20) and ended 2026-12-16 23:50
+  (`2848054`); final `study compare` (`e06a479`); only the local on cell changed, to skipped.
+- Part B on the branch: the local loop sentences, the two `% Recheck` sentences, the captions
+  (`47fde6d`); fast-forwarded into `main` and pushed.
+- A fresh read-only checker: every number right; fixed its two overclaims (the conclusion's
+  fixed-pipeline clause without "significant on three"; the discussion's "narrows the first
+  reading" when the Orchestrator's step can also end a run) and its nits (`771a8a4`); a dated
+  prereg note for the final comparison and Table VIII's source.
+**Didn't work**
+- Pushing the launcher's commit without the gate, then the summary with a red pytest: the push
+  came after a `;`. The red was `test_study_improve`'s lock test reading the repository's
+  `runs/models/qwen3-5-4b-local/skipped.json`, which the launcher had just committed. Fixed by
+  giving the test its own model folder (`1cf2ee3`, a mutant shows the patch is read); `main`
+  was red for about 15 minutes.
+**Stopped at** Next 1, the video's stills and assembly, and Kaan's reading.
 
 ### 2026-12-15 — The fixed pipeline across models, and future work (plan part A)
 **Did**

@@ -480,3 +480,15 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
   the following from the records: the rounds, the edits kept, the best reverted candidate, and
   the Improver's cost. It computes no statistic: every test, interval and p-value still comes
   from `study compare`.
+- 2026-12-17, 00:15: **the final comparison, and the paper's table of P against P-plan.**
+  - Every queue ended before the cut-off; the local one last, on 2026-12-16 at 23:50, with its
+    reports. `study compare` then ran without `--cut-off` (committed 2026-12-16 23:52,
+    `e06a479`). Against the provisional comparison of 2026-12-12 only the local on cell's status
+    changed, to skipped (deviation 2); no rate, test or Holm p moved. The paper's numbers come
+    from this comparison, not from a rerun at the cut-off as the note of 2026-12-12 20:45 said.
+  - For its table of P against P-plan (Kaan, 2026-12-15), `evaluation/latex.py` also reads
+    each model's off `report.json` (Haiku's is eval-v2's, as `study compare` reads it). It
+    takes P's and P-plan's rates and their test as each report records them, Holm-adjusted
+    within the model over its seven comparisons of P. It computes nothing and adjusts nothing
+    across models; these tests are outside the two confirmatory families. The pattern across
+    models was noticed after the reports were read, and the paper says so.

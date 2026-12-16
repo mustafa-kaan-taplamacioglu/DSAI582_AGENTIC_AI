@@ -1,6 +1,7 @@
 # The paper's last additions: the fixed pipeline across models, future work, the local model
 
-**Status:** approved by Kaan on 2026-12-15; part A in progress.
+**Status:** approved by Kaan on 2026-12-15. Done 2026-12-17: part A (`ac72dda`, `b8fb4be`), part B
+(`e06a479`, `47fde6d`), and an independent read-only check whose fixes are `771a8a4`.
 
 ## Context
 

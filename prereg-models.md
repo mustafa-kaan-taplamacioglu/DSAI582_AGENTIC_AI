@@ -459,6 +459,10 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
       started.
 
     Restarted 2026-12-16 09:18 on AC power, on the same launcher (`8900547`).
+20. 2026-12-16, 19:55: **the local queue stopped with SIGINT, again so the Mac's lid could be
+    closed** (Kaan). Only the local queue was running. In flight:
+    - local: off blind, NoTools, 3 of 20 complete (P and S done); NoTools' rerun of the
+      originals not started. The off repeats were done (2026-12-16 17:20).
 
 **Notes (not deviations):**
 - 2026-12-12, 20:45: **a provisional comparison, for drafting the paper** (Kaan: finish the

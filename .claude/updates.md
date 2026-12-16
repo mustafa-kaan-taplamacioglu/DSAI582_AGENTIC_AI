@@ -2,15 +2,17 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **Where things stand (2026-12-16 09:20):**
+- **Where things stand (2026-12-16 19:58):**
   - The six remote models are done.
   - **Both local loops ended by futility with no edit kept** (P 2026-12-12 23:57, S 2026-12-13
     04:59). Deviation 2 applied: the on condition is not run (`660ae88`, pushed).
-  - **The local queue runs its off repeats again** since 2026-12-16 09:18 (process group 22802).
-    Lid stops: deviations 16 to 19 (the last 2026-12-16 08:32–09:18).
-  - Left: S run 2 (177), then blind and the reports: about 10 hours of running at the measured
-    pace (S about 2.5 min a task): **expected end around 2026-12-16 19:00**, a day before the
-    cut-off. Kaan, 2026-12-15: it runs to the end.
+  - **The local queue is STOPPED** (2026-12-16 19:55, SIGINT, deviation 20) so Kaan could
+    close the lid. The off repeats are done (17:20); blind was running: P and S done, NoTools
+    at 3 of 20. **Restart it with Next 0** when Kaan is back; it resumes where it stopped.
+    (Earlier lid stops: deviations 16 to 19.)
+  - Left: blind NoTools (17), NoTools' rerun of the 20 originals, then the reports: about one
+    to two hours. To end before the cut-off (2026-12-17 18:00) it must restart by about
+    2026-12-17 14:00. Kaan, 2026-12-15: it runs to the end.
   - **`plan/paper-additions.md` (approved 2026-12-15): part A is done** on the branch
     (`ac72dda`, `b8fb4be`): the fixed-pipeline table (Table VIII) and paragraph, two
     discussion sentences, and a future-work paragraph. Part B waits for the local queue's end.
@@ -35,7 +37,7 @@ _Where this project stands. CLAUDE.md holds how it works._
   - **Local `too_large`:** NoTools 146/200 and S 25/200 ended `too_large`. The harness's estimate
     of three characters to a token counts about 1/0.82 of Ollama's real count, so most of those
     requests would have fit. The registered rule was followed, and the paper says so.
-- **Local (`qwen3-5-4b-local`), process group 22802 since 2026-12-16 09:18, on AC power:**
+- **Local (`qwen3-5-4b-local`), stopped 2026-12-16 19:55 (last process group 22802):**
   - **The P loop ended at 2026-12-12 23:57 by futility,** with no edit kept. Its start was 14
     of 50 held-out tasks; it ran 3 rounds, rewrote its own file after round 3, and every edit
     was refused. The refusals:
@@ -135,7 +137,7 @@ _Where this project stands. CLAUDE.md holds how it works._
    - before committing any `runs/models/queues/*.log`, check that no `'user_id': 'user_` is
      left.
 2. [ ] **When the local queue ends** (`queue done` in `runs/models/queues/local.log`, expected
-   2026-12-16 around 19:00): `plan/paper-additions.md` part B, steps B1–B8. In short:
+   one to two hours of running after the restart): `plan/paper-additions.md` part B, steps B1–B8. In short:
    1. Check and push the launcher's commit (its reports; every `log.jsonl` line parses; no
       `'user_id': 'user_` in the queue logs). No stop and no deviation.
    2. `uv run medivade study compare` (no `--cut-off`); commit and push `runs/results/models/`.
@@ -255,7 +257,8 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 - The new table first became Table VIII before the section's opening sentence named it, so the
   tables were cited out of order. Fixed by naming it in that sentence.
 - `\paragraph{Future work}` in the conclusion printed a lone "a)"; it is `\emph{Future work.}`.
-**Stopped at** part B, waiting for the local queue's end (expected 2026-12-16 around 19:00).
+**Stopped at** part B, waiting for the local queue's end. The queue stopped at 2026-12-16 19:55
+for the lid (deviation 20); restart it with Next 0.
 
 ### 2026-12-12 night to 2026-12-13 — The video, the Turkish guide, the further developments
 **Did**

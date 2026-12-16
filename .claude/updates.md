@@ -2,11 +2,18 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **Where things stand (2026-12-12 22:50):**
+- **Where things stand (2026-12-16 21:20):**
   - The six remote models are done.
-  - The local model is in its P loop.
-  - The paper is written with the results we have, on the branch `feat/paper-models`. It waits
-    for the cut-off (2026-12-17 18:00) to add the local model's final state and merge.
+  - **Both local loops ended by futility with no edit kept** (P 2026-12-12 23:57, S 2026-12-13
+    04:59). Deviation 2 applied: the on condition is not run (`660ae88`, pushed).
+  - **The local queue runs its blind stage again** since 2026-12-16 21:18 (process group
+    55282). The off repeats are done (17:20). Lid stops: deviations 16 to 20.
+  - Left: blind NoTools (17), NoTools' rerun of the 20 originals, then the reports: **expected
+    end around 2026-12-16 23:00**. Kaan, 2026-12-15: it runs to the end.
+  - **`plan/paper-additions.md` (approved 2026-12-15): part A is done** on the branch
+    (`ac72dda`, `b8fb4be`): the fixed-pipeline table (Table VIII) and paragraph, two
+    discussion sentences, and a future-work paragraph. Part B waits for the local queue's end.
+  - The video and a Turkish guide are on the Desktop.
 - **The model study's results** (`runs/results/models/summary.md`; the local cells are
   provisional):
 
@@ -18,7 +25,7 @@ _Where this project stands. CLAUDE.md holds how it works._
   | MiMo | 82.0 / 81.5 | P 38→43, S 36→40 | P 78.0, S 85.0 | $5.23 of $53 |
   | Qwen3.8 | 75.0 / 86.0 | P 39→43 | P 76.5, S 86.5 | $23.26 of $61 |
   | GLM | 82.0 / 87.5 | P 39→43, S 42→50 | P 84.0, S 93.0 | $17.08 of $65 |
-  | local | 29.5 / 45.5 | P loop running | not run by the cut-off (expected) | $0 |
+  | local | 29.5 / 45.5 | none (starts 14, 23) | skipped (deviation 2) | $0 |
 
   - **P against S, Holm-adjusted:**
     - P is significantly ahead on no model;
@@ -27,39 +34,68 @@ _Where this project stands. CLAUDE.md holds how it works._
   - **Local `too_large`:** NoTools 146/200 and S 25/200 ended `too_large`. The harness's estimate
     of three characters to a token counts about 1/0.82 of Ollama's real count, so most of those
     requests would have fit. The registered rule was followed, and the paper says so.
-- **Local (`qwen3-5-4b-local`), process group 61904, on AC power:**
-  - The P loop started 2026-12-12 19:17. Its start measure (50 train, 50 held-out) was at
-    84/100 tasks at 22:50, at about 3.5 minutes a task.
-  - Each round needs up to 100 more tasks, about 6 hours. Expect the P loop to end around
-    2026-12-15/16, and the S loop to be cut off.
-  - `runs/models/qwen3-5-4b-local/improve-p/log.jsonl` exists only once the start measure ends.
+- **Local (`qwen3-5-4b-local`), process group 55282 since 2026-12-16 21:18, on AC power:**
+  - **The P loop ended at 2026-12-12 23:57 by futility,** with no edit kept. Its start was 14
+    of 50 held-out tasks; it ran 3 rounds, rewrote its own file after round 3, and every edit
+    was refused. The refusals:
+    - the 4B Improver never kept a file's first line exactly, which the code requires;
+    - rounds 1 and 3 also hit the estimated request ceiling (13,069 and 12,763 against 12,384).
+  - This is evidence for the paper's "a weak model may also be a weak editor"; write it in at
+    the cut-off.
+  - **The S loop ended at 2026-12-13 04:59 by futility,** with no edit kept. Its start was 23
+    of 50 held-out tasks; 3 rounds, all refused (the first-line rule in each; round 3 also over
+    the estimated ceiling, 12,770 against 12,384); its own rewrite after round 3 made no edit.
+  - **So the two `% Recheck` sentences change:** the on condition was "skipped" (deviation 2),
+    not "not run by the cut-off". The local rows of `table-loops.tex` get a full start and
+    final, not "cut off".
+  - The off repeats started 2026-12-13 04:59; blind follows, then the queue's reports.
 - **The paper, on `feat/paper-models`** (worktree `.claude/worktrees/paper-models`, head
-  `d599c70`, pushed):
-  - The gate is green (832 passed). `tectonic` exits 0 with no overfull box. 14 pages.
-  - **Written:**
-    - setup "The model study";
-    - method "Self-improving instructions";
-    - results "Seven models" with three generated tables (models, loops, tests);
-    - two discussion paragraphs and five threats;
-    - repro;
-    - the abstract, intro and conclusion;
-    - related work on self-improving instructions (APE, OPRO, Promptbreeder, autoresearch,
-      checked at their sources in `paper/litsearch.md`);
-    - the author block;
-    - the README's study commands with a 5-minute video outline;
-    - `docs/rubric.md`.
-  - **Code on the branch only:** `latex.py` reads `summary.json`, the loop logs and
-    `cost.json`; `cli.py` gains `paper --models`.
+  `b8fb4be`, pushed):
+  - The gate is green (834 passed). `tectonic` exits 0 with no overfull box. 14 pages.
+  - **Written:** setup, method, results (three generated tables), discussion and threats,
+    repro, the abstract, intro and conclusion, related work (sources in `paper/litsearch.md`),
+    the author block, the README's study commands, and `docs/rubric.md`.
+  - **Code on the branch only:** `latex.py` reads `summary.json`, the loop logs, `cost.json`
+    and (2026-12-15) each model's off report for P against P-plan (`read_transfer`,
+    `table-transfer.tex`, keys `models.<engine>.off.P-plan.{diff,diffci,p,holm}`; seven mutants
+    killed); `cli.py` gains `paper --models`.
   - **It merges into `main` only after the local model stops,** since the gate refuses `src/`
     changes. `main` is merged into the branch, never rebased, so no force-push.
   - **An independent read-only check** (2026-12-12) found every number right and about ten
     claims too strong. All are fixed (`5831007`).
-- **Records on `main`** (head `f7da438`):
+- **Records on `main`** (head `660ae88` before this checkpoint):
   - `prereg-models.md`:
-    - deviations 1–15 (15: GPT-6 Luna's cost from our data, not the dashboard; Kaan);
+    - deviations 1–17 (15: GPT-6 Luna's cost from our data; 16 and 17: the local queue
+      stopped for the lid and restarted);
     - notes: the provisional comparison, and A15 widened to the loop logs.
   - `tools/gpt_cost.py`, with `runs/results/models/gpt-6-luna/cost.json`.
-  - `plan/final-submission.md` (approved 2026-12-12; steps 1–12 done).
+  - `plan/final-submission.md` (approved 2026-12-12; steps 1–12 done; steps 13–15 replaced by
+    `plan/paper-additions.md` part B).
+  - `plan/paper-additions.md` (approved 2026-12-15; part A done).
+- **The video is built (2026-12-12):** `~/Desktop/Medivade-video-4m59s.mp4`, exactly 299.000 s,
+  1920x1080 H.264 and AAC, with captions burned in and an `.srt` beside it.
+  - Source: `tools/video/script.md`, with 1,240 words in nine scenes.
+  - Builder: `tools/video/build.py` (`15e54f2`). It records the app headlessly over Chrome's
+    DevTools protocol, with one live run of P ($0.0056, `46d4b98`), and renders the paper's
+    figure and tables.
+  - The README's video section points to `tools/video/`.
+  - Kaan has not watched it yet; whether it is understandable is his judgement.
+- **On the Desktop only, outside the repo** (Kaan: save there, send nowhere):
+  - `~/Desktop/Medivade-Proje-Rehberi.pdf` (2026-12-12): a 6-page Turkish guide for the
+    presentation. It covers the system, the rows, the metrics, every model's success on every
+    row, the loops, and likely questions with answers. Its sources are the committed reports;
+    the HTML source was in the scratchpad.
+  - `~/Desktop/Further-Developments.md` (2026-12-13): proposals with time estimates and risks.
+    (a) and (3) are done on the branch (2026-12-15); (b) is part B of
+    `plan/paper-additions.md`.
+    - **(a)** The paper's Orchestrator-transfer finding: P-plan beats P on all six non-Haiku
+      models, significantly within each model's own Holm family on MiMo (0.033), GLM (0.040)
+      and local (0.0015). Across models the multiplicity is not corrected, so do not claim
+      "systematic".
+    - **(3)** A concrete future-work list.
+    - (a2) a matrix table, and (d) an "S with the action in code" ablation
+      (excluded: Kaan wants no new model runs).
+    - The option to stop the local model when its S loop ends.
 - **How the queues run:**
   - Launcher: `tools/study_queue.py` at `8900547`. It applies deviation 2 and redacts
     OpenRouter's `user_id` from logs.
@@ -87,7 +123,9 @@ _Where this project stands. CLAUDE.md holds how it works._
    3. Check that the shell exports no API key (key names only) and that `guard.refusal` is
       `None`.
    4. Run `uv run --env-file .env python tools/study_queue.py start local`.
-   5. Write a dated deviation with what was in flight and the restart time; commit and push.
+   5. Add the restart time to the stop's deviation ("Restarted ... on the same launcher
+      (`8900547`)", as in 13 and 14); if the stop was not planned, write a new dated deviation
+      with what was in flight. Commit and push.
    6. Re-arm the watch.
 1. [ ] **Each check:**
    - the process group is alive, and `grep -E 'STOPPED|FAILED|refused'
@@ -95,40 +133,41 @@ _Where this project stands. CLAUDE.md holds how it works._
    - push the launcher's commits;
    - before committing any `runs/models/queues/*.log`, check that no `'user_id': 'user_` is
      left.
-2. [ ] **At the cut-off, 2026-12-17 18:00** (`plan/final-submission.md`, steps 13–16):
-   1. Stop local with `kill -INT -<pgid>`, unless Kaan keeps it running for the viva. If it
-      keeps running, the merge waits.
-   2. Record the stop in the prereg.
-   3. Run `uv run medivade study report --engine qwen3-5-4b-local --condition off`, and again
-      with `--prefix dev`; the same for `on` if it has runs.
-   4. Run `uv run medivade study compare --cut-off`.
-   5. Commit `runs/models/qwen3-5-4b-local` (loop logs and rounds; check every `log.jsonl` line
-      parses) and `runs/results/models/`; push.
-   6. Merge `main` into the branch and run `uv run medivade paper`.
-   7. Diff the provisional `summary.json` against the final one. Reread every sentence that
-      reads a significance, since Holm depends on the family.
-   8. Write the local-only sentences (its loops). Settle the two `% Recheck ... step 15` lines
-      (`setup.tex`, `discussion.tex`) and the local rows of `table-loops.tex`.
-   9. Merge the branch into `main`; run the gate, tectonic and `git ls-remote`; then a fresh
-      read-only MS8 checker; then `updates.md`.
-3. [ ] **Optional, after the cut-off:** a recorded Linux count for `repro.tex`'s platform
+2. [ ] **When the local queue ends** (`queue done` in `runs/models/queues/local.log`, expected
+   2026-12-16 around 23:00): `plan/paper-additions.md` part B, steps B1–B8. In short:
+   1. Check and push the launcher's commit (its reports; every `log.jsonl` line parses; no
+      `'user_id': 'user_` in the queue logs). No stop and no deviation.
+   2. `uv run medivade study compare` (no `--cut-off`); commit and push `runs/results/models/`.
+   3. Merge `main` into the branch; `uv run medivade paper`; diff the summaries; check the
+      transfer table's local row; reread every significance sentence.
+   4. The local sentences, the two `% Recheck` lines (`setup.tex`, `discussion.tex`) and the
+      captions of Tables VII and IX.
+   5. Merge into `main`; gate, tectonic, `git ls-remote`; a fresh read-only checker; this file.
+   If the queue stops or fails before it ends, `plan/final-submission.md` steps 13–14 apply.
+3. [ ] **After part B, rebuild the video's stills and assembly** (no cost): run
+   `uv run python tools/video/build.py stills` and then `assemble`, so that the loop table
+   shows the local model's final rows. Run it once the branch is merged, or pass
+   `--paper .claude/worktrees/paper-models/paper` before that.
+4. [ ] **Optional, after the cut-off:** a recorded Linux count for `repro.tex`'s platform
    paragraph. Regenerate the tasks in a `linux/amd64` Docker container and diff them with the
    committed files. Docker Desktop is installed but not started, so as not to slow the local
    model.
-4. [ ] **Kaan:**
+5. [ ] **Kaan:**
+   - watch the video (`~/Desktop/Medivade-video-4m59s.mp4`);
    - read the paper (`.claude/worktrees/paper-models/paper/main.pdf`) and review the wording;
    - give the grader repository access;
-   - record the video from the README outline, and rehearse the demo;
    - `/security-review` on `8e827fc` and `fcd33f2`;
    - submit by 2026-12-20.
 
 ## Open questions
+- **Decided (Kaan, 2026-12-15):** (a) and (3) go into the paper, (a) as a small generated
+  table and a paragraph (`plan/paper-additions.md`); the local model runs to the end.
+- **No new model runs** (Kaan, 2026-12-13): nothing that runs a model again, or a new row.
 - **The account id in git history (Kaan to decide):**
   - OpenRouter's `user_id` was committed in three queue logs before `02bfadf`.
   - It is redacted from `HEAD` since `02bfadf`, and the launcher redacts it since `8900547`.
   - Removing it from history needs a force-push. Claude recommends leaving it: the repo is
     private, and the id is an identifier, not a credential.
-- Whether the local model keeps running past the cut-off, for the viva (Kaan, at the cut-off).
 - **The author block** says "Institute **for** Data Science and Artificial Intelligence", as the
   course outline writes it. Kaan wrote "of"; switching is one line in `paper/main.tex`.
 - **The page limit** for the paper is unknown. It is 14 pages now.
@@ -202,69 +241,97 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 
 ## Log
 
-### 2026-12-12 — The paper written without waiting for the local model
+### 2026-12-15 — The fixed pipeline across models, and future work (plan part A)
 **Did**
-- **The plan:** `plan/final-submission.md` (Kaan approved). Steps 1–12 done.
-- **Provisional numbers:**
-  - the local off report and `study compare --cut-off` on `main` (`162993b`);
-  - neither command checks the gate or takes a lock, so the queue was untouched.
-- **Code on the branch:**
-  - the loop table and keys read from the loop logs (A15 widened, Kaan);
-  - the cost keys read from `cost.json`;
-  - each tested first, and each seen failing on mutants.
-- **Prose:** every section, as listed in Now.
-- **October fixes:**
-  - four overstated sentences corrected;
-  - the novelty wording matched to the proposal;
-  - "42 of the 262" replaced by what is verified.
-- **GPT-6 Luna's cost:** `tools/gpt_cost.py`; deviation 15.
-- **Checking:** an independent read-only check; its ten findings were verified and fixed.
+- Kaan decided: the local model runs to the end; add the P-plan finding as a generated table.
+- `latex.py` `read_transfer` and `table_transfer` (`ac72dda`), the prose (`b8fb4be`).
+- Branch gate: 834 passed; tectonic: no overfull box; 14 pages.
+**Why**
+- A table, not inline numbers: the claim "on all six" must be visible to the reader.
+- Keys named `models.<engine>.off.P-plan.*`, as eval-v2's `P-plan.*`; the plan said
+  `PvsPplan`.
+**Didn't work**
+- The new table first became Table VIII before the section's opening sentence named it, so the
+  tables were cited out of order. Fixed by naming it in that sentence.
+- `\paragraph{Future work}` in the conclusion printed a lone "a)"; it is `\emph{Future work.}`.
+**Stopped at** part B, waiting for the local queue's end (expected 2026-12-16 around 23:00).
+
+### 2026-12-12 night to 2026-12-13 — The video, the Turkish guide, the further developments
+**Did**
+- **The video:** `tools/video/` (`15e54f2`): a narration script, and a builder that speaks it
+  with `say`, records the app headlessly over Chrome's DevTools protocol (one live run,
+  $0.0056), renders the paper's figure and tables, and assembles exactly 299 s with burned-in
+  captions.
+- **The Turkish guide (6 pages):** written for the presentation, on the Desktop only.
+- **`~/Desktop/Further-Developments.md`:** time estimates and risks; nothing started.
 
 **Why**
+- The video is made by code, not by screen recording: no permission is needed, nothing opens on
+  Kaan's screen, and a change is a re-run.
+- The guide and the further developments are on the Desktop only, at Kaan's request.
+
+**Didn't work**
+- **Fitting `say`'s rate by proportion:** duration does not scale linearly with the rate, so it
+  oscillated. Bisection on the rate works.
+- **The toggle in the live run:** clicking "Show how P worked on it" did not switch it, so the
+  trace is shown from Replay instead, at no cost.
+- **Choosing a case right after a run in Replay:** the rerun undid the choice. The case is now
+  chosen only when it is not already shown.
+- **Turkish letters:** written in `updates.md`, they turned `main`'s English-only test red
+  between `f7da438` and `0fb66be`. The author's name in tools is written as HTML entities.
+
+- **The local S loop** ended at 2026-12-13 04:59 by futility; deviation 2 skipped the on
+  condition, and the queue moved on to its off repeats.
+
+- **The local queue stopped** at 2026-12-13 05:36 with SIGINT for the lid (deviation 16), and
+  restarted at 17:05: the Mac had stayed on battery from about 13:48, so the restart waited
+  for AC power.
+
+- **The local queue stopped again** at 2026-12-14 03:31 with SIGINT for the lid (deviation
+  17), with P run 1 of its off repeats at 180 of 200.
+
+- **Restarted** at 2026-12-15 11:12 on AC power.
+
+**Stopped at** the local off repeats running again (expected end around 2026-12-16 18:00).
+Three decisions pending (Open questions).
+
+### 2026-12-08 to 2026-12-12 — The model study: build, freeze, runs, and the paper
+**Did**
+- **Build and freeze:** steps 0–27 (A1–A16); tag `eval-models` = `a13285f`.
+- **The launcher** `tools/study_queue.py` (two independent checks):
+  - the final commit and copy failures stop the queue;
+  - a restart honours the skip rule;
+  - parallel loops are staggered by 15 s;
+  - logs are redacted.
+- **The runs:** six remote models finished. The dev triage found 0 `model_error`.
+- **The paper:** `plan/final-submission.md` steps 1–12 on `feat/paper-models`.
+  - Provisional local numbers are on `main` (`162993b`). Neither command checks the gate or
+    takes a lock.
+  - The loop and cost keys come from the logs and `cost.json`, tested first.
+  - The October fixes are done.
+  - GPT-6 Luna's cost: `tools/gpt_cost.py`, deviation 15.
+  - An independent check's ten findings were verified and fixed.
+
+**Why**
+- **Deviation 2 (Kaan):** the +4 keep rule cannot be met from 47/50, so a model with no kept
+  edit would rerun its off prompts as "on".
+- **Parallel queues (Kaan):** they save time, and the caps are per model.
+- **The adapter fix (Kaan):** Ollama-only (proven byte-equal for OpenRouter); traces kept.
 - **The prose is on the branch:** its `models.*` keys exist only there, and `\res` stops the
   compile on an unknown key.
 - **Merge, not rebase:** a rebase would need a force-push.
-- **Loop numbers as keys:** the prose may type no result number, and `summary.json` holds none
-  of the loops.
 
 **Didn't work**
-- **The UTF-8 university name in the author block:** the Times font has no g with breve (U+011F),
-  so the g was dropped from the printed name.
-  The LaTeX spelling is now allowed by the English-only test.
-- **Reading OpenAI's dashboard:** the costs API needs an admin key (403), and the Chrome
-  extension was not connected.
-- **Running only the paper tests after a change:** the full suite was red for two commits.
-
-**Stopped at** the branch at `d599c70`, waiting for the cut-off (Next 2).
-
-### 2026-12-08 to 2026-12-12 — The model study: build, freeze, runs
-**Did**
-- **Build and freeze:** steps 0–27 (A1–A16); tag `eval-models` = `a13285f`.
-- **The launcher** `tools/study_queue.py`:
-  - it went through two independent checks;
-  - the fixes: the final commit and copy failures stop the queue; a restart honours the skip
-    rule; parallel loops are staggered by 15 s; the price check is tolerant and covers cache
-    writes; logs are redacted.
-- **Step 28** (the study's `\res` keys and tables) is on `feat/paper-models`.
-- **The runs:** all six remote models finished; local is in its loops. Every dev triage is done:
-  0 `model_error` in any model; local has 19 registered `too_large`.
-
-**Why**
-- **Deviation 2 (Kaan):** the +4 keep rule cannot be met from 47/50, so a model with no kept edit
-  would rerun its off prompts as "on".
-- **The parallel queues (Kaan):** they save time and no money is lost (caps per model).
-- **The adapter fix (Kaan):** Ollama-only, so no OpenRouter request changes (proven byte-equal in
-  every message shape); traces kept.
-
-**Didn't work**
-- A general `chat.py` fix would also have changed OpenRouter requests in a rare case. It was
-  scoped to Ollama after Kaan asked "only local?".
+- A general `chat.py` fix would also have changed OpenRouter requests in a rare case.
 - `git cherry-pick -q` is not a flag.
 - An `exit` inside an `until` condition ends the shell.
-- A Monitor notice once arrived six hours late, so stop on battery at 35%, not 30%.
-- The scratchpad is cleared by a reboot, so the watcher moved into `tools/`.
-
-**Stopped at** local in its P loop (group 61904).
+- A Monitor notice once arrived six hours late, so stop on battery at 35%.
+- The scratchpad is cleared by a reboot, so the watcher lives in `tools/`.
+- **The UTF-8 university name in the author block:** the Times font has no g with breve, so the
+  LaTeX spelling is used and allowed by the English-only test.
+- **OpenAI's dashboard:** the costs API needs an admin key (403), and the Chrome extension was
+  not connected.
+- **Running only a subset of the tests before pushing:** the full suite went red twice.
 
 ### Earlier (2026-10-12 to 2026-10-26)
 - **The design that holds:** a hierarchical P (Orchestrator, Intake, Clinical, Credit, Planner,

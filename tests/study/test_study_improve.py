@@ -90,7 +90,7 @@ def test_study_improve_holds_the_models_lock_and_exits_3_at_the_cap(
     from medivade.cli import main
     from medivade.improve import loop as improve_loop
     from medivade.improve.loop import Outcome
-    from medivade.study import guard
+    from medivade.study import guard, protocol
 
     seen: dict[str, bool] = {}
 
@@ -102,6 +102,9 @@ def test_study_improve_holds_the_models_lock_and_exits_3_at_the_cap(
             seen["joined"] = False
         return Outcome(stop="budget: the cap", resumable=False, code=0)
 
+    # The model's folder is the test's own, so a skip the study later recorded in the repository
+    # (runs/models/<engine>/skipped.json) does not decide this test.
+    monkeypatch.setattr(protocol, "MODELS", tmp_path / "models")
     monkeypatch.setattr(guard, "LOCKS", tmp_path)
     monkeypatch.setattr(guard, "refusal", lambda repo: None)
     monkeypatch.setattr(improve_loop, "run_loop", run_loop)

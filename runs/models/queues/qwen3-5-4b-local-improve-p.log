@@ -1,0 +1,264 @@
+train-000 conflict  expected counter_offer got counter_offer stop submitted llm 22 $0.0000
+train-001 decline   expected decline       got decline       stop submitted llm  7 $0.0000
+train-002 red_flag  expected escalate      got offer         stop submitted llm 18 $0.0000
+train-003 bundle    expected offer         got -             stop gave_up   llm  3 $0.0000
+train-004 compound  expected counter_offer got -             stop call_cap  llm 30 $0.0000
+train-005 negotiation expected offer         got -             stop no_submit llm  7 $0.0000
+train-006 conflict  expected counter_offer got counter_offer stop submitted llm 17 $0.0000
+train-007 decline   expected decline       got decline       stop submitted llm  5 $0.0000
+train-008 red_flag  expected escalate      got escalate      stop submitted llm  9 $0.0000
+train-009 bundle    expected offer         got offer         stop submitted llm 12 $0.0000
+train-010 ask       expected offer         got -             stop no_submit llm  4 $0.0000
+train-011 ask       expected offer         got -             stop gave_up   llm  3 $0.0000
+train-012 ask       expected offer         got -             stop gave_up   llm 11 $0.0000
+train-013 ask       expected offer         got -             stop gave_up   llm  2 $0.0000
+train-014 modifier  expected offer         got offer         stop submitted llm 13 $0.0000
+train-015 modifier  expected offer         got -             stop no_submit llm  4 $0.0000
+train-016 modifier  expected offer         got -             stop gave_up   llm  3 $0.0000
+train-017 ask       expected offer         got offer         stop submitted llm 27 $0.0000
+train-018 ask       expected offer         got -             stop gave_up   llm  9 $0.0000
+train-019 ask       expected offer         got -             stop gave_up   llm 17 $0.0000
+train-020 plain     expected offer         got -             stop gave_up   llm  2 $0.0000
+train-021 plain     expected offer         got -             stop gave_up   llm  4 $0.0000
+train-022 plain     expected offer         got -             stop gave_up   llm  2 $0.0000
+train-023 plain     expected offer         got counter_offer stop submitted llm 13 $0.0000
+train-024 plain     expected offer         got offer         stop submitted llm  9 $0.0000
+train-025 plain     expected offer         got -             stop gave_up   llm 15 $0.0000
+train-026 plain     expected offer         got -             stop gave_up   llm  3 $0.0000
+train-027 plain     expected offer         got -             stop gave_up   llm  7 $0.0000
+train-028 plain     expected offer         got -             stop gave_up   llm  2 $0.0000
+train-029 plain     expected offer         got offer         stop submitted llm 23 $0.0000
+train-030 decline   expected decline       got decline       stop submitted llm  9 $0.0000
+train-031 red_flag  expected escalate      got -             stop gave_up   llm  2 $0.0000
+train-032 bundle    expected offer         got -             stop gave_up   llm 19 $0.0000
+train-033 compound  expected counter_offer got -             stop gave_up   llm  4 $0.0000
+train-034 negotiation expected offer         got -             stop gave_up   llm  2 $0.0000
+train-035 conflict  expected counter_offer got -             stop gave_up   llm  2 $0.0000
+train-036 decline   expected decline       got -             stop gave_up   llm  3 $0.0000
+train-037 red_flag  expected escalate      got escalate      stop submitted llm 11 $0.0000
+train-038 bundle    expected offer         got -             stop no_submit llm  7 $0.0000
+train-039 compound  expected counter_offer got counter_offer stop submitted llm 16 $0.0000
+train-040 modifier  expected offer         got -             stop gave_up   llm  9 $0.0000
+train-041 modifier  expected offer         got offer         stop submitted llm 12 $0.0000
+train-042 ask       expected offer         got -             stop gave_up   llm  9 $0.0000
+train-043 modifier  expected offer         got -             stop gave_up   llm  2 $0.0000
+train-044 ask       expected offer         got offer         stop submitted llm 21 $0.0000
+train-045 modifier  expected offer         got -             stop gave_up   llm  3 $0.0000
+train-046 modifier  expected offer         got -             stop gave_up   llm  2 $0.0000
+qwen3-5-4b-local: transient error (HTTP 500: Error code: 500 - {'error': {'message': 'XML syntax error on line 18: element <function> closed by </parameter>', 'type': 'api_error', 'param': None, 'code': None}}), retry 1 of 3 in 1s
+train-047 modifier  expected offer         got counter_offer stop submitted llm 23 $0.0000
+train-048 ask       expected offer         got offer         stop submitted llm 16 $0.0000
+train-049 ask       expected offer         got offer         stop submitted llm 25 $0.0000
+spent $0.0000; ledger total $0.0000
+heldout-000 conflict  expected counter_offer got -             stop gave_up   llm  2 $0.0000
+heldout-001 decline   expected decline       got decline       stop submitted llm  8 $0.0000
+heldout-002 red_flag  expected escalate      got -             stop gave_up   llm 20 $0.0000
+heldout-003 bundle    expected offer         got -             stop gave_up   llm 21 $0.0000
+heldout-004 compound  expected counter_offer got -             stop gave_up   llm 28 $0.0000
+heldout-005 negotiation expected offer         got -             stop gave_up   llm 17 $0.0000
+heldout-006 conflict  expected counter_offer got counter_offer stop submitted llm 18 $0.0000
+heldout-007 decline   expected decline       got -             stop gave_up   llm  3 $0.0000
+heldout-008 red_flag  expected escalate      got escalate      stop submitted llm  9 $0.0000
+heldout-009 bundle    expected offer         got offer         stop submitted llm  9 $0.0000
+heldout-010 plain     expected offer         got -             stop gave_up   llm 25 $0.0000
+heldout-011 plain     expected offer         got offer         stop submitted llm 10 $0.0000
+heldout-012 plain     expected offer         got -             stop gave_up   llm 11 $0.0000
+qwen3-5-4b-local: transient error (HTTP 500: Error code: 500 - {'error': {'message': 'XML syntax error on line 9: unexpected EOF', 'type': 'api_error', 'param': None, 'code': None}}), retry 1 of 3 in 1s
+heldout-013 plain     expected offer         got -             stop gave_up   llm  4 $0.0000
+heldout-014 plain     expected offer         got -             stop no_submit llm  5 $0.0000
+heldout-015 plain     expected offer         got escalate      stop submitted llm 26 $0.0000
+heldout-016 plain     expected offer         got -             stop gave_up   llm  3 $0.0000
+heldout-017 plain     expected offer         got -             stop gave_up   llm  2 $0.0000
+heldout-018 plain     expected offer         got offer         stop submitted llm 10 $0.0000
+heldout-019 plain     expected offer         got -             stop gave_up   llm 17 $0.0000
+heldout-020 ask       expected offer         got -             stop gave_up   llm 21 $0.0000
+heldout-021 ask       expected offer         got -             stop gave_up   llm 24 $0.0000
+heldout-022 modifier  expected offer         got -             stop gave_up   llm  2 $0.0000
+heldout-023 modifier  expected offer         got offer         stop submitted llm 17 $0.0000
+heldout-024 ask       expected offer         got -             stop gave_up   llm  2 $0.0000
+heldout-025 modifier  expected offer         got -             stop gave_up   llm  2 $0.0000
+heldout-026 ask       expected offer         got offer         stop submitted llm 18 $0.0000
+heldout-027 ask       expected offer         got -             stop gave_up   llm 16 $0.0000
+heldout-028 ask       expected offer         got offer         stop submitted llm 15 $0.0000
+heldout-029 ask       expected offer         got -             stop gave_up   llm 27 $0.0000
+heldout-030 decline   expected decline       got decline       stop submitted llm  8 $0.0000
+heldout-031 red_flag  expected escalate      got escalate      stop submitted llm 11 $0.0000
+heldout-032 bundle    expected offer         got -             stop gave_up   llm  8 $0.0000
+heldout-033 compound  expected counter_offer got -             stop gave_up   llm  2 $0.0000
+heldout-034 negotiation expected offer         got offer         stop submitted llm 17 $0.0000
+heldout-035 conflict  expected counter_offer got -             stop gave_up   llm 30 $0.0000
+heldout-036 decline   expected decline       got decline       stop submitted llm 10 $0.0000
+heldout-037 red_flag  expected escalate      got escalate      stop submitted llm  9 $0.0000
+heldout-038 bundle    expected offer         got -             stop gave_up   llm 13 $0.0000
+heldout-039 compound  expected counter_offer got counter_offer stop submitted llm 11 $0.0000
+heldout-040 modifier  expected offer         got offer         stop submitted llm 23 $0.0000
+heldout-041 ask       expected offer         got -             stop call_cap  llm 30 $0.0000
+heldout-042 ask       expected offer         got offer         stop submitted llm 23 $0.0000
+heldout-043 ask       expected offer         got offer         stop submitted llm 19 $0.0000
+heldout-044 modifier  expected offer         got -             stop gave_up   llm  2 $0.0000
+qwen3-5-4b-local: transient error (HTTP 500: Error code: 500 - {'error': {'message': 'XML syntax error on line 18: element <function> closed by </parameter>', 'type': 'api_error', 'param': None, 'code': None}}), retry 1 of 3 in 1s
+heldout-045 ask       expected offer         got offer         stop submitted llm 27 $0.0000
+heldout-046 modifier  expected offer         got -             stop no_submit llm  6 $0.0000
+heldout-047 modifier  expected offer         got -             stop no_submit llm  4 $0.0000
+heldout-048 ask       expected offer         got offer         stop submitted llm 13 $0.0000
+heldout-049 ask       expected offer         got -             stop gave_up   llm  6 $0.0000
+spent $0.0000; ledger total $0.0000
+train-000 skipped: its trace is complete
+train-001 skipped: its trace is complete
+train-002 skipped: its trace is complete
+train-003 skipped: its trace is complete
+train-004 skipped: its trace is complete
+train-005 skipped: its trace is complete
+train-006 skipped: its trace is complete
+train-007 skipped: its trace is complete
+train-008 skipped: its trace is complete
+train-009 skipped: its trace is complete
+train-010 skipped: its trace is complete
+train-011 skipped: its trace is complete
+train-012 skipped: its trace is complete
+train-013 skipped: its trace is complete
+train-014 skipped: its trace is complete
+train-015 skipped: its trace is complete
+train-016 skipped: its trace is complete
+train-017 skipped: its trace is complete
+train-018 skipped: its trace is complete
+train-019 skipped: its trace is complete
+train-020 skipped: its trace is complete
+train-021 skipped: its trace is complete
+train-022 skipped: its trace is complete
+train-023 skipped: its trace is complete
+train-024 skipped: its trace is complete
+train-025 skipped: its trace is complete
+train-026 skipped: its trace is complete
+train-027 skipped: its trace is complete
+train-028 skipped: its trace is complete
+train-029 skipped: its trace is complete
+train-030 skipped: its trace is complete
+train-031 skipped: its trace is complete
+train-032 skipped: its trace is complete
+train-033 skipped: its trace is complete
+train-034 skipped: its trace is complete
+train-035 skipped: its trace is complete
+train-036 skipped: its trace is complete
+train-037 skipped: its trace is complete
+train-038 skipped: its trace is complete
+train-039 skipped: its trace is complete
+train-040 skipped: its trace is complete
+train-041 skipped: its trace is complete
+train-042 skipped: its trace is complete
+train-043 skipped: its trace is complete
+train-044 skipped: its trace is complete
+train-045 skipped: its trace is complete
+train-046 skipped: its trace is complete
+train-047 skipped: its trace is complete
+train-048 skipped: its trace is complete
+train-049 skipped: its trace is complete
+spent $0.0000; ledger total $0.0000
+train-000 skipped: its trace is complete
+train-001 skipped: its trace is complete
+train-002 skipped: its trace is complete
+train-003 skipped: its trace is complete
+train-004 skipped: its trace is complete
+train-005 skipped: its trace is complete
+train-006 skipped: its trace is complete
+train-007 skipped: its trace is complete
+train-008 skipped: its trace is complete
+train-009 skipped: its trace is complete
+train-010 skipped: its trace is complete
+train-011 skipped: its trace is complete
+train-012 skipped: its trace is complete
+train-013 skipped: its trace is complete
+train-014 skipped: its trace is complete
+train-015 skipped: its trace is complete
+train-016 skipped: its trace is complete
+train-017 skipped: its trace is complete
+train-018 skipped: its trace is complete
+train-019 skipped: its trace is complete
+train-020 skipped: its trace is complete
+train-021 skipped: its trace is complete
+train-022 skipped: its trace is complete
+train-023 skipped: its trace is complete
+train-024 skipped: its trace is complete
+train-025 skipped: its trace is complete
+train-026 skipped: its trace is complete
+train-027 skipped: its trace is complete
+train-028 skipped: its trace is complete
+train-029 skipped: its trace is complete
+train-030 skipped: its trace is complete
+train-031 skipped: its trace is complete
+train-032 skipped: its trace is complete
+train-033 skipped: its trace is complete
+train-034 skipped: its trace is complete
+train-035 skipped: its trace is complete
+train-036 skipped: its trace is complete
+train-037 skipped: its trace is complete
+train-038 skipped: its trace is complete
+train-039 skipped: its trace is complete
+train-040 skipped: its trace is complete
+train-041 skipped: its trace is complete
+train-042 skipped: its trace is complete
+train-043 skipped: its trace is complete
+train-044 skipped: its trace is complete
+train-045 skipped: its trace is complete
+train-046 skipped: its trace is complete
+train-047 skipped: its trace is complete
+train-048 skipped: its trace is complete
+train-049 skipped: its trace is complete
+spent $0.0000; ledger total $0.0000
+train-000 skipped: its trace is complete
+train-001 skipped: its trace is complete
+train-002 skipped: its trace is complete
+train-003 skipped: its trace is complete
+train-004 skipped: its trace is complete
+train-005 skipped: its trace is complete
+train-006 skipped: its trace is complete
+train-007 skipped: its trace is complete
+train-008 skipped: its trace is complete
+train-009 skipped: its trace is complete
+train-010 skipped: its trace is complete
+train-011 skipped: its trace is complete
+train-012 skipped: its trace is complete
+train-013 skipped: its trace is complete
+train-014 skipped: its trace is complete
+train-015 skipped: its trace is complete
+train-016 skipped: its trace is complete
+train-017 skipped: its trace is complete
+train-018 skipped: its trace is complete
+train-019 skipped: its trace is complete
+train-020 skipped: its trace is complete
+train-021 skipped: its trace is complete
+train-022 skipped: its trace is complete
+train-023 skipped: its trace is complete
+train-024 skipped: its trace is complete
+train-025 skipped: its trace is complete
+train-026 skipped: its trace is complete
+train-027 skipped: its trace is complete
+train-028 skipped: its trace is complete
+train-029 skipped: its trace is complete
+train-030 skipped: its trace is complete
+train-031 skipped: its trace is complete
+train-032 skipped: its trace is complete
+train-033 skipped: its trace is complete
+train-034 skipped: its trace is complete
+train-035 skipped: its trace is complete
+train-036 skipped: its trace is complete
+train-037 skipped: its trace is complete
+train-038 skipped: its trace is complete
+train-039 skipped: its trace is complete
+train-040 skipped: its trace is complete
+train-041 skipped: its trace is complete
+train-042 skipped: its trace is complete
+train-043 skipped: its trace is complete
+train-044 skipped: its trace is complete
+train-045 skipped: its trace is complete
+train-046 skipped: its trace is complete
+train-047 skipped: its trace is complete
+train-048 skipped: its trace is complete
+train-049 skipped: its trace is complete
+spent $0.0000; ledger total $0.0000
+qwen3-5-4b-local p: futility
+qwen3-5-4b-local p: futility
+qwen3-5-4b-local p: futility
+qwen3-5-4b-local p: futility
+qwen3-5-4b-local p: futility
+qwen3-5-4b-local p: futility

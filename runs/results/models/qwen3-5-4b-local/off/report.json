@@ -1834,15 +1834,43 @@
   ],
   "spread": {
    "primary": [
-    0.295
+    0.295,
+    0.305,
+    0.31
    ],
    "s": [
-    0.455
+    0.455,
+    0.435,
+    0.46
    ],
    "p_by_run": [
-    0.00013083876154198454
+    0.00013083876154198454,
+    0.0033722333341480717,
+    0.0007645817391550472
    ]
   }
  },
- "blindness": []
+ "blindness": [
+  {
+   "row": "P",
+   "cases": 20,
+   "same_with_note": 10,
+   "same_between_runs": 8,
+   "envelope_same": 11
+  },
+  {
+   "row": "S",
+   "cases": 20,
+   "same_with_note": 11,
+   "same_between_runs": 9,
+   "envelope_same": 20
+  },
+  {
+   "row": "NoTools",
+   "cases": 20,
+   "same_with_note": 16,
+   "same_between_runs": 14,
+   "envelope_same": 20
+  }
+ ]
 }

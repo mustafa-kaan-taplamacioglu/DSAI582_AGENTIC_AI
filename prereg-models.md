@@ -435,6 +435,36 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
     - *A lower bound:* the ledger holds 40 calls that no trace holds: the Improver's 30 (its
       loop logs count them), and 10 more with no complete trace, likely calls of tasks or rounds
       a stop interrupted. Their cache writes are not in the correction.
+16. 2026-12-13, 05:36: **the local queue stopped with SIGINT so the Mac's lid could be closed**
+    (Kaan). Only the local queue was running. In flight:
+    - local: off repeats, P run 1, 11 of 200 complete; S run 1 and both runs 2 not started.
+      Both its loops had ended by futility with no edit kept (P 2026-12-12 23:57, S 2026-12-13
+      04:59), so its on condition is not run (deviation 2).
+
+    Restarted 2026-12-13 17:05 on AC power, on the same launcher (`8900547`). The Mac had been
+    on battery from about 13:48 until then, so the restart waited for the charger.
+17. 2026-12-14, 03:31: **the local queue stopped with SIGINT, again so the Mac's lid could be
+    closed** (Kaan). Only the local queue was running. In flight:
+    - local: off repeats, P run 1, 180 of 200 complete; S run 1 and both runs 2 not started.
+
+    Restarted 2026-12-15 11:12 on AC power, on the same launcher (`8900547`).
+18. 2026-12-15, 18:53: **the local queue stopped with SIGINT, again so the Mac's lid could be
+    closed** (Kaan). Only the local queue was running. In flight:
+    - local: off repeats, S run 1, 163 of 200 complete (P run 1 done); both runs 2 not started.
+
+    Restarted 2026-12-15 19:40 on AC power, on the same launcher (`8900547`).
+19. 2026-12-16, 08:32: **the local queue stopped with SIGINT, again so the Mac's lid could be
+    closed** (Kaan). Only the local queue was running. In flight:
+    - local: off repeats, S run 2, 23 of 200 complete (both runs 1 and P run 2 done); blind not
+      started.
+
+    Restarted 2026-12-16 09:18 on AC power, on the same launcher (`8900547`).
+20. 2026-12-16, 19:55: **the local queue stopped with SIGINT, again so the Mac's lid could be
+    closed** (Kaan). Only the local queue was running. In flight:
+    - local: off blind, NoTools, 3 of 20 complete (P and S done); NoTools' rerun of the
+      originals not started. The off repeats were done (2026-12-16 17:20).
+
+    Restarted 2026-12-16 21:18 on AC power, on the same launcher (`8900547`).
 
 **Notes (not deviations):**
 - 2026-12-12, 20:45: **a provisional comparison, for drafting the paper** (Kaan: finish the

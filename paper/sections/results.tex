@@ -211,8 +211,7 @@ edited and the Improver's rewrites of its own instructions.
 intervals, and P $-$ S in percentage points with Newcombe's 95\% interval and the exact
 McNemar $p$. An on condition that did not run gives its reason: \emph{skipped} when neither
 self-improvement loop kept an edit, so the on instructions equal the off ones (a deviation
-decided before any on run; Table~\ref{tab:loops} gives each loop), and \emph{not run by the
-cut-off} when the runs were stopped first.}
+decided before any on run; Table~\ref{tab:loops} gives each loop).}
 \label{tab:models}
 \centering\footnotesize
 \input{generated/table-models.tex}
@@ -259,8 +258,8 @@ other rows, not across models. Haiku's row is the evaluation above.}
 \begin{table}[t]
 \caption{Each self-improvement loop: held-out successes of 50 at the start and at the end, the
 rounds run, the edits kept, the best reverted candidate (Best rev.), the stop (\emph{rounds}:
-eight rounds; \emph{futility}: three rounds in a row with no valid edit; \emph{cut off}: still
-running at the cut-off), and the Improver's recorded cost in US dollars.}
+eight rounds; \emph{futility}: three rounds in a row with no valid edit), and the Improver's
+recorded cost in US dollars.}
 \label{tab:loops}
 \centering\scriptsize\setlength{\tabcolsep}{1.5pt}
 \input{generated/table-loops.tex}
@@ -306,4 +305,10 @@ than with the other models: P \res{models.qwen3-5-4b-local.off.P.success} and S
 \res{models.qwen3-5-4b-local.off.NoTools.success}. Most of its NoTools tasks and some of its S
 tasks ended as too large, their requests estimated above its input ceiling; none of P's did.
 Most of P's failures were runs that the harness ended because the model's output stayed
-invalid: no valid report within an agent's turns, or two invalid task graphs.
+invalid: no valid report within an agent's turns, or two invalid task graphs. Neither of its
+loops kept an edit (Table~\ref{tab:loops}): from \res{models.qwen3-5-4b-local.loop.p.start} and
+\res{models.qwen3-5-4b-local.loop.s.start} held-out successes, each stopped for futility after
+\res{models.qwen3-5-4b-local.loop.p.rounds} rounds. In every round the Improver's candidate was
+refused before it was measured, because a rewritten file did not keep its first line, which the
+loop requires; some rounds also ended when the Improver's own request was estimated above the
+input ceiling. Its on condition was therefore skipped.

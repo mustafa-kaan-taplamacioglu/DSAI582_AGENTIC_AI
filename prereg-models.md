@@ -458,6 +458,8 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
     - local: off repeats, S run 2, 23 of 200 complete (both runs 1 and P run 2 done); blind not
       started.
 
+    Restarted 2026-12-16 09:18 on AC power, on the same launcher (`8900547`).
+
 **Notes (not deviations):**
 - 2026-12-12, 20:45: **a provisional comparison, for drafting the paper** (Kaan: finish the
   paper without waiting for the local model). The local model's off report (`--prefix test` and

@@ -114,11 +114,14 @@ _Where this project stands. CLAUDE.md holds how it works._
 - **Decided (Kaan, 2026-12-15), now done:** (a) and (3) are in the paper, (a) as a small
   generated table and a paragraph; the local model ran to the end.
 - **No new model runs** (Kaan, 2026-12-13): nothing that runs a model again, or a new row.
-- **The account id in git history (Kaan to decide):**
-  - OpenRouter's `user_id` was committed in three queue logs before `02bfadf`.
-  - It is redacted from `HEAD` since `02bfadf`, and the launcher redacts it since `8900547`.
-  - Removing it from history needs a force-push. Claude recommends leaving it: the repo is
-    private, and the id is an identifier, not a credential.
+- **Decided (Kaan, 2026-12-17): the account id stays in history and the repo stays private.**
+  - OpenRouter's `user_id` was committed in three queue logs before `02bfadf` (first in
+    `adaafb9`, 2026-12-09); it is redacted from `HEAD` since `02bfadf`, and the launcher redacts
+    it since `8900547`.
+  - It grants nothing: the code authenticates with the API key alone (`llm/transport.py:47`)
+    and never sends the id. Removing it would rewrite the 153 commits from `adaafb9` on.
+  - Not done, Kaan's call: the key scan (`tests/test_secret_scan.py`) looks only for `sk-` keys,
+    not account ids.
 - **Decided (Kaan, 2026-12-17): history is not rewritten** to take Claude out of the contributor
   list. GitHub's API lists only Kaan; the repo page shows Claude because 449 of 456 commit
   messages carry the co-author trailer. A rewrite would change every hash, move the four tags

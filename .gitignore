@@ -17,3 +17,6 @@ paper/*.pdf
 
 # Git worktrees of parallel agent sessions.
 .claude/worktrees/
+
+# The course outline is the instructor's document: kept on disk, not in the repo (Kaan, 2026-12-17).
+CourseOutline DSAI 582.pdf

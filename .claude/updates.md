@@ -2,19 +2,24 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **Where things stand (2026-12-17 00:20):**
+- **Where things stand (2026-12-17 07:20):**
   - **The model study is complete.** Every queue ended before the cut-off; the local one last,
     on 2026-12-16 at 23:50, with its reports (`2848054`). The final `study compare` (`e06a479`)
     differs from the provisional one only in the local on cell, now skipped (deviation 2); no
     rate, test or Holm p moved.
-  - **The paper is on `main`** (`47fde6d`; the checker's fixes `771a8a4`): 14 pages, gate 834
-    passed, `tectonic` with no overfull box. `feat/paper-models` equals `main`; its worktree
+  - **The paper is on `main`** (`47fde6d`; the checker's fixes `771a8a4`; Kaan's last changes
+    `b4801dd`, `170e299`): 14 pages, gate 835 passed, `tectonic` with no overfull box. `feat/paper-models` equals `main`; its worktree
     `.claude/worktrees/paper-models` can go.
   - `plan/paper-additions.md` is done (parts A and B), and so are steps 13–16 of
     `plan/final-submission.md`.
   - **The study gate now refuses study commands on `main`** (`cli.py` and `latex.py` differ from
     `eval-models`). This is expected: no study command is needed any more.
-  - The video's stills still show the provisional local loop rows (Next 1).
+  - **Kaan, 2026-12-17:** the author block reads "Institute of"; the abstract and the
+    introduction now name the fixed-pipeline result across models; `read_transfer` checks each
+    report's sha256 against its `coverage.json`; scene 7 of the video gets its two new
+    sentences; the video is updated by rebuilding only its still scenes; the Turkish guide gets
+    a one-page addendum; three lines were added to the global CLAUDE.md (gate every push,
+    copy identifiers verbatim, write decisions to `updates.md` in the same turn).
 - **The model study's results** (`runs/results/models/summary.md`, final):
 
   | Model | P / S off (%) | Loops kept an edit | On condition | Recorded spend |
@@ -41,15 +46,22 @@ _Where this project stands. CLAUDE.md holds how it works._
     restarted); notes, the last of 2026-12-17 00:15 on the final comparison and Table VIII's
     source. A 10-minute switch to battery on 2026-12-16 (14:56–15:06) stopped nothing.
   - `plan/final-submission.md` and `plan/paper-additions.md`, both done.
-- **The video (2026-12-12):** `~/Desktop/Medivade-video-4m59s.mp4`, exactly 299.000 s,
-  1920x1080 H.264 and AAC, with captions burned in and an `.srt` beside it.
+- **The video (2026-12-12; scenes 1 and 7 rebuilt 2026-12-17):**
+  `~/Desktop/Medivade-video-4m59s.mp4`, 299.003 s, 1920x1080 H.264 and AAC, with captions burned
+  in and an `.srt` beside it.
+  - 2026-12-17: `/tmp/medivade-video` had been cleared, so only the still scenes were rebuilt
+    (`speech` and `stills` in a scratch folder) and spliced into the old video: scene 1 for the
+    title card's "Institute of", scene 7 for the final tables and its two new sentences. The
+    other scenes keep their frames, sound and captions; no live run, $0. Captions outside scene
+    7 are identical to the old ones.
   - Source: `tools/video/script.md`, with 1,240 words in nine scenes.
   - Builder: `tools/video/build.py` (`15e54f2`), work folder `/tmp/medivade-video` by default.
     It records the app headlessly over Chrome's DevTools protocol, with one live run of P
     ($0.0056, `46d4b98`), and renders the paper's figure and tables.
   - Kaan has not said he watched it; whether it is understandable is his judgement.
 - **On the Desktop only, outside the repo** (Kaan: save there, send nowhere):
-  `~/Desktop/Medivade-Proje-Rehberi.pdf` (a 6-page Turkish guide, 2026-12-12) and
+  `~/Desktop/Medivade-Proje-Rehberi.pdf` (a Turkish guide, 2026-12-12, with a one-page
+  addendum of 2026-12-17: the local loops, the P-plan table, what did not change) and
   `~/Desktop/Further-Developments.md` (2026-12-13; its (a), (3) and (b) are now in the paper).
 - **The queues are all done.** Launcher `tools/study_queue.py` at `8900547`; logs in
   `runs/models/queues/`. Ollama (`OLLAMA_CONTEXT_LENGTH=16384`) is no longer needed.
@@ -57,14 +69,10 @@ _Where this project stands. CLAUDE.md holds how it works._
   IEEE article.
 
 ## Next
-1. [ ] **Rebuild the video's stills and assembly** (no cost): `uv run python tools/video/build.py
-   stills`, then `assemble`, so that the loop table shows the local model's final rows. If
-   `/tmp/medivade-video` was cleared, `footage` must run again, which makes one live paid run
-   (about half a cent): ask Kaan first.
-2. [ ] **Optional:** a recorded Linux count for `repro.tex`'s platform paragraph (regenerate the
+1. [ ] **Optional:** a recorded Linux count for `repro.tex`'s platform paragraph (regenerate the
    tasks in a `linux/amd64` Docker container and diff them with the committed files).
-3. [ ] **Optional, Kaan's yes:** remove the merged worktree `.claude/worktrees/paper-models`.
-4. [ ] **Kaan:**
+2. [ ] **Optional, Kaan's yes:** remove the merged worktree `.claude/worktrees/paper-models`.
+3. [ ] **Kaan:**
    - watch the video (`~/Desktop/Medivade-video-4m59s.mp4`);
    - read the paper (`paper/main.pdf` on `main`, after `tectonic paper/main.tex`) and review the
      wording;
@@ -81,19 +89,9 @@ _Where this project stands. CLAUDE.md holds how it works._
   - It is redacted from `HEAD` since `02bfadf`, and the launcher redacts it since `8900547`.
   - Removing it from history needs a force-push. Claude recommends leaving it: the repo is
     private, and the id is an identifier, not a credential.
-- **The author block** says "Institute **for** Data Science and Artificial Intelligence", as the
-  course outline writes it. Kaan wrote "of"; switching is one line in `paper/main.tex`.
+- **The author block:** "Institute of Data Science and Artificial Intelligence" (Kaan,
+  2026-12-17), in the paper and the video's title card.
 - **The page limit** for the paper is unknown. It is 14 pages now.
-- **Proposed global CLAUDE.md lines on pushing, awaiting Kaan's yes:**
-  - (2026-12-12) "Before pushing, run the full gate, not a subset." The branch was red for two
-    commits after only the paper tests were run.
-  - (2026-12-16) "Chain the gate and the push with `&&` or an exit-code check, never `;`, and
-    gate a commit a script made before pushing it too." `2848054` was pushed without the gate,
-    and `e06a479` with a red pytest, because the push followed a `;`.
-- **Not fixed, noted (2026-12-17, the independent check):**
-  - `read_transfer` does not check a report's sha256 against its `coverage.json`, as
-    `study compare` does; all hashes match today.
-  - The abstract and the introduction mention only Haiku's fixed-pipeline result.
 - Traces as release assets, per model (Kaan's yes each time).
 - **FACTCHECK:** whether the TDB 2026 tariff is a binding minimum stays open. No rubric line
   depends on it.
@@ -121,12 +119,6 @@ _Where this project stands. CLAUDE.md holds how it works._
     scored, or an empty request.
   - The prose scan cannot catch a bare integer typed as a result.
   - `scoring.py:129` counts a null `offer_plan_id` as an offer (frozen code).
-- **Proposed global CLAUDE.md lines, awaiting Kaan's yes:**
-  - "Write each decision Kaan makes and each plan Claude presents to `.claude/updates.md` in the
-    same turn, committed or not; the context can run out before the session ends." The context
-    ran out before the log was updated on 2026-10-20, and again on 2026-10-24.
-  - "Copy identifiers (model IDs, paths, commit hashes) verbatim from their source; never
-    shorten them." (2026-10-24)
 
 ## Maybe for CLAUDE.md
 The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are its candidates.
@@ -161,6 +153,24 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 ---
 
 ## Log
+
+### 2026-12-17 morning — Kaan's last round: author block, abstract, video, guide, rules
+**Did**
+- Paper: "Institute of"; one clause on the fixed pipeline across models in the abstract and the
+  introduction (`170e299`); `read_transfer` refuses a report whose sha256 is not the one its
+  `coverage.json` records (`b4801dd`, a mutant fails the new test).
+- Video: scene 7's two sentences in `tools/video/script.md` (`1ea3610`) and the title card's
+  institute in `build.py`; scenes 1 and 7 rebuilt and spliced into the old video (Desktop).
+- Guide: a one-page addendum appended to the Desktop PDF (now 7 pages).
+- Global CLAUDE.md, after a backup in `~/.claude/backups/`: gate every push and chain it with
+  `&&`; copy identifiers verbatim (a short commit hash is fine, Kaan's choice); write decisions
+  to `updates.md` in the same turn unless Kaan asks to keep them off the record.
+**Why**
+- Splicing, not a full rebuild: the work folder was gone, and a full rebuild would need a new
+  paid live run whose course could differ from scene 4's narration.
+**Didn't work**
+- The first abstract wording took the paper to 15 pages (one reference spilled over); a shorter
+  clause, still saying "within the model", keeps 14.
 
 ### 2026-12-16 to 2026-12-17 — The study ends; the paper's last part (plan part B)
 **Did**

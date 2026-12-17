@@ -16,7 +16,10 @@ _Where this project stands. CLAUDE.md holds how it works._
   - **Kaan, 2026-12-17 evening:** the repo stays private. `CourseOutline DSAI 582.pdf` (the
     instructor's document) is no longer tracked: it is ignored and stays on disk. Commits carry
     no `Co-Authored-By: Claude` trailer from now on: Kaan wants to be the only one in GitHub's
-    contributor list. The 449 earlier commits still carry it (see Open questions).
+    contributor list. The 449 earlier commits keep it: Kaan chose not to rewrite history
+    (below). `c45b0b9` only added the ignore rule (a commit with a pathspec took the file from
+    the working tree); `c626eaf` untracked the file. The tag `submission` (`b921f69`) still
+    holds it.
   - **History scan before the visibility question (2026-12-17):** no API key, token or private
     key in any commit; `.env` never committed; the eval-v2 traces release holds no key, account
     id or email. The OpenRouter account id is in three queue logs before `02bfadf` (9 lines);
@@ -116,11 +119,11 @@ _Where this project stands. CLAUDE.md holds how it works._
   - It is redacted from `HEAD` since `02bfadf`, and the launcher redacts it since `8900547`.
   - Removing it from history needs a force-push. Claude recommends leaving it: the repo is
     private, and the id is an identifier, not a credential.
-- **Claude in the contributor list (Kaan to decide the method):** GitHub's API lists only Kaan;
-  the repo page shows Claude because 449 of 456 commit messages carry the co-author trailer.
-  Removing it means rewriting every commit message and force-pushing: every hash changes, the
-  four tags and the `submission` release must be moved to the new commits, and the hashes cited
-  in `prereg.md`, `prereg-models.md`, the README, `plan/` and this file stop resolving.
+- **Decided (Kaan, 2026-12-17): history is not rewritten** to take Claude out of the contributor
+  list. GitHub's API lists only Kaan; the repo page shows Claude because 449 of 456 commit
+  messages carry the co-author trailer. A rewrite would change every hash, move the four tags
+  and the `submission` release, and orphan the 43 commit hashes cited in 12 tracked docs,
+  `prereg.md` and `prereg-models.md` among them.
 - **The author block:** "Institute of Data Science and Artificial Intelligence" (Kaan,
   2026-12-17), in the paper and the video's title card.
 - **The page limit** for the paper is unknown. It is 14 pages now.

@@ -2,7 +2,11 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **Where things stand (2026-12-17 11:50):**
+- **Where things stand (2026-12-17 afternoon):**
+  - **Kaan, 2026-12-17:** the final video is `Project_Presentation_Demo_Video_Medivade.mp4`
+    (4:59; "this video is good"). It and the paper's PDF go into a GitHub Release `submission`,
+    linked from the README's Submission section, and are not committed (43 MB; Kaan chose the
+    release over a commit). Kaan emails the instructor last.
   - **Read live at 10:40:** `uv run pytest -q` gave 835 passed; `tectonic paper/main.tex`,
     built into a scratch folder, gave 14 pages with exit 0. `HEAD` = `origin/main`; nothing runs.
   - **The model study is complete.** Every queue ended before the cut-off; the local one last,
@@ -65,7 +69,8 @@ _Where this project stands. CLAUDE.md holds how it works._
     `script.md`, `1ea3610`), work folder `/tmp/medivade-video` by default.
     It records the app headlessly over Chrome's DevTools protocol, with one live run of P
     ($0.0056, `46d4b98`), and renders the paper's figure and tables.
-  - Kaan has not said he watched it; whether it is understandable is his judgement.
+  - The submitted file is `Project_Presentation_Demo_Video_Medivade.mp4` (release `submission`),
+    approved by Kaan on 2026-12-17; it keeps this video's picture and captions.
 - **On the Desktop only, outside the repo** (Kaan: save there, send nowhere):
   `~/Desktop/Medivade-Proje-Rehberi.pdf` (a Turkish guide, 2026-12-12, with a one-page
   addendum of 2026-12-17: the local loops, the P-plan table, what did not change) and
@@ -83,12 +88,10 @@ _Where this project stands. CLAUDE.md holds how it works._
    tasks in a `linux/amd64` Docker container and diff them with the committed files).
 2. [ ] **Optional, Kaan's yes:** remove the merged worktree `.claude/worktrees/paper-models`.
 3. [ ] **Kaan:**
-   - watch the video (`~/Desktop/Medivade-video-4m59s.mp4`);
-   - read the paper (`paper/main.pdf` on `main`, after `tectonic paper/main.tex`) and review the
-     wording;
-   - give the grader repository access;
-   - `/security-review` on `8e827fc` and `fcd33f2`;
-   - submit by 2026-12-20.
+   - give the instructor repository access (their GitHub username; Claude adds it on Kaan's yes);
+   - decide the paper's interval sentence (Open questions);
+   - `/security-review` on `8e827fc` and `fcd33f2` (optional);
+   - email the instructor by 2026-12-20 (video and paper in the release `submission`).
 
 ## Open questions
 - **Decided (Kaan, 2026-12-15), now done:** (a) and (3) are in the paper, (a) as a small

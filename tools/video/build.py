@@ -239,7 +239,7 @@ CARDS = {
     "title": """<h1>Medivade</h1>
 <h2>A multi-agent planner for rule-compliant healthcare payment plans</h2>
 <p>Mustafa Kaan Taplamac&#305;o&#287;lu</p>
-<p class="small">DSAI 582 Agentic AI · Institute for Data Science and Artificial Intelligence ·
+<p class="small">DSAI 582 Agentic AI · Institute of Data Science and Artificial Intelligence ·
 Bo&#287;azi&#231;i University</p>""",
     "problem": """<h2 style="margin-bottom:40px">The task</h2><div class="grid">
 <div class="tile"><b>A short request</b>"I need physiotherapy after knee surgery; I can pay

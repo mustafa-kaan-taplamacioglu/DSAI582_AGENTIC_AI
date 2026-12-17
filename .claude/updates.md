@@ -2,14 +2,18 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **Where things stand (2026-12-17 07:20):**
+- **Where things stand (2026-12-17 07:35):**
   - **The model study is complete.** Every queue ended before the cut-off; the local one last,
     on 2026-12-16 at 23:50, with its reports (`2848054`). The final `study compare` (`e06a479`)
     differs from the provisional one only in the local on cell, now skipped (deviation 2); no
     rate, test or Holm p moved.
   - **The paper is on `main`** (`47fde6d`; the checker's fixes `771a8a4`; Kaan's last changes
-    `b4801dd`, `170e299`): 14 pages, gate 835 passed, `tectonic` with no overfull box. `feat/paper-models` equals `main`; its worktree
-    `.claude/worktrees/paper-models` can go.
+    `b4801dd`, `170e299`): 14 pages, gate 835 passed, `tectonic` with no overfull box. The
+    branch `feat/paper-models` (`771a8a4`) is fully merged; `main` is ahead of it (last work
+    commit `eda9b9a`, then this checkpoint). Its worktree `.claude/worktrees/paper-models` can go (Next 2).
+  - **Nothing runs now:** no queue, no watch, no background task. Ollama still answers on
+    `localhost:11434` but nothing needs it; Kaan can quit it.
+  - **All work Claude can do is done.** What is left is Kaan's (Next 3) and two optional items.
   - `plan/paper-additions.md` is done (parts A and B), and so are steps 13–16 of
     `plan/final-submission.md`.
   - **The study gate now refuses study commands on `main`** (`cli.py` and `latex.py` differ from
@@ -55,7 +59,8 @@ _Where this project stands. CLAUDE.md holds how it works._
     other scenes keep their frames, sound and captions; no live run, $0. Captions outside scene
     7 are identical to the old ones.
   - Source: `tools/video/script.md`, with 1,240 words in nine scenes.
-  - Builder: `tools/video/build.py` (`15e54f2`), work folder `/tmp/medivade-video` by default.
+  - Builder: `tools/video/build.py` (`15e54f2`; title card `da1c563`; scene 7's sentences in
+    `script.md`, `1ea3610`), work folder `/tmp/medivade-video` by default.
     It records the app headlessly over Chrome's DevTools protocol, with one live run of P
     ($0.0056, `46d4b98`), and renders the paper's figure and tables.
   - Kaan has not said he watched it; whether it is understandable is his judgement.
@@ -69,6 +74,9 @@ _Where this project stands. CLAUDE.md holds how it works._
   IEEE article.
 
 ## Next
+0. [ ] **After a context reset:** nothing to restart. Read Now, Next and Open questions; answer
+   Kaan in Turkish; wait for his items below. Before any push, the four-command gate chained
+   with `&&` (global CLAUDE.md). The study gate refuses study commands on `main` by design.
 1. [ ] **Optional:** a recorded Linux count for `repro.tex`'s platform paragraph (regenerate the
    tasks in a `linux/amd64` Docker container and diff them with the committed files).
 2. [ ] **Optional, Kaan's yes:** remove the merged worktree `.claude/worktrees/paper-models`.
@@ -171,6 +179,8 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 **Didn't work**
 - The first abstract wording took the paper to 15 pages (one reference spilled over); a shorter
   clause, still saying "within the model", keeps 14.
+**Stopped at** nothing in progress: the last work commit is `eda9b9a`, pushed, then this
+checkpoint. Waiting for Kaan (Next 3).
 
 ### 2026-12-16 to 2026-12-17 — The study ends; the paper's last part (plan part B)
 **Did**

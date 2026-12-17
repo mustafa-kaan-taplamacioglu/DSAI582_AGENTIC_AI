@@ -2,7 +2,9 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **Where things stand (2026-12-17 07:35):**
+- **Where things stand (2026-12-17 11:50):**
+  - **Read live at 10:40:** `uv run pytest -q` gave 835 passed; `tectonic paper/main.tex`,
+    built into a scratch folder, gave 14 pages with exit 0. `HEAD` = `origin/main`; nothing runs.
   - **The model study is complete.** Every queue ended before the cut-off; the local one last,
     on 2026-12-16 at 23:50, with its reports (`2848054`). The final `study compare` (`e06a479`)
     differs from the provisional one only in the local on cell, now skipped (deviation 2); no
@@ -100,6 +102,18 @@ _Where this project stands. CLAUDE.md holds how it works._
 - **The author block:** "Institute of Data Science and Artificial Intelligence" (Kaan,
   2026-12-17), in the paper and the video's title card.
 - **The page limit** for the paper is unknown. It is 14 pages now.
+- **Paper wording, found 2026-12-17, not changed (Kaan to decide):** Discussion VII-A(a) says
+  the interval [-9.2, +3.1] "rules out only a lead for P beyond its upper end". It also rules
+  out an S lead above 9.2 points; "only" is the inaccurate word.
+- **Narration notes in `tools/video/script.md`, found 2026-12-17, kept** (the captions are
+  burned into the video, so a text change means new captions):
+  - "pre-registered ... before any test run": the paper says before any test run of this version;
+  - "Without the feedback loop, P loses 17.5 points": that ablation also drops the Planner's
+    re-solve within a round;
+  - "Everything is reproducible": the traces live outside the repo, and the task files
+    regenerate byte for byte only on macOS on Apple silicon.
+- **This file is past the ~300-line compaction mark** (about 370 lines). Compaction waits for
+  Kaan's yes.
 - Traces as release assets, per model (Kaan's yes each time).
 - **FACTCHECK:** whether the TDB 2026 tariff is a binding minimum stays open. No rubric line
   depends on it.
@@ -161,6 +175,21 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 ---
 
 ## Log
+
+### 2026-12-17 late morning — A read of the paper and the narration against the sources
+**Did**
+- Rebuilt the paper into a scratch folder (14 pages, `tectonic` exit 0) and ran
+  `uv run pytest -q` (835 passed).
+- Two independent read-only checks compared the paper and `tools/video/script.md` with the
+  code, the result files and the video's frames. Their notes are under Open questions; the
+  paper, the narration and the code were not changed.
+- The counter-offer's softening order, checked in `solver/model.py:55-57` and `:299`: the
+  preferences are given up least important first, and the overshoots are minimised in reverse,
+  the last one given up first, the cost last. This matches the paper.
+- The local model's Holm p for P against S is 0.000916 in `runs/results/models/summary.json`;
+  `summary.md` rounds it to "0.001" and Table X prints "<0.001". It is one value, not a conflict.
+
+**Stopped at** nothing in progress: waiting for Kaan (Next 3, and the Open questions above).
 
 ### 2026-12-17 morning — Kaan's last round: author block, abstract, video, guide, rules
 **Did**

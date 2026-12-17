@@ -87,12 +87,12 @@ solved as many tasks as P or more on most models, and significantly more on Qwen
 local model. P was significantly better on none. For self-improvement, an Improver agent on the
 same model reads the failures on fifty training tasks and edits one instruction file per round.
 An edit is kept only if it solves at least four more of fifty held-out tasks, and twice the
-Improver rewrites its own instructions, which makes the loop recursive. {Mee-mo|MiMo}, Qwen 3.8
-and {G L M|GLM} kept one edit each; {G L M's|GLM's} single agent went from 42 to 50 of 50 held-out
-tasks. Haiku, GPT-6 Luna and DeepSeek kept none: four of their loops started at 47 or more,
+Improver rewrites its own instructions, which makes the loop recursive. {Mee-mo|MiMo} and
+{G L M|GLM} kept an edit in both loops, and Qwen 3.8 in one; {G L M's|GLM's} single agent went from
+42 to 50 of 50 held-out tasks. Haiku, GPT-6 Luna and DeepSeek kept none: four of their loops started at 47 or more,
 where a gain of four is impossible. On the test set, no kept edit made a significant difference.
-The local model solved far fewer tasks, and many of its requests were refused as too large, by
-the harness's conservative token estimate rather than by the model itself. Every model ran
+The local model solved far fewer tasks, its loops kept no edit, and many of its requests were
+refused as too large, by the harness's conservative token estimate rather than by the model itself. Every model ran
 under a spending cap approved in advance, and the six remote models cost about fifty-five
 dollars in all.
 

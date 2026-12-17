@@ -13,6 +13,14 @@ _Where this project stands. CLAUDE.md holds how it works._
     from `b921f69`, sha256 `7cf07911...`); both downloaded back and equal to the uploaded files.
   - **The repo is still private with Kaan as its only collaborator**, so the instructor cannot
     open the links until given access (Next 3).
+  - **Kaan, 2026-12-17 evening:** the repo stays private. `CourseOutline DSAI 582.pdf` (the
+    instructor's document) is no longer tracked: it is ignored and stays on disk. Commits carry
+    no `Co-Authored-By: Claude` trailer from now on: Kaan wants to be the only one in GitHub's
+    contributor list. The 449 earlier commits still carry it (see Open questions).
+  - **History scan before the visibility question (2026-12-17):** no API key, token or private
+    key in any commit; `.env` never committed; the eval-v2 traces release holds no key, account
+    id or email. The OpenRouter account id is in three queue logs before `02bfadf` (9 lines);
+    the id in `tests/study/test_study_queue.py` is a fake one.
   - **Read live at 10:40:** `uv run pytest -q` gave 835 passed; `tectonic paper/main.tex`,
     built into a scratch folder, gave 14 pages with exit 0. `HEAD` = `origin/main`; nothing runs.
   - **The model study is complete.** Every queue ended before the cut-off; the local one last,
@@ -108,6 +116,11 @@ _Where this project stands. CLAUDE.md holds how it works._
   - It is redacted from `HEAD` since `02bfadf`, and the launcher redacts it since `8900547`.
   - Removing it from history needs a force-push. Claude recommends leaving it: the repo is
     private, and the id is an identifier, not a credential.
+- **Claude in the contributor list (Kaan to decide the method):** GitHub's API lists only Kaan;
+  the repo page shows Claude because 449 of 456 commit messages carry the co-author trailer.
+  Removing it means rewriting every commit message and force-pushing: every hash changes, the
+  four tags and the `submission` release must be moved to the new commits, and the hashes cited
+  in `prereg.md`, `prereg-models.md`, the README, `plan/` and this file stop resolving.
 - **The author block:** "Institute of Data Science and Artificial Intelligence" (Kaan,
   2026-12-17), in the paper and the video's title card.
 - **The page limit** for the paper is unknown. It is 14 pages now.

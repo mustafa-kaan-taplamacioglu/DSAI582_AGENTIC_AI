@@ -7,6 +7,12 @@ _Where this project stands. CLAUDE.md holds how it works._
     (4:59; "this video is good"). It and the paper's PDF go into a GitHub Release `submission`,
     linked from the README's Submission section, and are not committed (43 MB; Kaan chose the
     release over a commit). Kaan emails the instructor last.
+  - **The release `submission` exists** (read back 2026-12-17 17:03): tag `submission` on
+    `b921f69`, not a draft; assets `Project_Presentation_Demo_Video_Medivade.mp4` (43,084,028 B,
+    sha256 `33f66f03...`) and `Project_Paper_IEEE_Medivade.pdf` (130,410 B, 14 pages, built
+    from `b921f69`, sha256 `7cf07911...`); both downloaded back and equal to the uploaded files.
+  - **The repo is still private with Kaan as its only collaborator**, so the instructor cannot
+    open the links until given access (Next 3).
   - **Read live at 10:40:** `uv run pytest -q` gave 835 passed; `tectonic paper/main.tex`,
     built into a scratch folder, gave 14 pages with exit 0. `HEAD` = `origin/main`; nothing runs.
   - **The model study is complete.** Every queue ended before the cut-off; the local one last,
@@ -178,6 +184,16 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 ---
 
 ## Log
+
+### 2026-12-17 afternoon — The submission release
+**Did** README section "Submission" (`b921f69`); release `submission` on `b921f69` with the
+video and the paper's PDF, checked by downloading both back (sha256 equal).
+**Why** A release keeps the 43 MB video out of git history (Kaan's choice over a commit); the
+paper's PDF stays ignored in git and ships beside the video.
+**Didn't work** `gh release create --target b921f69`: HTTP 422 "Release.target_commitish is
+invalid"; the API needs the full hash (or a branch name). Nothing was created by the failed call.
+**Stopped at** waiting for Kaan: the instructor's GitHub username for read access, then Kaan's
+email.
 
 ### 2026-12-17 late morning — A read of the paper and the narration against the sources
 **Did**

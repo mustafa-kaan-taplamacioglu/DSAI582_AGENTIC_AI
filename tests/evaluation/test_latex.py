@@ -1,6 +1,7 @@
 """PA-2: the paper's tables, figures and numbers are what report.json gives, and the prose types
 no result number of its own."""
 
+import hashlib
 import json
 import re
 from decimal import Decimal
@@ -566,10 +567,15 @@ def _luna() -> Results:
     return results.model_copy(update={"report": found})
 
 
-def _off_report(study: Path, engine: str, results: Results) -> None:
+def _off_report(study: Path, engine: str, results: Results) -> Path:
+    """The report and the coverage record `study report` writes beside it, with its sha256."""
     path = study / engine / "off" / "report.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(results.model_dump_json())
+    coverage = {"split": "test", "tasks": 200, "of": 200, "missing": {}, "blind_cases": 20}
+    coverage["report_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    (path.parent / "coverage.json").write_text(json.dumps(coverage))
+    return path
 
 
 def test_each_off_report_gives_p_against_the_fixed_pipeline(tmp_path: Path) -> None:
@@ -602,4 +608,17 @@ def test_a_missing_off_report_or_one_without_its_p_plan_test_is_refused(tmp_path
     )
     _off_report(tmp_path, "gpt-6-luna", without)
     with pytest.raises(ValueError, match="P-plan"):
+        read_transfer(tmp_path, STUDY, _results())
+
+
+def test_an_off_report_altered_after_study_report_is_refused(tmp_path: Path) -> None:
+    path = _off_report(tmp_path, "gpt-6-luna", _luna())
+    assert [entry.engine for entry in read_transfer(tmp_path, STUDY, _results())][
+        -1
+    ] == "gpt-6-luna"
+    path.write_text(path.read_text() + " ")
+    with pytest.raises(ValueError, match=re.escape("coverage.json")):
+        read_transfer(tmp_path, STUDY, _results())
+    (path.parent / "coverage.json").unlink()
+    with pytest.raises(ValueError, match=re.escape("coverage.json")):
         read_transfer(tmp_path, STUDY, _results())

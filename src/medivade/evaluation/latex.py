@@ -29,6 +29,7 @@ from medivade.evaluation.loop import TRIGGERS, Loop
 from medivade.evaluation.report import Blindness, Comparison, Rate, Report, RowResult
 from medivade.evaluation.taxonomy import STAGES
 from medivade.study.compare import HAIKU, Summary, Test
+from medivade.study.report import Coverage, sha256
 
 ORDER = ("P", "S", "P-plan", "P-feedback", "P-solver", "NoTools", "R", "R-gold")
 """P, its rival, its ablations, then the baselines; a rule is drawn after S and P - solver."""
@@ -835,7 +836,8 @@ class Transfer(Frozen):
 
 def read_transfer(study: Path, summary: Summary, main: Results) -> list[Transfer]:
     """P and P-plan for each reported off condition: Haiku's from eval-v2's report (`main`), as
-    `study compare` reads it, and the others' from `<study>/<engine>/off/report.json`."""
+    `study compare` reads it, and the others' from `<study>/<engine>/off/report.json`, which must
+    be the report its `coverage.json` records, as `study compare` requires."""
     found: list[Transfer] = []
     for cell in summary.cells:
         if (cell.condition, cell.status) != ("off", "reported"):
@@ -848,6 +850,14 @@ def read_transfer(study: Path, summary: Summary, main: Results) -> list[Transfer
                 raise ValueError(
                     f"{path} is missing, and {cell.engine}'s off condition is reported"
                 )
+            coverage = path.parent / "coverage.json"
+            recorded = (
+                Coverage.model_validate_json(coverage.read_text()).report_sha256
+                if coverage.is_file()
+                else ""
+            )
+            if recorded != sha256(path):
+                raise ValueError(f"{path} is not the report its coverage.json records")
             report = Results.model_validate_json(path.read_text()).report
         rates = {row.row: row.success for row in report.rows}
         plan = [c for c in report.comparisons if c.other == "P-plan"]

@@ -4,14 +4,13 @@ _Where this project stands. CLAUDE.md holds how it works._
 ## Now
 - **Where things stand (2026-12-20, read 21:07; the final submission is due tonight; Kaan closes
   the laptop now, nothing is left half-done):**
-  - **Submitted state (read 21:02):** tag `submission` = `3c17a67`, CI (`.github/workflows/gate.yml`)
-    green on Linux, Windows and macOS; commits after the tag are log-only. Release
-    `submission`, not a draft: `Project_Paper_IEEE_Medivade.pdf` (19 pages, 155,781 B, sha256
-    `92a4b46f...`, built from a `git archive` of `3c17a67`) and
-    `Project_Presentation_Demo_Video_Medivade.mp4` (43,084,028 B, unchanged since 2026-12-17; it
-    shows the app of that day, as the notes and the README say). The notes name `3c17a67`; PDF,
-    page, video and README read back signed out. The repo is PUBLIC; its GitHub description reads
-    "DSAI 582 Agentic AI final project: Medivade (public)".
+  - **Submitted state (read 23:41):** tag `submission` = `232d11f`, CI green on Linux, Windows and
+    macOS. Release `submission`, not a draft: `Project_Paper_IEEE_Medivade.pdf` (19 pages, 157,084
+    B, sha256 `086d9c0c...`, from a `git archive` of `00e33bb`; `paper/` unchanged since) and
+    `Project_Presentation_Demo_Video_Medivade.mp4` (4:59, 49,530,463 B, sha256 `67479a23...`):
+    rebuilt on 2026-12-20 from the current app and paper, eleven scenes, narrated by Kaan (a 9:02
+    reading sped up x1.81 to fit five minutes; Kaan chose it over x1.5, which would run 6:01).
+    Notes name `232d11f`; PDF and video read back signed out, hashes match. The repo is PUBLIC.
   - **Done today after the feedback work** (the Log has each, newest first): the project guide's
     content in the paper and the README (`plan/guide-into-paper.md`: Fig. 2, IV-I "Calling the
     models", the rows' parts, the models' table, Table XI); forgiving live runs and P-plan as the
@@ -86,7 +85,7 @@ _Where this project stands. CLAUDE.md holds how it works._
    four-command gate chained with `&&` (global CLAUDE.md). Commits carry no `Co-Authored-By:
    Claude` trailer (Kaan, 2026-12-17). Files on Kaan's Desktop stay there, off the record. Read
    clock times from `date`; never guess them.
-1. [ ] **If the code, the paper or the app changes after `3c17a67`** (a log update alone does not
+1. [ ] **If the code, the paper or the app changes after `232d11f`** (a log update alone does not
    count): gate, push, wait for CI on `main`, then move the tag `submission` to the new commit
    and name it in the release notes; rebuild and replace the release PDF only if `paper/` changed
    (build from a `git archive` export, upload with `--clobber`, download back signed out, compare

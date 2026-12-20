@@ -3,7 +3,8 @@
 % interprets.
 \section{Results}\label{sec:results}
 
-All results are from run~0 on the 200 test tasks, analysed as the pre-registration fixes,
+All results are from run~0, the first of P's and S's three runs and the only run of the other
+rows, on the 200 test tasks, analysed as the pre-registration fixes,
 unless a paragraph says otherwise. Subsection~\ref{sec:results-loop} adds descriptive
 statistics of the feedback loop that the pre-registration does not fix.
 
@@ -16,7 +17,8 @@ P, the multi-agent system; S, one ReAct agent with every tool; P$-$plan, a fixed
 place of the task graph; P$-$feedback, no feedback loop; P$-$solver, the Planner writes the plan
 without the solver; NoTools, one LLM with no tools; R, rules and no model; R-gold, R given the
 hidden truth. A positive P $-$ row means that P solved more tasks than the row, a negative one
-fewer; a Holm $p$ under the five per cent level is significant.}
+fewer; a Holm $p$ under the five per cent level is significant. Holm's adjustment keeps the adjusted
+values in the order of the raw ones, so two rows can share one.}
 \label{tab:main}
 \centering\footnotesize\setlength{\tabcolsep}{4.3pt}
 \input{generated/table-main.tex}

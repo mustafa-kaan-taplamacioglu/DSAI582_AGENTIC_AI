@@ -25,7 +25,8 @@ patterns were written with them in view (Section~\ref{sec:discussion}).
 
 \subsection{The patient, the oracle and the checker}
 
-These three make up the evaluation harness, and none of them is a language model: the patient
+These three make up the evaluation harness, the code that measures the rows, apart from P's own
+harness of Section~\ref{sec:method}; none of them is a language model: the patient
 answers every row's questions and offers, the oracle gives each task its reference answer, the one an agent that asked and understood everything would reach, and the
 checker scores each run.
 The patient is simulated by rules, so every row meets the same patient and the same input
@@ -127,7 +128,7 @@ made them. When the check before DeepSeek-V4.1-Flash-1017's first run, on 8 Dece
 DeepSeek's own host, OpenRouter refused the request, since the data-collection rule removed that
 host; the model therefore ran on DeepInfra, a third-party host that serves its weights quantized
 to eight-bit floating point (FP8), still through OpenRouter with the same key and bill. \texttt{qwen3.5:4b}, a model of four and a half billion parameters as
-Ollama reports it, quantized to four bits (NVFP4), runs on the authors' laptop through Ollama
+Ollama reports it, quantized to four bits (NVFP4), runs on the author's laptop through Ollama
 with a context of 16,384 tokens; a request that the harness estimates at more than 12,384 input
 tokens, which leaves room for the reply, fails its task as \emph{too large}. Thinking is off for every model but GLM-5.3-Flash, which cannot turn it off
 and runs at its lowest level, and no sampling parameter is sent. The configuration file gives

@@ -151,7 +151,7 @@ back in order, and the replay stops if a request differs from the recorded one.
 Every LLM agent, every LLM baseline and the Improver of Section~\ref{sec:method-improve} call
 their model through one client, and the model is configuration, an engine named in a file, not
 code. We train no model and write no inference server: each remote model runs behind its
-provider's interface, and the local model of the model study in Ollama on the authors' laptop
+provider's interface, and the local model of the model study in Ollama on the author's laptop
 (Section~\ref{sec:setup-models}). A call takes five steps.
 The client estimates the request's size at three characters to a token and refuses, rather than
 truncates, a request above its ceiling, the smaller of 60,000 tokens and the model's context less
@@ -172,9 +172,9 @@ data, by OpenRouter's account of their policies, where the default also admits h
 prompts and may train on them. This rule guards the whole context an agent sends with each call,
 the health note included, and it binds per host, not per model. A reply that
 does not parse ends the task as a model error, and a request above the ceiling ends it as too
-large; both count as failures. The repository also holds a local proxy that routes another agent
-harness's model calls through the same client, and a server that offers the annual-rate tool over
-the Model Context Protocol, written for a further row that was dropped; no row of the evaluation
+large; both count as failures. The repository also holds a local proxy that routes the model calls of Pi, another agent
+harness, through the same client, and a server that offers the annual-rate tool over the Model
+Context Protocol, written for a further row, S-Pi, that was dropped; no row of the evaluation
 uses them.
 
 \subsection{A person in the loop}

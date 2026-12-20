@@ -18,7 +18,8 @@ All cases are synthetic. It is a course project, not financial advice.
 - **The model study:** the same evaluation on seven models, with a loop that edits the agents'
   instructions (self-improvement) off and on. It is pre-registered in `prereg-models.md` and
   frozen at the git tag `eval-models`. Results: `runs/results/models/summary.md`, with each
-  model's reports in `runs/results/models/<engine>/`.
+  model's reports in `runs/results/models/<engine>/` (Haiku 5.5's off condition is the main
+  evaluation, in `runs/results/test-v2/`).
 - **The paper:** IEEE format, in `paper/`.
 
 ## Submission
@@ -59,7 +60,8 @@ paper's Table I):
    P cannot produce because code sets its action. 16 of P's 24 failures are runs that gave up,
    hit a limit or ended without a plan.
 2. **The solver and the feedback loop carry P.** Without the solver P solves 55.0 points fewer
-   tasks, and without the loop 17.5 fewer (both Holm p < 0.001). A fixed pipeline in place of the
+   tasks, and without the loop, together with the Planner's re-solve within a round, 17.5 fewer
+   (both Holm p < 0.001). A fixed pipeline in place of the
    per-case task graph is 3.0 points behind, not significantly.
 3. **Reading the request is the hard part for rules.** R, with no model, solves 63.0%; the same
    rules given the hidden truth solve 100%.
@@ -145,7 +147,12 @@ them, the harness, carries out each step, checks it and records it.
 | Model calls | `llm/` (`client.py`, `ceiling.py`, `budget.py`, `adapters/`) | One client for every model: refuses a request above the ceiling or past the spending cap before sending it, retries, records the cost |
 | Trace and replay | `trace.py`, `replay.py` | One JSONL file per run; a run replays without calling the model |
 | Runner | `runner.py` | Joins a row with a task, gives it the case and its tools, records how the run ended |
-| Evaluation harness | `groundtruth/`, `evaluation/`, `stats/` | Tasks, oracle and simulated patient; checker, scoring, failure stages, reports, statistics and the paper's tables |
+
+Around the harness, and not part of it:
+
+| Part | Code (under `src/medivade/`) | What it does |
+|---|---|---|
+| Evaluation harness | `groundtruth/`, `evaluation/`, `stats/` | Measures the rows: tasks, oracle and simulated patient; checker, scoring, failure stages, reports, statistics and the paper's tables |
 | Baselines | `baselines/` | S (`react.py`), NoTools (`notools.py`), R and R-gold (`rules.py`) |
 | Model study | `study/`, `improve/`, `instructions/` | The study's commands and tag gate; the self-improvement loop; the prompt files |
 | App | `ui/` | The Streamlit app, seven pages |
@@ -290,7 +297,7 @@ later.
 |---|---|
 | Tests, types, lint | `uv run pytest -q` · `uv run mypy --strict src tests` · `uv run ruff check .` · `uv run ruff format --check .` |
 | The app | `uv run medivade app` → http://localhost:8501 (add `--env-file .env` for live runs) |
-| Generate the tasks | `uv run medivade tasks generate` |
+| Generate the tasks | `uv run medivade tasks generate` (rewrites `data/tasks/`; off macOS on Apple silicon, add `--out <another folder>`, see the solver's choice of plan above) |
 | Run a row on dev | `uv run --env-file .env medivade run --row P --split dev --budget budget.approved.toml --out runs/<name>` |
 | Score a run | `uv run medivade score runs/<name>` |
 | Rebuild the results | `uv run medivade report --prefix test --out runs/results/test-v2` (needs the traces, below) |
@@ -393,7 +400,9 @@ pages show how much of the budget is spent.
 `tools/video/script.md` holds the video's nine scenes, their seconds and the narration.
 `tools/video/build.py` renders them into `~/Desktop/Medivade-video-4m59s.mp4`, with burned-in
 captions. It records the app headlessly, with one live run of P (about half a cent), and renders
-the paper's figure and tables. `tools/video/README.md` gives the commands.
+the paper's figure and tables. `tools/video/README.md` gives the commands. The video shows the app
+as it was on 2026-12-17, before the Start here page and the choice of model and task graph were
+added.
 
 ## How this was built
 
@@ -416,10 +425,14 @@ Acknowledgment.
 | `src/medivade/` | The system: `agents/` (P), `baselines/` (S, NoTools, R), `tools/`, `solver/`, `evaluation/`, `ui/` (the app) |
 | `data/` | The catalog, the financing rules with their sources (`rules/FACTCHECK.md`), the tasks |
 | `runs/` | Scores of every run, the results, the spend ledgers, the model study's loops (`runs/models/`); the traces are gitignored |
-| `paper/` | The IEEE paper; `paper/generated/` is written by `medivade paper` |
+| `paper/` | The IEEE paper's sources; `paper/generated/` is written by `medivade paper`. The PDF is in the release `submission`, not in git |
 | `intent/`, `spec/`, `plan/` | What was intended, specified and planned, with Kaan's approvals |
 | `prereg.md` | The pre-registration of the test evaluation |
 | `prereg-models.md` | The pre-registration of the model study, with every deviation |
-| `tools/` | The model study's queue launcher (`study_queue.py`) and its watcher |
+| `tools/` | The model study's queue launcher (`study_queue.py`) and its watcher; `gpt_cost.py` (GPT-6 Luna's cost with its cache writes); `video/` (the video's script and builder); `pi/` (the pinned Pi harness of the dropped S-Pi row) |
+| `spikes/` | The checks of 2026-10-18 of the engines and of Pi, before any evaluation run (`spikes/RESULTS.md`); no result depends on them |
+| `engines.toml` | The models: provider, model ID, prices, context, thinking |
+| `budget.*.toml` | One approved spending cap per run family (development, test runs, spike, the app, each study model), each with its ledger under `runs/spend/` |
+| `CLAUDE.md`, `.claude/` | Instructions and the work log of the AI coding assistant the project was built with (How this was built): `.claude/updates.md` records where the work stood and why each choice was made, and `.claude/launch.json` starts the app for it |
 | `docs/rubric.md` | Each rubric line and course topic mapped to code, tests and the paper |
 | `.github/workflows/` | The CI: the gate on Linux, Windows and macOS for every push |

@@ -244,6 +244,23 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 
 ## Log
 
+### 2026-12-20 evening — A fresh reader's open questions, the small fixes
+**Did** A read-only fresh reader went through the released paper, the README and the repo as the
+instructor, an IEEE reviewer and a classmate. Kaan chose the small fixes and to leave v1 alone.
+Paper: P, S, rows and run 0 defined in the introduction and Results; the evaluation harness set
+apart from P's; Pi and the dropped S-Pi row named; Table I's shared Holm value explained; the
+study's traces said to be unpublished (the text said "kept beside the repository, as for the
+main evaluation", which was wrong); the 362 tasks broken down; "author's". README: the loop
+result carries the re-solve clause; `tasks generate` warns that it rewrites `data/tasks/`;
+Haiku's reports point to `test-v2`; the harness table split from "around it"; Layout explains
+`spikes/`, `tools/`, `engines.toml`, the budgets, `CLAUDE.md` and `.claude/`, and that the PDF is
+in the release; the video note says it shows the app of 2026-12-17. `docs/rubric.md`: the
+2026-10-19 live trace is in the traces asset, not only local (checked in the tarball).
+**Left, Kaan's call** Why v1 was withdrawn (Kaan: do not mention v1; `prereg.md` line 13 says v1's
+results are reported nowhere while line 91 cites 92.5% and 94%); the reasons for Haiku, the six
+models and the rows' output caps; the GitHub description still says "(private)"; the abstract
+is 311 words (IEEE asks for at most 250).
+
 ### 2026-12-20 evening — Merged the post-hoc margin; the AI-use acknowledgment
 **Decided (Kaan)** Merge `posthoc-margin3` into `main` (fast-forward, `4a7aca8`) and add an
 Acknowledgment and a README note on how the project was built, then gate, push, CI, tag, PDF.

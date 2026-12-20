@@ -57,8 +57,9 @@ tag with the listed fix, not from the latest commit. \texttt{medivade study spik
 \texttt{compare} run each model's protocol, its two loops, its reports and the two families of
 tests. A launcher outside the frozen code ran one queue per provider account in the registered
 order, between 8 and 16 December 2026. The loops' logs, the files of every candidate they record, the
-reports and the comparison are committed; the traces are kept beside the repository, as for the main
-evaluation. \texttt{medivade paper} also writes the study's tables and numbers from the
+reports and the comparison are committed. Unlike the main evaluation's, the study's traces are
+not published: they are kept on the machine that ran them, and its tables are rebuilt from the
+committed reports and loop logs. \texttt{medivade paper} also writes the study's tables and numbers from the
 comparison and the loop logs.
 
 \paragraph{Platform} The task files and the oracle's plans were generated on macOS on Apple
@@ -68,7 +69,8 @@ task file, the oracle reached every committed action, conflict, softened prefere
 and phase start on Linux (x86-64) and on Windows (x64), and where the oracle had to soften a
 preference, which the simulated patient and the scorer read (Section~\ref{sec:setup}), its plan
 landed where the committed one does. It picked another plan of the same objective, with other
-products or terms, for 50 of the 362 tasks on Linux and 51 on Windows. A test checks all of this
+products or terms, for 50 of the 362 tasks of the six task files (200 test, 20 health-blind, 22 development, 20
+pilot, 50 train and 50 held-out) on Linux and 51 on Windows. A test checks all of this
 on every platform; the tests that need the exact plan, among them the byte-for-byte
 regeneration and a replay of an evaluation trace, run on the reference platform only. The
 committed task files are therefore the reference, and reproducing the results means running on

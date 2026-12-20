@@ -22,8 +22,10 @@ Intent: `intent/model-study.md` · Spec: `spec/model-study.md` (both approved 20
     `llm/client.py` (amendment A3); the adapters and the transport (adapter policy only); and
     the new packages `improve/` and `study/`. `evaluation/taxonomy.py` is unchanged (A4). The
     four `ui/` files and `cli.py` that eval-v2's results commit `75df5ea` changed after its tag
-    are known exceptions (A10), and so is the app's Start here page, `ui/screens/start.py`,
-    added on 2026-12-20 after the study (note of that date). The paper's formatting code (`evaluation/latex.py`) is written
+    are known exceptions (A10), and so are the app's Start here page, `ui/screens/start.py`,
+    and its model choice in `ui/live.py`, `ui/screens/new_case.py` and
+    `ui/screens/samples.py`, added on 2026-12-20 after the study (notes of that date). The
+    paper's formatting code (`evaluation/latex.py`) is written
     after this tag: it formats `summary.json` and computes nothing (A15).
   - `data/` may differ only by `train.jsonl` and `heldout.jsonl`; `engines.toml` only by
     DeepSeek's host (A16).
@@ -501,3 +503,11 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
   the app; only `medivade app` starts it, by its file path. The page reads the live budget
   and nothing else, and starts no run, so no evaluation, study or replay result can depend
   on it. Every result was final before it was written.
+- 2026-12-20 (Kaan): **a model choice in the app's live runs, after the study.** New case and
+  Sample cases let a person pick the model of a live run from the study's seven, Haiku 5.5
+  first (`plan/feedback-clarity.md`, B3). This changes `src/medivade/ui/live.py`,
+  `ui/screens/new_case.py` and `ui/screens/samples.py`, which are added to the allowed list
+  of `tests/test_freeze.py`, and `budget.live.toml`, which now caps OpenAI and OpenRouter at
+  $1.00 each and the local model at $0, $4.00 in all. Every model runs P's eval-v2
+  instructions. Live runs take dev and pilot tasks and written cases only, as before, and no
+  live run is part of any result; the study's runs, reports and comparison are unchanged.

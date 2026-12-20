@@ -6,7 +6,16 @@ import streamlit as st
 from medivade.human import HumanPatient
 from medivade.llm.errors import MissingCredential
 from medivade.ui import live
-from medivade.ui.views import Talk, conversation, live_budget, plain, runs_root, tasks, world
+from medivade.ui.views import (
+    Talk,
+    conversation,
+    live_budget,
+    model_choice,
+    plain,
+    runs_root,
+    tasks,
+    world,
+)
 
 KEY = "sample_talk"
 PATIENTS = ("Simulated patient", "I answer as the patient")
@@ -22,15 +31,16 @@ def _start() -> None:
     if task.case.health_note:
         st.markdown(f"**Health note:** {plain(task.case.health_note)}")
     who = st.radio("Patient", PATIENTS, key="live_patient", horizontal=True)
+    engine = model_choice("live_engine")
     st.caption(live_budget())
     if st.button("Run P on this case", key="live_start", type="primary"):
         try:
-            llm = live.make_llm()
+            llm = live.make_llm(engine)
         except (live.NotLive, MissingCredential) as error:
             st.error(f"Cannot start a live run: {error}")
             return
         human = HumanPatient() if who == PATIENTS[1] else None
-        run = live.LiveRun.of_task(task, world(), llm, human, runs_root())
+        run = live.LiveRun.of_task(task, world(), llm, human, runs_root(), engine)
         st.session_state[KEY] = Talk(run=run, human=human)
         st.rerun()
 

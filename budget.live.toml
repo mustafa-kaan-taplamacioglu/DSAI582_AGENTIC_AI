@@ -1,12 +1,18 @@
-# Live-mode budget (plan/live-and-review.md, AS-7), approved by Kaan on 2026-10-19.
-# Anthropic only: any other provider has no ceiling and is refused (GRD-3, default deny).
-# Covers live runs started from the app on dev and pilot cases: the verification run and the
-# demo rehearsals. Spend is appended to the ledger below by every paid call.
+# Live-mode budget (plan/live-and-review.md, AS-7), approved by Kaan on 2026-10-19 for Anthropic
+# at $2.00. On 2026-12-20 Kaan approved the model choice of plan/feedback-clarity.md (B3): $1.00
+# each for OpenAI and OpenRouter, and the local Ollama model at no cost, for a total of $4.00.
+# Any provider not named here has no ceiling and is refused (GRD-3, default deny).
+# Covers live runs started from the app on dev and pilot cases and on written cases: the
+# verification runs and the demo rehearsals. Spend is appended to the ledger below by every paid
+# call.
 name = "live"
 approved_by = "Kaan"
-approved_on = 2026-10-19
-total_usd = "2.00"
+approved_on = 2026-12-20
+total_usd = "4.00"
 ledger = "runs/spend/live.jsonl"
 
 [providers]
 anthropic = "2.00"
+openai = "1.00"
+openrouter = "1.00"
+ollama = "0.00"

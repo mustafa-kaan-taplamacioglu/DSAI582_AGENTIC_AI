@@ -10,6 +10,10 @@ state, and a person talks to it through `HumanPatient`'s queues. The trace is wr
 
 The real client spends money, so it is built only from an approved `budget.live.toml`, whose
 guard refuses past its cap. The API key is read from the environment and never shown.
+
+A person picks the model from the seven of the model study (plan/feedback-clarity.md, B3);
+Haiku 5.5, on which the prompts were tuned, is the default. Every model runs P's eval-v2
+instructions, as in the study's off condition.
 """
 
 import os
@@ -35,6 +39,16 @@ from medivade.world import World
 LIVE_SPLITS = ("dev", "pilot")
 BUDGET = Path("budget.live.toml")
 ENGINE = "haiku-5-5"
+ENGINES = {
+    "haiku-5-5": "Claude Haiku 5.5 (Anthropic)",
+    "gpt-6-luna": "GPT-6 Luna (OpenAI)",
+    "deepseek-v4-1-flash-1017": "DeepSeek-V4.1-Flash-1017 (OpenRouter)",
+    "mimo-v2-6-flash": "MiMo-V2.6-Flash (OpenRouter)",
+    "qwen3-8-flash": "Qwen3.8-Flash (OpenRouter)",
+    "glm-5-3-flash": "GLM-5.3-Flash (OpenRouter)",
+    "qwen3-5-4b-local": "qwen3.5:4b (local, Ollama)",
+}
+"""The models a live run may use: the model study's seven, by engine ID, with their labels."""
 CUSTOM = "custom-"
 """The ID prefix of a case written in the app."""
 
@@ -45,11 +59,14 @@ class NotLive(ValueError):
     """A case live mode must not run."""
 
 
-def real_llm() -> LLM:
-    """The paid client, within the live budget. Fails loudly without the budget or the key."""
+def real_llm(name: str = ENGINE) -> LLM:
+    """The paid client of one of `ENGINES`, within the live budget. Fails loudly without the
+    budget or the key, and for a model outside the study's seven."""
+    if name not in ENGINES:
+        raise NotLive(f"{name} is not one of the models a live run may use")
     if not BUDGET.is_file():
         raise NotLive(f"no approved live budget: {BUDGET} does not exist")
-    engine = load_engines(Path("engines.toml"))[ENGINE]
+    engine = load_engines(Path("engines.toml"))[name]
     return LLMClient(engine, make_transport(engine, os.environ), BudgetGuard.from_file(BUDGET))
 
 
@@ -80,6 +97,7 @@ class LiveRun:
         patient: Patient,
         root: Path,
         task: Task | None = None,
+        engine: str = ENGINE,
     ) -> None:
         if task is not None and task.split not in LIVE_SPLITS:
             raise NotLive(f"{case.task_id} is a {task.split} task; live mode runs dev and pilot")
@@ -89,6 +107,7 @@ class LiveRun:
             raise NotLive(f"{case.task_id} is not a written case; run tasks with of_task")
         self.case = case
         self.task = task
+        self.engine = engine
         self.human = isinstance(patient, HumanPatient)
         self.trace, k = _reserve(root / f"live-{date.today():%Y%m%d}" / "traces", case.task_id)
         self.events: list[Event] | None = None
@@ -100,17 +119,29 @@ class LiveRun:
 
     @classmethod
     def of_task(
-        cls, task: Task, world: World, llm: LLM, patient: HumanPatient | None, root: Path
+        cls,
+        task: Task,
+        world: World,
+        llm: LLM,
+        patient: HumanPatient | None,
+        root: Path,
+        engine: str = ENGINE,
     ) -> "LiveRun":
         """A dev or pilot task, with its simulator unless a person answers."""
-        return cls(task.case, world, llm, patient or SimulatedPatient(task), root, task)
+        return cls(task.case, world, llm, patient or SimulatedPatient(task), root, task, engine)
 
     @classmethod
     def of_case(
-        cls, case: CaseInput, world: World, llm: LLM, patient: HumanPatient, root: Path
+        cls,
+        case: CaseInput,
+        world: World,
+        llm: LLM,
+        patient: HumanPatient,
+        root: Path,
+        engine: str = ENGINE,
     ) -> "LiveRun":
         """A case a person wrote, with that person as the patient."""
-        return cls(case, world, llm, patient, root)
+        return cls(case, world, llm, patient, root, engine=engine)
 
     def _run(self, world: World, llm: LLM, patient: Patient, k: int) -> None:
         try:
@@ -121,7 +152,7 @@ class LiveRun:
                 llm,
                 patient,
                 run=k,
-                engine=ENGINE,
+                engine=self.engine,
             )
             write_trace(self.trace, events)
             self.events = events
@@ -147,5 +178,5 @@ def _reserve(out: Path, case_id: str) -> tuple[Path, int]:
     return out / f"{case_id}-r{k}.jsonl", k
 
 
-make_llm: Callable[[], LLM] = real_llm
+make_llm: Callable[[str], LLM] = real_llm
 """Replaced by a scripted LLM in tests, so no test calls the API."""

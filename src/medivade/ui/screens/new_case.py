@@ -8,7 +8,16 @@ from medivade.domain.credit import FinancialProfile
 from medivade.human import HumanPatient
 from medivade.llm.errors import MissingCredential
 from medivade.ui import live
-from medivade.ui.views import Talk, conversation, live_budget, plain, runs_root, tasks, world
+from medivade.ui.views import (
+    Talk,
+    conversation,
+    live_budget,
+    model_choice,
+    plain,
+    runs_root,
+    tasks,
+    world,
+)
 
 KEY = "new_talk"
 # A dev task whose wishes conflict, so P has to negotiate: a good first case to try. (A bare
@@ -70,6 +79,7 @@ def _form() -> None:
                     label, min_value=low, max_value=high, step=1, key=f"new_{name}"
                 )
             )
+        engine = model_choice("new_engine")
         st.caption(live_budget())
         sent = st.form_submit_button("Send to P", type="primary")
     if not sent:
@@ -84,7 +94,7 @@ def _form() -> None:
             revolving_utilisation_pct=values["usage"],
         )
         case = live.custom_case(request, note, adult, profile)
-        llm = live.make_llm()
+        llm = live.make_llm(engine)
     except ValidationError as error:
         st.error(f"The form is not valid: {error.error_count()} field(s) out of range.")
         return
@@ -92,7 +102,7 @@ def _form() -> None:
         st.error(f"Cannot start: {error}")
         return
     human = HumanPatient()
-    run = live.LiveRun.of_case(case, world(), llm, human, runs_root())
+    run = live.LiveRun.of_case(case, world(), llm, human, runs_root(), engine)
     talk = Talk(run=run, human=human)
     talk.chat.append(("user", plain(case.request)))
     st.session_state[KEY] = talk

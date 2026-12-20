@@ -113,6 +113,19 @@ def live_budget() -> str:
     return f"Live budget: \\${spent:.4f} of \\${total:.2f} spent. A run costs about half a cent."
 
 
+def model_choice(key: str) -> str:
+    """The model a live run will use, one of the model study's seven (B3); Haiku 5.5 first."""
+    engine: str = st.selectbox(
+        "Model", list(live.ENGINES), format_func=live.ENGINES.__getitem__, key=key
+    )
+    st.caption(
+        "The prompts were tuned on Claude Haiku 5.5; the other models run them as they are, "
+        "as in the model study. GPT-6 Luna needs the OpenAI key and the OpenRouter models the "
+        "OpenRouter key in .env; the local model needs Ollama running on this machine."
+    )
+    return engine
+
+
 # ----------------------------------------------------------------------------- reading key
 
 ROW_KEY = {
@@ -440,7 +453,10 @@ def _result(talk: Talk) -> None:
         if outcome.plan is not None:
             st.markdown("**The plan**")
             plan_view(outcome.plan)
-    st.caption(f"Trace written to {run.trace}; the Replay page opens it too.")
+    st.caption(
+        f"Model: {live.ENGINES[run.engine]}. Trace written to {run.trace}; the Replay page "
+        "opens it too."
+    )
     score: Score | None = None
     if talk.human is not None:
         st.caption(

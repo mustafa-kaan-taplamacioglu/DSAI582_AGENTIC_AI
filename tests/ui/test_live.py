@@ -15,10 +15,11 @@ from medivade.agents.orchestrator import ORCHESTRATOR
 from medivade.agents.system import ASK, CLINICAL, EXPLAINER, INTAKE, PLANNER
 from medivade.groundtruth import Task, load_tasks
 from medivade.human import HumanPatient
+from medivade.llm import BudgetGuard, load_engines
 from medivade.llm.errors import BudgetExceeded
 from medivade.llm.types import JsonObject, LLMRequest, LLMResponse
 from medivade.session import LLM
-from medivade.trace import ToolStep, read_trace
+from medivade.trace import Start, ToolStep, read_trace
 from medivade.ui import live
 
 APP = Path(__file__).resolve().parents[2] / "src" / "medivade" / "ui" / "app.py"
@@ -102,7 +103,7 @@ def test_a_sample_case_with_the_simulated_patient_is_run_and_scored(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     script: LLM = _script()
-    monkeypatch.setattr(live, "make_llm", lambda: script)
+    monkeypatch.setattr(live, "make_llm", lambda engine: script)
     app = _until(_start(tmp_path, "Simulated patient"), "Trace written to")
     assert not app.exception
     assert any(t.startswith("**Offer:") for t in _texts(app))
@@ -117,7 +118,7 @@ def test_a_person_answers_a_question_then_accepts_the_offer(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     script: LLM = _asking_script()
-    monkeypatch.setattr(live, "make_llm", lambda: script)
+    monkeypatch.setattr(live, "make_llm", lambda engine: script)
     app = _until(_start(tmp_path, "I answer as the patient"), "P asks:")
     assert "**P asks:** How much \\$?" in _texts(app)
     app = _click(app, "Send")
@@ -146,7 +147,7 @@ def test_a_new_case_is_written_and_talked_through_with_p(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     script: LLM = _script(EXAMPLE, _solve(EXAMPLE, "plan-3", down_budget_tl=None))
-    monkeypatch.setattr(live, "make_llm", lambda: script)
+    monkeypatch.setattr(live, "make_llm", lambda engine: script)
     app = _click(_page(tmp_path, "screens/new_case.py"), "Fill in an example")
     assert app.text_area(key="new_request").value == EXAMPLE.case.request
     app = _until(_click(app, "Send to P"), "P offers a plan")
@@ -155,6 +156,43 @@ def test_a_new_case_is_written_and_talked_through_with_p(
     assert not app.exception
     assert len(list(tmp_path.glob("live-*/traces/custom-*-r0.jsonl"))) == 1
     assert "not scored" in " ".join(_texts(app))
+
+
+def test_a_sample_case_runs_on_the_model_the_person_picks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """B3 (plan/feedback-clarity.md): the picked model builds the client and is the one the
+    trace records; the page names it at the end."""
+    script: LLM = _script()
+    picked: list[str] = []
+
+    def make(engine: str) -> LLM:
+        picked.append(engine)
+        return script
+
+    monkeypatch.setattr(live, "make_llm", make)
+    app = _page(tmp_path, "screens/samples.py")
+    assert app.selectbox(key="live_engine").value == "haiku-5-5"
+    app.selectbox(key="live_case").set_value(LABEL)
+    app.selectbox(key="live_engine").set_value("glm-5-3-flash")
+    app = _until(app.button(key="live_start").click().run(), "Trace written to")
+    assert not app.exception
+    assert picked == ["glm-5-3-flash"]
+    start = read_trace(next(tmp_path.glob("live-*/traces/*.jsonl")))[0]
+    assert isinstance(start, Start)
+    assert start.engine == "glm-5-3-flash"
+    assert any(c.startswith("Model: GLM-5.3-Flash (OpenRouter).") for c in _texts(app))
+
+
+def test_every_live_model_has_a_ceiling_in_the_live_budget_and_no_other_model_runs() -> None:
+    """The guard refuses a provider with no ceiling, so each model on the list needs one; a
+    model off the list is refused before any client is built."""
+    engines = load_engines(Path("engines.toml"))
+    ceilings = BudgetGuard.from_file(live.BUDGET).config.providers
+    assert len(live.ENGINES) == 7
+    assert {engines[name].provider for name in live.ENGINES} <= set(ceilings)
+    with pytest.raises(live.NotLive, match="not one of the models"):
+        live.real_llm("gemma-4-31b")
 
 
 class _Spent:
@@ -167,7 +205,7 @@ class _Spent:
 def test_a_failed_run_shows_its_error_with_the_dollar_signs(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(live, "make_llm", _Spent)
+    monkeypatch.setattr(live, "make_llm", lambda engine: _Spent())
     app = _until(_start(tmp_path, "Simulated patient"), "The live run failed")
     assert app.error[0].value == (
         r"The live run failed: BudgetExceeded: total would reach \$2.0007651 > \$2.00 (live)"
@@ -178,7 +216,7 @@ def test_a_reply_after_p_stopped_waiting_is_not_taken_and_the_page_says_why(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     script: LLM = _asking_script()
-    monkeypatch.setattr(live, "make_llm", lambda: script)
+    monkeypatch.setattr(live, "make_llm", lambda engine: script)
     monkeypatch.setattr(HumanPatient.__init__, "__defaults__", (1.0,))
     app = _until(_start(tmp_path, "I answer as the patient"), "P asks:")
     for _ in range(100):

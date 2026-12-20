@@ -2,15 +2,17 @@
 from plan/feedback-clarity.md).
 
 - Overview: what Medivade is, its architecture and its headline results.
-- Start here: a guide for a first visit: each page, a first case, the words the pages use.
+- Start here: a guide for a first visit: what this computer has, each page, a first case,
+  the words the pages use.
 - New case: write a request and talk to P as the patient.
 - Sample cases: run P on a dev or pilot task, with the simulated patient or a person.
 - Results: the evaluation, from runs/results/test-v2/report.json.
 - Replay: any run's trace, step by step.
 - Review queue: a person approves or overrides each escalated case.
 
-Start it in the repo root with `uv run --env-file .env medivade app`, which serves it on
-localhost only, with no usage statistics. Live runs need the key from `.env`.
+Start it in the repo root with `uv run medivade app`, which serves it on localhost only, with
+no usage statistics; live runs need a key, so start them with `uv run --env-file .env medivade
+app`.
 """
 
 from pathlib import Path

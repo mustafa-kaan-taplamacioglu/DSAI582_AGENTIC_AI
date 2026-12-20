@@ -34,30 +34,89 @@ of this repository:
   built from `paper/main.tex` (see Commands below).
 - **Code:** this repository at the tag `submission`.
 
-## Setup
+## Quick start
 
-- **Python:** 3.12 and [uv](https://docs.astral.sh/uv/). Run `uv sync` to install the
-  dependencies from `uv.lock`.
-- **Live runs only:** a `.env` file at the repo root with `ANTHROPIC_API_KEY=…` (see
-  `.env.example`). Never commit it. The model study also reads `OPENAI_API_KEY` and
-  `OPENROUTER_API_KEY`, and its local model needs [Ollama](https://ollama.com) with
-  `qwen3.5:4b` pulled, served with `OLLAMA_CONTEXT_LENGTH=16384`.
-- **Building the paper only:** [tectonic](https://tectonic-typesetting.github.io/), e.g.
-  `brew install tectonic`.
+[![gate](https://github.com/mustafa-kaan-taplamacioglu/DSAI582_AGENTIC_AI/actions/workflows/gate.yml/badge.svg)](https://github.com/mustafa-kaan-taplamacioglu/DSAI582_AGENTIC_AI/actions/workflows/gate.yml)
+
+The code runs on macOS, Linux and Windows (x64). On every push, GitHub Actions runs the
+four-command gate below on all three, from a fresh checkout with no key and no traces
+(`.github/workflows/gate.yml`).
+
+1. **Install [uv](https://docs.astral.sh/uv/getting-started/installation/).** It installs
+   Python 3.12 itself.
+   - macOS or Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`
+   - Windows (PowerShell): `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
+2. **Get the submitted code and install its locked dependencies** (the same commands on every
+   OS):
+
+   ```
+   git clone --branch submission https://github.com/mustafa-kaan-taplamacioglu/DSAI582_AGENTIC_AI.git
+   cd DSAI582_AGENTIC_AI
+   uv sync --locked
+   ```
+
+3. **Open the app:** `uv run medivade app`, then http://localhost:8501. It needs no key. Its page
+   **Start here** checks what this computer has (each provider's key, Ollama, traces), says how
+   to add what is missing, and walks through a first case.
+   - Overview, Start here and Results work at once.
+   - Replay and Review queue need traces (below).
+   - New case and Sample cases need a model's key, or Ollama for the local model.
+4. **Run the tests, types and lint:** `uv run pytest -q`, `uv run mypy --strict src tests`,
+   `uv run ruff check .`, `uv run ruff format --check .`.
+5. **Rebuild the paper's tables and numbers** from the committed results with
+   `uv run medivade paper`. Then build the PDF in `paper/` with `tectonic -X compile main.tex`.
+   Tectonic: `brew install tectonic` on macOS; for Windows and Linux, see
+   [its installation page](https://tectonic-typesetting.github.io/book/latest/installation/).
+
+**Live runs (optional).** Copy `.env.example` to `.env`, write your key after its `=`, then
+start the app with the key file. Git ignores `.env`; never commit it. A live run spends from
+`budget.live.toml`, about half a cent.
+
+| | macOS or Linux | Windows (PowerShell) |
+|---|---|---|
+| The key file | `cp .env.example .env` | `Copy-Item .env.example .env` |
+| The app with the key | `uv run --env-file .env medivade app` | `uv run --env-file .env medivade app` |
+| The local model | `ollama pull qwen3.5:4b`, then `OLLAMA_CONTEXT_LENGTH=16384 ollama serve` | `ollama pull qwen3.5:4b`, then `$env:OLLAMA_CONTEXT_LENGTH = "16384"; ollama serve` |
+
+`ANTHROPIC_API_KEY` is for Haiku 5.5, the default model. `OPENAI_API_KEY` is for GPT-6 Luna, and
+`OPENROUTER_API_KEY` is for the four OpenRouter models. The local model needs
+[Ollama](https://ollama.com).
+
+**Traces (optional, for Replay and Review queue).** Download
+[`medivade-traces-v2-2026-10-19.tar.gz`](https://github.com/mustafa-kaan-taplamacioglu/DSAI582_AGENTIC_AI/releases/download/traces-v2-2026-10-19/medivade-traces-v2-2026-10-19.tar.gz)
+(22 MB, release `traces-v2-2026-10-19`) into the repo folder. Unpack it there with
+`tar xzf medivade-traces-v2-2026-10-19.tar.gz`; `tar` comes with macOS, Linux and Windows 10 or
+later.
+
+**Platform notes.**
+- **Windows-on-ARM:** not supported. OR-Tools 9.15 ships no wheel for it, so Windows runs on x64
+  only.
+- **The model study's run commands** and its queue launcher run on macOS or Linux. Their account
+  locks use `fcntl` and the launcher uses POSIX process groups, which Windows lacks. Everything
+  else runs on Windows.
+- **Line endings:** `.gitattributes` checks every text file out with LF line endings, so the
+  hash checks hold under Git for Windows too.
+- **The solver's choice of plan:** the task files and the oracle's plans were made on macOS on
+  Apple silicon. On CI on 2026-12-20, CP-SAT on Linux x86-64 and Windows x64 picked another plan
+  of the same cost for 50 and 51 of the 362 tasks. Every label, cost and phase start matched.
+  - `tests/test_oracle_platform.py` checks this on every platform.
+  - The five tests of the exact plan run on macOS on Apple silicon only
+    (`tests/support/platform.py`).
+  - Results are rebuilt from the committed task files and traces, so they do not depend on it.
 
 ## Commands
 
 | What | Command |
 |---|---|
 | Tests, types, lint | `uv run pytest -q` · `uv run mypy --strict src tests` · `uv run ruff check .` · `uv run ruff format --check .` |
-| The app | `uv run --env-file .env medivade app` → http://localhost:8501 |
+| The app | `uv run medivade app` → http://localhost:8501 (add `--env-file .env` for live runs) |
 | Generate the tasks | `uv run medivade tasks generate` |
 | Run a row on dev | `uv run --env-file .env medivade run --row P --split dev --budget budget.approved.toml --out runs/<name>` |
 | Score a run | `uv run medivade score runs/<name>` |
 | Rebuild the results | `uv run medivade report --prefix test --out runs/results/test-v2` (needs the traces, below) |
 | Rebuild the paper's tables and figures | `uv run medivade paper` |
-| Build the paper | `cd paper && tectonic -X compile main.tex` |
-| Build the proposal | `cd paper && tectonic -X compile proposal.tex` |
+| Build the paper | in `paper/`: `tectonic -X compile main.tex` |
+| Build the proposal | in `paper/`: `tectonic -X compile proposal.tex` |
 
 **The model study's commands.** Each command that starts a run refuses unless the code equals
 the tag `eval-models` (apart from the fixes `prereg-models.md` lists), and one model per
@@ -73,7 +132,7 @@ from any commit.
 | A model's report | `uv run medivade study report --engine <engine> --condition off\|on` (add `--prefix dev` for dev) |
 | Both test families, all models | `uv run medivade study compare` (`--cut-off` at the cut-off) |
 | Run one provider account's models in the registered order | `uv run --env-file .env python tools/study_queue.py start local\|anthropic\|openai\|openrouter` |
-| Stop a queue so that its runs are recorded | `kill -INT -$(cat runs/models/queues/<queue>.pgid)` |
+| Stop a queue so that its runs are recorded (macOS or Linux) | `kill -INT -$(cat runs/models/queues/<queue>.pgid)` |
 
 The engines are `haiku-5-5`, `gpt-6-luna`, `deepseek-v4-1-flash-1017`, `mimo-v2-6-flash`,
 `qwen3-8-flash`, `glm-5-3-flash` and `qwen3-5-4b-local` (`engines.toml`).
@@ -95,14 +154,17 @@ under `runs/spend/`, and its guard refuses a call past the cap.
 
 ## The app
 
-Run `uv run --env-file .env medivade app` in the repo root: `uv` finds the project there, and
-`--env-file .env` is read from the current folder. The app itself then runs in the repo root, so
+Run `uv run medivade app` in the repo root, or `uv run --env-file .env medivade app` for live
+runs: `uv` finds the project there, and `--env-file .env` is read from the current folder. `uv`
+stops if that file does not exist. The app itself then runs in the repo root, so
 it finds `data/` and `runs/`. It listens on localhost only and sends no usage statistics. It has
 seven pages:
 
 - **Overview:** what Medivade is, its architecture and the headline results.
-- **Start here:** a guide for a first visit: what each page does and needs, a first case in
-  five steps, what happens inside a case, and the words the other pages use.
+- **Start here:** a guide for a first visit. It shows what this computer has (each provider's
+  key, set or not; Ollama; the runs with traces) and how to add what is missing. Then it covers
+  what each page does and needs, a first case in five steps, what happens inside a case, and the
+  words the other pages use.
 - **New case:** write a request and the applicant's form, then talk to P as the patient. P asks
   what it needs and offers plans; you accept, counter or reject. The run is not scored, since
   there is no hidden truth.
@@ -144,3 +206,4 @@ the paper's figure and tables. `tools/video/README.md` gives the commands.
 | `prereg-models.md` | The pre-registration of the model study, with every deviation |
 | `tools/` | The model study's queue launcher (`study_queue.py`) and its watcher |
 | `docs/rubric.md` | Each rubric line and course topic mapped to code, tests and the paper |
+| `.github/workflows/` | The CI: the gate on Linux, Windows and macOS for every push |

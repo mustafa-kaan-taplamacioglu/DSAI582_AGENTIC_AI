@@ -7,6 +7,11 @@ _Where this project stands. CLAUDE.md holds how it works._
   (`13713f4` generator, `d2d9cb6` paper, `8c0a729` and the next commit README); the local gate
   passed (857 tests). Not yet pushed: waiting for a fresh-context check of the paper text, then
   push, CI on `main`, the tag, the release PDF (now 18 pages) and its notes.
+- **Decided (Kaan, 2026-12-20, about 17:35):** after the guide work is pushed and tagged,
+  measure Qwen3.8 in the app's live path (P and P-plan on the dev cases, from
+  `budget.live.toml`, under 0.10 USD), then fix its gave-ups in the app only (Intake's report
+  that does not fit the catalog sent back once with its error; the Planner made to report on its
+  last turn), within the deadline. The study's results stay as they are.
 - **Where things stand (2026-12-20 16:40; the final submission is due tonight):**
   - **Submitted and revised.** Kaan emailed the instructor on 2026-12-17. After a feedback
     session on 2026-12-20 the paper and the app were revised (`plan/feedback-clarity.md`), then

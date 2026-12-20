@@ -1,0 +1,30 @@
+# The four-command gate on a fresh checkout of each platform: Linux, Windows and macOS.
+name: gate
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  gate:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          # The freeze tests diff the code against the tags eval-v2 and eval-models.
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.11.3"
+      - run: uv sync --locked
+      - run: uv run pytest -q
+      - if: ${{ !cancelled() }}
+        run: uv run mypy --strict src tests
+      - if: ${{ !cancelled() }}
+        run: uv run ruff check .
+      - if: ${{ !cancelled() }}
+        run: uv run ruff format --check .

@@ -1,4 +1,5 @@
-"""ENG-3: configuration is TOML (D1), so no YAML file may exist in the repository."""
+"""ENG-3: configuration is TOML (D1), so no YAML file may exist in the repository, except the CI
+workflows GitHub reads only as YAML (plan/onboarding-platforms.md, D-2)."""
 
 import subprocess
 from collections.abc import Iterable
@@ -6,6 +7,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 YAML_SUFFIXES = frozenset({".yaml", ".yml"})
+WORKFLOWS = ".github/workflows/"
 
 
 def repo_files(root: Path) -> list[str]:
@@ -21,12 +23,31 @@ def repo_files(root: Path) -> list[str]:
 
 
 def yaml_paths(paths: Iterable[str]) -> list[str]:
-    return sorted(p for p in paths if Path(p).suffix.lower() in YAML_SUFFIXES)
+    return sorted(
+        p for p in paths if Path(p).suffix.lower() in YAML_SUFFIXES and not p.startswith(WORKFLOWS)
+    )
 
 
 def test_yaml_paths_flags_yaml_and_yml_in_any_case() -> None:
     paths = ["config/engines.yaml", "engines.toml", "data/rules/OLD.YML", "notes.md"]
     assert yaml_paths(paths) == ["config/engines.yaml", "data/rules/OLD.YML"]
+
+
+def test_only_github_workflows_may_be_yaml() -> None:
+    """GitHub reads a CI workflow only as YAML under .github/workflows/
+    (plan/onboarding-platforms.md, D-2). It is GitHub's format, not the project's configuration,
+    so nothing else may be YAML."""
+    paths = [
+        ".github/workflows/gate.yml",
+        ".github/dependabot.yml",
+        "src/.github/workflows/x.yaml",
+        "ci/workflows/gate.yml",
+    ]
+    assert yaml_paths(paths) == [
+        ".github/dependabot.yml",
+        "ci/workflows/gate.yml",
+        "src/.github/workflows/x.yaml",
+    ]
 
 
 def test_repo_has_no_yaml_files() -> None:

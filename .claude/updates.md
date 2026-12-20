@@ -82,6 +82,14 @@ _Where this project stands. CLAUDE.md holds how it works._
   most 5 minutes, the IEEE article.
 
 ## Next
+- [ ] **In progress (2026-12-20 14:30):** Kaan asked for onboarding in the app, the README and
+  the paper, for the code to run on the instructor's Mac or Windows, and for a check that every
+  change reached the paper and GitHub. `plan/onboarding-platforms.md` holds what was measured
+  (a fresh clone passes on this Mac; a CRLF checkout fails 27 tests, fixed by `.gitattributes`;
+  `fcntl` blocks three test files on Windows; the README's app command fails with no `.env`) and
+  decisions D-1 to D-4. **Kaan approved it (2026-12-20 ~15:05):** D-1 option A, D-2 (CI with a YAML exception for `.github/workflows/` only), D-3, D-4, the study's lock and queue tests run only where `fcntl` exists, and at the end the tag moves and the release PDF is replaced. The queue runtime files are
+  gitignored (`725da3b`, local, not pushed); the branch `ci-platforms` (`e1e89bb`, local) holds a
+  CI workflow that `tests/test_no_yaml.py` rejects until D-2 is decided.
 0. [ ] **After a context reset:** nothing to restart. Read Now, Next and Open questions; answer
    Kaan in Turkish; wait for Kaan's items. Before any push, the four-command gate chained with
    `&&` (global CLAUDE.md). The study gate refuses study commands on `main` by design. Commits

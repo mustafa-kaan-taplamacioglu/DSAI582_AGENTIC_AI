@@ -148,6 +148,14 @@ _Where this project stands. CLAUDE.md holds how it works._
    wording: final action unless a graph step escalated or declined, "of a plan", the
    Discussion summary names P's design as a whole, dev or pilot, the Wilson word. Not
    changed: "harness" used for both P's code and the evaluation harness (Setup names it).
+   **B3 done** (`9e128e9`): checked by one live run per provider through the Sample cases page
+   (AppTest driving the real client, dev-000 with the simulated patient, 13:23-13:28): Haiku
+   5.5 offer, success, $0.0028, 14 s; GPT-6 Luna offer, success, $0.0014, 18 s; GLM-5.3-Flash
+   (OpenRouter) offer, success, $0.0020, 22 s; qwen3.5:4b (Ollama, started for the check with
+   `OLLAMA_CONTEXT_LENGTH=16384` and stopped after) gave up: the Orchestrator gave two invalid
+   graphs, as the local model often did in the study; $0. Each trace records the picked engine.
+   Live ledger now $0.0343 of $4.00. Left: C2 (PDF into the release; the tag move needs Kaan's
+   yes).
 5. [ ] **Optional, Kaan's yes:** the key scan also flags account ids (`user_` plus a long id);
    the queue runtime files go into `.gitignore`; one line in the global CLAUDE.md, under Git:
    "No `Co-Authored-By` or other AI attribution lines in commit messages or PR descriptions."

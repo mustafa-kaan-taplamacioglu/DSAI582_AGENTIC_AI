@@ -1,5 +1,10 @@
 # Plan: onboarding in the app, the README and the paper; the code on macOS, Linux and Windows
 
+**Status: done 2026-12-20.** Kaan approved D-1 A, D-2, D-3 and D-4 (~15:05), and that the
+exact-plan tests run on the reference platform only (~16:30). CI passed on all three platforms at
+`53574d4`, where the tag `submission` and the release now point. What was measured and what did
+not work is in `.claude/updates.md` (Log, 2026-12-20 evening).
+
 Kaan's request (2026-12-20, about 14:30; the final submission is due tonight):
 
 1. Onboarding in the app (the dashboard).

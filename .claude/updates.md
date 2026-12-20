@@ -2,34 +2,48 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **Where things stand (2026-12-20 14:25; the final submission is due tonight):**
+- **Where things stand (2026-12-20 ~17:30; the final submission is due tonight):**
   - **Submitted and revised.** Kaan emailed the instructor on 2026-12-17. After a feedback
-    session on 2026-12-20 the paper and the app were revised (`plan/feedback-clarity.md`, every
-    item done; Log 2026-12-20 afternoon). The repo is PUBLIC (Kaan, 2026-12-20).
-  - **Live state, read 14:17:** `HEAD` = `origin/main` = `c563fea`; gate 841 passed. The tag
-    `submission` points at `c563fea` (Kaan's yes; moved today `b921f69` → `3f8b405` →
-    `c563fea`). Release `submission`, not a draft: `Project_Presentation_Demo_Video_Medivade.mp4`
-    (43,084,028 B, unchanged since 2026-12-17) and `Project_Paper_IEEE_Medivade.pdf` (134,228 B,
-    15 pages, built from `ddf16ba`, sha256 `066985f2...`; `paper/` is unchanged since). The notes
-    name `c563fea`. Signed out, the release page, both assets and `tree/submission` answer 206.
-  - **Paper (15 pages):** an unnumbered in-text table "what the models do / what the harness
-    does" in Method (a float would have become Table I), a key of rows and signs in Table I's
-    caption, a paragraph on what `plan_solve` takes and returns, a Discussion summary sentence,
-    the evaluation harness named in Setup, the app's pages. No result changed.
-  - **App (seven pages):** Start here (`ui/screens/start.py`), a key on Results, and for live
-    runs a model choice (the study's seven, Haiku 5.5 first), a task-graph choice (P, or
-    P-plan's fixed pipeline) and, for the local model only, `Lenient` (repairs `None` written
-    as a word and names in a second pair of quotes). `budget.live.toml`: anthropic $2,
-    openai $1, openrouter $1, ollama $0, total $4; $0.0400 spent.
-  - **Live checks of 2026-12-20** (dev-000, simulated patient, P unless noted): Haiku, GPT-6
-    Luna, GLM, DeepSeek and MiMo offer and succeed in 13-40 s of model time; Qwen3.8 gave up
-    (Intake reported a choice the catalog lacks); local with P-plan solved dev-000, dev-004
-    and dev-002 in 449-531 s each (26 s a call on this Mac), but gave up on dev-000 once
-    earlier; local with P gives up on invalid graphs.
-  - **The freeze:** `tests/test_freeze.py` allows `ui/screens/start.py`, `ui/live.py`,
-    `ui/screens/new_case.py` and `ui/screens/samples.py`, per the two notes of 2026-12-20 in
-    `prereg-models.md`.
-  - **Nothing runs:** the app, Ollama and every check started today were stopped.
+    session on 2026-12-20 the paper and the app were revised (`plan/feedback-clarity.md`), then
+    onboarding and the code on other platforms (`plan/onboarding-platforms.md`), both done. The
+    repo is PUBLIC (Kaan, 2026-12-20).
+  - **Live state, read ~17:25:** `HEAD` = `origin/main` = `53574d4`; local gate 852 passed. CI
+    (`.github/workflows/gate.yml`) on `53574d4`: all three jobs passed; macOS 852 passed, Linux
+    845 passed and 7 skipped, Windows 803 passed and 12 skipped. The tag `submission` points at
+    `53574d4` (moved today `b921f69` -> `3f8b405` -> `c563fea` -> `53574d4`, each with Kaan's
+    yes). Release `submission`, not a draft: `Project_Presentation_Demo_Video_Medivade.mp4`
+    (43,084,028 B, unchanged since 2026-12-17) and `Project_Paper_IEEE_Medivade.pdf` (135,957 B,
+    15 pages, built from a `git archive` of `53574d4`, sha256 `563f777e...`); the notes name
+    `53574d4`. Signed out: the PDF downloads (200) with the same sha256, the video answers 206,
+    the release page and `tree/submission` 200, and the README at the tag has the Quick start.
+    The README's exact clone command, `uv sync --locked` and `uv run medivade app` (no `.env`)
+    work on a fresh clone here.
+  - **Paper (15 pages):**
+    - from the feedback: the harness table, Table I's key, the solver paragraph and the
+      Discussion summary;
+    - since then: a first-page footnote with the repository and tag (`\IEEEoverridecommandlockouts`
+      and `\protect\url`), "Getting started" opening Section VIII, the Platform paragraph with
+      CI's measured counts, and in Method the live run's model and task-graph choices and the
+      local repair.
+    - No result changed.
+  - **App (seven pages):** Start here opens with "Before you start": each provider's key, set or
+    not (never the value), Ollama at the local engine's `base_url`, and runs with traces
+    (`ui/views.py::setup_rows`, `ollama_models`), with the commands for macOS, Linux and
+    Windows. `medivade app` starts Python with `-X utf8`. Live runs: the model and the task
+    graph; `Lenient` for the local model. `budget.live.toml`: $4 total, $0.0400 spent.
+  - **Platforms:**
+    - `.gitattributes` (`* text=auto eol=lf`) keeps every checkout LF;
+    - `study/guard.py` imports `fcntl` only in `account_lock`, which raises `OSError` on
+      Windows;
+    - `tests/support/platform.py` marks five exact-plan tests reference-only (macOS on Apple
+      silicon);
+    - `tests/test_oracle_platform.py` checks the oracle's labels on every platform;
+    - `tests/test_no_yaml.py` allows YAML under `.github/workflows/` only.
+  - **The freeze:** `prereg-models.md` has four notes of 2026-12-20 (Start here; the model
+    choice; the code on Windows; Start here's setup check). `tests/test_freeze.py`'s allowed
+    list did not need new paths for the last two.
+  - **Nothing runs:** every app, check and watcher started today was stopped. The branch
+    `ci-platforms` is merged and still on GitHub (Next 7).
 - **The model study's results** (`runs/results/models/summary.md`, final):
 
   | Model | P / S off (%) | Loops kept an edit | On condition | Recorded spend |
@@ -82,46 +96,30 @@ _Where this project stands. CLAUDE.md holds how it works._
   most 5 minutes, the IEEE article.
 
 ## Next
-- [ ] **In progress (2026-12-20 14:30):** Kaan asked for onboarding in the app, the README and
-  the paper, for the code to run on the instructor's Mac or Windows, and for a check that every
-  change reached the paper and GitHub. `plan/onboarding-platforms.md` holds what was measured
-  (a fresh clone passes on this Mac; a CRLF checkout fails 27 tests, fixed by `.gitattributes`;
-  `fcntl` blocks three test files on Windows; the README's app command fails with no `.env`) and
-  decisions D-1 to D-4. **Kaan approved it (2026-12-20 ~15:05):** D-1 option A, D-2 (CI with a YAML exception for `.github/workflows/` only), D-3, D-4, the study's lock and queue tests run only where `fcntl` exists, and at the end the tag moves and the release PDF is replaced.
-  **Measured on CI (branch `ci-platforms`, runs 50628172380 and 50628961557):** macOS passes
-  everything. On Linux x86_64 and Windows x64 the encoding caused no failure, the path-separator
-  tests were fixed, and what remains is CP-SAT choosing another optimal plan:
-  `tools/platform_check.py` (temporary) re-ran the oracle on every task file. 50 of 362 tasks
-  differ on Linux and 51 on Windows, all only in `solution.segments`; status, objective, phase
-  starts, action, core, relaxed and achieved are identical. Five tests fail on Linux and three on
-  Windows for that reason (task regeneration, one eval-v2 replay, the toolbox proposal check,
-  two health-blind checks that compare the whole expected label). Scoring and `medivade paper`
-  never run the solver. **Kaan approved (2026-12-20 ~16:30):** those tests run only on macOS on
-  Apple silicon, a new test checks the oracle on every platform (all but the segments must
-  match elsewhere), and the paper's Platform paragraph gets the measured counts. The queue runtime files are
-  gitignored (`725da3b`, local, not pushed); the branch `ci-platforms` (`e1e89bb`, local) holds a
-  CI workflow that `tests/test_no_yaml.py` rejects until D-2 is decided.
 0. [ ] **After a context reset:** nothing to restart. Read Now, Next and Open questions; answer
    Kaan in Turkish; wait for Kaan's items. Before any push, the four-command gate chained with
    `&&` (global CLAUDE.md). The study gate refuses study commands on `main` by design. Commits
    carry no `Co-Authored-By: Claude` trailer (Kaan, 2026-12-17). Kaan's notes from the feedback
    session stay on the Desktop, off the record.
-1. [ ] **If the code, the paper or the app changes after `c563fea`** (a log update alone does not
-   count): gate, push, then move the tag
-   `submission` to the new final commit (Kaan agreed it moves to the final state) and update the
-   commit named in the release notes; rebuild and replace the release PDF only if `paper/`
-   changed (build from a `git archive` export, upload with `--clobber`, download back, compare
-   sha256).
-2. [ ] **Optional:** a recorded Linux count for `repro.tex`'s platform paragraph (regenerate the
-   tasks in a `linux/amd64` Docker container and diff them with the committed files).
+1. [ ] **If the code, the paper or the app changes after `53574d4`** (a log update alone does not
+   count): gate, push, wait for CI on `main`, then move the tag `submission` to the new final
+   commit (Kaan agreed it moves to the final state) and update the commit named in the release
+   notes; rebuild and replace the release PDF only if `paper/` changed (build from a
+   `git archive` export, upload with `--clobber`, download back signed out, compare sha256).
+2. [x] **Done 2026-12-20:** the Linux count, measured on CI instead of Docker (Now, Platforms).
 3. [ ] **Optional, Kaan's yes:** remove the merged worktree `.claude/worktrees/paper-models`.
 4. [ ] **Kaan:** `/security-review` on `8e827fc` and `fcd33f2` (optional).
 5. [ ] **Optional, Kaan's yes:** the key scan also flags account ids (`user_` plus a long id);
-   the queue runtime files go into `.gitignore`; one line in the global CLAUDE.md, under Git:
+   (the queue runtime files are in `.gitignore` since `725da3b`); one line in the global CLAUDE.md, under Git:
    "No `Co-Authored-By` or other AI attribution lines in commit messages or PR descriptions."
 6. [ ] **Optional, Kaan's call, not for tonight:** the local model's speed (7-9 min a case) needs
    a faster machine or a smaller context; its reliability, a bigger local model (a download);
    a repair of `_kurus` field names sent for `_tl` needs a guess of the unit.
+7. [ ] **Kaan's yes:** delete the merged branch `ci-platforms` on GitHub (`git push origin
+   --delete ci-platforms`) and locally.
+8. [ ] **Unverified:** the traces asset `medivade-traces-v2-2026-10-19.tar.gz` unpacked at the
+   repo root fills Replay; the README and Start here say so from the earlier README, not from a
+   download today (a 22 MB download needs Kaan's yes).
 
 ## Open questions
 - **Decided (Kaan, 2026-12-15), now done:** (a) and (3) are in the paper, (a) as a small
@@ -144,7 +142,8 @@ _Where this project stands. CLAUDE.md holds how it works._
   `prereg.md` and `prereg-models.md` among them.
 - **The author block:** "Institute of Data Science and Artificial Intelligence" (Kaan,
   2026-12-17), in the paper and the video's title card.
-- **The page limit** for the paper is unknown. It is 15 pages now (14 before the feedback).
+- **The page limit** for the paper is unknown. It is 15 pages now (14 before the feedback; the
+  onboarding additions kept it at 15).
 - **Decided (Kaan, 2026-12-20), done:** Discussion VII-A(a) now says the interval [-9.2, +3.1]
   "rules out only a lead for P beyond its upper end or for S beyond its lower end" (it said
   only the P half; found 2026-12-17).
@@ -222,6 +221,35 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 ---
 
 ## Log
+
+### 2026-12-20 evening — Onboarding, and the code on Linux and Windows
+
+**Did** Kaan asked for onboarding in the app, the README and the paper, for the code to run on
+the instructor's Mac or Windows, and for a check that every change reached the paper and
+GitHub (`plan/onboarding-platforms.md`; D-1 A, D-2, D-3, D-4 approved ~15:05). Start here's
+setup check; the README's Quick start with commands for each OS and the CI badge; the paper's
+footnote, Getting started and measured Platform text; `docs/rubric.md` (it said six pages);
+`.gitattributes`; a lazy `fcntl`; `-X utf8` for the app; the CI on three OSes. Tag and release
+moved to `53574d4`.
+**Why** On a fresh clone the README's app command failed with no `.env` ("No environment file
+found"), and nothing had run on Windows. CI is the only way to run Windows from here, so the
+no-YAML rule (D1) got a `.github/workflows/` exception.
+**Measured** On this Mac a Latin-1 locale run passed 841 tests and a CRLF checkout failed 27;
+`.gitattributes` took that to 0. On CI the encoding broke nothing on Windows. Three tests matched
+`/` in paths and were fixed. The temporary `tools/platform_check.py` re-ran the oracle on all 362
+tasks: 50 differ on Linux x86-64 and 51 on Windows x64, every one only in `solution.segments`.
+Status, objective, phase starts and every label field match, so these are ties between optimal
+plans. Scoring and `medivade paper` never run the solver.
+**Decided (Kaan ~16:30)** The five exact-plan tests run on macOS on Apple silicon only, and
+`tests/test_oracle_platform.py` checks the rest everywhere.
+**Didn't work**
+- The first push of `ci-platforms`, refused by `test_no_yaml` before the exception.
+- `\thanks` in the title, which printed nothing: IEEEtran locks it out in conference mode, and
+  then `\url` failed as a moving argument.
+- `monkeypatch.setattr(guard.sys, ...)`, which mypy refused because `sys` is not exported.
+**Not done**
+- The encoding sweep of all 197 calls (option B): CI showed no need.
+- The traces download, which is unverified (Next 8).
 
 ### 2026-12-20 afternoon — The instructor's feedback: paper, app, model choice, local model
 **Did**

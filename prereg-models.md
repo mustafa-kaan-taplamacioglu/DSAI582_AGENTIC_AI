@@ -510,5 +510,7 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
   `ui/screens/new_case.py` and `ui/screens/samples.py`, which are added to the allowed list
   of `tests/test_freeze.py`, and `budget.live.toml`, which now caps OpenAI and OpenRouter at
   $1.00 each and the local model at $0, $4.00 in all. Every model runs P's eval-v2
-  instructions. Live runs take dev and pilot tasks and written cases only, as before, and no
+  instructions. The same pages let a person pick the task graph too: P's, or the fixed
+  pipeline that the code already runs for P-plan (`MultiAgent()`); this changes only the
+  same `ui/` files. Live runs take dev and pilot tasks and written cases only, as before, and no
   live run is part of any result; the study's runs, reports and comparison are unchanged.

@@ -13,7 +13,9 @@ guard refuses past its cap. The API key is read from the environment and never s
 
 A person picks the model from the seven of the model study (plan/feedback-clarity.md, B3);
 Haiku 5.5, on which the prompts were tuned, is the default. Every model runs P's eval-v2
-instructions, as in the study's off condition.
+instructions, as in the study's off condition. The person also picks the task graph: P's,
+planned per case by the Orchestrator, or P-plan's fixed pipeline, which a model that often emits
+an invalid graph, the local one above all, gets through more often.
 """
 
 import os
@@ -49,6 +51,11 @@ ENGINES = {
     "qwen3-5-4b-local": "qwen3.5:4b (local, Ollama)",
 }
 """The models a live run may use: the model study's seven, by engine ID, with their labels."""
+ROWS = {
+    "P": "Planned per case by the Orchestrator (P)",
+    "P-plan": "The fixed pipeline (P-plan)",
+}
+"""The task graphs a live run may use: P's, or the fixed pipeline of the ablation P-plan."""
 CUSTOM = "custom-"
 """The ID prefix of a case written in the app."""
 
@@ -98,7 +105,10 @@ class LiveRun:
         root: Path,
         task: Task | None = None,
         engine: str = ENGINE,
+        row: str = "P",
     ) -> None:
+        if row not in ROWS:
+            raise NotLive(f"{row} is not a row a live run may use")
         if task is not None and task.split not in LIVE_SPLITS:
             raise NotLive(f"{case.task_id} is a {task.split} task; live mode runs dev and pilot")
         if task is not None and case != task.case:
@@ -108,6 +118,7 @@ class LiveRun:
         self.case = case
         self.task = task
         self.engine = engine
+        self.row = row
         self.human = isinstance(patient, HumanPatient)
         self.trace, k = _reserve(root / f"live-{date.today():%Y%m%d}" / "traces", case.task_id)
         self.events: list[Event] | None = None
@@ -126,9 +137,12 @@ class LiveRun:
         patient: HumanPatient | None,
         root: Path,
         engine: str = ENGINE,
+        row: str = "P",
     ) -> "LiveRun":
         """A dev or pilot task, with its simulator unless a person answers."""
-        return cls(task.case, world, llm, patient or SimulatedPatient(task), root, task, engine)
+        return cls(
+            task.case, world, llm, patient or SimulatedPatient(task), root, task, engine, row
+        )
 
     @classmethod
     def of_case(
@@ -139,14 +153,16 @@ class LiveRun:
         patient: HumanPatient,
         root: Path,
         engine: str = ENGINE,
+        row: str = "P",
     ) -> "LiveRun":
         """A case a person wrote, with that person as the patient."""
-        return cls(case, world, llm, patient, root, engine=engine)
+        return cls(case, world, llm, patient, root, engine=engine, row=row)
 
     def _run(self, world: World, llm: LLM, patient: Patient, k: int) -> None:
         try:
+            arm = MultiAgent(row="P", graph=orchestrate) if self.row == "P" else MultiAgent()
             events = run_case(
-                MultiAgent(row="P", graph=orchestrate),
+                arm,
                 self.case,
                 world,
                 llm,

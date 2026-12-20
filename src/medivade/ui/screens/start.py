@@ -19,14 +19,16 @@ PAGES = (
     (
         "screens/new_case.py",
         "New case",
-        "write your own case and talk to P as the patient, on the model you pick; not scored",
+        "write your own case and talk to P as the patient, on the model and task graph you pick; "
+        "not scored",
         "the chosen model's key in .env (Anthropic for Haiku 5.5, the default) or Ollama "
         "for the local model; spends from the live budget",
     ),
     (
         "screens/samples.py",
         "Sample cases",
-        "run P on a prepared case and the model you pick, with the simulated patient (scored) "
+        "run P on a prepared case, on the model and task graph you pick, with the simulated "
+        "patient (scored) "
         "or you",
         "the chosen model's key in .env (Anthropic for Haiku 5.5, the default) or Ollama "
         "for the local model; spends from the live budget",
@@ -85,6 +87,8 @@ WORDS = {
     "Task graph": "the Orchestrator's plan of a case: its steps, their order and conditions.",
     "Feedback loop": "the rounds of plan, check and offer; at most four.",
     "Wilson interval": "the 95% interval of a success rate: the lines on the Results chart.",
+    "Fixed pipeline": "P without the Orchestrator: the same agents, tools and feedback loop in "
+    "one order for every case, as in the ablation P-plan; the surer choice for the local model.",
     "Trace": "the record of a run: every model reply, tool call and step, from which Replay "
     "rebuilds it.",
 }
@@ -106,8 +110,9 @@ def _pages() -> None:
 def _first_case() -> None:
     st.header("Your first ten minutes")
     st.markdown(
-        "1. **Run a prepared case.** On *Sample cases*, pick a case and a model, keep *Simulated "
-        "patient* and press *Run P on this case*. P works on its own; at the end you get the "
+        "1. **Run a prepared case.** On *Sample cases*, pick a case, a model and a task graph "
+        "(the fixed pipeline for the local model), keep *Simulated patient* and press *Run P on "
+        "this case*. P works on its own; at the end you get the "
         "decision, the explanation and the plan. *Show how P worked on it* opens the run step by "
         "step: its questions, offers and score."
     )
@@ -120,9 +125,9 @@ def _first_case() -> None:
     st.page_link("screens/replay.py", label="Open Replay", icon=":material/replay:")
     st.markdown(
         "3. **Be the patient.** On *New case*, press *Fill in an example* or write your own "
-        "request, health note and form, pick a model, then *Send to P*. Answer each question in "
-        "your own "
-        "words. To an offer, press *Accept*, *Counter* (say what you want changed) or *Reject*. "
+        "request, health note and form, pick a model and a task graph, then *Send to P*. "
+        "Answer each question in your own words. To an offer, press *Accept*, *Counter* (say "
+        "what you want changed) or *Reject*. "
         "P waits ten minutes for each reply. The case is not scored: there is no hidden truth."
     )
     st.page_link("screens/new_case.py", label="Open New case", icon=":material/edit_note:")

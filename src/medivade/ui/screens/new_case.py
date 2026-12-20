@@ -11,6 +11,7 @@ from medivade.ui import live
 from medivade.ui.views import (
     Talk,
     conversation,
+    graph_choice,
     live_budget,
     model_choice,
     plain,
@@ -80,6 +81,7 @@ def _form() -> None:
                 )
             )
         engine = model_choice("new_engine")
+        row = graph_choice("new_row")
         st.caption(live_budget())
         sent = st.form_submit_button("Send to P", type="primary")
     if not sent:
@@ -102,7 +104,7 @@ def _form() -> None:
         st.error(f"Cannot start: {error}")
         return
     human = HumanPatient()
-    run = live.LiveRun.of_case(case, world(), llm, human, runs_root(), engine)
+    run = live.LiveRun.of_case(case, world(), llm, human, runs_root(), engine, row)
     talk = Talk(run=run, human=human)
     talk.chat.append(("user", plain(case.request)))
     st.session_state[KEY] = talk

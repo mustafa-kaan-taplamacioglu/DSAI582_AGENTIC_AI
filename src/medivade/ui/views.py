@@ -126,6 +126,20 @@ def model_choice(key: str) -> str:
     return engine
 
 
+def graph_choice(key: str) -> str:
+    """The task graph of a live run: P's, planned per case, or P-plan's fixed pipeline."""
+    row: str = st.radio(
+        "Task graph", list(live.ROWS), format_func=live.ROWS.__getitem__, key=key, horizontal=True
+    )
+    st.caption(
+        "The fixed pipeline is P without the Orchestrator: the same agents, tools and feedback "
+        "loop, in one order for every case. In the model study it solved more test tasks than "
+        "P's graphs on six of the seven models, and far more with the local model, which often "
+        "emits an invalid graph: pick it for the local model."
+    )
+    return row
+
+
 # ----------------------------------------------------------------------------- reading key
 
 ROW_KEY = {
@@ -454,8 +468,8 @@ def _result(talk: Talk) -> None:
             st.markdown("**The plan**")
             plan_view(outcome.plan)
     st.caption(
-        f"Model: {live.ENGINES[run.engine]}. Trace written to {run.trace}; the Replay page "
-        "opens it too."
+        f"Model: {live.ENGINES[run.engine]}. Task graph: {live.ROWS[run.row]}. Trace written to "
+        f"{run.trace}; the Replay page opens it too."
     )
     score: Score | None = None
     if talk.human is not None:

@@ -114,6 +114,11 @@ seven pages:
   feedback loop and the decision.
 - **Review queue:** approve or override each case a run escalated, with a note.
 
+Both live pages let you pick the model, one of the model study's seven (Haiku 5.5 by default;
+each needs its provider's key in `.env`, the local one Ollama), and the task graph: P's,
+planned per case by the Orchestrator, or the fixed pipeline of P-plan, which the local model
+gets through more often.
+
 A live run costs about half a cent from `budget.live.toml`. The New case and Sample cases
 pages show how much of the budget is spent.
 

@@ -158,6 +158,14 @@ _Where this project stands. CLAUDE.md holds how it works._
    Live ledger now $0.0343 of $4.00. **C done:** README (seven pages, 15-page paper,
    `ddf16ba`); the release PDF from `ddf16ba` (Now). Open: whether the tag `submission`
    moves from `b921f69` to the final commit (Kaan); the video is unchanged (C3).
+   Proposed 13:40, waiting for Kaan: live checks of DeepSeek, MiMo and Qwen3.8 (not run yet,
+   about $0.006), and a fixed-pipeline choice in the app for the local model. Why: today's local
+   run emitted a one-step graph twice; in the study, local P's 200 test runs ended 95 submitted,
+   49 with no valid report in an agent's turns, 38 on two invalid graphs, 7 at the call cap;
+   local P-plan solved 44.0% against P's 29.5% (Holm 0.002). Rejected for tonight: a bigger
+   local model (download, an eighth model, no evidence) and constrained decoding (changes the
+   study's transport).
+   **Kaan, 13:45: A only** (the fixed-pipeline choice); the three model checks are not run.
 5. [ ] **Optional, Kaan's yes:** the key scan also flags account ids (`user_` plus a long id);
    the queue runtime files go into `.gitignore`; one line in the global CLAUDE.md, under Git:
    "No `Co-Authored-By` or other AI attribution lines in commit messages or PR descriptions."

@@ -19,7 +19,7 @@ from medivade.llm import BudgetGuard, load_engines
 from medivade.llm.errors import BudgetExceeded
 from medivade.llm.types import JsonObject, LLMRequest, LLMResponse
 from medivade.session import LLM
-from medivade.trace import Start, ToolStep, read_trace
+from medivade.trace import GraphStep, Start, ToolStep, read_trace
 from medivade.ui import live
 
 APP = Path(__file__).resolve().parents[2] / "src" / "medivade" / "ui" / "app.py"
@@ -182,6 +182,28 @@ def test_a_sample_case_runs_on_the_model_the_person_picks(
     assert isinstance(start, Start)
     assert start.engine == "glm-5-3-flash"
     assert any(c.startswith("Model: GLM-5.3-Flash (OpenRouter).") for c in _texts(app))
+
+
+def test_a_sample_case_runs_the_fixed_pipeline_when_the_person_picks_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The fixed pipeline runs P-plan's graph, with no call to the Orchestrator, and the trace
+    and the page say so; P's per-case graph stays the default."""
+    script = _script()
+    monkeypatch.setattr(live, "make_llm", lambda engine: script)
+    app = _page(tmp_path, "screens/samples.py")
+    assert app.radio(key="live_row").value == "P"
+    app.selectbox(key="live_case").set_value(LABEL)
+    app.radio(key="live_row").set_value("P-plan")
+    app = _until(app.button(key="live_start").click().run(), "Trace written to")
+    assert not app.exception
+    events = read_trace(next(tmp_path.glob("live-*/traces/*.jsonl")))
+    assert isinstance(events[0], Start)
+    assert events[0].row == "P-plan"
+    assert [e.id for e in events if isinstance(e, GraphStep)] == [s.id for s in FIXED.steps]
+    assert any("Task graph: The fixed pipeline (P-plan)." in c for c in _texts(app))
+    with pytest.raises(live.NotLive, match="not a row"):
+        live.LiveRun.of_task(TASK, WORLD, script, None, tmp_path, row="S")
 
 
 def test_every_live_model_has_a_ceiling_in_the_live_budget_and_no_other_model_runs() -> None:

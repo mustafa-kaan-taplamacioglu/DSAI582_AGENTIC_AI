@@ -9,6 +9,7 @@ from medivade.ui import live
 from medivade.ui.views import (
     Talk,
     conversation,
+    graph_choice,
     live_budget,
     model_choice,
     plain,
@@ -32,6 +33,7 @@ def _start() -> None:
         st.markdown(f"**Health note:** {plain(task.case.health_note)}")
     who = st.radio("Patient", PATIENTS, key="live_patient", horizontal=True)
     engine = model_choice("live_engine")
+    row = graph_choice("live_row")
     st.caption(live_budget())
     if st.button("Run P on this case", key="live_start", type="primary"):
         try:
@@ -40,7 +42,7 @@ def _start() -> None:
             st.error(f"Cannot start a live run: {error}")
             return
         human = HumanPatient() if who == PATIENTS[1] else None
-        run = live.LiveRun.of_task(task, world(), llm, human, runs_root(), engine)
+        run = live.LiveRun.of_task(task, world(), llm, human, runs_root(), engine, row)
         st.session_state[KEY] = Talk(run=run, human=human)
         st.rerun()
 

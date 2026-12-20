@@ -1,6 +1,8 @@
-"""The Medivade app (AS-7): six pages behind a sidebar menu (plan/app-final.md).
+"""The Medivade app (AS-7): seven pages behind a sidebar menu (plan/app-final.md; Start here
+from plan/feedback-clarity.md).
 
 - Overview: what Medivade is, its architecture and its headline results.
+- Start here: a guide for a first visit: each page, a first case, the words the pages use.
 - New case: write a request and talk to P as the patient.
 - Sample cases: run P on a dev or pilot task, with the simulated patient or a person.
 - Results: the evaluation, from runs/results/test-v2/report.json.
@@ -25,6 +27,7 @@ navigation = st.navigation(
     {
         "Medivade": [
             st.Page(PAGES / "overview.py", title="Overview", icon=":material/home:", default=True),
+            st.Page(PAGES / "start.py", title="Start here", icon=":material/school:"),
             st.Page(PAGES / "new_case.py", title="New case", icon=":material/edit_note:"),
             st.Page(PAGES / "samples.py", title="Sample cases", icon=":material/list_alt:"),
         ],

@@ -9,7 +9,7 @@ import streamlit as st
 from medivade.evaluation.latex import KINDS, ORDER
 from medivade.evaluation.loop import TRIGGERS
 from medivade.evaluation.taxonomy import STAGES
-from medivade.ui.views import results, runs_root
+from medivade.ui.views import reading_key, results, runs_root
 
 
 def _share(value: float | None) -> str:
@@ -79,6 +79,8 @@ def main() -> None:
                 "latency (s)": f"{r.means['latency_s']:.1f}",
             }
         )
+    with st.expander("How to read this table"):
+        reading_key()
     st.dataframe(pd.DataFrame(table), hide_index=True)
 
     st.header("Where the rows differ")

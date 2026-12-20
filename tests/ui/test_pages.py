@@ -16,6 +16,7 @@ from medivade.evaluation.latex import ORDER, Results
 from medivade.evaluation.taxonomy import STAGES
 from medivade.runner import run_task
 from medivade.trace import write_trace
+from medivade.ui.views import COLUMN_KEY, ROW_KEY, plain
 
 APP = Path(__file__).resolve().parents[2] / "src" / "medivade" / "ui" / "app.py"
 REPORT = Path("runs/results/test-v2/report.json")
@@ -106,6 +107,44 @@ def test_the_overview_says_significant_when_p_is_below_the_level(tmp_path: Path)
     summary = next(c.value for c in app.caption if c.value.startswith("P solved"))
     assert "exact McNemar p = 0.01, so significant." in summary
     assert {m.label: m.delta for m in app.metric}["A fixed pipeline"] == "-3.0 pts"
+
+
+def test_start_here_lists_each_page_links_the_others_and_keys_every_row() -> None:
+    """B1 (plan/feedback-clarity.md): the Overview links the guide, and the guide names every
+    other page of the menu, links the five a first visit uses, and keys every row."""
+    assert [link.proto.page for link in _page().get("page_link")] == ["start"]
+    app = _page("screens/start.py")
+    assert not app.exception
+    assert app.title[0].value == "Start here"
+    assert list(app.table[0].value.index) == [
+        "Overview",
+        "New case",
+        "Sample cases",
+        "Results",
+        "Replay",
+        "Review queue",
+    ]
+    assert [link.proto.page for link in app.get("page_link")] == [
+        "samples",
+        "replay",
+        "new_case",
+        "results",
+        "review",
+    ]
+    key = "\n".join(m.value for m in app.expander[0].markdown)
+    assert all(f"**{row}**" in key for row in ORDER)
+
+
+def test_the_results_page_keys_every_row_and_column_of_its_table() -> None:
+    """B2: the key above the success table names each row the report has and each column."""
+    assert list(ROW_KEY) == list(ORDER)
+    app = _page("screens/results.py")
+    assert not app.exception
+    expander = next(e for e in app.expander if e.label == "How to read this table")
+    key = "\n".join(m.value for m in expander.markdown)
+    assert all(f"**{row}**" in key for row in ORDER)
+    assert list(app.dataframe[0].value.columns) == ["row", *COLUMN_KEY]
+    assert all(f"**{plain(column)}**" in key for column in COLUMN_KEY)
 
 
 def _p(value: float) -> str:

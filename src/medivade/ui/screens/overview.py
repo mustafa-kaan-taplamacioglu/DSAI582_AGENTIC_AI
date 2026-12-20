@@ -51,6 +51,11 @@ def main() -> None:
         "that keeps the consumer-credit rules**, without letting health data reach the credit "
         "decision. DSAI 582 Agentic AI, final project."
     )
+    st.page_link(
+        "screens/start.py",
+        label="New here? Start here: each page, a first case and the words the app uses",
+        icon=":material/school:",
+    )
     what, how, try_it = st.columns(3)
     what.markdown(
         "**What it does**\n\n"

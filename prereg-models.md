@@ -22,7 +22,8 @@ Intent: `intent/model-study.md` · Spec: `spec/model-study.md` (both approved 20
     `llm/client.py` (amendment A3); the adapters and the transport (adapter policy only); and
     the new packages `improve/` and `study/`. `evaluation/taxonomy.py` is unchanged (A4). The
     four `ui/` files and `cli.py` that eval-v2's results commit `75df5ea` changed after its tag
-    are known exceptions (A10). The paper's formatting code (`evaluation/latex.py`) is written
+    are known exceptions (A10), and so is the app's Start here page, `ui/screens/start.py`,
+    added on 2026-12-20 after the study (note of that date). The paper's formatting code (`evaluation/latex.py`) is written
     after this tag: it formats `summary.json` and computes nothing (A15).
   - `data/` may differ only by `train.jsonl` and `heldout.jsonl`; `engines.toml` only by
     DeepSeek's host (A16).
@@ -492,3 +493,11 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
     within the model over its seven comparisons of P. It computes nothing and adjusts nothing
     across models; these tests are outside the two confirmatory families. The pattern across
     models was noticed after the reports were read, and the paper says so.
+- 2026-12-20 (Kaan): **the app's Start here page, after the study.** After the instructor's
+  feedback, the app gets a guide for a first visit, `src/medivade/ui/screens/start.py`
+  (`plan/feedback-clarity.md`, B1), and a key of the rows and columns on its Results page
+  (`ui/views.py`, `ui/screens/results.py`, already allowed by A10). The new path is added to
+  the allowed list of `tests/test_freeze.py`. No module outside `src/medivade/ui/` imports
+  the app; only `medivade app` starts it, by its file path. The page reads the live budget
+  and nothing else, and starts no run, so no evaluation, study or replay result can depend
+  on it. Every result was final before it was written.

@@ -37,13 +37,15 @@ ALLOWED = {
     "src/medivade/ui/screens/overview.py",
     "src/medivade/ui/screens/results.py",
     "src/medivade/ui/views.py",
+    "src/medivade/ui/screens/start.py",  # the app's guide, after the study (note of 2026-12-20)
     "src/medivade/evaluation/latex.py",  # A15: written after the tag, it formats summary.json
     "data/tasks/train.jsonl",
     "data/tasks/heldout.jsonl",
     "engines.toml",
 }
 """The allowed paths of prereg-models.md ("What is frozen"); the four ui/ files and cli.py came
-with eval-v2's results commit `75df5ea`, after its tag (amendment A10)."""
+with eval-v2's results commit `75df5ea`, after its tag (amendment A10), and the Start here page
+after the study (the note of 2026-12-20)."""
 
 
 def test_the_prereg_records_every_frozen_hash() -> None:

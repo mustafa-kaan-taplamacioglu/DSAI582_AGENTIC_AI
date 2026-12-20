@@ -1,0 +1,158 @@
+"""Start here: a guide for a first visit. What each page does and what it needs, a first case
+in ten minutes, what happens inside a case, and the words the other pages use
+(plan/feedback-clarity.md, B1). It reads nothing but the live budget, and starts no run."""
+
+import pandas as pd
+import streamlit as st
+
+from medivade.ui.views import ACTIONS, live_budget, plain, reading_key
+
+# Each page: its script, title, what it does, and what it needs. (A bare string below a
+# constant would be drawn on the page: Streamlit shows the literals a page script leaves.)
+PAGES = (
+    (
+        "screens/overview.py",
+        "Overview",
+        "what Medivade is, its architecture, the headline results",
+        "nothing",
+    ),
+    (
+        "screens/new_case.py",
+        "New case",
+        "write your own case and talk to P as the patient; not scored",
+        "the Anthropic key in .env; spends from the live budget",
+    ),
+    (
+        "screens/samples.py",
+        "Sample cases",
+        "run P on a prepared case, with the simulated patient (scored) or you",
+        "the Anthropic key in .env; spends from the live budget",
+    ),
+    (
+        "screens/results.py",
+        "Results",
+        "the evaluation on 200 test tasks",
+        "nothing: it reads the committed results",
+    ),
+    (
+        "screens/replay.py",
+        "Replay",
+        "any run, step by step",
+        "traces: your live runs, or the evaluation's from the release traces-v2-2026-10-19",
+    ),
+    (
+        "screens/review.py",
+        "Review queue",
+        "approve or override each case a run escalated",
+        "traces, as Replay",
+    ),
+)
+
+# A case, step by step, in plain words.
+INSIDE = (
+    "**The Orchestrator** (LLM) plans the case as a task graph: which steps run, in which "
+    "order, under which condition. The harness checks the graph and runs it.",
+    "**Intake** (LLM) reads the request and asks you what is missing; P asks at most three "
+    "questions in a case.",
+    "**Clinical** (LLM) is the only agent that reads the health note; **Credit** (code) scores "
+    "the applicant's form, which has no health field. The two run in parallel.",
+    "**The Planner** (LLM) prices the treatment and calls **the solver**, which computes the "
+    "plan: when each phase starts, which product pays it, the term, the down payment and the "
+    "instalments. When your wishes cannot all hold, the solver names the ones in conflict, "
+    "and the Planner asks which matters least.",
+    "**Compliance** (code) checks the plan against the financing rules; a plan that breaks one "
+    "goes back to the Planner.",
+    "**You** get the offer: accept it, counter it or reject it. A counter or a rejection "
+    "sends it back to the Planner, for at most four rounds.",
+    "**The Explainer** (LLM) writes the explanation, and the harness checks every number in "
+    "it against the tools. Code, not a model, sets the final action.",
+)
+
+# The words the other pages use.
+WORDS = {
+    "Harness": "the plain Python code around the models: it runs what a model asks for, checks "
+    "it and records it. The models only read and write text; every amount, date and rate "
+    "comes from a tool.",
+    "Red flag": "a health finding that sends the case to a physician; the case is escalated.",
+    "Credit envelope": "what the credit assessment allows: the products open to the applicant, "
+    "with their rates, terms and caps, and a monthly limit.",
+    "Infeasibility core": "the wishes that cannot all hold together, as the solver reports "
+    "them; the Planner asks which one to give up.",
+    "Task graph": "the Orchestrator's plan of a case: its steps, their order and conditions.",
+    "Feedback loop": "the rounds of plan, check and offer; at most four.",
+    "Trace": "the record of a run: every model reply, tool call and step, from which Replay "
+    "rebuilds it.",
+}
+
+
+def _pages() -> None:
+    st.header("What each page does")
+    st.table(
+        pd.DataFrame(
+            [
+                {"page": title, "what it does": does, "what it needs": needs}
+                for _, title, does, needs in PAGES
+            ]
+        ).set_index("page")
+    )
+    st.caption(live_budget())
+
+
+def _first_case() -> None:
+    st.header("Your first ten minutes")
+    st.markdown(
+        "1. **Run a prepared case.** On *Sample cases*, pick a case, keep *Simulated patient* "
+        "and press *Run P on this case*. Watch P ask and offer; at the end you get the decision, "
+        "the explanation and the plan. *Show how P worked on it* opens the run with its score."
+    )
+    st.page_link("screens/samples.py", label="Open Sample cases", icon=":material/list_alt:")
+    st.markdown(
+        "2. **Look inside it.** On *Replay*, choose the run named `live-` and today's date, then "
+        "the case. The tabs show the task graph (green steps ran), every step, the feedback loop "
+        "round by round, and the decision."
+    )
+    st.page_link("screens/replay.py", label="Open Replay", icon=":material/replay:")
+    st.markdown(
+        "3. **Be the patient.** On *New case*, press *Fill in an example* or write your own "
+        "request, health note and form, then *Send to P*. Answer each question in your own "
+        "words. To an offer, press *Accept*, *Counter* (say what you want changed) or *Reject*. "
+        "P waits ten minutes for each reply. The case is not scored: there is no hidden truth."
+    )
+    st.page_link("screens/new_case.py", label="Open New case", icon=":material/edit_note:")
+    st.markdown(
+        "4. **See how P compares.** On *Results*, the evaluation on 200 test tasks; "
+        "*How to read this table* explains each row and column."
+    )
+    st.page_link("screens/results.py", label="Open Results", icon=":material/bar_chart:")
+    st.markdown(
+        "5. **Decide an escalation.** On *Review queue*, pick a run and an escalated case, then "
+        "approve it or override it with a note. Decisions are kept apart from the run and change "
+        "no score."
+    )
+    st.page_link("screens/review.py", label="Open Review queue", icon=":material/flag:")
+
+
+def _inside() -> None:
+    st.header("What happens inside a case")
+    st.markdown("\n".join(f"{i}. {step}" for i, step in enumerate(INSIDE, start=1)))
+    st.markdown(
+        "**The four actions:**\n\n" + "\n".join(f"- {plain(text)}" for text in ACTIONS.values())
+    )
+
+
+def main() -> None:
+    st.title("Start here")
+    st.caption(
+        "A guide for a first visit: what each page does and needs, a first case in ten "
+        "minutes, what happens inside a case, and the words the other pages use."
+    )
+    _pages()
+    _first_case()
+    _inside()
+    st.header("Words")
+    st.markdown("\n".join(f"- **{word}**: {plain(text)}" for word, text in WORDS.items()))
+    with st.expander("The rows and columns of the results"):
+        reading_key()
+
+
+main()

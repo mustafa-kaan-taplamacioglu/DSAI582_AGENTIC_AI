@@ -113,6 +113,52 @@ def live_budget() -> str:
     return f"Live budget: \\${spent:.4f} of \\${total:.2f} spent. A run costs about half a cent."
 
 
+# ----------------------------------------------------------------------------- reading key
+
+ROW_KEY = {
+    "P": "Medivade, the multi-agent system",
+    "S": "one ReAct agent with every tool",
+    "P-plan": "P with a fixed pipeline in place of the Orchestrator's task graph",
+    "P-feedback": "P with no feedback loop: one plan, checked once",
+    "P-solver": "P without the solver: the Planner writes the plan itself",
+    "NoTools": "one LLM with no tools, which computes every amount itself",
+    "R": "rules and no model: patterns read the request, and the same tools make the plan",
+    "R-gold": "R given the hidden truth: what rules reach with full information",
+}
+"""What each row of the evaluation is; the paper's Table I says the same."""
+COLUMN_KEY = {
+    "solved": "tasks solved, out of 200",
+    "P - row (pts)": (
+        "P's success minus the row's, in percentage points: positive when P solved more, "
+        "negative when the row did"
+    ),
+    "95% CI": (
+        "Newcombe's 95% interval of that difference; one that contains 0 is consistent with "
+        "no difference"
+    ),
+    "McNemar p": "the exact McNemar test, which pairs P and the row on the same tasks",
+    "Holm p": (
+        "the McNemar p adjusted for the seven comparisons with P; under 0.05, the difference "
+        "is significant"
+    ),
+    "cost ($)": "what the row's API calls cost for all 200 tasks, in US dollars",
+    "latency (s)": "seconds per task, on average",
+}
+"""What each column of the Results table means."""
+
+
+def reading_key() -> None:
+    """The key of the Results table's rows and columns."""
+    st.markdown(
+        "**The rows**\n\n"
+        + "\n".join(f"- **{row}**: {plain(text)}" for row, text in ROW_KEY.items())
+    )
+    st.markdown(
+        "**The columns**\n\n"
+        + "\n".join(f"- **{plain(c)}**: {plain(text)}" for c, text in COLUMN_KEY.items())
+    )
+
+
 # ----------------------------------------------------------------------------- replay
 
 

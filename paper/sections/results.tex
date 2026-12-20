@@ -11,7 +11,12 @@ statistics of the feedback loop that the pre-registration does not fix.
 \caption{Success on the 200 test tasks (run~0). Success is given with its Wilson 95\%
 interval. P $-$ row is the paired difference in percentage points, with Newcombe's 95\%
 interval (method~10), the exact McNemar $p$-value and its Holm adjustment over the seven
-comparisons with P. Cost is for all 200 tasks; tokens and latency are means per task.}
+comparisons with P. Cost is for all 200 tasks; tokens and latency are means per task. The rows:
+P, the multi-agent system; S, one ReAct agent with every tool; P$-$plan, a fixed pipeline in
+place of the task graph; P$-$feedback, no feedback loop; P$-$solver, the Planner writes the plan
+without the solver; NoTools, one LLM with no tools; R, rules and no model; R-gold, R given the
+hidden truth. A positive P $-$ row means that P solved more tasks than the row, a negative one
+fewer; a Holm $p$ under the five per cent level is significant.}
 \label{tab:main}
 \centering\footnotesize\setlength{\tabcolsep}{4.3pt}
 \input{generated/table-main.tex}

@@ -120,7 +120,16 @@ _Where this project stands. CLAUDE.md holds how it works._
 2. [ ] **Optional, Kaan's yes:** remove the merged worktree `.claude/worktrees/paper-models`.
 3. [ ] **Kaan:** `/security-review` on `8e827fc` and `fcd33f2` (optional). Instructor access is
    done: the repo is public (Now).
-4. [ ] **Kaan's new project tasks** (announced 2026-12-20, not given yet).
+4. [ ] **The instructor's feedback, before tonight's submission (2026-12-20):** Kaan reported a
+   feedback session with the instructor: the harness, Table I and the solver, and the app's use
+   (an onboarding page) must be clearer, with some additions. `plan/feedback-clarity.md`
+   (approved by Kaan 2026-12-20 13:10, Start here as its own page with the freeze amendment): A1-A4 paper, B1-B2 app (Start here page,
+   Results key), B3 a model choice (stretch), C release. Found while planning:
+   `tests/test_freeze.py` allows `src/` changes since `eval-v2` only on its list (of the app:
+   `app.py`, `overview.py`, `results.py`, `views.py`), so a new page file needs a dated
+   amendment in `prereg-models.md`. A done (paper, 15 pages): the harness table is an
+   unnumbered in-text table, because as a float it became Table I and pushed the results
+   table, which Kaan and the instructor call Table I, to Table II.
 5. [ ] **Optional, Kaan's yes:** the key scan also flags account ids (`user_` plus a long id);
    the queue runtime files go into `.gitignore`; one line in the global CLAUDE.md, under Git:
    "No `Co-Authored-By` or other AI attribution lines in commit messages or PR descriptions."

@@ -14,6 +14,29 @@ runs. The health note reaches Clinical alone. The patient, rule-based in the eva
 \label{fig:architecture}
 \end{figure*}
 
+\subsection{What the models do and what the harness does}
+
+We call the harness the plain Python code around the language models. A model only reads text
+and writes text: it proposes a step, such as a task graph, a tool call or an explanation. The
+harness carries the step out, checks it and records it. The table below sets the two side by
+side, and the subsections that follow describe each part.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{13mm}>{\raggedright\arraybackslash}p{26mm}>{\raggedright\arraybackslash}p{42mm}@{}}
+\toprule
+Part & The models & The harness \\
+\midrule
+Planning & The Orchestrator emits a task graph & Validates it, with one retry; runs it, Clinical and Credit in parallel; keeps guards that hold whatever the graph says \\\addlinespace[2pt]
+Tools & An agent asks for a tool by name & Runs typed tools, each agent only its own; they compute every amount, date and rate \\\addlinespace[2pt]
+Data & --- & Gives each agent its own view of the working memory; Credit's form has no health field \\\addlinespace[2pt]
+Agents & Intake, Clinical, Planner, Explainer & Credit and Compliance, which are code \\\addlinespace[2pt]
+Feedback & The Planner revises a plan & Starts each round; stops at four rounds, at 30 LLM or 60 tool calls, or on repeated violations; sets the final action \\\addlinespace[2pt]
+Text & The Explainer writes the explanation & Checks every number against the tool results and the request; asks for one rewrite \\\addlinespace[2pt]
+Record & --- & Writes every call to a JSONL trace, from which a run can be replayed \\
+\bottomrule
+\end{tabular}
+\end{center}
+
 \subsection{Agents and what each sees}
 
 The agents share a working memory, and it is their only channel. Each agent reads a view of the
@@ -64,10 +87,22 @@ The agents act through typed tools, and each agent may call only its own:
 \item \texttt{rules\_check}: the rule violations of a plan;
 \item \texttt{submit}: the decision and the explanation.
 \end{itemize}
-The solver tool wraps the CP-SAT model of
+The solver makes every plan of P. It does not guess a plan: within its time budget it searches
+the plans that keep every constraint for the one with the lowest cost of credit, or reports that
+the preferences cannot all hold.
+\texttt{plan\_solve} takes the ID of a priced pathway, from which the tool reads the phases
+with their order, durations and prices and the financing options of the credit envelope with
+their terms, caps and rates; with it come the patient's preferences, the ones to soften, least
+important first, and the due day of the month. It returns a start day for each phase and, for
+each group of phases, the product, the term, the down payment and the instalments. When no plan
+keeps every preference, it returns the infeasibility core instead: a minimal set of the
+preferences in conflict, such as a monthly budget and a finish day that a long treatment cannot
+both meet. The Planner's prompt then tells it to ask the patient which of them matters least and
+to solve again with that one softened; a plan that still breaks it becomes a counter-offer. The solver tool wraps the CP-SAT model of
 Section~\ref{sec:problem}, solved with OR-Tools~\cite{ortools} on one worker with a fixed time
 budget, so the same input gives the same plan or core. A plan names the tool call that made
-each of its amounts.
+each of its amounts. In the ablation P$-$solver the Planner writes the plan itself instead
+(Section~\ref{sec:setup}).
 
 \subsection{The feedback loop}
 
@@ -100,7 +135,9 @@ from the run, and nothing in the scoring reads it. A person may also take the pa
 in a live run: each question and offer waits for their reply, and a person who does not reply
 in time ends the case as given up. Any run can be replayed step by step from its trace. The
 evaluation in this paper used the simulated patient only; no run answered by a person is part
-of the results.
+of the results. The application has seven pages: Overview; Start here, a guide for a first
+visit; New case, where a person writes a case and answers as the patient; Sample cases, which
+runs P on a development case; Results; Replay; and the Review queue.
 
 \subsection{Limits}
 

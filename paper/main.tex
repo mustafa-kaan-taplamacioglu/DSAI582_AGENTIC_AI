@@ -3,6 +3,8 @@
 % Tables, figures and every result number come from paper/generated/, which
 % `uv run medivade paper` writes from runs/results/test-v2/report.json (PA-2).
 \documentclass[conference]{IEEEtran}
+% IEEEtran locks \thanks out in conference mode; the title's footnote gives the repository.
+\IEEEoverridecommandlockouts
 \usepackage[T1]{fontenc}
 \usepackage{amsmath}
 \usepackage{booktabs}
@@ -16,7 +18,10 @@
 
 \begin{document}
 
-\title{Medivade: A Multi-Agent Planner for Rule-Compliant Healthcare Payment Plans}
+\title{Medivade: A Multi-Agent Planner for Rule-Compliant Healthcare Payment Plans\thanks{Code,
+data, prompts, results and the app:
+\protect\url{https://github.com/mustafa-kaan-taplamacioglu/DSAI582_AGENTIC_AI}, at the git tag
+\texttt{submission}; Section~\ref{sec:repro} says how to start.}}
 \author{\IEEEauthorblockN{Mustafa Kaan Taplamac{\i}o\u{g}lu}
 \IEEEauthorblockA{Institute of Data Science and Artificial Intelligence\\
 Bo\u{g}azi\c{c}i University\\

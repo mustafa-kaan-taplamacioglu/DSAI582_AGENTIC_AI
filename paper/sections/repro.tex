@@ -1,12 +1,24 @@
 % §VII: what is needed to reproduce the results.
 \section{Reproducibility}\label{sec:repro}
 
+\paragraph{Getting started} The repository named on the first page holds the code, data,
+prompts, result files and the app; its README gives the steps for macOS, Linux and Windows.
+With the package manager uv installed, \texttt{uv sync -{}-locked} installs the pinned Python and
+dependencies, and \texttt{uv run medivade app} opens the app on the local machine with no API
+key. Its page Start here checks what the computer has (each provider's key, set or not; Ollama
+for the local model; traces to replay), gives the commands to add what is missing, and walks
+through a first case. Overview, Start here and Results need nothing more, Replay and Review
+queue need traces, and New case and Sample cases need a model's key. On every push, a
+continuous-integration workflow runs the tests, the type check and the linter from a fresh
+checkout on Linux, Windows and macOS. Only the model study's run commands need macOS or Linux,
+whose file locks they use.
+
 \paragraph{Frozen code} The code, prompts, tools, patient simulator, scoring rule and analysis are those of the git tag \texttt{eval-v2}; the pre-registration (\texttt{prereg.md}) lists the deviations: the provider stopped the runs twice, once when the account's credit ran out and once at its monthly usage limit, and each time the runs resumed on the tasks with no trace, with no change to the code. Its last section, written after the runs, corrects how it described the prompts and the catalog's search words (Section~\ref{sec:setup}). The prompts are in the source tree, beside the agents and baselines that use them.
 
 \paragraph{Model and runs} Every LLM row called Claude Haiku~5.5 (\texttt{claude-haiku-5-5})
 through the Anthropic API, with thinking off and no sampling parameters. The test runs ran between 16:20 and 22:00 UTC on 19 October 2026, as the spend ledger records. The cost of run~0 of each row is in Table~\ref{tab:main}.
 
-\paragraph{Rebuilding the results} Every trace keeps each LLM response as it came, and a run can be replayed from its trace without calling the model. The traces are too large for the repository's history and are kept beside it; the result files built from them are committed. Three commands rebuild what this paper
+\paragraph{Rebuilding the results} Every trace keeps each LLM response as it came, and a run can be replayed from its trace without calling the model, exactly so on the reference platform named below. The traces are too large for the repository's history and are kept beside it; the result files built from them are committed. Three commands rebuild what this paper
 reports:
 \begin{itemize}
 \item \texttt{medivade report} scores the traces and writes the result files;
@@ -29,10 +41,15 @@ evaluation. \texttt{medivade paper} also writes the study's tables and numbers f
 comparison and the loop logs.
 
 \paragraph{Platform} The task files and the oracle's plans were generated on macOS on Apple
-silicon, where a test regenerates all six task files byte for byte. Another platform may not:
-when several plans share the lowest cost, CP-SAT may pick a different one, so a task regenerated
-elsewhere can hold a different oracle plan of the same cost. Such a plan can still matter: where
-the oracle had to soften a preference, the simulated patient and the scorer read how far the
-oracle's plan goes on it (Section~\ref{sec:setup}). The committed task files are therefore the
-reference, and reproducing the results means running on them, not on tasks regenerated on
-another platform.
+silicon, where a test regenerates all six task files byte for byte. Elsewhere, when several plans
+share the lowest cost, CP-SAT may pick a different one. Rerun in continuous integration on every
+task file, the oracle reached every committed action, conflict, softened preference, objective
+and phase start on Linux (x86-64) and on Windows (x64), and where the oracle had to soften a
+preference, which the simulated patient and the scorer read (Section~\ref{sec:setup}), its plan
+landed where the committed one does. It picked another plan of the same objective, with other
+products or terms, for 50 of the 362 tasks on Linux and 51 on Windows. A test checks all of this
+on every platform; the tests that need the exact plan, among them the byte-for-byte
+regeneration and a replay of an evaluation trace, run on the reference platform only. The
+committed task files are therefore the reference, and reproducing the results means running on
+them, not on tasks regenerated elsewhere. Scoring and the paper's tables read the committed files
+and never run the solver.

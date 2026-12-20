@@ -18,6 +18,7 @@ report adds P against P-plan, the fixed pipeline, as that report records it: wit
 Holm family, not across models.
 """
 
+import math
 from collections.abc import Callable
 from decimal import Decimal
 from pathlib import Path
@@ -654,6 +655,7 @@ class _Spent(_Line):
 
 
 class _Round(_Spent):
+    round: int
     outcome: str
 
 
@@ -681,6 +683,9 @@ class Improvement(Frozen):
     stop: str
     cost: Decimal
     """The Improver's recorded cost in USD: its rounds and the rewrites of its own file."""
+    measured: tuple[tuple[int, str, int], ...] = ()
+    """Each measured round in order: its number, its outcome (kept or reverted) and its
+    candidate's held-out successes. A round with no edit, or a refused one, has no count."""
 
 
 def _improvement(engine: str, system: str, log: Path) -> Improvement:
@@ -692,15 +697,16 @@ def _improvement(engine: str, system: str, log: Path) -> Improvement:
     rounds: list[_Round] = []
     spent: list[Decimal] = []
     measured: dict[str, list[int]] = {"kept": [], "reverted": []}
+    in_order: list[tuple[int, str, int]] = []
     stops: list[str] = []
     for line, event in zip(lines, events, strict=True):
         if event == "round":
             found = _Round.model_validate_json(line)
             rounds.append(found)
             if found.outcome in measured:
-                measured[found.outcome].append(
-                    _Measured.model_validate_json(line).candidate_heldout
-                )
+                candidate = _Measured.model_validate_json(line).candidate_heldout
+                measured[found.outcome].append(candidate)
+                in_order.append((found.round, found.outcome, candidate))
         if event in ("round", "rewrite"):
             spent.append(_Spent.model_validate_json(line).cost_usd)
         if event == "end":
@@ -716,6 +722,7 @@ def _improvement(engine: str, system: str, log: Path) -> Improvement:
         best=max(reverted, default=None),
         stop=stops[-1].split(":")[0] if stops else UNFINISHED,
         cost=sum(spent, Decimal(0)),
+        measured=tuple(in_order),
     )
 
 
@@ -760,6 +767,74 @@ def loops_numbers(loops: list[Improvement]) -> dict[str, str]:
         }
         if loop.best is not None:
             found[f"{base}.best"] = str(loop.best)
+    return found
+
+
+HELDOUT = 50
+"""The held-out tasks a candidate is measured on (prereg-models.md)."""
+DISCORDANT = 0.08
+"""The share of tasks on which two runs of the same instructions differ: 13 to 19 of 200 in the
+pre-registration's estimate, which set the margin at four."""
+MARGINS = (2, 3, 4, 5)
+
+
+class Divergence(Frozen):
+    """The first round a margin decides otherwise than the log: the champion and the candidate."""
+
+    round: int
+    champion: int
+    candidate: int
+
+
+def diverges(loop: Improvement, margin: int) -> Divergence | None:
+    """Post hoc, not pre-registered: the first measured round whose keep or revert under `margin`
+    differs from the log's. The rounds after it are unknown, since they would start from another
+    champion, so the walk stops there. None when every measured round is decided as logged."""
+    champion = loop.start
+    for number, outcome, candidate in loop.measured:
+        keep = candidate >= champion + margin
+        if keep != (outcome == "kept"):
+            return Divergence(round=number, champion=champion, candidate=candidate)
+        if keep:
+            champion = candidate
+    return None
+
+
+def chance_keep(margin: int, n: int = HELDOUT, discordant: float = DISCORDANT) -> float:
+    """An approximation: the chance that a candidate with no effect gains `margin` or more on `n`
+    tasks, when each task is discordant with probability `discordant` and a discordant task favours
+    either side with probability one half."""
+    total = 0.0
+    for d in range(n + 1):
+        wins = range((d + margin + 1) // 2, d + 1)
+        favoured = sum(math.comb(d, w) for w in wins) / 2**d
+        total += math.comb(n, d) * discordant**d * (1 - discordant) ** (n - d) * favoured
+    return total
+
+
+def posthoc_numbers(loops: list[Improvement]) -> dict[str, str]:
+    """The post-hoc margin keys (not pre-registered): `posthoc.margin<m>.loops` and `.models`, the
+    loops and models with a kept edit under the margin (a divergence counts as a keep, since under
+    a looser margin it is one); `posthoc.ceiling.<m>`, the champion from which nothing can be kept;
+    `posthoc.chance.<m>` and `posthoc.discordant`; and each diverging loop's
+    `models.<engine>.loop.<p|s>.margin3.<round|champion|candidate>`."""
+    found: dict[str, str] = {"posthoc.discordant": f"{pct(DISCORDANT)}\\%"}
+    for margin in MARGINS:
+        found[f"posthoc.chance.{margin}"] = f"{pct(chance_keep(margin))}\\%"
+        found[f"posthoc.ceiling.{margin}"] = str(HELDOUT - margin + 1)
+    for margin in (3, 4):
+        keeping = [loop for loop in loops if loop.kept > 0 or diverges(loop, margin) is not None]
+        found[f"posthoc.margin{margin}.loops"] = str(len(keeping))
+        found[f"posthoc.margin{margin}.models"] = str(len({loop.engine for loop in keeping}))
+    for loop in loops:
+        divergence = diverges(loop, 3)
+        if divergence is not None:
+            base = f"models.{loop.engine}.loop.{loop.system}.margin3"
+            found |= {
+                f"{base}.round": str(divergence.round),
+                f"{base}.champion": str(divergence.champion),
+                f"{base}.candidate": str(divergence.candidate),
+            }
     return found
 
 
@@ -1097,6 +1172,7 @@ def generate_models(
     numbers = (
         models_numbers(summary)
         | loops_numbers(loops)
+        | posthoc_numbers(loops)
         | costs_numbers(costs)
         | reports_numbers(reports or [])
         | transfer_numbers(transfer)

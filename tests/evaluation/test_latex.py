@@ -12,14 +12,18 @@ from support.agents import REPO
 
 from medivade.evaluation.latex import (
     ORDER,
+    Divergence,
     Improvement,
     Results,
+    chance_keep,
     costs_numbers,
+    diverges,
     generate,
     generate_models,
     loops_numbers,
     models_numbers,
     numbers,
+    posthoc_numbers,
     read_costs,
     read_loops,
     read_reports,
@@ -142,6 +146,7 @@ def test_the_prose_types_no_result_number_and_cites_only_known_keys() -> None:
     if SUMMARY.is_file():
         summary = Summary.model_validate_json(SUMMARY.read_text())
         known |= models_numbers(summary) | loops_numbers(read_loops(MODELS, summary))
+        known |= posthoc_numbers(read_loops(MODELS, summary))
         known |= costs_numbers(read_costs(SUMMARY.parent, summary))
         known |= transfer_numbers(read_transfer(SUMMARY.parent, summary, _results()))
         known |= reports_numbers(read_reports(SUMMARY.parent, summary, _results()))
@@ -358,6 +363,7 @@ LOOPS = [
         best=50,
         stop="futility",
         cost=Decimal("0.004"),
+        measured=((1, "reverted", 50),),
     ),
     Improvement(
         engine="haiku-5-5",
@@ -380,6 +386,7 @@ LOOPS = [
         best=46,
         stop="rounds",
         cost=Decimal("0.009"),
+        measured=((1, "kept", 44), (2, "reverted", 46), (3, "kept", 48)),
     ),
     Improvement(
         engine="gpt-6-luna",
@@ -391,6 +398,7 @@ LOOPS = [
         best=41,
         stop="cut off",
         cost=Decimal("0.001"),
+        measured=((1, "reverted", 41),),
     ),
 ]
 """What `_logs` holds, in the summary's order of models, P before S."""
@@ -731,3 +739,75 @@ def test_the_engine_table_names_each_study_model_and_not_the_unused_paraphrase_m
     del engines["glm-5-3-flash"]
     with pytest.raises(ValueError, match="glm-5-3-flash"):
         table_engines(engines, _committed())
+
+
+def _loop(start: int, measured: tuple[tuple[int, str, int], ...], kept: int = 0) -> Improvement:
+    return Improvement(
+        engine="gpt-6-luna",
+        system="s",
+        start=start,
+        final=start,
+        rounds=8,
+        kept=kept,
+        best=None,
+        stop="rounds",
+        cost=Decimal("0.01"),
+        measured=measured,
+    )
+
+
+def test_a_looser_margin_diverges_at_the_first_revert_it_would_keep_and_stops_there() -> None:
+    loop = _loop(38, ((1, "reverted", 41), (2, "reverted", 39), (4, "kept", 43)), kept=1)
+    assert diverges(loop, 3) == Divergence(round=1, champion=38, candidate=41)
+    assert diverges(loop, 4) is None
+    same = _loop(39, ((1, "reverted", 41), (3, "kept", 43), (4, "reverted", 44)), kept=1)
+    assert diverges(same, 3) is None
+
+
+def test_no_candidate_is_kept_from_the_ceiling_and_unmeasured_rounds_count_for_nothing(
+    tmp_path: Path,
+) -> None:
+    assert diverges(_loop(48, ((1, "reverted", 50),)), 3) is None
+    assert diverges(_loop(47, ((1, "reverted", 50),)), 3) == Divergence(
+        round=1, champion=47, candidate=50
+    )
+    found = posthoc_numbers([])
+    assert (found["posthoc.ceiling.3"], found["posthoc.ceiling.4"]) == ("48", "47")
+    log = tmp_path / "log.jsonl"
+    lines = [
+        {"event": "start", "heldout": 14},
+        {"event": "round", "round": 1, "outcome": "refused", "cost_usd": "0.001"},
+        {"event": "round", "round": 2, "outcome": "no edit", "cost_usd": "0.001"},
+        {"event": "end", "stop": "futility: three rounds with no valid edit"},
+    ]
+    log.write_text("".join(json.dumps(line) + "\n" for line in lines))
+    refused = _improvement_of(log)
+    assert refused.measured == () and diverges(refused, 1) is None
+
+
+def _improvement_of(log: Path) -> Improvement:
+    from medivade.evaluation.latex import _improvement
+
+    return _improvement("qwen3-5-4b-local", "p", log)
+
+
+def test_the_noise_approximation_reproduces_the_preregistrations_four_per_cent() -> None:
+    assert round(chance_keep(4), 3) == 0.039
+    assert round(chance_keep(3), 3) == 0.101
+    assert chance_keep(2) > chance_keep(3) > chance_keep(4) > chance_keep(5)
+
+
+def test_the_committed_loops_diverge_under_a_margin_of_three_in_three_loops_only() -> None:
+    summary = _committed()
+    found = posthoc_numbers(read_loops(MODELS, summary))
+    diverging = sorted({k.rsplit(".", 2)[0] for k in found if k.startswith("models.")})
+    assert diverging == [
+        "models.deepseek-v4-1-flash-1017.loop.p",
+        "models.gpt-6-luna.loop.s",
+        "models.mimo-v2-6-flash.loop.p",
+    ]
+    assert found["models.deepseek-v4-1-flash-1017.loop.p.margin3.round"] == "4"
+    assert found["models.mimo-v2-6-flash.loop.p.margin3.candidate"] == "41"
+    assert (found["posthoc.margin4.loops"], found["posthoc.margin3.loops"]) == ("5", "7")
+    assert (found["posthoc.margin4.models"], found["posthoc.margin3.models"]) == ("3", "5")
+    assert (found["posthoc.chance.4"], found["posthoc.chance.3"]) == ("3.9\\%", "10.1\\%")

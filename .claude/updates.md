@@ -247,6 +247,17 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 
 ## Log
 
+### 2026-12-20 evening — Post-hoc: the keep margin at three (branch `posthoc-margin3`)
+**Did** At Kaan's request, kept short: `diverges` and `chance_keep` in `evaluation/latex.py`, the
+`posthoc.*` and `models.<e>.loop.<s>.margin3.*` keys, `Improvement.measured` (each measured
+round: number, outcome, candidate count), a Discussion paragraph labelled "Post-hoc sensitivity
+(not pre-registered)" and a dated note under "Post-hoc analyses" in `prereg-models.md`. No table.
+Paper 18 pages before and after. Not pushed; no tag moved: waiting for Kaan's OK.
+**Found** As Kaan expected: three loops diverge at +3 (DeepSeek P r4 45->48, GPT-6 Luna S r1
+40->43, MiMo P r1 38->41); loops with a kept edit 5 -> 7, models 3 -> 5; ceiling 47 -> 48;
+no-effect keep rate 3.9% at +4, 10.1% at +3 (binomial, D ~ Bin(50, 0.08)). At +4 no loop
+diverges, which checks the walk against the logged decisions.
+
 ### 2026-12-20 evening — Qwen3.8 in the app: measured, then forgiving live runs
 **Measured** (scratch script through `ui/live.py::LiveRun`, simulated patient,
 `budget.live.toml`): Qwen3.8 P on the 22 dev tasks submitted 19 and gave up on 3 (dev-007,

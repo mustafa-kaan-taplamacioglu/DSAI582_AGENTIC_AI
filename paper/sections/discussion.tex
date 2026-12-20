@@ -60,6 +60,28 @@ model it improves, so a weak model may also be a weak editor: the local model's 
 produced no candidate that either of its loops could measure. A loop that re-measures the champion, decides on more held-out tasks, or
 edits with a stronger model would test this further; we did not run one.
 
+\paragraph{Post-hoc sensitivity (not pre-registered)} Decided after every result was seen, this
+asks what a margin of three instead of four would have kept, from the loop logs alone. Three loops
+would have kept a reverted candidate: DeepSeek-V4.1-Flash-1017's P in round
+\res{models.deepseek-v4-1-flash-1017.loop.p.margin3.round}
+(\res{models.deepseek-v4-1-flash-1017.loop.p.margin3.champion} to
+\res{models.deepseek-v4-1-flash-1017.loop.p.margin3.candidate} held-out successes), GPT-6 Luna's
+S in round \res{models.gpt-6-luna.loop.s.margin3.round}
+(\res{models.gpt-6-luna.loop.s.margin3.champion} to
+\res{models.gpt-6-luna.loop.s.margin3.candidate}) and MiMo-V2.6-Flash's P in round
+\res{models.mimo-v2-6-flash.loop.p.margin3.round}
+(\res{models.mimo-v2-6-flash.loop.p.margin3.champion} to
+\res{models.mimo-v2-6-flash.loop.p.margin3.candidate}); the other loops would have run as they
+did. Loops with a kept edit would number \res{posthoc.margin3.loops} rather than
+\res{posthoc.margin4.loops}, on \res{posthoc.margin3.models} models rather than
+\res{posthoc.margin4.models}, and the ceiling would rise from \res{posthoc.ceiling.4} to
+\res{posthoc.ceiling.3}. The rounds after each new keep, and the on condition of
+DeepSeek-V4.1-Flash-1017 and GPT-6 Luna, were never run, so their effect on the test set is
+unknown. The looser margin also keeps more edits with no effect: if two runs of the same
+instructions differ on \res{posthoc.discordant} of the tasks, as the pre-registration's estimate
+implies, a binomial approximation keeps such an edit in \res{posthoc.chance.3} of rounds at a
+margin of three, against \res{posthoc.chance.4} at four.
+
 \subsection{Re-planning the task graph}
 
 The Orchestrator writes its task graph once, at the start of a case. When feedback comes back,

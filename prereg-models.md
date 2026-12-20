@@ -537,3 +537,14 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
   have are dropped after its one correction, when no other problem remains. Both sit behind
   `forgiving`, which defaults to off; `medivade.cli.make_arm`, the evaluation's and the study's
   rows, never sets it, and a test checks this. No run, report or comparison changes.
+
+## Post-hoc analyses
+
+- 2026-12-20 (Kaan): **the keep margin at three, post hoc.** Decided after every result was seen,
+  and not pre-registered: what the loops would have kept had the margin been +3 instead of +4,
+  computed from the committed loop logs alone (`evaluation/latex.py::diverges`, written by
+  `medivade paper`). A loop's walk stops at the first round a margin of three decides otherwise,
+  since every later round would start from another champion. Three loops diverge (DeepSeek P,
+  GPT-6 Luna S, MiMo P); no round after them, and no on condition they would imply, was run. A
+  binomial approximation of the no-effect keep rate is given beside it. `MARGIN` stays 4; no
+  confirmatory test, table value or result changes. The paper's Discussion labels it as post hoc.

@@ -2,7 +2,8 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **Where things stand (2026-12-20, read 20:10; the final submission is due tonight):**
+- **Where things stand (2026-12-20, read 21:07; the final submission is due tonight; Kaan closes
+  the laptop now, nothing is left half-done):**
   - **Submitted state (read 21:02):** tag `submission` = `3c17a67`, CI (`.github/workflows/gate.yml`)
     green on Linux, Windows and macOS; commits after the tag are log-only. Release
     `submission`, not a draft: `Project_Paper_IEEE_Medivade.pdf` (19 pages, 155,781 B, sha256
@@ -18,13 +19,16 @@ _Where this project stands. CLAUDE.md holds how it works._
     oracle and what needs a key; a post-hoc margin-3 paragraph (not pre-registered); an
     Acknowledgment of the coding assistant (Claude Opus wrote; the agents call Haiku 5.5, never
     Opus); a fresh reader's small fixes; the choices' reasons; no model is trained and the
-    Improver never sees a held-out task; Table I's caption names Haiku 5.5 and why.
+    Improver never sees a held-out task; Table I's caption names Haiku 5.5 and why; Section IX,
+    Limitations and Further Improvements (`plan/limitations-section.md`); the Pi proxy, the MCP
+    server and S-Pi removed from the code, the paper and the README (a note in `prereg-models.md`).
   - **Checks:** 846 tests (19 left with the Pi proxy and the MCP server), mypy strict and ruff clean; the paper builds with no overfull box.
   - **App (seven pages):** a live run picks one of the study's seven models and P or P-plan
     (P-plan preselected for the local model); live runs are forgiving (`ui/live.py::live_arm`), the
     evaluation's rows never are. `budget.live.toml`: $4 total, $0.1401 spent.
-  - **Nothing runs.** Local branches: `posthoc-margin3` (merged, never pushed), `ci-platforms` and
-    `feat/paper-models` (merged).
+  - **Nothing runs.** CI read at 21:07: green on `main` `5d9f06c` (log-only) and on the tag
+    `3c17a67`. Local branches: `posthoc-margin3` (merged, never pushed), `ci-platforms` and
+    `feat/paper-models` (merged); on GitHub, `ci-platforms` and `feat/paper-models` (both merged).
 - **The model study's results** (`runs/results/models/summary.md`, final):
 
   | Model | P / S off (%) | Loops kept an edit | On condition | Recorded spend |
@@ -87,14 +91,15 @@ _Where this project stands. CLAUDE.md holds how it works._
    and name it in the release notes; rebuild and replace the release PDF only if `paper/` changed
    (build from a `git archive` export, upload with `--clobber`, download back signed out, compare
    sha256). The current notes' text is in the release itself (`gh release view submission`).
-2. [ ] **Kaan's yes:** delete the merged branch `ci-platforms` on GitHub (`git push origin
-   --delete ci-platforms`) and locally; the local `posthoc-margin3` too.
+2. [ ] **Kaan's yes:** delete the merged branches `ci-platforms` and `feat/paper-models` on
+   GitHub (`git push origin --delete <branch>`) and `ci-platforms` locally; the local
+   `posthoc-margin3` too (`feat/paper-models` goes with its worktree, Next 3).
 3. [ ] **Optional, Kaan's yes:** remove the merged worktree `.claude/worktrees/paper-models`.
 4. [ ] **Kaan:** `/security-review` on `8e827fc` and `fcd33f2` (optional).
 5. [ ] **Kaan's yes, proposed 2026-12-20:** one line in the global `~/.claude/CLAUDE.md`, under
    "Done means verified": "A clock time written to any file comes from `date` run in that same
-   command; never write a time later than the last `date` output." (times were guessed three
-   times today). Also open: the key scan flagging account ids; a CLAUDE.md line against AI
+   command; never write a time later than the last `date` output." (times were guessed four
+   times today, the last at 21:02). Also open: the key scan flagging account ids; a CLAUDE.md line against AI
    attribution lines in commits.
 6. [ ] **Optional, Kaan's call, not for tonight:** the abstract is 311 words (IEEE asks for at most
    250); the local model's speed and reliability; Qwen3.8's Planner rate in the app (the last

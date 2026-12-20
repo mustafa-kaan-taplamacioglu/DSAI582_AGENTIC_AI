@@ -136,7 +136,13 @@ _Where this project stands. CLAUDE.md holds how it works._
     regenerate byte for byte only on macOS on Apple silicon.
 - **This file is past the ~300-line compaction mark** (about 500 lines). Compaction waits for
   Kaan's yes.
-- Traces as release assets, per model (Kaan's yes each time).
+- **Decided (Kaan, 2026-12-20 20:20): no traces are published.** The model study's traces
+  (29,207 files, 3.4 GiB; about 4–70 MB a model as `tar.gz`, measured on Haiku and GLM) and the
+  app's live traces (`runs/live-*`, 1.4 MB) stay on this machine. Why: the paper and the README
+  already say so and match; publishing would change the paper the night of the deadline, and the
+  re-scoring from an archive was never tried. A pattern scan found no key, no `user_id` and no
+  home path in the traces. If asked again: a separate release after the deadline, one archive a
+  model, with a dated README note, and the submitted paper left as it is.
 - **`Lenient`'s effect is unmeasured:** it fired on 0 of 36 local calls on 2026-12-20; the
   local successes came from P-plan and sampling. Measuring it needs many local runs.
 - **"Harness" names two things** in the paper: P's code (Method) and the evaluation harness

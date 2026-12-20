@@ -4,14 +4,19 @@ _Where this project stands. CLAUDE.md holds how it works._
 ## Now
 - **Where things stand (2026-12-20, the deadline):**
   - **Kaan, 2026-12-17 evening: the submission email went to the instructor** (Kaan's report;
-    Claude did not see the email). Its links open only for a GitHub account with access to the
-    repo.
-  - **Read live 2026-12-20:** the repo is PRIVATE, Kaan is its only collaborator and no
-    invitation is pending, so **the instructor cannot open the repo or the video link yet**
-    (Next 3). `HEAD` = `origin/main` = `8ada3ba` at that read; the release `submission` holds
-    both assets; nothing runs.
-  - **Kaan, 2026-12-20: the interval sentence is fixed** in Discussion VII-A(a) (Log). The
-    release's PDF (built from `b921f69`) still has the old sentence (Next 3).
+    Claude did not see the email).
+  - **Kaan, 2026-12-20: the repo is PUBLIC** (`gh repo edit --visibility public`, read back
+    PUBLIC). Without signing in, the repo page, the release page and both asset links answer
+    206, and the PDF downloaded anonymously has the release's sha256. So the email's links open
+    for the instructor now. This reverses the 2026-12-17 decision; Kaan confirmed after being
+    told that the course outline (tag `submission`, 2 commits), the OpenRouter account id (3
+    queue logs), the ku.edu.tr address on every commit and the Claude co-author lines are now
+    public.
+  - **Kaan, 2026-12-20: the interval sentence is fixed** in Discussion VII-A(a) (`e074ebf`), and
+    the release's `Project_Paper_IEEE_Medivade.pdf` is replaced by one built from `e074ebf`
+    (130,436 B, 14 pages, sha256 `78dd8d63...`, downloaded back equal); the release notes say
+    so. The tag `submission` stays on `b921f69`, so the PDF and the tag's source differ by that
+    sentence.
   - **Kaan, 2026-12-17:** the final video is `Project_Presentation_Demo_Video_Medivade.mp4`
     (4:59; "this video is good"). It and the paper's PDF go into a GitHub Release `submission`,
     linked from the README's Submission section, and are not committed (43 MB; Kaan chose the
@@ -20,7 +25,8 @@ _Where this project stands. CLAUDE.md holds how it works._
     `b921f69`, not a draft; assets `Project_Presentation_Demo_Video_Medivade.mp4` (43,084,028 B,
     sha256 `33f66f03...`) and `Project_Paper_IEEE_Medivade.pdf` (130,410 B, 14 pages, built
     from `b921f69`, sha256 `7cf07911...`); both downloaded back and equal to the uploaded files.
-  - **Kaan, 2026-12-17 evening:** the repo stays private. `CourseOutline DSAI 582.pdf` (the
+  - **Kaan, 2026-12-17 evening:** the repo stays private (reversed 2026-12-20, above).
+    `CourseOutline DSAI 582.pdf` (the
     instructor's document) is no longer tracked: it is ignored and stays on disk. Commits carry
     no `Co-Authored-By: Claude` trailer from now on: Kaan wants to be the only one in GitHub's
     contributor list. The 449 earlier commits keep it: Kaan chose not to rewrite history
@@ -101,8 +107,8 @@ _Where this project stands. CLAUDE.md holds how it works._
   `~/Desktop/Further-Developments.md` (2026-12-13; its (a), (3) and (b) are now in the paper).
 - **The queues are all done.** Launcher `tools/study_queue.py` at `8900547`; logs in
   `runs/models/queues/`. Ollama (`OLLAMA_CONTEXT_LENGTH=16384`) is no longer needed.
-- **Deadline 2026-12-20:** a GitHub link (the repo is private), a video of at most 5 minutes, the
-  IEEE article.
+- **Deadline 2026-12-20:** a GitHub link (the repo is public since 2026-12-20), a video of at
+  most 5 minutes, the IEEE article.
 
 ## Next
 0. [ ] **After a context reset:** nothing to restart. Read Now, Next and Open questions; answer
@@ -112,14 +118,8 @@ _Where this project stands. CLAUDE.md holds how it works._
 1. [ ] **Optional:** a recorded Linux count for `repro.tex`'s platform paragraph (regenerate the
    tasks in a `linux/amd64` Docker container and diff them with the committed files).
 2. [ ] **Optional, Kaan's yes:** remove the merged worktree `.claude/worktrees/paper-models`.
-3. [ ] **Kaan:**
-   - **first, today:** give the instructor read access to the repo (their GitHub username;
-     Claude invites it on Kaan's yes, or Kaan adds it in Settings, Collaborators). Without it the
-     email's links show GitHub's 404. If the instructor has no GitHub account: the video by
-     Google Drive link, and a zip of the tag `submission` if wanted;
-   - decide whether the release's `Project_Paper_IEEE_Medivade.pdf` is replaced by one built
-     from `main` (the only text change since `b921f69` is the interval sentence);
-   - `/security-review` on `8e827fc` and `fcd33f2` (optional).
+3. [ ] **Kaan:** `/security-review` on `8e827fc` and `fcd33f2` (optional). Instructor access is
+   done: the repo is public (Now).
 4. [ ] **Kaan's new project tasks** (announced 2026-12-20, not given yet).
 5. [ ] **Optional, Kaan's yes:** the key scan also flags account ids (`user_` plus a long id);
    the queue runtime files go into `.gitignore`; one line in the global CLAUDE.md, under Git:
@@ -129,7 +129,8 @@ _Where this project stands. CLAUDE.md holds how it works._
 - **Decided (Kaan, 2026-12-15), now done:** (a) and (3) are in the paper, (a) as a small
   generated table and a paragraph; the local model ran to the end.
 - **No new model runs** (Kaan, 2026-12-13): nothing that runs a model again, or a new row.
-- **Decided (Kaan, 2026-12-17): the account id stays in history and the repo stays private.**
+- **Decided (Kaan, 2026-12-17): the account id stays in history.** The repo was kept private
+  then; Kaan made it public on 2026-12-20, so the id in those logs is public now.
   - OpenRouter's `user_id` was committed in three queue logs before `02bfadf` (first in
     `adaafb9`, 2026-12-09); it is redacted from `HEAD` since `02bfadf`, and the launcher redacts
     it since `8900547`.
@@ -219,13 +220,21 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 
 ## Log
 
-### 2026-12-20 — The paper's interval sentence
+### 2026-12-20 — The interval sentence, the release PDF, the repo public
 **Did** Discussion VII-A(a) (`paper/sections/discussion.tex:10`): the interval `\res{S.diffci}`
 (P − S, [-9.2, +3.1]) "rules out only a lead for P beyond its upper end or for S beyond its
 lower end". Built into a scratch folder: `tectonic` exit 0, 14 pages, no overfull box, and the
-PDF's text shows the new sentence.
-**Stopped at** the release's PDF is the one built from `b921f69`, with the old sentence; Kaan
-decides whether to replace it (Next 3).
+PDF's text shows the new sentence. Then, on Kaan's yes, the release's PDF: built from a
+`git archive e074ebf paper` export, uploaded with `gh release upload --clobber`, downloaded back
+(sha256 equal); the notes now name `e074ebf` instead of "at this tag".
+**Why** Kaan chose to replace the PDF over leaving the submitted one: the asset name, and so
+the email's link, stays the same.
+Then, on Kaan's confirmation, the repo made public (`gh repo edit --visibility public
+--accept-visibility-change-consequences`); read back PUBLIC, and four links checked signed out
+with `curl` (all 206; the anonymous PDF's sha256 equals the release's).
+**Why public** The instructor had no access to the private repo on the deadline day; Kaan chose
+public over adding the instructor as a collaborator, knowing what history holds (Now).
+**Stopped at** nothing in progress; Kaan's new tasks to come.
 
 ### 2026-12-17 evening — Submission email sent; the repo stays private
 **Did**

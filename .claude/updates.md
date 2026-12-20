@@ -8,8 +8,10 @@ _Where this project stands. CLAUDE.md holds how it works._
     repo.
   - **Read live 2026-12-20:** the repo is PRIVATE, Kaan is its only collaborator and no
     invitation is pending, so **the instructor cannot open the repo or the video link yet**
-    (Next 3). `HEAD` = `origin/main` = `41b5433`; the release `submission` holds both assets;
-    nothing runs.
+    (Next 3). `HEAD` = `origin/main` = `8ada3ba` at that read; the release `submission` holds
+    both assets; nothing runs.
+  - **Kaan, 2026-12-20: the interval sentence is fixed** in Discussion VII-A(a) (Log). The
+    release's PDF (built from `b921f69`) still has the old sentence (Next 3).
   - **Kaan, 2026-12-17:** the final video is `Project_Presentation_Demo_Video_Medivade.mp4`
     (4:59; "this video is good"). It and the paper's PDF go into a GitHub Release `submission`,
     linked from the README's Submission section, and are not committed (43 MB; Kaan chose the
@@ -115,7 +117,8 @@ _Where this project stands. CLAUDE.md holds how it works._
      Claude invites it on Kaan's yes, or Kaan adds it in Settings, Collaborators). Without it the
      email's links show GitHub's 404. If the instructor has no GitHub account: the video by
      Google Drive link, and a zip of the tag `submission` if wanted;
-   - decide the paper's interval sentence (Open questions);
+   - decide whether the release's `Project_Paper_IEEE_Medivade.pdf` is replaced by one built
+     from `main` (the only text change since `b921f69` is the interval sentence);
    - `/security-review` on `8e827fc` and `fcd33f2` (optional).
 4. [ ] **Kaan's new project tasks** (announced 2026-12-20, not given yet).
 5. [ ] **Optional, Kaan's yes:** the key scan also flags account ids (`user_` plus a long id);
@@ -142,9 +145,9 @@ _Where this project stands. CLAUDE.md holds how it works._
 - **The author block:** "Institute of Data Science and Artificial Intelligence" (Kaan,
   2026-12-17), in the paper and the video's title card.
 - **The page limit** for the paper is unknown. It is 14 pages now.
-- **Paper wording, found 2026-12-17, not changed (Kaan to decide):** Discussion VII-A(a) says
-  the interval [-9.2, +3.1] "rules out only a lead for P beyond its upper end". It also rules
-  out an S lead above 9.2 points; "only" is the inaccurate word.
+- **Decided (Kaan, 2026-12-20), done:** Discussion VII-A(a) now says the interval [-9.2, +3.1]
+  "rules out only a lead for P beyond its upper end or for S beyond its lower end" (it said
+  only the P half; found 2026-12-17).
 - **Narration notes in `tools/video/script.md`, found 2026-12-17, kept** (the captions are
   burned into the video, so a text change means new captions):
   - "pre-registered ... before any test run": the paper says before any test run of this version;
@@ -215,6 +218,14 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 ---
 
 ## Log
+
+### 2026-12-20 — The paper's interval sentence
+**Did** Discussion VII-A(a) (`paper/sections/discussion.tex:10`): the interval `\res{S.diffci}`
+(P − S, [-9.2, +3.1]) "rules out only a lead for P beyond its upper end or for S beyond its
+lower end". Built into a scratch folder: `tectonic` exit 0, 14 pages, no overfull box, and the
+PDF's text shows the new sentence.
+**Stopped at** the release's PDF is the one built from `b921f69`, with the old sentence; Kaan
+decides whether to replace it (Next 3).
 
 ### 2026-12-17 evening — Submission email sent; the repo stays private
 **Did**

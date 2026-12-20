@@ -54,7 +54,7 @@ def test_each_file_equals_its_eval_v2_constant(name: str) -> None:
 
 
 def test_the_folder_holds_exactly_the_nine_files() -> None:
-    found = sorted(str(p.relative_to(EVAL_V2)) for p in EVAL_V2.rglob("*") if p.is_file())
+    found = sorted(p.relative_to(EVAL_V2).as_posix() for p in EVAL_V2.rglob("*") if p.is_file())
     assert found == sorted(SOURCES)
 
 

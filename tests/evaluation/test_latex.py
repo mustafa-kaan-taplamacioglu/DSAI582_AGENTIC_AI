@@ -465,7 +465,9 @@ def test_a_missing_loop_log_is_refused_unless_the_on_condition_was_cut_off(
 ) -> None:
     _logs(tmp_path)
     (tmp_path / "gpt-6-luna" / "improve-s" / "log.jsonl").unlink()
-    with pytest.raises(ValueError, match=re.escape("gpt-6-luna/improve-s/log.jsonl")):
+    with pytest.raises(
+        ValueError, match=re.escape(str(Path("gpt-6-luna", "improve-s", "log.jsonl")))
+    ):
         read_loops(tmp_path, STUDY)
     assert read_loops(tmp_path, _cut_off(STUDY)) == LOOPS[:3]
 
@@ -599,7 +601,7 @@ def test_each_off_report_gives_p_against_the_fixed_pipeline(tmp_path: Path) -> N
 
 
 def test_a_missing_off_report_or_one_without_its_p_plan_test_is_refused(tmp_path: Path) -> None:
-    with pytest.raises(ValueError, match=re.escape("gpt-6-luna/off/report.json")):
+    with pytest.raises(ValueError, match=re.escape(str(Path("gpt-6-luna", "off", "report.json")))):
         read_transfer(tmp_path, STUDY, _results())
     luna = _luna()
     kept = [c for c in luna.report.comparisons if c.other != "P-plan"]

@@ -2,63 +2,29 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **Done (2026-12-20, by 17:45):** the guide's content is in the paper and the README; tag
-  `submission` moved `53574d4` -> `de79333` (CI green on all three OSes); release PDF from a
-  `git archive` of `de79333`, 18 pages, 149,554 B, sha256 `c0eb04dd...`, read back signed out
-  (200, same sha); notes name `de79333`.
-- **Done (2026-12-20, by 20:04):** tag `submission` = `cac8293` (CI green on all three OSes):
-  after `18ffd7b`, Table I's caption names Claude Haiku 5.5 and why it was chosen (Kaan). Release
-  PDF from a `git archive` of `cac8293`: 18 pages, 154,425 B, sha256 `b579762e...`, read back
-  signed out (200, same sha); notes name `cac8293`. Nothing runs; no open item in the paper.
-- **Decided (Kaan, 2026-12-20, about 17:35):** after the guide work is pushed and tagged,
-  measure Qwen3.8 in the app's live path (P and P-plan on the dev cases, from
-  `budget.live.toml`, under 0.10 USD), then fix its gave-ups in the app only (Intake's report
-  that does not fit the catalog sent back once with its error; the Planner made to report on its
-  last turn), within the deadline. The study's results stay as they are.
-- **Where things stand (2026-12-20 16:40; the final submission is due tonight):**
-  - **Submitted and revised.** Kaan emailed the instructor on 2026-12-17. After a feedback
-    session on 2026-12-20 the paper and the app were revised (`plan/feedback-clarity.md`), then
-    onboarding and the code on other platforms (`plan/onboarding-platforms.md`), both done. The
-    repo is PUBLIC (Kaan, 2026-12-20).
-  - **Live state, read 16:39:** `HEAD` = `origin/main` = `1abe8db` (two log-only commits after
-    the tag, `0f8ee79` and `1abe8db`; CI passed on both); local gate 852 passed. CI
-    (`.github/workflows/gate.yml`) on `53574d4`: all three jobs passed; macOS 852 passed, Linux
-    845 passed and 7 skipped, Windows 803 passed and 12 skipped. The tag `submission` points at
-    `53574d4` (moved today `b921f69` -> `3f8b405` -> `c563fea` -> `53574d4`, each with Kaan's
-    yes). Release `submission`, not a draft: `Project_Presentation_Demo_Video_Medivade.mp4`
-    (43,084,028 B, unchanged since 2026-12-17) and `Project_Paper_IEEE_Medivade.pdf` (135,957 B,
-    15 pages, built from a `git archive` of `53574d4`, sha256 `563f777e...`); the notes name
-    `53574d4`. Signed out: the PDF downloads (200) with the same sha256, the video answers 206,
-    the release page and `tree/submission` 200, and the README at the tag has the Quick start.
-    The README's exact clone command, `uv sync --locked` and `uv run medivade app` (no `.env`)
-    work on a fresh clone here.
-  - **Paper (15 pages):**
-    - from the feedback: the harness table, Table I's key, the solver paragraph and the
-      Discussion summary;
-    - since then: a first-page footnote with the repository and tag (`\IEEEoverridecommandlockouts`
-      and `\protect\url`), "Getting started" opening Section VIII, the Platform paragraph with
-      CI's measured counts, and in Method the live run's model and task-graph choices and the
-      local repair.
-    - No result changed.
-  - **App (seven pages):** Start here opens with "Before you start": each provider's key, set or
-    not (never the value), Ollama at the local engine's `base_url`, and runs with traces
-    (`ui/views.py::setup_rows`, `ollama_models`), with the commands for macOS, Linux and
-    Windows. `medivade app` starts Python with `-X utf8`. Live runs: the model and the task
-    graph; `Lenient` for the local model. `budget.live.toml`: $4 total, $0.0400 spent.
-  - **Platforms:**
-    - `.gitattributes` (`* text=auto eol=lf`) keeps every checkout LF;
-    - `study/guard.py` imports `fcntl` only in `account_lock`, which raises `OSError` on
-      Windows;
-    - `tests/support/platform.py` marks five exact-plan tests reference-only (macOS on Apple
-      silicon);
-    - `tests/test_oracle_platform.py` checks the oracle's labels on every platform;
-    - `tests/test_no_yaml.py` allows YAML under `.github/workflows/` only.
-  - **The freeze:** `prereg-models.md` has four notes of 2026-12-20 (Start here; the model
-    choice; the code on Windows; Start here's setup check). `tests/test_freeze.py`'s allowed
-    list did not need new paths for the last two.
-  - **Nothing runs:** every app, check and watcher started today was stopped. The branch
-    `ci-platforms` is merged and still on GitHub (Next 7). CI on `0f8ee79`, the last log commit:
-    all three jobs passed.
+- **Where things stand (2026-12-20, read 20:10; the final submission is due tonight):**
+  - **Submitted state:** tag `submission` = `cac8293`, CI (`.github/workflows/gate.yml`) green on
+    Linux, Windows and macOS; `origin/main` = `ddd0f09` (log-only commits after the tag). Release
+    `submission`, not a draft: `Project_Paper_IEEE_Medivade.pdf` (18 pages, 154,425 B, sha256
+    `b579762e...`, built from a `git archive` of `cac8293`) and
+    `Project_Presentation_Demo_Video_Medivade.mp4` (43,084,028 B, unchanged since 2026-12-17; it
+    shows the app of that day, as the notes and the README say). The notes name `cac8293`; PDF,
+    page, video and README read back signed out. The repo is PUBLIC; its GitHub description reads
+    "DSAI 582 Agentic AI final project: Medivade (public)".
+  - **Done today after the feedback work** (the Log has each, newest first): the project guide's
+    content in the paper and the README (`plan/guide-into-paper.md`: Fig. 2, IV-I "Calling the
+    models", the rows' parts, the models' table, Table XI); forgiving live runs and P-plan as the
+    local model's default in the app; OpenRouter's data rule and why DeepSeek ran on DeepInfra; the
+    oracle and what needs a key; a post-hoc margin-3 paragraph (not pre-registered); an
+    Acknowledgment of the coding assistant (Claude Opus wrote; the agents call Haiku 5.5, never
+    Opus); a fresh reader's small fixes; the choices' reasons; no model is trained and the
+    Improver never sees a held-out task; Table I's caption names Haiku 5.5 and why.
+  - **Checks:** 865 tests, mypy strict and ruff clean; the paper builds with no overfull box.
+  - **App (seven pages):** a live run picks one of the study's seven models and P or P-plan
+    (P-plan preselected for the local model); live runs are forgiving (`ui/live.py::live_arm`), the
+    evaluation's rows never are. `budget.live.toml`: $4 total, $0.1401 spent.
+  - **Nothing runs.** Local branches: `posthoc-margin3` (merged, never pushed), `ci-platforms` and
+    `feat/paper-models` (merged).
 - **The model study's results** (`runs/results/models/summary.md`, final):
 
   | Model | P / S off (%) | Loops kept an edit | On condition | Recorded spend |
@@ -111,36 +77,30 @@ _Where this project stands. CLAUDE.md holds how it works._
   most 5 minutes, the IEEE article.
 
 ## Next
-0. [ ] **After a context reset:** nothing to restart. Read Now, Next and Open questions; answer
-   Kaan in Turkish; wait for Kaan's items. Before any push, the four-command gate chained with
-   `&&` (global CLAUDE.md). The study gate refuses study commands on `main` by design. Commits
-   carry no `Co-Authored-By: Claude` trailer (Kaan, 2026-12-17). Kaan's notes from the feedback
-   session stay on the Desktop, off the record.
+0. [ ] **After a context reset:** nothing to restart. Read Now, Next and Open questions and the
+   newest Log entries; answer Kaan in Turkish; wait for Kaan's items. Before any push, the
+   four-command gate chained with `&&` (global CLAUDE.md). Commits carry no `Co-Authored-By:
+   Claude` trailer (Kaan, 2026-12-17). Files on Kaan's Desktop stay there, off the record. Read
+   clock times from `date`; never guess them.
 1. [ ] **If the code, the paper or the app changes after `cac8293`** (a log update alone does not
-   count): gate, push, wait for CI on `main`, then move the tag `submission` to the new final
-   commit (Kaan agreed it moves to the final state) and update the commit named in the release
-   notes; rebuild and replace the release PDF only if `paper/` changed (build from a
-   `git archive` export, upload with `--clobber`, download back signed out, compare sha256).
-2. [x] **Done 2026-12-20:** the Linux count, measured on CI instead of Docker (Now, Platforms).
+   count): gate, push, wait for CI on `main`, then move the tag `submission` to the new commit
+   and name it in the release notes; rebuild and replace the release PDF only if `paper/` changed
+   (build from a `git archive` export, upload with `--clobber`, download back signed out, compare
+   sha256). The current notes' text is in the release itself (`gh release view submission`).
+2. [ ] **Kaan's yes:** delete the merged branch `ci-platforms` on GitHub (`git push origin
+   --delete ci-platforms`) and locally; the local `posthoc-margin3` too.
 3. [ ] **Optional, Kaan's yes:** remove the merged worktree `.claude/worktrees/paper-models`.
 4. [ ] **Kaan:** `/security-review` on `8e827fc` and `fcd33f2` (optional).
-5. [ ] **Optional, Kaan's yes:** the key scan also flags account ids (`user_` plus a long id);
-   (the queue runtime files are in `.gitignore` since `725da3b`); one line in the global CLAUDE.md, under Git:
-   "No `Co-Authored-By` or other AI attribution lines in commit messages or PR descriptions."
-6. [ ] **Optional, Kaan's call, not for tonight:** the local model's speed (7-9 min a case) needs
-   a faster machine or a smaller context; its reliability, a bigger local model (a download);
-   a repair of `_kurus` field names sent for `_tl` needs a guess of the unit.
-7. [ ] **Kaan's yes:** delete the merged branch `ci-platforms` on GitHub (`git push origin
-   --delete ci-platforms`) and locally.
-8. [x] **Verified 2026-12-20 before 16:33 (`1abe8db`; Kaan's yes to the download):** the traces asset (21,983,769 B,
-   2,681 entries, all under `runs/`, no absolute or `..` path) unpacked at the root of a fresh
-   clone at `submission` gives 25 runs with traces and changes no tracked file; Start here
-   counts 25, Review queue lists 21 escalations of `test-p-r0`, and Replay opens `test-000`
-   (graph, decision, success). Replay's first open took longer than 9 s (open at 45 s; not
-   timed). The `.tar.gz` stays in the folder as an untracked file afterwards.
-9. [ ] **Kaan, on a Windows computer (optional):** follow the README's Quick start (uv, clone,
-   `uv sync --locked`, `uv run medivade app`) and look at the app; CI covers Windows Server only.
-
+5. [ ] **Kaan's yes, proposed 2026-12-20:** one line in the global `~/.claude/CLAUDE.md`, under
+   "Done means verified": "A clock time written to any file comes from `date` run in that same
+   command; never write a time later than the last `date` output." (times were guessed three
+   times today). Also open: the key scan flagging account ids; a CLAUDE.md line against AI
+   attribution lines in commits.
+6. [ ] **Optional, Kaan's call, not for tonight:** the abstract is 311 words (IEEE asks for at most
+   250); the local model's speed and reliability; Qwen3.8's Planner rate in the app (the last
+   call fired once in three reruns; its effect is not measured).
+7. [ ] **Kaan, on a Windows computer (optional):** follow the README's Quick start and look at the
+   app; CI covers Windows Server only.
 
 ## Open questions
 - **Decided (Kaan, 2026-12-15), now done:** (a) and (3) are in the paper, (a) as a small
@@ -163,8 +123,7 @@ _Where this project stands. CLAUDE.md holds how it works._
   `prereg.md` and `prereg-models.md` among them.
 - **The author block:** "Institute of Data Science and Artificial Intelligence" (Kaan,
   2026-12-17), in the paper and the video's title card.
-- **The page limit** for the paper is unknown. It is 15 pages now (14 before the feedback; the
-  onboarding additions kept it at 15).
+- **The page limit** for the paper is unknown. It is 18 pages now (15 before the guide's content).
 - **Decided (Kaan, 2026-12-20), done:** Discussion VII-A(a) now says the interval [-9.2, +3.1]
   "rules out only a lead for P beyond its upper end or for S beyond its lower end" (it said
   only the P half; found 2026-12-17).
@@ -189,8 +148,7 @@ _Where this project stands. CLAUDE.md holds how it works._
     model's spike stops its queue instead of being retried.
   - `launch`, `start` and `openrouter_price` are checked only by scratch runs; `git_commit` and
     the stagger have tests.
-  - `runs/models/queues/*.pgid`, `git.lock` and `runs/models/locks/` stay untracked, and are not
-    ignored.
+  - `runs/models/queues/*.pgid`, `git.lock` and `runs/models/locks/` are ignored since `725da3b`.
   - What `caffeinate` does on SIGINT is unverified; it does no harm either way.
   - The launcher does not know the cut-off (moot: every queue ended before it).
   - The launcher's tests are in `tests/study/test_study_queue.py`, not `tests/` as the plan said.
@@ -208,6 +166,10 @@ _Where this project stands. CLAUDE.md holds how it works._
     scored, or an empty request.
   - The prose scan cannot catch a bare integer typed as a result.
   - `scoring.py:129` counts a null `offer_plan_id` as an offer (frozen code).
+
+- **Left as it is (Kaan, 2026-12-20): v1.** The paper does not say why the first evaluation was
+  withdrawn; `prereg.md` line 13 says v1's results are reported nowhere while line 91 cites 92.5%
+  and 94% for P and S. Kaan chose not to mention v1.
 
 ## Maybe for CLAUDE.md
 The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are its candidates.

@@ -3,6 +3,9 @@ first test run. Overview and Results read the committed results under runs/; Rep
 read scripted traces in a temporary folder, since traces are not in git."""
 
 import ast
+import json
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import pandas as pd
@@ -16,7 +19,7 @@ from medivade.evaluation.latex import ORDER, Results
 from medivade.evaluation.taxonomy import STAGES
 from medivade.runner import run_task
 from medivade.trace import write_trace
-from medivade.ui.views import COLUMN_KEY, ROW_KEY, plain
+from medivade.ui.views import COLUMN_KEY, ROW_KEY, ollama_models, plain, setup_rows
 
 APP = Path(__file__).resolve().parents[2] / "src" / "medivade" / "ui" / "app.py"
 REPORT = Path("runs/results/test-v2/report.json")
@@ -117,6 +120,17 @@ def test_start_here_lists_each_page_links_the_others_and_keys_every_row() -> Non
     assert not app.exception
     assert app.title[0].value == "Start here"
     assert list(app.table[0].value.index) == [
+        "ANTHROPIC_API_KEY in .env",
+        "OPENAI_API_KEY in .env",
+        "OPENROUTER_API_KEY in .env",
+        "Ollama at http://localhost:11434/v1",
+        "runs with traces in runs",
+    ]
+    help_text = "\n".join(m.value for m in app.expander[0].markdown)
+    assert "Copy-Item .env.example .env" in help_text
+    assert '$env:OLLAMA_CONTEXT_LENGTH = "16384"; ollama serve' in help_text
+    assert "tar xzf medivade-traces-v2-2026-10-19.tar.gz" in help_text
+    assert list(app.table[1].value.index) == [
         "Overview",
         "New case",
         "Sample cases",
@@ -131,8 +145,64 @@ def test_start_here_lists_each_page_links_the_others_and_keys_every_row() -> Non
         "results",
         "review",
     ]
-    key = "\n".join(m.value for m in app.expander[0].markdown)
+    key = "\n".join(m.value for m in app.expander[1].markdown)
     assert all(f"**{row}**" in key for row in ORDER)
+
+
+def test_the_setup_check_says_what_is_there_and_never_shows_a_key(tmp_path: Path) -> None:
+    """D-4 (plan/onboarding-platforms.md): a row per provider key, the local model's Ollama and
+    the runs with traces; a key's value never appears."""
+    secret = "sk-ant-" + "x" * 30
+    (tmp_path / "live-20261220" / "traces").mkdir(parents=True)
+    rows = setup_rows({"ANTHROPIC_API_KEY": secret, "OPENAI_API_KEY": ""}, tmp_path, lambda _: None)
+    assert {row["what"]: row["on this computer"] for row in rows} == {
+        "ANTHROPIC_API_KEY in .env": "set",
+        "OPENAI_API_KEY in .env": "not set",
+        "OPENROUTER_API_KEY in .env": "not set",
+        "Ollama at http://localhost:11434/v1": "does not answer",
+        f"runs with traces in {tmp_path}": "1",
+    }
+    assert secret not in str(rows)
+    assert rows[2]["used by"] == (
+        "DeepSeek-V4.1-Flash-1017, MiMo-V2.6-Flash, Qwen3.8-Flash, GLM-5.3-Flash"
+    )
+    asked: list[str] = []
+
+    def pulled(url: str) -> list[str]:
+        asked.append(url)
+        return ["qwen3.5:4b"]
+
+    assert setup_rows({}, tmp_path, pulled)[3]["on this computer"] == "answers; qwen3.5:4b pulled"
+    assert asked == ["http://localhost:11434/v1"]
+    other = setup_rows({}, tmp_path / "absent", lambda _: [])
+    assert other[3]["on this computer"] == "answers; qwen3.5:4b not pulled"
+    assert other[4]["on this computer"] == "none"
+
+
+def test_ollama_models_lists_what_answers_as_ollama_and_none_otherwise() -> None:
+    class Ollama(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            listed = {"data": [{"id": "qwen3.5:4b"}]} if self.path == "/v1/models" else {}
+            body = json.dumps(listed).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, format: str, *args: object) -> None:
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Ollama)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{server.server_port}"
+    try:
+        assert ollama_models(f"{base}/v1") == ["qwen3.5:4b"]
+        assert ollama_models(f"{base}/other") is None, "an answer without Ollama's list"
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert ollama_models(f"{base}/v1") is None, "nothing answers"
 
 
 def test_the_results_page_keys_every_row_and_column_of_its_table() -> None:

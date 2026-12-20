@@ -524,3 +524,9 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
   study command now stops at that lock with a message. The lock and queue tests run only where
   `fcntl` exists. On macOS, where the study ran, the guard locks as before and UTF-8 was already
   the default; no run, report or comparison changes.
+- 2026-12-20 (Kaan): **Start here checks what this computer has.** For a first visit on another
+  computer (`plan/onboarding-platforms.md`, D-4), the page (`ui/screens/start.py`, with
+  `ui/views.py`, both allowed) now also reads which providers' keys are set (never their
+  values), whether Ollama answers at the local engine's address, and which runs have traces,
+  and says how to add what is missing. It still starts no run and writes nothing, so no result
+  can depend on it.

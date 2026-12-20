@@ -1,11 +1,63 @@
-"""Start here: a guide for a first visit. What each page does and what it needs, a first case
-in ten minutes, what happens inside a case, and the words the other pages use
-(plan/feedback-clarity.md, B1). It reads nothing but the live budget, and starts no run."""
+"""Start here: a guide for a first visit. What this computer has for the pages that need more
+than the repo (plan/onboarding-platforms.md, D-4), what each page does and what it needs, a first
+case in ten minutes, what happens inside a case, and the words the other pages use
+(plan/feedback-clarity.md, B1). It reads the live budget, which keys are set (never their
+values), whether Ollama answers and which runs have traces; it starts no run."""
+
+import os
 
 import pandas as pd
 import streamlit as st
 
-from medivade.ui.views import ACTIONS, live_budget, plain, reading_key
+from medivade.ui.views import (
+    ACTIONS,
+    live_budget,
+    plain,
+    reading_key,
+    runs_root,
+    setup_rows,
+)
+
+# How to add what the setup table finds missing, on macOS, Linux and Windows. Code blocks keep
+# the dollar sign of PowerShell from being read as maths.
+SETUP_HELP = """
+**A model's key, for New case and Sample cases.** In the repo folder, copy `.env.example` to
+`.env`, write the key after its `=`, then start the app again with the key file. Git ignores
+`.env`, so the key stays on this computer. A live run spends from `budget.live.toml`, about half
+a cent.
+
+```
+# macOS or Linux
+cp .env.example .env
+uv run --env-file .env medivade app
+
+# Windows (PowerShell)
+Copy-Item .env.example .env
+uv run --env-file .env medivade app
+```
+
+**Ollama, for the local model.** Install it from ollama.com, pull the model, and serve it with
+the context the model study used. A local case takes several minutes; pick the fixed pipeline.
+
+```
+ollama pull qwen3.5:4b
+
+# macOS or Linux
+OLLAMA_CONTEXT_LENGTH=16384 ollama serve
+
+# Windows (PowerShell)
+$env:OLLAMA_CONTEXT_LENGTH = "16384"; ollama serve
+```
+
+**Traces, for Replay and Review queue.** Your own live runs write theirs. The evaluation's are
+the file `medivade-traces-v2-2026-10-19.tar.gz` (22 MB) of the repository's release
+`traces-v2-2026-10-19`: download it into the repo folder, unpack it there, and reload this page.
+`tar` comes with macOS, Linux and Windows 10 or later.
+
+```
+tar xzf medivade-traces-v2-2026-10-19.tar.gz
+```
+"""
 
 # Each page: its script, title, what it does, and what it needs. (A bare string below a
 # constant would be drawn on the page: Streamlit shows the literals a page script leaves.)
@@ -94,6 +146,18 @@ WORDS = {
 }
 
 
+def _before() -> None:
+    st.header("Before you start")
+    st.markdown(
+        "Overview, Start here and Results work as soon as the app opens. New case and Sample "
+        "cases need a model: its provider's key in `.env`, or Ollama for the local model. "
+        "Replay and Review queue need traces. What this computer has now:"
+    )
+    st.table(pd.DataFrame(setup_rows(os.environ, runs_root())).set_index("what"))
+    with st.expander("How to add what is missing, on macOS, Linux or Windows"):
+        st.markdown(SETUP_HELP)
+
+
 def _pages() -> None:
     st.header("What each page does")
     st.table(
@@ -155,9 +219,11 @@ def _inside() -> None:
 def main() -> None:
     st.title("Start here")
     st.caption(
-        "A guide for a first visit: what each page does and needs, a first case in ten "
-        "minutes, what happens inside a case, and the words the other pages use."
+        "A guide for a first visit: what this computer has, what each page does and needs, a "
+        "first case in ten minutes, what happens inside a case, and the words the other pages "
+        "use."
     )
+    _before()
     _pages()
     _first_case()
     _inside()

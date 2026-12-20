@@ -6,6 +6,9 @@ polls the run once a second only while P works, and stops as soon as P asks or o
 nothing the person types is lost to a refresh.
 """
 
+import json
+import urllib.request
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -22,7 +25,7 @@ from medivade.finance import format_tl
 from medivade.groundtruth import Task, load_tasks
 from medivade.human import Decision as HumanDecision
 from medivade.human import HumanPatient, Pending, Reply
-from medivade.llm import BudgetGuard
+from medivade.llm import BudgetGuard, load_engines
 from medivade.patient import Offer
 from medivade.replay import Replay, SignalKind, Turn, graph_dot, read_replay
 from medivade.trace import End
@@ -111,6 +114,62 @@ def live_budget() -> str:
     guard = BudgetGuard.from_file(live.BUDGET)
     spent, total = guard.spent_usd(), guard.config.total_usd
     return f"Live budget: \\${spent:.4f} of \\${total:.2f} spent. A run costs about half a cent."
+
+
+def ollama_models(base_url: str) -> list[str] | None:
+    """The models an Ollama server at `base_url` lists, or None when nothing answers there as
+    Ollama does (its OpenAI-style `/models`)."""
+    try:
+        with urllib.request.urlopen(f"{base_url}/models", timeout=1) as response:
+            listed = json.loads(response.read())["data"]
+        return [str(model["id"]) for model in listed]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def setup_rows(
+    environ: Mapping[str, str],
+    runs: Path,
+    probe: Callable[[str], list[str] | None] = ollama_models,
+) -> list[dict[str, str]]:
+    """What this computer has for each page that needs more than the repo (Start here, D-4 of
+    plan/onboarding-platforms.md): each provider's key, set or not (its value is never read out),
+    the local model's Ollama at its `base_url` in engines.toml, and the runs with traces."""
+    engines = load_engines(Path("engines.toml"))
+    models: dict[str, list[str]] = {}
+    for name, label in live.ENGINES.items():
+        env = engines[name].api_key_env
+        if env is not None:
+            models.setdefault(env, []).append(label.split(" (")[0])
+    rows = [
+        {
+            "what": f"{env} in .env",
+            "used by": ", ".join(labels),
+            "on this computer": "set" if environ.get(env) else "not set",
+        }
+        for env, labels in models.items()
+    ]
+    local = engines[live.LOCAL]
+    served = probe(str(local.base_url))
+    pulled = served is not None and local.model_id in served
+    rows.append(
+        {
+            "what": f"Ollama at {local.base_url}",
+            "used by": f"the local model, {local.model_id}",
+            "on this computer": "does not answer"
+            if served is None
+            else f"answers; {local.model_id} {'pulled' if pulled else 'not pulled'}",
+        }
+    )
+    found = run_names(runs)
+    rows.append(
+        {
+            "what": f"runs with traces in {runs}",
+            "used by": "Replay and Review queue",
+            "on this computer": f"{len(found)}" if found else "none",
+        }
+    )
+    return rows
 
 
 def model_choice(key: str) -> str:

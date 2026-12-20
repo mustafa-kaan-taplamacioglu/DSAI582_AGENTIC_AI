@@ -2,67 +2,34 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **Where things stand (2026-12-20, the deadline):**
-  - **Kaan, 2026-12-17 evening: the submission email went to the instructor** (Kaan's report;
-    Claude did not see the email).
-  - **Kaan, 2026-12-20: the repo is PUBLIC** (`gh repo edit --visibility public`, read back
-    PUBLIC). Without signing in, the repo page, the release page and both asset links answer
-    206, and the PDF downloaded anonymously has the release's sha256. So the email's links open
-    for the instructor now. This reverses the 2026-12-17 decision; Kaan confirmed after being
-    told that the course outline (tag `submission`, 2 commits), the OpenRouter account id (3
-    queue logs), the ku.edu.tr address on every commit and the Claude co-author lines are now
-    public.
-  - **2026-12-20, after the instructor's feedback (Next 4):** the paper (15 pages) names the
-    harness, keys Table I and explains the solver; the app has Start here, a Results key, a
-    model choice and a task-graph choice. The release's `Project_Paper_IEEE_Medivade.pdf` is now built from `ddf16ba`
-    (134,228 B, 15 pages, sha256 `066985f2...`, downloaded back signed out, equal); the notes
-    say so. **Kaan, 13:50: the tag `submission` moves** from `b921f69` to the commit that
-    records this, so that the tag, the code and the PDF agree; the paper is unchanged since
-    `ddf16ba`.
-    The interval sentence fix of the morning (`e074ebf`) is in it.
-  - **Kaan, 2026-12-17:** the final video is `Project_Presentation_Demo_Video_Medivade.mp4`
-    (4:59; "this video is good"). It and the paper's PDF go into a GitHub Release `submission`,
-    linked from the README's Submission section, and are not committed (43 MB; Kaan chose the
-    release over a commit).
-  - **The release `submission` exists** (read back 2026-12-17 17:03): tag `submission` on
-    `b921f69`, not a draft; assets `Project_Presentation_Demo_Video_Medivade.mp4` (43,084,028 B,
-    sha256 `33f66f03...`) and `Project_Paper_IEEE_Medivade.pdf` (130,410 B, 14 pages, built
-    from `b921f69`, sha256 `7cf07911...`); both downloaded back and equal to the uploaded files.
-  - **Kaan, 2026-12-17 evening:** the repo stays private (reversed 2026-12-20, above).
-    `CourseOutline DSAI 582.pdf` (the
-    instructor's document) is no longer tracked: it is ignored and stays on disk. Commits carry
-    no `Co-Authored-By: Claude` trailer from now on: Kaan wants to be the only one in GitHub's
-    contributor list. The 449 earlier commits keep it: Kaan chose not to rewrite history
-    (below). `c45b0b9` only added the ignore rule (a commit with a pathspec took the file from
-    the working tree); `c626eaf` untracked the file. The tag `submission` (`b921f69`) still
-    holds it.
-  - **History scan before the visibility question (2026-12-17):** no API key, token or private
-    key in any commit; `.env` never committed; the eval-v2 traces release holds no key, account
-    id or email. The OpenRouter account id is in three queue logs before `02bfadf` (9 lines);
-    the id in `tests/study/test_study_queue.py` is a fake one.
-  - **Read live at 10:40:** `uv run pytest -q` gave 835 passed; `tectonic paper/main.tex`,
-    built into a scratch folder, gave 14 pages with exit 0. `HEAD` = `origin/main`; nothing runs.
-  - **The model study is complete.** Every queue ended before the cut-off; the local one last,
-    on 2026-12-16 at 23:50, with its reports (`2848054`). The final `study compare` (`e06a479`)
-    differs from the provisional one only in the local on cell, now skipped (deviation 2); no
-    rate, test or Holm p moved.
-  - **The paper is on `main`** (`47fde6d`; the checker's fixes `771a8a4`; Kaan's last changes
-    `b4801dd`, `170e299`): 14 pages, gate 835 passed, `tectonic` with no overfull box. The
-    branch `feat/paper-models` (`771a8a4`) is fully merged; `main` is ahead of it (last work
-    commit `eda9b9a`, then this checkpoint). Its worktree `.claude/worktrees/paper-models` can go (Next 2).
-  - **Nothing runs now:** no queue, no watch, no background task. Ollama still answers on
-    `localhost:11434` but nothing needs it; Kaan can quit it.
-  - **All work Claude can do is done.** What is left is Kaan's (Next 3) and two optional items.
-  - `plan/paper-additions.md` is done (parts A and B), and so are steps 13–16 of
-    `plan/final-submission.md`.
-  - **The study gate now refuses study commands on `main`** (`cli.py` and `latex.py` differ from
-    `eval-models`). This is expected: no study command is needed any more.
-  - **Kaan, 2026-12-17:** the author block reads "Institute of"; the abstract and the
-    introduction now name the fixed-pipeline result across models; `read_transfer` checks each
-    report's sha256 against its `coverage.json`; scene 7 of the video gets its two new
-    sentences; the video is updated by rebuilding only its still scenes; the Turkish guide gets
-    a one-page addendum; three lines were added to the global CLAUDE.md (gate every push,
-    copy identifiers verbatim, write decisions to `updates.md` in the same turn).
+- **Where things stand (2026-12-20 14:25; the final submission is due tonight):**
+  - **Submitted and revised.** Kaan emailed the instructor on 2026-12-17. After a feedback
+    session on 2026-12-20 the paper and the app were revised (`plan/feedback-clarity.md`, every
+    item done; Log 2026-12-20 afternoon). The repo is PUBLIC (Kaan, 2026-12-20).
+  - **Live state, read 14:17:** `HEAD` = `origin/main` = `c563fea`; gate 841 passed. The tag
+    `submission` points at `c563fea` (Kaan's yes; moved today `b921f69` → `3f8b405` →
+    `c563fea`). Release `submission`, not a draft: `Project_Presentation_Demo_Video_Medivade.mp4`
+    (43,084,028 B, unchanged since 2026-12-17) and `Project_Paper_IEEE_Medivade.pdf` (134,228 B,
+    15 pages, built from `ddf16ba`, sha256 `066985f2...`; `paper/` is unchanged since). The notes
+    name `c563fea`. Signed out, the release page, both assets and `tree/submission` answer 206.
+  - **Paper (15 pages):** an unnumbered in-text table "what the models do / what the harness
+    does" in Method (a float would have become Table I), a key of rows and signs in Table I's
+    caption, a paragraph on what `plan_solve` takes and returns, a Discussion summary sentence,
+    the evaluation harness named in Setup, the app's pages. No result changed.
+  - **App (seven pages):** Start here (`ui/screens/start.py`), a key on Results, and for live
+    runs a model choice (the study's seven, Haiku 5.5 first), a task-graph choice (P, or
+    P-plan's fixed pipeline) and, for the local model only, `Lenient` (repairs `None` written
+    as a word and names in a second pair of quotes). `budget.live.toml`: anthropic $2,
+    openai $1, openrouter $1, ollama $0, total $4; $0.0400 spent.
+  - **Live checks of 2026-12-20** (dev-000, simulated patient, P unless noted): Haiku, GPT-6
+    Luna, GLM, DeepSeek and MiMo offer and succeed in 13-40 s of model time; Qwen3.8 gave up
+    (Intake reported a choice the catalog lacks); local with P-plan solved dev-000, dev-004
+    and dev-002 in 449-531 s each (26 s a call on this Mac), but gave up on dev-000 once
+    earlier; local with P gives up on invalid graphs.
+  - **The freeze:** `tests/test_freeze.py` allows `ui/screens/start.py`, `ui/live.py`,
+    `ui/screens/new_case.py` and `ui/screens/samples.py`, per the two notes of 2026-12-20 in
+    `prereg-models.md`.
+  - **Nothing runs:** the app, Ollama and every check started today were stopped.
 - **The model study's results** (`runs/results/models/summary.md`, final):
 
   | Model | P / S off (%) | Loops kept an edit | On condition | Recorded spend |
@@ -109,97 +76,39 @@ _Where this project stands. CLAUDE.md holds how it works._
   addendum of 2026-12-17: the local loops, the P-plan table, what did not change) and
   `~/Desktop/Further-Developments.md` (2026-12-13; its (a), (3) and (b) are now in the paper).
 - **The queues are all done.** Launcher `tools/study_queue.py` at `8900547`; logs in
-  `runs/models/queues/`. Ollama (`OLLAMA_CONTEXT_LENGTH=16384`) is no longer needed.
+  `runs/models/queues/`. Ollama is needed only for the app's local model: start it with
+  `OLLAMA_CONTEXT_LENGTH=16384 ollama serve`, as the study did.
 - **Deadline 2026-12-20:** a GitHub link (the repo is public since 2026-12-20), a video of at
   most 5 minutes, the IEEE article.
 
 ## Next
 0. [ ] **After a context reset:** nothing to restart. Read Now, Next and Open questions; answer
-   Kaan in Turkish; wait for Kaan's items below. Before any push, the four-command gate chained
-   with `&&` (global CLAUDE.md). The study gate refuses study commands on `main` by design.
-   Commits carry no `Co-Authored-By: Claude` trailer (Kaan, 2026-12-17).
-1. [ ] **Optional:** a recorded Linux count for `repro.tex`'s platform paragraph (regenerate the
+   Kaan in Turkish; wait for Kaan's items. Before any push, the four-command gate chained with
+   `&&` (global CLAUDE.md). The study gate refuses study commands on `main` by design. Commits
+   carry no `Co-Authored-By: Claude` trailer (Kaan, 2026-12-17). Kaan's notes from the feedback
+   session stay on the Desktop, off the record.
+1. [ ] **If the code, the paper or the app changes after `c563fea`** (a log update alone does not
+   count): gate, push, then move the tag
+   `submission` to the new final commit (Kaan agreed it moves to the final state) and update the
+   commit named in the release notes; rebuild and replace the release PDF only if `paper/`
+   changed (build from a `git archive` export, upload with `--clobber`, download back, compare
+   sha256).
+2. [ ] **Optional:** a recorded Linux count for `repro.tex`'s platform paragraph (regenerate the
    tasks in a `linux/amd64` Docker container and diff them with the committed files).
-2. [ ] **Optional, Kaan's yes:** remove the merged worktree `.claude/worktrees/paper-models`.
-3. [ ] **Kaan:** `/security-review` on `8e827fc` and `fcd33f2` (optional). Instructor access is
-   done: the repo is public (Now).
-4. [x] **The instructor's feedback, before tonight's submission (2026-12-20):** Kaan reported a
-   feedback session with the instructor: the harness, Table I and the solver, and the app's use
-   (an onboarding page) must be clearer, with some additions. `plan/feedback-clarity.md`
-   (approved by Kaan 2026-12-20 13:10, Start here as its own page with the freeze amendment): A1-A4 paper, B1-B2 app (Start here page,
-   Results key), B3 a model choice (stretch), C release. Found while planning:
-   `tests/test_freeze.py` allows `src/` changes since `eval-v2` only on its list (of the app:
-   `app.py`, `overview.py`, `results.py`, `views.py`), so a new page file needs a dated
-   amendment in `prereg-models.md`. A done (paper, 15 pages): the harness table is an
-   unnumbered in-text table, because as a float it became Table I and pushed the results
-   table, which Kaan and the instructor call Table I, to Table II.
-   B1-B2 done (`9a14014`): `ui/screens/start.py` and the Results key; the freeze test was
-   seen failing on the new path (it reads `git diff eval-v2 HEAD`, so only once committed),
-   then passing after the note of 2026-12-20 in `prereg-models.md`. Screenshots taken with a
-   scratch DevTools script (the Chrome extension was not connected) caught three docstrings
-   Streamlit drew on the page; fixed. A read-only checker compares the new text with the
-   code. Left: the checker's findings, then C (release).
-   **Kaan, 2026-12-20 13:20: B3 yes** — a model choice on New case and Sample cases with the
-   study's seven models (not Gemma), `budget.live.toml` caps of $1 for OpenAI and $1 for
-   OpenRouter (total $4), and one paid check run per provider (the no-model-runs rule is
-   lifted for these checks only).
-   The checker's findings (13:25), checked against the code before fixing: the core example
-   "a monthly budget and a finish day" cannot happen (the monthly total does not depend on
-   start days, `solver/model.py`; test cores are mostly monthly + down), now "a monthly
-   budget and a down-payment budget"; Start here said the page shows P asking and offering
-   with the simulated patient, which it does not (`views.py`, only with a person); plus
-   wording: final action unless a graph step escalated or declined, "of a plan", the
-   Discussion summary names P's design as a whole, dev or pilot, the Wilson word. Not
-   changed: "harness" used for both P's code and the evaluation harness (Setup names it).
-   **B3 done** (`9e128e9`): checked by one live run per provider through the Sample cases page
-   (AppTest driving the real client, dev-000 with the simulated patient, 13:23-13:28): Haiku
-   5.5 offer, success, $0.0028, 14 s; GPT-6 Luna offer, success, $0.0014, 18 s; GLM-5.3-Flash
-   (OpenRouter) offer, success, $0.0020, 22 s; qwen3.5:4b (Ollama, started for the check with
-   `OLLAMA_CONTEXT_LENGTH=16384` and stopped after) gave up: the Orchestrator gave two invalid
-   graphs, as the local model often did in the study; $0. Each trace records the picked engine.
-   Live ledger now $0.0343 of $4.00. **C done:** README (seven pages, 15-page paper,
-   `ddf16ba`); the release PDF from `ddf16ba` (Now). The tag `submission`
-   moves from `b921f69` to the final commit (Kaan); the video is unchanged (C3).
-   Proposed 13:40, waiting for Kaan: live checks of DeepSeek, MiMo and Qwen3.8 (not run yet,
-   about $0.006), and a fixed-pipeline choice in the app for the local model. Why: today's local
-   run emitted a one-step graph twice; in the study, local P's 200 test runs ended 95 submitted,
-   49 with no valid report in an agent's turns, 38 on two invalid graphs, 7 at the call cap;
-   local P-plan solved 44.0% against P's 29.5% (Holm 0.002). Rejected for tonight: a bigger
-   local model (download, an eighth model, no evidence) and constrained decoding (changes the
-   study's transport).
-   **Kaan, 13:45: A only** (the fixed-pipeline choice); the three model checks are not run.
-   **A done** (`b04ccce`): a Task graph choice (P or P-plan) on both live pages; test seen
-   failing when the run ignored it. Local check (free, Ollama started and stopped): dev-000
-   with P-plan passed the graph but gave up after 323 s, `report_plan: no valid report in 8
-   turns`. The trace shows why: Intake dropped the patient's answer (5,000 TL up front) to
-   null, the first plan asked the whole 61,905 TL up front, the patient countered, and the
-   Planner tried five times to relax a preference it had never set instead of setting it.
-   This is the model's state tracking, the study's commonest local failure; the fixed
-   pipeline does not reach it. Not tried: a bigger local model (needs a download).
-   Screens looked at, 13:50 (scratch DevTools script, app started and stopped): Sample cases
-   and New case with the model and task-graph choices, Results with its key open; no
-   defect. Not checked in the app: DeepSeek, MiMo, Qwen3.8 (Kaan chose not to run them).
-   **Kaan, 13:55:** run the checks of DeepSeek, MiMo and Qwen3.8 too, and make the local model
-   work acceptably without spending much time (Claude's time box: about 1-1.5 hours).
-   Done, 14:20: DeepSeek offer, success, $0.0024, 16 s; MiMo offer, success, $0.0022, 43 s;
-   Qwen3.8 gave up on dev-000 (Intake reported a 'priority' choice the catalog lacks; $0.0012),
-   the path works. Local: the study's local P-plan failures were mostly plan_solve arguments
-   the word None for null (~165) and names in a second pair of quotes (~40), so `Lenient` in
-   `ui/live.py` repairs those two for the local model only (unit test seen failing without it).
-   Local with P-plan then solved dev-000 (offer, 531 s), dev-004 (ask, offer, 495 s) and
-   dev-002 (conflict, counter-offer, 449 s), all scored successes, $0; the repair fired on 0
-   of 36 calls, so these successes are P-plan and sampling, and the repair's effect is
-   unmeasured. Earlier the same day dev-000 with P-plan gave up (before the repair). Not
-   done: '_kurus' field names for '_tl' (needs a guess of the unit). Ollama started and
-   stopped for each check.
+3. [ ] **Optional, Kaan's yes:** remove the merged worktree `.claude/worktrees/paper-models`.
+4. [ ] **Kaan:** `/security-review` on `8e827fc` and `fcd33f2` (optional).
 5. [ ] **Optional, Kaan's yes:** the key scan also flags account ids (`user_` plus a long id);
    the queue runtime files go into `.gitignore`; one line in the global CLAUDE.md, under Git:
    "No `Co-Authored-By` or other AI attribution lines in commit messages or PR descriptions."
+6. [ ] **Optional, Kaan's call, not for tonight:** the local model's speed (7-9 min a case) needs
+   a faster machine or a smaller context; its reliability, a bigger local model (a download);
+   a repair of `_kurus` field names sent for `_tl` needs a guess of the unit.
 
 ## Open questions
 - **Decided (Kaan, 2026-12-15), now done:** (a) and (3) are in the paper, (a) as a small
   generated table and a paragraph; the local model ran to the end.
-- **No new model runs** (Kaan, 2026-12-13): nothing that runs a model again, or a new row.
+- **No new model runs for the study** (Kaan, 2026-12-13): nothing that reruns it, or a new row.
+  On 2026-12-20 Kaan allowed live checks of the app's model choice; all seven models ran once.
 - **Decided (Kaan, 2026-12-17): the account id stays in history.** The repo was kept private
   then; Kaan made it public on 2026-12-20, so the id in those logs is public now.
   - OpenRouter's `user_id` was committed in three queue logs before `02bfadf` (first in
@@ -216,7 +125,7 @@ _Where this project stands. CLAUDE.md holds how it works._
   `prereg.md` and `prereg-models.md` among them.
 - **The author block:** "Institute of Data Science and Artificial Intelligence" (Kaan,
   2026-12-17), in the paper and the video's title card.
-- **The page limit** for the paper is unknown. It is 14 pages now.
+- **The page limit** for the paper is unknown. It is 15 pages now (14 before the feedback).
 - **Decided (Kaan, 2026-12-20), done:** Discussion VII-A(a) now says the interval [-9.2, +3.1]
   "rules out only a lead for P beyond its upper end or for S beyond its lower end" (it said
   only the P half; found 2026-12-17).
@@ -227,9 +136,13 @@ _Where this project stands. CLAUDE.md holds how it works._
     re-solve within a round;
   - "Everything is reproducible": the traces live outside the repo, and the task files
     regenerate byte for byte only on macOS on Apple silicon.
-- **This file is past the ~300-line compaction mark** (about 430 lines). Compaction waits for
+- **This file is past the ~300-line compaction mark** (about 500 lines). Compaction waits for
   Kaan's yes.
 - Traces as release assets, per model (Kaan's yes each time).
+- **`Lenient`'s effect is unmeasured:** it fired on 0 of 36 local calls on 2026-12-20; the
+  local successes came from P-plan and sampling. Measuring it needs many local runs.
+- **"Harness" names two things** in the paper: P's code (Method) and the evaluation harness
+  (Setup, named so). The checker flagged it; left as it is.
 - **FACTCHECK:** whether the TDB 2026 tariff is a binding minimum stays open. No rubric line
   depends on it.
 - **Not fixed, noted (2026-12-08, the launcher's independent check, lower priority):**
@@ -290,6 +203,49 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 ---
 
 ## Log
+
+### 2026-12-20 afternoon — The instructor's feedback: paper, app, model choice, local model
+**Did**
+- Kaan reported a feedback session with the instructor: the harness, Table I with the
+  solver, and the app's use had to be clearer. `plan/feedback-clarity.md` (approved 13:10;
+  intent and spec folded into it for the deadline) is done:
+  - paper (`ab33de6`, the checker's fixes `f1c329e`): the harness table, Table I's key, the
+    solver paragraph, the Discussion summary, the evaluation harness, the app's pages;
+  - app: Start here and the Results key (`9a14014`), the model choice (`9e128e9`), the
+    task-graph choice (`b04ccce`), `Lenient` for the local model (`1a25033`);
+  - README, the release PDF from `ddf16ba`, the tag moved to `c563fea`, the release notes.
+- Proof: each new test seen failing on a known-bad input; the freeze test seen failing on each
+  new path, then passing with the two notes of 2026-12-20 in `prereg-models.md`; screenshots of
+  every changed page; a read-only checker against the code; one paid live check per model
+  ($0.0120 in all; the live ledger is at $0.0400 of $4.00).
+
+**Why**
+- The harness table has no number: as a float it became Table I and pushed the results
+  table, which Kaan and the instructor call Table I, to Table II.
+- Start here is its own page (Kaan), which needs a freeze note; Overview could have held it
+  without one.
+- The fixed pipeline for the local model: in the study its P-plan solved 44.0% of the test
+  tasks against P's 29.5% (Holm 0.002); today its P emitted a one-step graph twice.
+- `Lenient`: the study's failed local P-plan runs were mostly `plan_solve` arguments with
+  `None` written as a word (about 165) or a name in a second pair of quotes (about 40).
+
+**Didn't work**
+- The paper's first core example, "a monthly budget and a finish day", can never be a core:
+  the monthly total does not depend on the start days (`solver/model.py`). Now a monthly and a
+  down-payment budget, the commonest real core.
+- Start here first said the page shows a simulated patient's turns live; it shows them only
+  when a person answers (`views.py`).
+- The freeze test reads `git diff eval-v2 HEAD`, so an uncommitted new file passes it; it
+  fails only once committed.
+- Headless Chrome's `--screenshot` with `--virtual-time-budget` caught only Streamlit's
+  skeleton; a real-time DevTools script worked (the Chrome extension was not connected).
+- Streamlit drew three docstrings below constants in `start.py` on the page; they are
+  comments now (`test_no_page_script_draws_a_stray_string` catches it).
+- Local with P-plan, before the repair, gave up on dev-000: Intake dropped the patient's
+  down-payment answer to null, and the Planner tried five times to relax a preference it had
+  never set. That is the model's state tracking, not fixable tonight.
+
+**Stopped at** nothing in progress; Kaan is compacting the context before any further task.
 
 ### 2026-12-20 — The interval sentence, the release PDF, the repo public
 **Did** Discussion VII-A(a) (`paper/sections/discussion.tex:10`): the interval `\res{S.diffci}`

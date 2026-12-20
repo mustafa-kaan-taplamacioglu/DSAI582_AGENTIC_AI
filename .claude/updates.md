@@ -2,12 +2,14 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **Done (2026-12-20 17:44):** the guide's content is in the paper and the README; tag
+- **Done (2026-12-20, by 17:45):** the guide's content is in the paper and the README; tag
   `submission` moved `53574d4` -> `de79333` (CI green on all three OSes); release PDF from a
   `git archive` of `de79333`, 18 pages, 149,554 B, sha256 `c0eb04dd...`, read back signed out
   (200, same sha); notes name `de79333`.
-- **In progress (17:48): forgiving live runs** (Kaan's decision below). Built and tested, not yet
-  pushed or tagged.
+- **Done (2026-12-20, by 17:52): forgiving live runs** (Kaan's decision below), `b0fecc5`; CI
+  green on all three OSes. Tag `submission` moved `de79333` -> `b0fecc5`; release PDF from a
+  `git archive` of `b0fecc5`, 18 pages, 149,928 B, sha256 `6442f0bf...`, read back signed out
+  (200, same sha); the notes name `b0fecc5`. Nothing runs.
 - **Decided (Kaan, 2026-12-20, about 17:35):** after the guide work is pushed and tagged,
   measure Qwen3.8 in the app's live path (P and P-plan on the dev cases, from
   `budget.live.toml`, under 0.10 USD), then fix its gave-ups in the app only (Intake's report
@@ -114,7 +116,7 @@ _Where this project stands. CLAUDE.md holds how it works._
    `&&` (global CLAUDE.md). The study gate refuses study commands on `main` by design. Commits
    carry no `Co-Authored-By: Claude` trailer (Kaan, 2026-12-17). Kaan's notes from the feedback
    session stay on the Desktop, off the record.
-1. [ ] **If the code, the paper or the app changes after `53574d4`** (a log update alone does not
+1. [ ] **If the code, the paper or the app changes after `b0fecc5`** (a log update alone does not
    count): gate, push, wait for CI on `main`, then move the tag `submission` to the new final
    commit (Kaan agreed it moves to the final state) and update the commit named in the release
    notes; rebuild and replace the release PDF only if `paper/` changed (build from a

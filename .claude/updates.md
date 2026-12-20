@@ -43,7 +43,8 @@ _Where this project stands. CLAUDE.md holds how it works._
     choice; the code on Windows; Start here's setup check). `tests/test_freeze.py`'s allowed
     list did not need new paths for the last two.
   - **Nothing runs:** every app, check and watcher started today was stopped. The branch
-    `ci-platforms` is merged and still on GitHub (Next 7).
+    `ci-platforms` is merged and still on GitHub (Next 7). CI on `0f8ee79`, the last log commit:
+    all three jobs passed.
 - **The model study's results** (`runs/results/models/summary.md`, final):
 
   | Model | P / S off (%) | Loops kept an edit | On condition | Recorded spend |
@@ -117,9 +118,15 @@ _Where this project stands. CLAUDE.md holds how it works._
    a repair of `_kurus` field names sent for `_tl` needs a guess of the unit.
 7. [ ] **Kaan's yes:** delete the merged branch `ci-platforms` on GitHub (`git push origin
    --delete ci-platforms`) and locally.
-8. [ ] **Unverified:** the traces asset `medivade-traces-v2-2026-10-19.tar.gz` unpacked at the
-   repo root fills Replay; the README and Start here say so from the earlier README, not from a
-   download today (a 22 MB download needs Kaan's yes).
+8. [x] **Verified 2026-12-20 ~17:50 (Kaan's yes to the download):** the traces asset (21,983,769 B,
+   2,681 entries, all under `runs/`, no absolute or `..` path) unpacked at the root of a fresh
+   clone at `submission` gives 25 runs with traces and changes no tracked file; Start here
+   counts 25, Review queue lists 21 escalations of `test-p-r0`, and Replay opens `test-000`
+   (graph, decision, success). Replay's first open took longer than 9 s (open at 45 s; not
+   timed). The `.tar.gz` stays in the folder as an untracked file afterwards.
+9. [ ] **Kaan, on a Windows computer (optional):** follow the README's Quick start (uv, clone,
+   `uv sync --locked`, `uv run medivade app`) and look at the app; CI covers Windows Server only.
+
 
 ## Open questions
 - **Decided (Kaan, 2026-12-15), now done:** (a) and (3) are in the paper, (a) as a small

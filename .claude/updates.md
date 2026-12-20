@@ -2,11 +2,11 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **In progress (2026-12-20 17:10):** Kaan asked to bring the combined project guide
-  (`Medivade_Visual_Guide_Combined_EN.pdf`, 44 pages) into the paper and the README, without the
-  likely questions, the feedback session, the talk plan or Kaan's own tasks, and without
-  repetition. `plan/guide-into-paper.md` (the full plan, with the generated tables) approved by Kaan before
-  17:11; building.
+- **In progress (2026-12-20 17:27):** the project guide's content is in the paper and the README
+  (`plan/guide-into-paper.md`, approved by Kaan before 17:11). Built and committed locally
+  (`13713f4` generator, `d2d9cb6` paper, `8c0a729` and the next commit README); the local gate
+  passed (857 tests). Not yet pushed: waiting for a fresh-context check of the paper text, then
+  push, CI on `main`, the tag, the release PDF (now 18 pages) and its notes.
 - **Where things stand (2026-12-20 16:40; the final submission is due tonight):**
   - **Submitted and revised.** Kaan emailed the instructor on 2026-12-17. After a feedback
     session on 2026-12-20 the paper and the app were revised (`plan/feedback-clarity.md`), then
@@ -234,6 +234,25 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 ---
 
 ## Log
+
+### 2026-12-20 evening — The project guide in the paper and the README
+**Did** `plan/guide-into-paper.md`: the guide's content minus the likely questions, the talk plan
+and the feedback session. `medivade paper` now writes `table-study-rows.tex` (Table XI: each
+model's P-feedback, P-solver, NoTools, failures, faithfulness, latency, spend) and
+`table-engines.tex` (hosts and prices), with `models.*` and `spend.*` keys. The paper gained
+Fig. 2 (P-plan's fixed graph), "Calling the models", the rows' parts, definitions, the code and
+the spend; 18 pages. README: At a glance, How it works (`docs/architecture.png` cropped from the
+paper), How it is evaluated, the engines table, a shallow-clone note.
+**Found** P beat P-feedback and P-solver within every model's Holm family in all 10 reported
+conditions (largest Holm p 0.013, Qwen3.8 off); R beat P on the local model only. The ledgers
+total 81.04 USD without the app's live ledger, which is left out because live runs keep adding
+to it; the study's seven models 55.29 USD under caps of 317 USD. A shallow clone fails 11 tests
+(the `eval-v2` tag); `git fetch --unshallow --tags` fixes it.
+**Didn't work / dropped** The guide says Gemma paraphrased the unseen phrasings: false, they are
+hand-written in `data/tasks/phrases.toml`, and no ledger has a Gemma call. The guide's MCP server
+"exposes the tools": it exposes `finance_apr` only. "Python 3.12" in the prose trips the
+decimal scan, so the paper names no version. Typing the per-model numbers by hand was not an
+option (`test_latex` scan), hence the generator change.
 
 ### 2026-12-20 evening — Onboarding, and the code on Linux and Windows
 

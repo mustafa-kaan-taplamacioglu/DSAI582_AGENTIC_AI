@@ -299,9 +299,11 @@ repo root; a test keeps the two equal."""
 
 
 def viewer_command() -> list[str]:
+    """The app runs in Python's UTF-8 mode (`-X utf8`), so it reads and writes files as UTF-8 on
+    every OS; Windows would otherwise use its code page (plan/onboarding-platforms.md)."""
     app = Path(__file__).resolve().parent / "ui" / "app.py"
     options = [f"--{name}={value}" for name, value in VIEWER_OPTIONS.items()]
-    return [sys.executable, "-m", "streamlit", "run", str(app), *options]
+    return [sys.executable, "-X", "utf8", "-m", "streamlit", "run", str(app), *options]
 
 
 REPO = Path(__file__).resolve().parents[2]

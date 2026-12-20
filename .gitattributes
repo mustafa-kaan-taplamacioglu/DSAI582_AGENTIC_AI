@@ -1,0 +1,4 @@
+# Text files are checked out with LF on every platform, Git for Windows' default (CRLF) included:
+# the freeze, prompt and task-file tests compare bytes and sha256 hashes
+# (plan/onboarding-platforms.md).
+* text=auto eol=lf

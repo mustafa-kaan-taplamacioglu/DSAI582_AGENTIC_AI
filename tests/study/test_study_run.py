@@ -15,6 +15,12 @@ from medivade.study import guard, protocol, skip
 from medivade.study.protocol import Job, StudyError, blind_originals, command, jobs
 from medivade.study.runner import StageRunner, copy_traces
 
+POSIX_ONLY = pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="the study's account locks use fcntl, which Windows lacks; the study ran on macOS",
+)
+"""The lock tests run where the study can (plan/onboarding-platforms.md, D-1)."""
+
 DATA = Path(__file__).resolve().parents[2] / "data"
 ORIGINALS = blind_originals(DATA)
 
@@ -274,6 +280,19 @@ def test_a_dependency_change_after_the_tag_is_refused(repo: Path) -> None:
     assert "differs from eval-models: ['pyproject.toml']" in str(guard.refusal(repo))
 
 
+def test_the_lock_stops_a_study_command_on_windows(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(sys, "platform", "win32")
+    with (
+        pytest.raises(OSError, match="Windows lacks"),
+        guard.account_lock("openrouter", "glm-5-3-flash", shared=False, locks=tmp_path),
+    ):
+        pass
+    assert not (tmp_path / "openrouter").exists(), "no lock file is made before the refusal"
+
+
+@POSIX_ONLY
 def test_a_models_two_loops_share_its_lock_and_nothing_else_does(tmp_path: Path) -> None:
     def lock(
         engine: str, shared: bool, provider: str = "openrouter"
@@ -334,6 +353,7 @@ def test_a_retry_checks_the_gate_again(tmp_path: Path) -> None:
     assert runner.run(many(1)) == 2 and launch.calls == ["o0"]
 
 
+@POSIX_ONLY
 def test_study_run_holds_the_models_lock_and_checks_the_gate_per_run(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

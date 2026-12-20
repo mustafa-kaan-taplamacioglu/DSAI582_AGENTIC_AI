@@ -516,3 +516,11 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
   arguments before the agents read them (`Lenient` in `ui/live.py`); no run of the study
   went through it. Live runs take dev and pilot tasks and written cases only, as before, and no
   live run is part of any result; the study's runs, reports and comparison are unchanged.
+- 2026-12-20 (Kaan): **the code on Windows, after the study.** For a reader's own computer
+  (`plan/onboarding-platforms.md`): `.gitattributes` checks every text file out with LF line
+  endings, so the hashes this file records hold on Windows too; the app starts Python in UTF-8
+  mode (`cli.py::viewer_command`, already allowed); and `study/guard.py` (under `study/`,
+  allowed) imports `fcntl` inside `account_lock`, so the module imports on Windows, where a
+  study command now stops at that lock with a message. The lock and queue tests run only where
+  `fcntl` exists. On macOS, where the study ran, the guard locks as before and UTF-8 was already
+  the default; no run, report or comparison changes.

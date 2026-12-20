@@ -1,6 +1,7 @@
 """IM and prereg-models.md: the loop's constants are the pre-registered numbers, and each
 evaluation is a gated, resumable run of the system with the candidate's prompts."""
 
+import sys
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,12 @@ from medivade.improve.agent import MAX_CALLS
 from medivade.improve.loop import FUTILITY, MARGIN, RECURSION_AFTER, ROUNDS, LoopStopped
 from medivade.llm.errors import BudgetExceeded
 from medivade.study.improve import evaluator, splits
+
+POSIX_ONLY = pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="the study's account locks use fcntl, which Windows lacks; the study ran on macOS",
+)
+"""The lock tests run where the study can (plan/onboarding-platforms.md, D-1)."""
 
 REPO = Path(__file__).resolve().parents[2]
 PREREG = " ".join((REPO / "prereg-models.md").read_text().split())
@@ -78,6 +85,7 @@ def test_a_launch_the_gate_refuses_stops_the_loop_with_its_exit(tmp_path: Path) 
     assert raised.value.code == 2 and launch.commands == []
 
 
+@POSIX_ONLY
 @pytest.mark.parametrize(
     ("engine", "provider", "joins"),
     [("mimo-v2-6-flash", "openrouter", True), ("qwen3-5-4b-local", "ollama", False)],

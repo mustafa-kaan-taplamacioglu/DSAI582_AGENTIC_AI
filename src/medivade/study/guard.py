@@ -10,8 +10,8 @@ model's lock alone; a model's two self-improvement loops may share it, since the
 them side by side, except on the local model, whose loops run one after the other (A12); and a
 command for another model on the same account refuses."""
 
-import fcntl
 import subprocess
+import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -75,7 +75,12 @@ def account_lock(
     provider: str, engine: str, *, shared: bool, locks: Path | None = None
 ) -> Iterator[None]:
     """Hold `engine`'s lock on its account: shared by its two loops, alone for a stage. Refuses
-    while another model of the same account holds its lock."""
+    while another model of the same account holds its lock. The locks use `fcntl`, which Windows
+    lacks, so there a study command stops here; the study ran on macOS."""
+    if sys.platform == "win32":
+        raise OSError("the study's locks need fcntl, which Windows lacks; use macOS or Linux")
+    import fcntl
+
     folder = (locks or LOCKS) / provider
     folder.mkdir(parents=True, exist_ok=True)
     with (folder / f"{engine}.lock").open("a") as mine:

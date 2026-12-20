@@ -18,6 +18,11 @@ from medivade.cli import build_parser
 from medivade.instructions import EVAL_V2
 
 ROOT = Path(__file__).resolve().parents[2]
+if sys.platform == "win32":
+    pytest.skip(
+        "the queue launcher uses fcntl and POSIX process groups; the study ran on macOS",
+        allow_module_level=True,
+    )
 
 
 def _load() -> ModuleType:

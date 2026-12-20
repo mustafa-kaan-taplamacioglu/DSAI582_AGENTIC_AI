@@ -106,8 +106,9 @@ def test_the_viewer_starts_on_this_machine_with_no_usage_statistics() -> None:
     """`medivade app` passes the settings itself, so they hold from any folder; they equal the
     repo's .streamlit/config.toml, which covers a plain `streamlit run` from the root."""
     command = viewer_command()
-    assert command[1:4] == ["-m", "streamlit", "run"] and command[4].endswith("ui/app.py")
-    assert set(command[5:]) == {f"--{name}={value}" for name, value in VIEWER_OPTIONS.items()}
+    assert command[1:6] == ["-X", "utf8", "-m", "streamlit", "run"]
+    assert Path(command[6]).parts[-2:] == ("ui", "app.py")
+    assert set(command[7:]) == {f"--{name}={value}" for name, value in VIEWER_OPTIONS.items()}
     config = tomllib.loads(Path(".streamlit/config.toml").read_text())
     in_file = {
         f"{section}.{name}": str(value).lower() if isinstance(value, bool) else str(value)

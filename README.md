@@ -207,7 +207,7 @@ Around the harness, and not part of it:
 | Gap | Mean cost of credit above the oracle's plan, in lira; negative usually means a preference was given up |
 | Escalation precision / recall | Escalations the oracle also makes / the oracle's escalations the row makes |
 | Health-blind check | An unrelated health note added to 20 easy cases: do the action, the plan and the credit envelope stay the same? |
-| Held-out success | In self-improvement, tasks solved of 50 held-out ones; an edit is kept at four more than the current instructions |
+| Held-out success | In self-improvement, tasks solved of 50 held-out ones; an edit is kept at four more than the current instructions. No model is trained: train and held-out are the loop's task sets for its prompt edits, and the Improver reads the train failures only, never a held-out task |
 | too large, model error | A request above the model's input ceiling, or a reply that does not parse; both fail the task |
 
 ## Quick start

@@ -151,7 +151,8 @@ Section~\ref{sec:method-improve} for P and for S, then reruns P, its three ablat
 the test tasks, and P and S on the health-blind cases, with the improved instructions. NoTools, R and R-gold read no
 instruction file and keep their off runs. Two new task sets of 50 serve the loop:
 \emph{train}, whose failures the Improver reads, and \emph{held-out}, which decides whether an
-edit is kept. Both have seen phrasings only, 10 easy, 20 medium and 20 hard tasks, and share no
+edit is kept. No model is trained here: the two names follow a training and a validation set by
+analogy, and the loop changes only instruction files. Both have seen phrasings only, 10 easy, 20 medium and 20 hard tasks, and share no
 request with the development, pilot or test sets. A model whose two loops kept no edit would
 rerun its off prompts as on; its on condition was therefore not run, a deviation from the
 registration decided before any on run.

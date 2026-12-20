@@ -214,7 +214,8 @@ system's files on one model. Its \emph{Improver} is an LLM agent on the same mod
 it improves. A round shows it a digest of the current instructions' failures on the train tasks:
 for each failed task, the score fields, the failure stage, the end note and a condensed
 transcript. It never reads the task's truth record, though the scorer's fields name the
-expected action, the oracle's cost and the preferences a plan missed. The Improver may then replace one file: one of the
+expected action, the oracle's cost and the preferences a plan missed. The Improver never sees a held-out task: of the held-out set it
+learns only each earlier round's count. The Improver may then replace one file: one of the
 six files P runs, or S's one file. The two Planner files of the ablations stay as they were.
 Code checks every edit: it must keep the file's first line, which names the agent, must not be
 empty, must stay within three times the original's size, and must not repeat an edit already

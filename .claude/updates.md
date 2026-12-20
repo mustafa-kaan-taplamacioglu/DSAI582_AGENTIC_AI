@@ -244,6 +244,14 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 
 ## Log
 
+### 2026-12-20 evening — Held-out: no model is trained, and the Improver never sees it
+**Did** (Kaan) Setup: "No model is trained here": train and held-out are the loop's two task
+sets, named by analogy with a training and a validation set; the loop changes only instruction
+files. Method: the Improver never sees a held-out task, only each earlier round's count. README:
+the same in the "Held-out success" key. Checked in `improve/agent.py::round_message` (files,
+the train failures' digest, the last rounds' log lines with "held-out X against Y") and
+`improve/loop.py`.
+
 ### 2026-12-20 evening — The choices' reasons, the repo description, Haiku against Opus
 **Did** (Kaan) The GitHub description now reads "DSAI 582 Agentic AI final project: Medivade
 (public)" (read back signed out). Paper: the model families the seven models were chosen to

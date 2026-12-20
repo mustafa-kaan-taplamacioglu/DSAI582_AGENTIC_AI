@@ -81,7 +81,7 @@ def _form() -> None:
                 )
             )
         engine = model_choice("new_engine")
-        row = graph_choice("new_row")
+        row = graph_choice("new_row", engine)
         st.caption(live_budget())
         sent = st.form_submit_button("Send to P", type="primary")
     if not sent:

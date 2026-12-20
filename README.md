@@ -362,7 +362,7 @@ seven pages:
 Both live pages let you pick the model, one of the model study's seven (Haiku 5.5 by default;
 each needs its provider's key in `.env`, the local one Ollama), and the task graph: P's,
 planned per case by the Orchestrator, or the fixed pipeline of P-plan, which the local model
-gets through more often. For the local model the app also repairs two slips in its tool calls
+gets through more often and which is its default. For the local model the app also repairs two slips in its tool calls
 (`None` written as a word, a name in a second pair of quotes), its commonest invalid arguments
 in the model study; a local run takes several minutes. Live runs are also forgiving, unlike the
 evaluation's: an agent that used its eight turns without a valid report gets one last call for

@@ -332,3 +332,15 @@ def test_live_runs_are_forgiving_and_the_evaluations_rows_are_not() -> None:
     for row in ("P", "P-plan", "P-feedback", "P-solver"):
         arm = make_arm(row, task)
         assert isinstance(arm, MultiAgent) and arm.forgiving is False
+
+
+def test_the_fixed_pipeline_is_the_local_models_default_and_p_the_others(tmp_path: Path) -> None:
+    app = _page(tmp_path, "screens/samples.py")
+    assert app.radio(key="live_row").value == "P"
+    app.selectbox(key="live_engine").set_value(live.LOCAL)
+    app = app.run()
+    assert not app.exception
+    assert app.radio(key="live_row_local").value == "P-plan"
+    app.selectbox(key="live_engine").set_value("gpt-6-luna")
+    app = app.run()
+    assert app.radio(key="live_row").value == "P"

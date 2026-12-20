@@ -187,16 +187,25 @@ def model_choice(key: str) -> str:
     return engine
 
 
-def graph_choice(key: str) -> str:
-    """The task graph of a live run: P's, planned per case, or P-plan's fixed pipeline."""
+def graph_choice(key: str, engine: str) -> str:
+    """The task graph of a live run: P's, planned per case, or P-plan's fixed pipeline, which is
+    the default for the local model. The local model's choice keeps its own key, so switching
+    models shows each model's default."""
+    rows = list(live.ROWS)
+    local = engine == live.LOCAL
     row: str = st.radio(
-        "Task graph", list(live.ROWS), format_func=live.ROWS.__getitem__, key=key, horizontal=True
+        "Task graph",
+        rows,
+        index=rows.index("P-plan") if local else 0,
+        format_func=live.ROWS.__getitem__,
+        key=f"{key}_local" if local else key,
+        horizontal=True,
     )
     st.caption(
         "The fixed pipeline is P without the Orchestrator: the same agents, tools and feedback "
         "loop, in one order for every case. In the model study it solved more test tasks than "
         "P's graphs on six of the seven models, and far more with the local model, which often "
-        "emits an invalid graph: pick it for the local model."
+        "emits an invalid graph: it is the local model's default."
     )
     return row
 

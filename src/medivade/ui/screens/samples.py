@@ -33,7 +33,7 @@ def _start() -> None:
         st.markdown(f"**Health note:** {plain(task.case.health_note)}")
     who = st.radio("Patient", PATIENTS, key="live_patient", horizontal=True)
     engine = model_choice("live_engine")
-    row = graph_choice("live_row")
+    row = graph_choice("live_row", engine)
     st.caption(live_budget())
     if st.button("Run P on this case", key="live_start", type="primary"):
         try:

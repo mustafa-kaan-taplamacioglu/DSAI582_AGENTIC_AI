@@ -135,7 +135,19 @@ _Where this project stands. CLAUDE.md holds how it works._
    then passing after the note of 2026-12-20 in `prereg-models.md`. Screenshots taken with a
    scratch DevTools script (the Chrome extension was not connected) caught three docstrings
    Streamlit drew on the page; fixed. A read-only checker compares the new text with the
-   code. Left: the checker's findings, then C (release), and B3 only on Kaan's yes.
+   code. Left: the checker's findings, then C (release).
+   **Kaan, 2026-12-20 13:20: B3 yes** — a model choice on New case and Sample cases with the
+   study's seven models (not Gemma), `budget.live.toml` caps of $1 for OpenAI and $1 for
+   OpenRouter (total $4), and one paid check run per provider (the no-model-runs rule is
+   lifted for these checks only).
+   The checker's findings (13:25), checked against the code before fixing: the core example
+   "a monthly budget and a finish day" cannot happen (the monthly total does not depend on
+   start days, `solver/model.py`; test cores are mostly monthly + down), now "a monthly
+   budget and a down-payment budget"; Start here said the page shows P asking and offering
+   with the simulated patient, which it does not (`views.py`, only with a person); plus
+   wording: final action unless a graph step escalated or declined, "of a plan", the
+   Discussion summary names P's design as a whole, dev or pilot, the Wilson word. Not
+   changed: "harness" used for both P's code and the evaluation harness (Setup names it).
 5. [ ] **Optional, Kaan's yes:** the key scan also flags account ids (`user_` plus a long id);
    the queue runtime files go into `.gitignore`; one line in the global CLAUDE.md, under Git:
    "No `Co-Authored-By` or other AI attribution lines in commit messages or PR descriptions."

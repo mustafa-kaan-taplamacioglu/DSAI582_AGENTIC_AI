@@ -19,14 +19,17 @@ PAGES = (
     (
         "screens/new_case.py",
         "New case",
-        "write your own case and talk to P as the patient; not scored",
-        "the Anthropic key in .env; spends from the live budget",
+        "write your own case and talk to P as the patient, on the model you pick; not scored",
+        "the chosen model's key in .env (Anthropic for Haiku 5.5, the default) or Ollama "
+        "for the local model; spends from the live budget",
     ),
     (
         "screens/samples.py",
         "Sample cases",
-        "run P on a prepared case, with the simulated patient (scored) or you",
-        "the Anthropic key in .env; spends from the live budget",
+        "run P on a prepared case and the model you pick, with the simulated patient (scored) "
+        "or you",
+        "the chosen model's key in .env (Anthropic for Haiku 5.5, the default) or Ollama "
+        "for the local model; spends from the live budget",
     ),
     (
         "screens/results.py",
@@ -58,28 +61,30 @@ INSIDE = (
     "the applicant's form, which has no health field. The two run in parallel.",
     "**The Planner** (LLM) prices the treatment and calls **the solver**, which computes the "
     "plan: when each phase starts, which product pays it, the term, the down payment and the "
-    "instalments. When your wishes cannot all hold, the solver names the ones in conflict, "
-    "and the Planner asks which matters least.",
+    "monthly instalment. When your wishes cannot all hold, the solver names the ones in "
+    "conflict, and the Planner's instructions tell it to ask which matters least.",
     "**Compliance** (code) checks the plan against the financing rules; a plan that breaks one "
     "goes back to the Planner.",
     "**You** get the offer: accept it, counter it or reject it. A counter or a rejection "
     "sends it back to the Planner, for at most four rounds.",
     "**The Explainer** (LLM) writes the explanation, and the harness checks every number in "
-    "it against the tools. Code, not a model, sets the final action.",
+    "it against the tools and your request. Unless the case was escalated or declined on the "
+    "way, code, not a model, sets the final action.",
 )
 
 # The words the other pages use.
 WORDS = {
     "Harness": "the plain Python code around the models: it runs what a model asks for, checks "
-    "it and records it. The models only read and write text; every amount, date and rate "
-    "comes from a tool.",
+    "it and records it. The models only read and write text; every amount, date and rate of a "
+    "plan comes from a tool.",
     "Red flag": "a health finding that sends the case to a physician; the case is escalated.",
     "Credit envelope": "what the credit assessment allows: the products open to the applicant, "
     "with their rates, terms and caps, and a monthly limit.",
     "Infeasibility core": "the wishes that cannot all hold together, as the solver reports "
-    "them; the Planner asks which one to give up.",
+    "them; the Planner is told to ask which one to give up.",
     "Task graph": "the Orchestrator's plan of a case: its steps, their order and conditions.",
     "Feedback loop": "the rounds of plan, check and offer; at most four.",
+    "Wilson interval": "the 95% interval of a success rate: the lines on the Results chart.",
     "Trace": "the record of a run: every model reply, tool call and step, from which Replay "
     "rebuilds it.",
 }
@@ -101,9 +106,10 @@ def _pages() -> None:
 def _first_case() -> None:
     st.header("Your first ten minutes")
     st.markdown(
-        "1. **Run a prepared case.** On *Sample cases*, pick a case, keep *Simulated patient* "
-        "and press *Run P on this case*. Watch P ask and offer; at the end you get the decision, "
-        "the explanation and the plan. *Show how P worked on it* opens the run with its score."
+        "1. **Run a prepared case.** On *Sample cases*, pick a case and a model, keep *Simulated "
+        "patient* and press *Run P on this case*. P works on its own; at the end you get the "
+        "decision, the explanation and the plan. *Show how P worked on it* opens the run step by "
+        "step: its questions, offers and score."
     )
     st.page_link("screens/samples.py", label="Open Sample cases", icon=":material/list_alt:")
     st.markdown(
@@ -114,7 +120,8 @@ def _first_case() -> None:
     st.page_link("screens/replay.py", label="Open Replay", icon=":material/replay:")
     st.markdown(
         "3. **Be the patient.** On *New case*, press *Fill in an example* or write your own "
-        "request, health note and form, then *Send to P*. Answer each question in your own "
+        "request, health note and form, pick a model, then *Send to P*. Answer each question in "
+        "your own "
         "words. To an offer, press *Accept*, *Counter* (say what you want changed) or *Reject*. "
         "P waits ten minutes for each reply. The case is not scored: there is no hidden truth."
     )

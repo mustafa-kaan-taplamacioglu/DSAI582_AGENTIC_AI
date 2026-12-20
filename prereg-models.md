@@ -499,8 +499,9 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
   feedback, the app gets a guide for a first visit, `src/medivade/ui/screens/start.py`
   (`plan/feedback-clarity.md`, B1), and a key of the rows and columns on its Results page
   (`ui/views.py`, `ui/screens/results.py`, already allowed by A10). The new path is added to
-  the allowed list of `tests/test_freeze.py`. No module outside `src/medivade/ui/` imports
-  the app; only `medivade app` starts it, by its file path. The page reads the live budget
+  the allowed list of `tests/test_freeze.py`. No module of `src/` outside `ui/` imports the
+  app, only its tests do; it is started by its file path (`medivade app` or `streamlit
+  run`). The page reads the live budget
   and nothing else, and starts no run, so no evaluation, study or replay result can depend
   on it. Every result was final before it was written.
 - 2026-12-20 (Kaan): **a model choice in the app's live runs, after the study.** New case and

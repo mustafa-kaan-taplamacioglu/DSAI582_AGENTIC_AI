@@ -1,0 +1,30 @@
+% Fig. 2: the fixed task graph that P-plan runs, as agents/graph.py's FIXED gives it: each step,
+% the steps it comes after and its condition. Hand-written: it holds no result.
+\begin{tikzpicture}[
+    font=\scriptsize,
+    gstep/.style={draw, rounded corners=2pt, minimum height=5mm, minimum width=13mm, inner sep=1.5pt, align=center},
+    flow/.style={-latex, semithick},
+  ]
+  \node[gstep] (intake) at (0, 0) {intake};
+  \node[gstep] (ask) at (-1.7, -0.85) {ask\\[-1pt] \textnormal{\tiny\itshape when slots missing}};
+  \node[gstep] (credit) at (1.7, -0.85) {credit};
+  \node[gstep] (clinical) at (-1.7, -1.7) {clinical};
+  \node[gstep] (escalate) at (0, -2.55) {escalate\\[-1pt] \textnormal{\tiny\itshape when red flag}};
+  \node[gstep] (decline) at (1.7, -3.4) {decline\\[-1pt] \textnormal{\tiny\itshape unless credit eligible}};
+  \node[gstep] (plan) at (0, -4.25) {plan\\[-1pt] \textnormal{\tiny\itshape unless red flag}};
+  \node[gstep] (comply) at (0, -5.1) {comply};
+  \node[gstep] (explain) at (0, -5.95) {explain};
+  \draw[flow] (intake) -- (ask);
+  \draw[flow] (intake) -- (credit);
+  \draw[flow] (ask) -- (clinical);
+  \draw[flow] (clinical) -- (escalate);
+  \draw[flow] (credit) -- (decline);
+  \draw[flow] (escalate) -- (decline);
+  \draw[flow] (clinical.south) |- (plan.west);
+  \draw[flow] (credit.east) -- ++(0.35, 0) |- ([yshift=1mm]plan.east);
+  \draw[flow] (decline) -- (plan);
+  \draw[flow] (plan) -- (comply);
+  \draw[flow] (comply) -- (explain);
+  \draw[flow] (escalate.west) -- ++(-0.45, 0) |- ([yshift=1mm]explain.west);
+  \draw[flow] (decline.south) |- (explain.east);
+\end{tikzpicture}

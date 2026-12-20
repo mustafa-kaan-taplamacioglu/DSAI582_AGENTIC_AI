@@ -32,6 +32,7 @@ Data & --- & Gives each agent its own view of the working memory; Credit's form 
 Agents & Intake, Clinical, Planner, Explainer & Credit and Compliance, which are code \\\addlinespace[2pt]
 Feedback & The Planner revises a plan & Starts each round; stops at four rounds, at 30 LLM or 60 tool calls, or on repeated violations; sets the final action unless a graph step escalated or declined \\\addlinespace[2pt]
 Text & The Explainer writes the explanation & Checks every number against the tool results and the request; asks for one rewrite \\\addlinespace[2pt]
+Calls & --- & Sends every model call through one client, which refuses a call past the request ceiling or the spending cap before sending it (Section~\ref{sec:method-llm}) \\\addlinespace[2pt]
 Record & --- & Writes every call to a JSONL trace, from which a run can be replayed \\
 \bottomrule
 \end{tabular}
@@ -44,25 +45,40 @@ fields it is allowed and writes only its own; a write outside its fields fails. 
 system keeps data where it belongs:
 \begin{itemize}
 \item the \emph{Orchestrator} (LLM) sees the request and whether a health note exists, never
-the note;
-\item \emph{Intake} (LLM) reads the request, searches the treatment catalog and asks the
-patient what is missing;
+the note, and writes the task graph;
+\item \emph{Intake} (LLM) reads the request, searches the treatment catalog, asks the
+patient what is missing, and reports the treatment and the preferences it found, its slots;
 \item \emph{Clinical} (LLM) is the only agent that reads the health note; it names the health
 flags and builds the treatment pathway, which may end in an escalation;
 \item \emph{Credit} (code) scores the applicant's form, which has no health field, and returns
 the credit envelope with its reason codes;
 \item the \emph{Planner} (LLM) prices the pathway and calls the solver with the preferences,
 choosing which preference to soften when they conflict;
-\item \emph{Compliance} (code) checks each plan against the financing rules;
+\item \emph{Compliance} (code) checks each plan against the financing rules and returns its
+violations, each naming the rule it rests on, a law's article or a design decision;
 \item the \emph{Explainer} (LLM) writes the patient an explanation.
 \end{itemize}
+The fields that hold a tool's result, the pathway, the credit envelope, the plan and its
+violations, are filled from the tools' own records, not from what an agent says it did; the
+slots and the explanation are the agents' reports.
 
 \subsection{Task graph and dispatcher}
+
+\begin{figure}[t]
+\centering
+\input{figures/graph.tex}
+\caption{The fixed task graph of the ablation P$-$plan, in the schema of the Orchestrator's
+graphs: each arrow joins a step to one it comes after; a step marked \emph{when} runs only if
+its condition holds, and one marked \emph{unless} is skipped if it holds. P's Orchestrator writes a graph of this kind for
+each case.}
+\label{fig:graph}
+\end{figure}
 
 At the start of each case the Orchestrator emits a task graph in JSON: a list of steps, each
 with one of nine types (intake, ask, clinical, credit, plan, comply, explain, escalate,
 decline), the steps it follows, and an optional condition (credit eligible, red flag, slots
-missing, violations, infeasible, rejected) under which it runs or is skipped. A graph must contain an intake step, follow its first plan step with a comply step, and end with its one explain step.
+missing, violations, infeasible, rejected) under which it runs (\emph{when}) or is skipped
+(\emph{unless}). Fig.~\ref{fig:graph} shows one such graph, the fixed one that P$-$plan runs. A graph must contain an intake step, follow its first plan step with a comply step, and end with its one explain step.
 An invalid graph gets one retry that carries the error; a second invalid graph ends the run.
 The graph is emitted once per case; revisions happen inside the feedback loop, not by a new
 graph.
@@ -75,7 +91,9 @@ fixed pipeline of the ablation P$-$plan runs one graph, the same for every case.
 
 \subsection{Tools}
 
-The agents act through typed tools, and each agent may call only its own:
+The agents act through typed tools, and each agent may call only its own. Each tool validates
+its arguments, and a bad call gets a typed error, such as an unknown ID or a question past the
+budget, never a guess:
 \begin{itemize}
 \item \texttt{catalog\_search}: the treatment templates that match a text;
 \item \texttt{patient\_ask}: a question about one preference, or an offer of a plan;
@@ -99,8 +117,9 @@ keeps every preference, it returns the infeasibility core instead: a minimal set
 preferences in conflict, such as a monthly budget and a down-payment budget that the treatment's
 price cannot both meet. The Planner's prompt then tells it to ask the patient which of them matters least and
 to solve again with that one softened; a plan that still breaks it becomes a counter-offer. The solver tool wraps the CP-SAT model of
-Section~\ref{sec:problem}, solved with OR-Tools~\cite{ortools} on one worker with a fixed time
-budget, so the same input gives the same plan or core. A plan names the tool call that made
+Section~\ref{sec:problem}, solved with OR-Tools~\cite{ortools} on one worker, with a fixed random seed and a deterministic
+time budget, so on one machine the same input gives the same plan or core (Section~\ref{sec:repro}
+gives the other platforms). A plan names the tool call that made
 each of its amounts. The ablation P$-$solver, in which the Planner writes the plan itself,
 measures what the solver is worth (Section~\ref{sec:setup}).
 
@@ -126,6 +145,29 @@ trace: each LLM call with its raw response, each tool call with its result, and 
 the task graph, run or skipped. A run can be replayed from its trace: the recorded responses are given
 back in order, and the replay stops if a request differs from the recorded one.
 
+\subsection{Calling the models}\label{sec:method-llm}
+
+Every agent, every baseline and the Improver of Section~\ref{sec:method-improve} call their
+model through one client, and the model is configuration, an engine named in a file, not code.
+No model is trained or served by us: each runs behind its provider's interface, and the local
+model of the model study in Ollama (Section~\ref{sec:setup-models}). A call takes five steps.
+The client estimates the request's size at three characters to a token and refuses, rather than
+truncates, a request above its ceiling, the smaller of 60,000 tokens and the model's context less
+4,000. It prices the call at its worst case, the request's tokens and the most output tokens it
+allows, and refuses it if that would pass the approved cap of the call's provider or of the
+budget as a whole; a provider the budget gives no cap is refused. It sends the request and
+retries at most three times after a timeout, a rate limit or a server error. An adapter for each
+interface, Anthropic's Messages API, OpenAI's Responses API, called without stored state, and the
+OpenAI-compatible chat interface of OpenRouter and Ollama, turns the reply into one common form of
+text and tool calls. Last, the call's cost goes to the budget's ledger, and the reply into the
+run's trace. A request through OpenRouter pins one provider with no fallback, excludes providers
+that may keep the data, and requires the provider to support every parameter sent. A reply that
+does not parse ends the task as a model error, and a request above the ceiling ends it as too
+large; both count as failures. The repository also holds a local proxy that routes another agent
+harness's model calls through the same client, and a server that offers the annual-rate tool over
+the Model Context Protocol, written for a further row that was dropped; no row of the evaluation
+uses them.
+
 \subsection{A person in the loop}
 
 Medivade comes with an application in which a person takes part in three ways. Cases that end
@@ -140,7 +182,13 @@ visit; New case, where a person writes a case and answers as the patient; Sample
 runs P on a development or pilot case; Results; Replay; and the Review queue. In a live run, a person
 picks the model, one of the model study's seven, and the task graph: P's, or the fixed pipeline of
 P-plan. For the local model only, the app repairs two formatting slips in its tool calls before
-the agents read them; no run of the study went through that repair.
+the agents read them; no run of the study went through that repair. The application listens on
+the local machine only and sends no usage statistics; its live runs spend from a capped budget of
+their own, and test and health-blind tasks are closed to them. After the study, one live run of P
+per model on the same development case ended with a submitted decision for five of the seven
+models, while Qwen3.8-Flash's and the local model's gave up; with the fixed pipeline, the local
+model submitted a decision on three development cases. These runs are not scored, and whether
+the repair helped was not measured.
 
 \subsection{Limits}
 

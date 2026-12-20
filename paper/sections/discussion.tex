@@ -21,7 +21,11 @@ preference and breaks no rule. P has no action-label failure; its action is set 
 \paragraph{What the parts of P are worth} The ablations separate clearly where they remove a tool or the loop. Without the feedback loop P solves \res{P-feedback.diffabs} percentage points fewer tasks, but this ablation also drops the Planner's re-solve within a round after a core, and the conflict and compound tasks, which need that step, account for much of the gap; the two parts are not separated here. Without the solver P solves \res{P-solver.diffabs} points fewer. The task graph is a
 different matter. The Orchestrator emitted \res{P.graphs} distinct graphs, yet the fixed pipeline came within \res{P-plan.diffabs} points (Holm $p$ \res{P-plan.holm}). On these tasks, planning the work per case did not buy measurable success. One reading, which we did not test, is that the dispatcher's guards already do much of what a good graph would.
 
-\paragraph{What P buys besides success} P's explanations matched a tool output or the request in \res{P.faithful} of cases against S's \res{S.faithful}, though P's own check is the one that measures this; and P solved \res{P.kind.negotiation} negotiation tasks against S's \res{S.kind.negotiation}. On the health-blind check S kept the action and the plan terms on \res{blind.S.same} cases and P on \res{blind.P.same}; each of P's other cases is one in which a run ended at Intake, and in no case did a plan or an envelope that both runs produced move with the note. These come at a latency of \res{P.latency}\,s per task against \res{S.latency}\,s, though P read fewer input tokens (\res{P.tokensIn} against \res{S.tokensIn}) and cost less in total (\res{P.cost} against \res{S.cost}).
+\paragraph{What P buys besides success} Part of it holds by construction rather than by
+measurement: no language model writes an amount, a date or a rate of a plan; code, not an agent,
+sets the action; and the health note reaches Clinical alone, while the credit assessment has no
+field for it. S holds none of these by construction: it reads the whole case, health note
+included, and chooses its action itself. P's explanations matched a tool output or the request in \res{P.faithful} of cases against S's \res{S.faithful}, though P's own check is the one that measures this; and P solved \res{P.kind.negotiation} negotiation tasks against S's \res{S.kind.negotiation}. On the health-blind check S kept the action and the plan terms on \res{blind.S.same} cases and P on \res{blind.P.same}; each of P's other cases is one in which a run ended at Intake, and in no case did a plan or an envelope that both runs produced move with the note. These come at a latency of \res{P.latency}\,s per task against \res{S.latency}\,s, though P read fewer input tokens (\res{P.tokensIn} against \res{S.tokensIn}) and cost less in total (\res{P.cost} against \res{S.cost}).
 
 \paragraph{Reading the request is the hard part for rules} R, which reads the request with patterns,
 solved \res{R.of}; given the hidden truth, the same policy solved \res{R-gold.of}. R-gold has
@@ -29,7 +33,9 @@ more than parsed slots, since it also knows what the patient keeps back, so this
 what reading the request costs rather than measuring it. R also solved \res{R.phrasing.seen}
 tasks in seen phrasings and \res{R.phrasing.unseen} in unseen ones, while P and S held steady.
 
-\paragraph{Across models, the single agent keeps up} The null result of the main comparison does
+\paragraph{Across models, the single agent keeps up} What P's success rests on did not depend on
+the model: removing the feedback loop or the solver cost P significantly on every model and in
+both conditions (Table~\ref{tab:rows}). The null result of the main comparison, however, does
 not turn into a lead for P on other models. On six further models, with prompts tuned on Haiku
 alone, S solved as many test tasks as P or more on most, significantly more on Qwen3.8-Flash and
 on the local model, and P solved significantly more on none
@@ -38,7 +44,7 @@ each tuned on Haiku, carry more of that model's habits than S's one prompt and s
 well. Another is that a weaker model fails more often in a chain of agents in which several
 steps can end the run. The local model fits the second reading: most of its P's failures were runs ended because an
 agent's output stayed invalid, while S, although some of its requests were refused as too large,
-solved more. The fixed pipeline bears on both readings without separating them: P$-$plan keeps
+solved more, and so did R, which uses no model at all. The fixed pipeline bears on both readings without separating them: P$-$plan keeps
 P's agents and their prompts and replaces only the Orchestrator's per-case graph, and it solved
 more test tasks than P on every model but Haiku, significantly within three models' own families
 (Table~\ref{tab:transfer}). The Orchestrator's planning may be the part of P that transfers

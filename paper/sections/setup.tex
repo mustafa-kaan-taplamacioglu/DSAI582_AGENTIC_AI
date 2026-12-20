@@ -40,7 +40,10 @@ decline declines, and otherwise the solver runs on all preferences; when they co
 least important preference in the core is softened until a plan exists. An independent checker
 scores plans with its own arithmetic: it recomputes every instalment with exact fractions under
 Annex~1 of Regulation~29363~\cite{reg29363} and rebuilds the true pathway from the hidden
-truth.
+truth. No agent's or baseline's code imports the hidden truth, which a test checks. A runner
+joins a row with a task, gives the row the case, the applicant's form and its tools, and records
+how the run ended: a submitted decision, no decision, the call cap, giving up, a model error or a
+request too large.
 
 \subsection{Rows}
 
@@ -50,12 +53,35 @@ Eight rows run on the same tasks with the same caps of 30 LLM calls and 60 tool 
 \item \textbf{S}, one ReAct agent~\cite{react} with every tool, which reads the whole case, health note included (2,048 output tokens per call);
 \item three ablations of P: \textbf{P$-$plan} runs a fixed pipeline instead of the
 Orchestrator's graph; \textbf{P$-$feedback} plans and checks once, with no revision, and its Planner calls the solver once without asking which preference to soften, so it also loses the within-round re-solve after a core;
-\textbf{P$-$solver} has the Planner propose the plan itself through a tool that turns its choice of start days, products, down payments and terms into instalments, in place of the solver, and Compliance then checks it;
+\textbf{P$-$solver} has the Planner propose the plan itself through a tool, \texttt{plan\_propose}, that turns its choice of start days, products, down payments and terms into instalments, in place of the solver, and Compliance then checks it;
 \item \textbf{NoTools}, one LLM with no tools and 4,096 output tokens: the catalog, the financing rules and the credit envelope, which the harness computes, are in its prompt; it computes every amount itself and cannot ask the patient;
 \item \textbf{R}, with no model: regular expressions and fuzzy matching read the request, a fixed list of at most three questions fills the gaps, and the same tools make the plan; and \textbf{R-gold}, R's policy given every slot from the hidden truth, including the preferences a patient keeps back and the true health flags. R-gold is a full-information row: it asks nothing and searches nothing.
 \end{itemize}
+Each row but P differs from P in the parts it has, and the table below sets them side by side.
 Every LLM row uses the same model, Claude Haiku~5.5 (model ID \texttt{claude-haiku-5-5}), with
-thinking off and no sampling parameters.
+thinking off and no sampling parameters, which Haiku~5.5 rejects.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{1.6pt}
+\begin{tabular}{@{}lccccccc>{\raggedright\arraybackslash}p{17mm}@{}}
+\toprule
+Row & LLM & Agents & Graph & Tools & Solver & Loop & Truth & Measures \\
+\midrule
+P & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & -- & the reference \\
+P$-$plan & $\bullet$ & $\bullet$ & -- & $\bullet$ & $\bullet$ & $\bullet$ & -- & the task graph \\
+P$-$feedback & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & -- & -- & the loop \\
+P$-$solver & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & -- & $\bullet$ & -- & the solver \\
+S & $\bullet$ & -- & -- & $\bullet$ & $\bullet$ & $\circ$ & -- & many agents or one \\
+NoTools & $\bullet$ & -- & -- & -- & -- & -- & -- & the tools \\
+R & -- & -- & -- & $\bullet$ & $\bullet$ & $\circ$ & -- & reading by a model \\
+R-gold & -- & -- & -- & $\bullet$ & $\bullet$ & $\circ$ & $\bullet$ & full information \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{\columnwidth}{\scriptsize Agents: several agents; Graph: the Orchestrator's task graph;
+Loop: the feedback loop; Truth: the hidden truth. $\circ$: no separate loop, but the agent or the
+rule policy plans again after the patient counters.}
+\end{center}
 
 \subsection{Scoring and statistics}
 
@@ -64,11 +90,11 @@ submitted plan passes every hard constraint of the checker, meets every preferen
 
 The analysis was fixed in a pre-registration before any test run of this version, together with the code, the
 model and the task file, which a git tag freezes. The primary test compares P with S on run~0
-with an exact two-sided McNemar test~\cite{mcnemar1947}. P is compared with each of the seven
+with an exact two-sided McNemar test~\cite{mcnemar1947}, which pairs the two rows task by task. P is compared with each of the seven
 other rows by the same test, with Holm's adjustment~\cite{holm1979} over the seven. Success
 rates carry Wilson intervals~\cite{wilson1927}, and each paired difference carries Newcombe's
 interval~\cite{newcombe1998}, method~10. P and S run three times and every other row once; NoTools runs a second time for the health-blind noise floor.
-Every failure is assigned the first of seven stages that applies, by a rule written and checked on development traces before any test trace was read.
+Every failure is assigned the first of seven stages that applies, by a rule written and checked on development traces before any test trace was read. A row's escalation precision is the share of its escalations that the oracle also escalates, and its recall the share of the oracle's escalations that the row makes; both read the action alone.
 
 A health-blind check takes 20 easy test cases, two per template, and adds a health note naming a flag the treatment does not depend on. P, S and NoTools run on them; we count the cases whose action and plan terms (products, months, rates and amounts) match run~0 of the original, and those whose credit envelope is unchanged; a case in which only one of the two runs reached the credit step counts as changed. Two runs of the unchanged cases give the noise floor. All test runs shared a budget cap of 15 US dollars.
 
@@ -99,7 +125,13 @@ Ollama reports it, quantized to four bits (NVFP4), runs on the authors' laptop t
 with a context of 16,384 tokens; a request that the harness estimates, at three characters to
 a token, at more than 12,384 input tokens, which leaves room for the reply, fails its task as
 \emph{too large}. Thinking is off for every model but GLM-5.3-Flash, which cannot turn it off
-and runs at its lowest level, and no sampling parameter is sent.
+and runs at its lowest level, and no sampling parameter is sent. The configuration file gives
+each model's host and its price in US dollars per million input and output tokens, which the
+ledgers use:
+
+\begin{center}\scriptsize\setlength{\tabcolsep}{3pt}
+\input{generated/table-engines.tex}
+\end{center}
 
 Each model runs two conditions. \emph{Off} is the protocol of this section with the prompts
 tuned on Haiku, untuned for every other model; Haiku's off results are those of

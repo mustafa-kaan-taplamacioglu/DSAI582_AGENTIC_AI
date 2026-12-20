@@ -2,7 +2,10 @@
 \section{Problem Formulation}\label{sec:problem}
 
 A case is a request from a patient, the applicant's financial profile, an optional
-health note, and preferences the request may leave out. The system must return one of four
+health note, and preferences the request may leave out. The profile holds the monthly net income
+and debt payments, a credit-bureau score, the delinquencies of the last two years, the months of
+credit history and the share of revolving credit in use; with it, the applicant's form says
+whether the applicant is of age, and it has no health field. The system must return one of four
 actions: an \emph{offer} (a payment plan that meets every stated and hidden preference), a
 \emph{counter-offer} (the plan closest to the request when the preferences cannot all hold,
 with the preferences in conflict), a \emph{decline} (with the credit reason codes), or an
@@ -11,7 +14,10 @@ with the preferences in conflict), a \emph{decline} (with the credit reason code
 \subsection{The payment plan}
 
 The treatment is a pathway: phases $i \in \Phi$ with a duration $d_i$, a price $c_i$, the
-phases $\mathrm{pre}(i)$ it must follow and a gap $[g^-_i, g^+_i]$ after them. The credit
+phases $\mathrm{pre}(i)$ it must follow and a gap $[g^-_i, g^+_i]$ after them. The clinic offers
+four product types: its own instalment sale, a loan from a partner lender linked to the
+treatment, credit-card instalments, and an interest-free plan that the clinic subsidises and
+never advertises. The credit
 assessment gives an envelope: the financing options $j \in O$ open to the applicant, each with
 a product type, a monthly rate, the terms $t \in T_j$ it allows with their principal caps
 $\bar p_{jt}$, and a monthly cap $\bar M$. A plan chooses
@@ -28,8 +34,9 @@ s_i &\ge s_k + d_k + g^-_i, \quad s_i \le s_k + d_k + g^+_i \quad (k \in \mathrm
 0 &\le p_{jt} \le \bar p_{jt}\, y_{jt},\\
 M &= \textstyle\sum_{j,t} \left(a_{jt}\, p_{jt} + m_{jt}\, y_{jt}\right) \le \bar M,
 \end{align}
-where $a_{jt}$ is the annuity factor of option $j$ at term $t$, taxes on interest included and
-rounded up, and $m_{jt}$ the largest rounding an instalment can carry, so that $M$ bounds every
+where $a_{jt}$ is the annuity factor of option $j$ at term $t$, rounded up and, for a linked
+loan, with the two taxes on its interest included, the fund levy KKDF and the banking and
+insurance transactions tax BSMV, and $m_{jt}$ the largest rounding an instalment can carry, so that $M$ bounds every
 month's total instalment from above. The product terms, amount bands and rates come from a rules file in which every value is marked with where it comes from: a legal text, checked at its primary source or through a secondary one, or a design choice of this study; the product terms and the rates of the credit tiers are design choices. The annual cost rate of a plan is computed as Annex~1 of Turkish Regulation~29363 prescribes~\cite{reg29363}.
 
 \subsection{Preferences and the objective}

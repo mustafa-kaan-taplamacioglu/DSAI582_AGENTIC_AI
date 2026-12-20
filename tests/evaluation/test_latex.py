@@ -144,6 +144,8 @@ def test_the_prose_types_no_result_number_and_cites_only_known_keys() -> None:
         known |= models_numbers(summary) | loops_numbers(read_loops(MODELS, summary))
         known |= costs_numbers(read_costs(SUMMARY.parent, summary))
         known |= transfer_numbers(read_transfer(SUMMARY.parent, summary, _results()))
+        known |= reports_numbers(read_reports(SUMMARY.parent, summary, _results()))
+        known |= spend_numbers(read_spend(REPO / "runs" / "spend", REPO, summary))
     for path in [*sorted(PROSE.glob("*.tex")), PROPOSAL]:
         text = COMMENT.sub("", path.read_text())
         if path.name not in QUOTING:

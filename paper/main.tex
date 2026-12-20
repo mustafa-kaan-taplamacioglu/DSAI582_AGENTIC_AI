@@ -43,9 +43,9 @@ fail at the treatment pathway about equally often; beyond that, the single agent
 failure is a correct plan under the wrong action, which Medivade sets in code, and Medivade's
 is a run that ends without a plan. A second pre-registered study ran the evaluation on six more
 models and, for all seven, with and without a recursive loop in which an agent on the same model
-edits the agents' instructions after their failures on training tasks. On no model did Medivade
-solve significantly more tasks than the single agent, which, with the original instructions, was
-significantly ahead on two of the seven; a fixed pipeline solved more than Medivade's per-case
+edits the agents' instructions after their failures on training tasks. Removing the feedback loop or the solver cost Medivade significantly on every model, but on
+no model did Medivade solve significantly more tasks than the single agent, which, with the
+original instructions, was significantly ahead on two of the seven; a fixed pipeline solved more than Medivade's per-case
 task graphs on six of the seven, significantly within the model on three; and no edit kept on held-out tasks
 raised test success significantly.
 \end{abstract}

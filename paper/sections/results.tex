@@ -232,7 +232,8 @@ and for the local model (\res{models.qwen3-5-4b-local.off.P.success} against
 \res{models.qwen3-5-4b-local.off.PvsS.holm}). DeepSeek-V4.1-Flash-1017's difference has an
 unadjusted $p$ of \res{models.deepseek-v4-1-flash-1017.off.PvsS.p} and a Holm $p$ of
 \res{models.deepseek-v4-1-flash-1017.off.PvsS.holm}. On no model did P solve significantly more
-tasks than S. The on condition ran for MiMo-V2.6-Flash, Qwen3.8-Flash and GLM-5.3-Flash, whose
+tasks than S. Haiku's P against S thus carries two adjusted $p$-values: \res{S.holm} over the seven
+rows of Table~\ref{tab:main}, and \res{models.haiku-5-5.off.PvsS.holm} over the seven models here. The on condition ran for MiMo-V2.6-Flash, Qwen3.8-Flash and GLM-5.3-Flash, whose
 loops kept an edit; there, too, S solved more tasks than P on each model, significantly after
 adjustment for Qwen3.8-Flash and GLM-5.3-Flash (Holm $p$ \res{models.qwen3-8-flash.on.PvsS.holm}
 and \res{models.glm-5-3-flash.on.PvsS.holm}).
@@ -310,8 +311,9 @@ than with the other models: P \res{models.qwen3-5-4b-local.off.P.success} and S
 \res{models.qwen3-5-4b-local.off.S.success}; NoTools solved
 \res{models.qwen3-5-4b-local.off.NoTools.success}. Most of its NoTools tasks and some of its S
 tasks ended as too large, their requests estimated above its input ceiling; none of P's did.
-Most of P's failures were runs that the harness ended because the model's output stayed
-invalid: no valid report within an agent's turns, or two invalid task graphs. Neither of its
+Most of P's failures, \res{models.qwen3-5-4b-local.off.P.stage.gave_up} of
+\res{models.qwen3-5-4b-local.off.P.failures}, were runs that the harness ended because the model's
+output stayed invalid: no valid report within an agent's turns, or two invalid task graphs. Neither of its
 loops kept an edit (Table~\ref{tab:loops}): from \res{models.qwen3-5-4b-local.loop.p.start} and
 \res{models.qwen3-5-4b-local.loop.s.start} held-out successes, each stopped for futility after
 \res{models.qwen3-5-4b-local.loop.p.rounds} and \res{models.qwen3-5-4b-local.loop.s.rounds}
@@ -319,3 +321,37 @@ rounds. In every round the Improver's candidate was
 refused before it was measured, because a rewritten file did not keep its first line, which the
 loop requires; some rounds also ended when the Improver's own request was estimated above the
 input ceiling. Its on condition was therefore skipped.
+
+\begin{table*}[t]
+\caption{The rest of each model's evaluation (test run~0): the success of P$-$feedback, P$-$solver
+and NoTools; P's failures with those that gave up, hit a limit or ended without a plan, and S's
+with its action labels; the share of faithful explanations and the mean latency per task of P and
+S; and the model's recorded spend in US dollars over all its runs, loops included. Haiku's off row
+is the evaluation of Table~\ref{tab:main}, whose runs are recorded in its own ledger, so its spend
+is that of the study's other runs of Haiku, its loops among them. P's tests against these rows are in each model's report, within the
+model's own Holm family.}
+\label{tab:rows}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\input{generated/table-study-rows.tex}
+\end{table*}
+
+\paragraph{The other rows, and what each model cost} Table~\ref{tab:rows} gives the rest of each
+model's evaluation. On every model and in both conditions, P solved more test tasks than
+P$-$feedback and than P$-$solver, each significantly within the model's own family; the largest of
+these Holm $p$-values is Qwen3.8-Flash's against P$-$feedback, off
+(\res{models.qwen3-8-flash.off.P-feedback.holm}). P also solved significantly more than R on every
+model but the local one, where R, which uses no model, solved more (P $-$ R
+\res{models.qwen3-5-4b-local.off.R.diff} points, Holm $p$ \res{models.qwen3-5-4b-local.off.R.holm}).
+A run that gave up, hit a limit or ended without a plan was P's commonest failure on every model
+and in every condition, tied off on DeepSeek-V4.1-Flash-1017 with a missed preference
+(\res{models.deepseek-v4-1-flash-1017.off.P.stage.gave_up} each); on Qwen3.8-Flash it was
+\res{models.qwen3-8-flash.off.P.stage.gave_up} of P's \res{models.qwen3-8-flash.off.P.failures}
+failures off. S's action labels recur on other models: off, they were
+\res{models.gpt-6-luna.off.S.stage.action_label} of GPT-6 Luna's
+\res{models.gpt-6-luna.off.S.failures} failures. P's explanations matched the tools more often than S's on every model
+and in every condition, and S's least often on Qwen3.8-Flash
+(\res{models.qwen3-8-flash.off.S.faithful} off, \res{models.qwen3-8-flash.on.S.faithful} on). P took \res{models.gpt-6-luna.off.P.latency}\,s a
+task on GPT-6 Luna and \res{models.qwen3-5-4b-local.off.P.latency}\,s on the local model. The
+study's ledgers record \res{spend.models} for the seven models, under approved caps of
+\res{spend.models.cap} in all; Qwen3.8-Flash cost the most, \res{models.qwen3-8-flash.spend}, and
+the local model nothing.

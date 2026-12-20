@@ -9,6 +9,7 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
+from support.platform import REFERENCE_ONLY
 
 from medivade.finance import format_tl
 from medivade.groundtruth import Task, load_tasks
@@ -69,6 +70,7 @@ def test_a_bundle_asks_for_both_treatments_of_one_vertical() -> None:
             }
 
 
+@REFERENCE_ONLY
 def test_the_cli_regenerates_the_committed_files(tmp_path: Path) -> None:
     subprocess.run(
         ["medivade", "tasks", "generate", "--data", str(DATA), "--out", str(tmp_path)],

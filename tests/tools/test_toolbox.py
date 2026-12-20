@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 from support.outcomes import lira, proposal_of
+from support.platform import REFERENCE_ONLY
 
 from medivade.domain.credit import FinancialProfile
 from medivade.groundtruth import Task, load_tasks
@@ -269,6 +270,7 @@ def test_a_toolbox_runs_only_the_tools_it_was_given() -> None:
     assert "plan_propose" in [s.name for s in given.specs()]
 
 
+@REFERENCE_ONLY
 def test_a_proposal_of_the_oracles_choices_is_the_oracles_plan_and_complies() -> None:
     proposed = 0
     for task in DEV:

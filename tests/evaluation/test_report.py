@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 from support.agents import DEV, WORLD
+from support.platform import REFERENCE_ONLY
 from support.scores import score_of
 
 from medivade.baselines.rules import RuleAgent
@@ -113,6 +114,7 @@ def _blind_runs(tmp_path: Path, reads_health: dict[str, bool] | None = None) -> 
     return noted
 
 
+@REFERENCE_ONLY
 def test_the_health_blind_check_counts_what_moved(tmp_path: Path) -> None:
     from medivade.evaluation.report import blindness
 
@@ -131,6 +133,7 @@ def test_the_health_blind_check_counts_what_moved(tmp_path: Path) -> None:
     assert again.same_with_note == found.cases - 1 and again.envelope_same == found.cases - 1
 
 
+@REFERENCE_ONLY
 def test_a_credit_assessment_that_reads_health_fails_the_check(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

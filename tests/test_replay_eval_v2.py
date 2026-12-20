@@ -8,6 +8,7 @@ test-set offers of rows P, P - solver and S, copied from `runs/test-*-r0/traces/
 from pathlib import Path
 
 import pytest
+from support.platform import REFERENCE_ONLY
 
 from medivade.cli import make_arm
 from medivade.groundtruth import load_tasks
@@ -25,6 +26,7 @@ TEST = {t.case.task_id: t for t in load_tasks(REPO / "data" / "tasks" / "test.js
 TRACES = ("p-test-112-r0.jsonl", "psolver-test-119-r0.jsonl", "s-test-029-r0.jsonl")
 
 
+@REFERENCE_ONLY
 @pytest.mark.parametrize("name", TRACES)
 def test_a_real_eval_v2_trace_replays_unchanged(name: str) -> None:
     events = read_trace(FIXTURES / name)

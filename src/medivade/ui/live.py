@@ -15,7 +15,8 @@ A person picks the model from the seven of the model study (plan/feedback-clarit
 Haiku 5.5, on which the prompts were tuned, is the default. Every model runs P's eval-v2
 instructions, as in the study's off condition. The person also picks the task graph: P's,
 planned per case by the Orchestrator, or P-plan's fixed pipeline, which a model that often emits
-an invalid graph, the local one above all, gets through more often.
+an invalid graph, the local one above all, gets through more often. The local model's client
+also repairs two formatting slips in its tool calls (`Lenient`).
 """
 
 import os
@@ -25,6 +26,8 @@ from collections.abc import Callable
 from datetime import date, datetime
 from pathlib import Path
 
+from pydantic import JsonValue
+
 from medivade.agents.orchestrator import orchestrate
 from medivade.agents.system import MultiAgent
 from medivade.case import CaseInput
@@ -32,6 +35,7 @@ from medivade.domain.credit import FinancialProfile
 from medivade.groundtruth import Task
 from medivade.human import HumanPatient
 from medivade.llm import BudgetGuard, LLMClient, load_engines, make_transport
+from medivade.llm.types import LLMRequest, LLMResponse
 from medivade.patient import Patient
 from medivade.runner import SimulatedPatient, run_case
 from medivade.session import LLM
@@ -41,6 +45,7 @@ from medivade.world import World
 LIVE_SPLITS = ("dev", "pilot")
 BUDGET = Path("budget.live.toml")
 ENGINE = "haiku-5-5"
+LOCAL = "qwen3-5-4b-local"
 ENGINES = {
     "haiku-5-5": "Claude Haiku 5.5 (Anthropic)",
     "gpt-6-luna": "GPT-6 Luna (OpenAI)",
@@ -74,7 +79,43 @@ def real_llm(name: str = ENGINE) -> LLM:
     if not BUDGET.is_file():
         raise NotLive(f"no approved live budget: {BUDGET} does not exist")
     engine = load_engines(Path("engines.toml"))[name]
-    return LLMClient(engine, make_transport(engine, os.environ), BudgetGuard.from_file(BUDGET))
+    client = LLMClient(engine, make_transport(engine, os.environ), BudgetGuard.from_file(BUDGET))
+    return Lenient(client) if name == LOCAL else client
+
+
+def _repaired(value: JsonValue) -> JsonValue:
+    """An argument with two slips undone: the word None or null for an empty value, and a
+    string wrapped in a second pair of quotes. In the model study they were the local model's
+    commonest invalid tool arguments (plan/feedback-clarity.md, after B3)."""
+    if isinstance(value, dict):
+        return {key: _repaired(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_repaired(item) for item in value]
+    if isinstance(value, str) and value.strip() in ("None", "null"):
+        return None
+    if isinstance(value, str) and len(value) >= 2 and value[0] == value[-1] == '"':
+        return value[1:-1]
+    return value
+
+
+class Lenient:
+    """The local model's client, with each tool call's arguments repaired before an agent
+    reads them. The arguments are still validated as before, and the provider's raw response
+    stays in the trace as it came."""
+
+    def __init__(self, inner: LLM) -> None:
+        self.inner = inner
+
+    def complete(self, request: LLMRequest) -> LLMResponse:
+        response = self.inner.complete(request)
+        calls = tuple(
+            call.model_copy(
+                update={"arguments": {k: _repaired(v) for k, v in call.arguments.items()}}
+            )
+            for call in response.message.tool_calls
+        )
+        message = response.message.model_copy(update={"tool_calls": calls})
+        return response.model_copy(update={"message": message})
 
 
 def custom_case(

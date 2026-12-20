@@ -512,5 +512,7 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
   $1.00 each and the local model at $0, $4.00 in all. Every model runs P's eval-v2
   instructions. The same pages let a person pick the task graph too: P's, or the fixed
   pipeline that the code already runs for P-plan (`MultiAgent()`); this changes only the
-  same `ui/` files. Live runs take dev and pilot tasks and written cases only, as before, and no
+  same `ui/` files. For the local model only, the app's client repairs two slips in tool-call
+  arguments before the agents read them (`Lenient` in `ui/live.py`); no run of the study
+  went through it. Live runs take dev and pilot tasks and written cases only, as before, and no
   live run is part of any result; the study's runs, reports and comparison are unchanged.

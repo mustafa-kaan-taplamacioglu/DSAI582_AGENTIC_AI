@@ -17,7 +17,7 @@ from medivade.groundtruth import Task, load_tasks
 from medivade.human import HumanPatient
 from medivade.llm import BudgetGuard, load_engines
 from medivade.llm.errors import BudgetExceeded
-from medivade.llm.types import JsonObject, LLMRequest, LLMResponse
+from medivade.llm.types import JsonObject, LLMRequest, LLMResponse, Message
 from medivade.session import LLM
 from medivade.trace import GraphStep, Start, ToolStep, read_trace
 from medivade.ui import live
@@ -204,6 +204,36 @@ def test_a_sample_case_runs_the_fixed_pipeline_when_the_person_picks_it(
     assert any("Task graph: The fixed pipeline (P-plan)." in c for c in _texts(app))
     with pytest.raises(live.NotLive, match="not a row"):
         live.LiveRun.of_task(TASK, WORLD, script, None, tmp_path, row="S")
+
+
+def test_the_local_models_client_repairs_two_slips_and_no_other_model_is_wrapped(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The local model's commonest invalid arguments in the study: None or null as a word, and
+    a name in a second pair of quotes. Other text is left alone, and only the local model's
+    client repairs anything."""
+    arguments: JsonObject = {
+        "avoid_product": "None",
+        "finish_by_day": "null",
+        "product": '"card"',
+        "relaxed": ['"down_budget_kurus"'],
+        "question": "Kept as it is.",
+    }
+    script = RoleScript({"Repair": [[("plan_solve", arguments)]]})
+    request = LLMRequest(
+        system="Repair this", messages=(Message(role="user", text="go"),), max_output_tokens=10
+    )
+    call = live.Lenient(script).complete(request).message.tool_calls[0]
+    assert call.arguments == {
+        "avoid_product": None,
+        "finish_by_day": None,
+        "product": "card",
+        "relaxed": ["down_budget_kurus"],
+        "question": "Kept as it is.",
+    }
+    assert isinstance(live.real_llm(live.LOCAL), live.Lenient)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "a-test-value")
+    assert not isinstance(live.real_llm("haiku-5-5"), live.Lenient)
 
 
 def test_every_live_model_has_a_ceiling_in_the_live_budget_and_no_other_model_runs() -> None:

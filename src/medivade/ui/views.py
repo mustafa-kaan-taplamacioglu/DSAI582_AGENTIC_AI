@@ -121,7 +121,9 @@ def model_choice(key: str) -> str:
     st.caption(
         "The prompts were tuned on Claude Haiku 5.5; the other models run them as they are, "
         "as in the model study. GPT-6 Luna needs the OpenAI key and the OpenRouter models the "
-        "OpenRouter key in .env; the local model needs Ollama running on this machine."
+        "OpenRouter key in .env; the local model needs Ollama running on this machine. For the "
+        "local model, the app repairs two slips in its tool calls (None written as a word, a "
+        "name in a second pair of quotes) before the agents read them; a local run takes minutes."
     )
     return engine
 

@@ -117,7 +117,9 @@ seven pages:
 Both live pages let you pick the model, one of the model study's seven (Haiku 5.5 by default;
 each needs its provider's key in `.env`, the local one Ollama), and the task graph: P's,
 planned per case by the Orchestrator, or the fixed pipeline of P-plan, which the local model
-gets through more often.
+gets through more often. For the local model the app also repairs two slips in its tool calls
+(`None` written as a word, a name in a second pair of quotes), its commonest invalid arguments
+in the model study; a local run takes several minutes.
 
 A live run costs about half a cent from `budget.live.toml`. The New case and Sample cases
 pages show how much of the budget is spent.

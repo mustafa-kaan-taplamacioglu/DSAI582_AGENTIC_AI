@@ -185,7 +185,9 @@ visit; New case, where a person writes a case and answers as the patient; Sample
 runs P on a development or pilot case; Results; Replay; and the Review queue. In a live run, a person
 picks the model, one of the model study's seven, and the task graph: P's, or the fixed pipeline of
 P-plan. For the local model only, the app repairs two formatting slips in its tool calls before
-the agents read them; no run of the study went through that repair. The application listens on
+the agents read them; and in every live run, an agent that used its turns without a valid report
+gets one last call for it, and Intake's choices that the treatment does not have are dropped
+after its one correction. No run of the evaluation or the study went through any of these. The application listens on
 the local machine only and sends no usage statistics; its live runs spend from a capped budget of
 their own, and test and health-blind tasks are closed to them. After the study, one live run of P
 per model on the same development case ended with a submitted decision for five of the seven

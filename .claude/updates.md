@@ -2,11 +2,12 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **In progress (2026-12-20 17:27):** the project guide's content is in the paper and the README
-  (`plan/guide-into-paper.md`, approved by Kaan before 17:11). Built and committed locally
-  (`13713f4` generator, `d2d9cb6` paper, `8c0a729` and the next commit README); the local gate
-  passed (857 tests). Not yet pushed: waiting for a fresh-context check of the paper text, then
-  push, CI on `main`, the tag, the release PDF (now 18 pages) and its notes.
+- **Done (2026-12-20 17:44):** the guide's content is in the paper and the README; tag
+  `submission` moved `53574d4` -> `de79333` (CI green on all three OSes); release PDF from a
+  `git archive` of `de79333`, 18 pages, 149,554 B, sha256 `c0eb04dd...`, read back signed out
+  (200, same sha); notes name `de79333`.
+- **In progress (17:48): forgiving live runs** (Kaan's decision below). Built and tested, not yet
+  pushed or tagged.
 - **Decided (Kaan, 2026-12-20, about 17:35):** after the guide work is pushed and tagged,
   measure Qwen3.8 in the app's live path (P and P-plan on the dev cases, from
   `budget.live.toml`, under 0.10 USD), then fix its gave-ups in the app only (Intake's report
@@ -239,6 +240,21 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 ---
 
 ## Log
+
+### 2026-12-20 evening — Qwen3.8 in the app: measured, then forgiving live runs
+**Measured** (scratch script through `ui/live.py::LiveRun`, simulated patient,
+`budget.live.toml`): Qwen3.8 P on the 22 dev tasks submitted 19 and gave up on 3 (dev-007,
+dev-011, dev-020), each "report_plan: no valid report in 8 turns"; scored 18/22 (dev-021 missed
+two preferences); 0.0816 USD.
+**Did** `MultiAgent(forgiving=True)`, used by `ui/live.py::live_arm` only: an agent out of its 8
+turns gets one last call in which only its report counts (`LAST` in `agents/system.py`), and
+Intake's choices that are no choice of the treatment are dropped after its correction when no
+other problem remains. `make_arm` never sets it (test). Note in `prereg-models.md`; one sentence
+in the paper's app paragraph; README.
+**Found** Intake's report that does not fit the catalog was already sent back once; the side
+session's proposal to add that was moot. Rerun of the three gave-ups with the change: all three
+submitted, 2/3 scored; the last call fired in one (dev-011, which succeeded); the other two
+reported in time on this run, so the rate effect is not measured. 0.0186 USD.
 
 ### 2026-12-20 evening — The project guide in the paper and the README
 **Did** `plan/guide-into-paper.md`: the guide's content minus the likely questions, the talk plan

@@ -32,6 +32,7 @@ from medivade.agents.system import (
     CLINICAL,
     EXPLAINER,
     INTAKE,
+    LAST,
     PLANNER,
     PLANNER_PROPOSE,
     PLANNER_SINGLE,
@@ -605,3 +606,28 @@ def test_a_preference_learned_after_intake_still_makes_a_counter_offer() -> None
     MultiAgent().run(task.case, session)
     outcome = session.toolbox.outcome
     assert outcome is not None and outcome.action == "counter_offer"
+
+
+def test_a_forgiving_run_gives_an_agent_out_of_turns_one_last_call_for_its_report() -> None:
+    task = _task("plain")
+    first, report = _solve(task, "plan-3")
+    stalled: list[Turn] = [first, *([[]] * 7)]
+
+    def script() -> RoleScript:
+        return RoleScript(
+            {
+                INTAKE: _intake(task),
+                CLINICAL: _clinical(task),
+                PLANNER: [*stalled, report],
+                EXPLAINER: _explain("Your plan is ready."),
+            }
+        )
+
+    strict = run_task(MultiAgent(), task, WORLD, script())[-1]
+    assert isinstance(strict, End) and strict.stop == "gave_up" and "report_plan" in strict.note
+    llm = script()
+    session = _session(task, llm)
+    MultiAgent(forgiving=True).run(task.case, session)
+    assert session.toolbox.outcome is not None and session.toolbox.outcome.action == "offer"
+    last = [r for r in llm.requests if r.system.startswith(PLANNER[:40])][-1]
+    assert last.messages[-1].text == LAST.format(name="report_plan")

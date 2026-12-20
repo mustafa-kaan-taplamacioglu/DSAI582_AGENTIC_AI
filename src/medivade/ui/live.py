@@ -201,7 +201,7 @@ class LiveRun:
 
     def _run(self, world: World, llm: LLM, patient: Patient, k: int) -> None:
         try:
-            arm = MultiAgent(row="P", graph=orchestrate) if self.row == "P" else MultiAgent()
+            arm = live_arm(self.row)
             events = run_case(
                 arm,
                 self.case,
@@ -221,6 +221,13 @@ class LiveRun:
     @property
     def done(self) -> bool:
         return not self._thread.is_alive()
+
+
+def live_arm(row: str) -> MultiAgent:
+    """P or P-plan as a live run runs them: forgiving, unlike the evaluation's (`CaseRun`)."""
+    if row == "P":
+        return MultiAgent(row="P", graph=orchestrate, forgiving=True)
+    return MultiAgent(forgiving=True)
 
 
 def _reserve(out: Path, case_id: str) -> tuple[Path, int]:

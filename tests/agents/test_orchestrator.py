@@ -140,6 +140,33 @@ def test_two_reports_the_catalog_contradicts_end_the_run() -> None:
     assert isinstance(end, End) and end.stop == "gave_up" and "catalog" in end.note
 
 
+def test_a_forgiving_run_drops_choices_no_treatment_has_and_keeps_every_other_check() -> None:
+    task = next(t for t in DEV if t.case.task_id == "dev-003")
+    intake = _intake(task)
+    report = intake[1][0][1]
+    assert isinstance(report["choices"], dict) and report["choices"]
+    unknown: Turn = [("report_intake", report | {"choices": report["choices"] | {"priority": "x"}})]
+    llm = RoleScript(
+        {
+            ORCHESTRATOR: _emit(LEAN),
+            INTAKE: [intake[0], unknown, unknown],
+            CLINICAL: [],
+            PLANNER: _solve(task, "plan-3"),
+            EXPLAINER: _explain("Your plan is ready."),
+        }
+    )
+    session = _session(task, llm)
+    MultiAgent(row="P", graph=orchestrate, forgiving=True).run(task.case, session)
+    assert session.toolbox.outcome is not None and session.toolbox.outcome.action == "offer"
+    wrong: Turn = [("report_intake", report | {"choices": {"rhythm": "daily"}})]
+    llm = RoleScript(
+        {ORCHESTRATOR: _emit(LEAN), INTAKE: [intake[0], wrong, wrong], CLINICAL: [], PLANNER: []}
+    )
+    arm = MultiAgent(row="P", graph=orchestrate, forgiving=True)
+    end = run_task(arm, task, WORLD, llm)[-1]
+    assert isinstance(end, End) and end.stop == "gave_up" and "catalog" in end.note
+
+
 def test_a_comply_step_needs_a_plan_step_before_it() -> None:
     from medivade.agents.graph import Step, TaskGraph
 

@@ -530,3 +530,10 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
   values), whether Ollama answers at the local engine's address, and which runs have traces,
   and says how to add what is missing. It still starts no run and writes nothing, so no result
   can depend on it.
+- 2026-12-20 (Kaan): **forgiving live runs, after the study.** Two of the app's commonest
+  gave-ups get a second chance in live runs only (`src/medivade/agents/system.py`, allowed;
+  `ui/live.py::live_arm`): an agent that used its eight turns without a valid report gets one
+  last call in which only its report counts, and Intake's choices that the treatment does not
+  have are dropped after its one correction, when no other problem remains. Both sit behind
+  `forgiving`, which defaults to off; `medivade.cli.make_arm`, the evaluation's and the study's
+  rows, never sets it, and a test checks this. No run, report or comparison changes.

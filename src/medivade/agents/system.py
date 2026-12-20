@@ -59,7 +59,13 @@ MAX_ROUNDS = 4
 MAX_AGENT_TURNS = 8
 MAX_OUTPUT_TOKENS = 1_536
 NUDGE = "Use your tools; finish by calling your report tool."
+LAST = "Your turns are up. Call {name} now with what you have; no other call will run."
+"""The one extra turn a forgiving run (the app's, not the evaluation's) gives an agent."""
 PLAN_TOOLS = ("plan_solve", "plan_propose")
+
+
+def _not_a_choice(name: str) -> str:
+    return f"{name} is not a choice of these treatments"
 
 
 class AgentGaveUp(ArmGaveUp):
@@ -112,9 +118,12 @@ def run_agent[Report: BaseModel](
     report: tuple[str, str, type[Report]],
     refuse: Callable[[ToolCall], str | None] = lambda call: None,
     max_output_tokens: int = MAX_OUTPUT_TOKENS,
+    last_call: bool = False,
 ) -> Report:
     """One agent's loop: its allowed tools, then its report tool, within MAX_AGENT_TURNS. A call
-    `refuse` objects to is refused with its message, as a call outside the list is."""
+    `refuse` objects to is refused with its message, as a call outside the list is. With
+    `last_call`, an agent that used its turns without a valid report gets one more, in which
+    only its report counts."""
     name, description, model = report
     specs = (*session.toolbox.specs(tools), _spec(name, description, model))
     messages: list[Message] = [Message(role="user", text=user)]
@@ -153,6 +162,24 @@ def run_agent[Report: BaseModel](
         messages.append(Message(role="tool", tool_results=tuple(results)))
         if reported is not None:
             return reported
+    if last_call:
+        if messages[-1].role == "user":
+            messages.pop()
+        messages.append(Message(role="user", text=LAST.format(name=name)))
+        response = session.complete(
+            LLMRequest(
+                system=system,
+                messages=tuple(messages),
+                tools=specs,
+                max_output_tokens=max_output_tokens,
+            )
+        )
+        for call in response.message.tool_calls:
+            if call.name == name:
+                try:
+                    return model.model_validate(call.arguments)
+                except ValidationError:
+                    continue
     raise AgentGaveUp(f"{name}: no valid report in {MAX_AGENT_TURNS} turns")
 
 
@@ -190,12 +217,16 @@ class CaseRun:
         feedback: bool = True,
         solver: bool = True,
         instructions: PInstructions = EVAL_V2_P,
+        forgiving: bool = False,
     ) -> None:
         self.case = case
         self.session = session
         self.instructions = instructions
         self.feedback = feedback
         self.solver = solver
+        self.forgiving = forgiving
+        """The app's live runs only: an agent out of turns gets one last call for its report, and
+        Intake's choices that are no choice of the treatment are dropped after its correction."""
         self.max_rounds = MAX_ROUNDS if feedback else 1
         self.checked = False
         self.memory = Memory()
@@ -253,7 +284,7 @@ class CaseRun:
         offered = {name: choice for t in templates for name, choice in t.choices.items()}
         for name, option in report.choices.items():
             if name not in offered:
-                problems.append(f"{name} is not a choice of these treatments")
+                problems.append(_not_a_choice(name))
             elif option not in offered[name].options:
                 problems.append(f"{name} is one of {list(offered[name].options)}, not {option}")
         return problems
@@ -268,6 +299,7 @@ class CaseRun:
                 user=user,
                 tools=tools,
                 report=("report_intake", description, IntakeReport),
+                last_call=self.forgiving,
             )
             problems = self._slot_problems(report)
             if not problems:
@@ -276,6 +308,14 @@ class CaseRun:
                 )
                 return
             user = f"{user}\n\nYour report does not fit the catalog: {problems}. Report again."
+        if self.forgiving:
+            kept = {n: o for n, o in report.choices.items() if _not_a_choice(n) not in problems}
+            dropped = report.model_copy(update={"choices": kept})
+            if not self._slot_problems(dropped):
+                self.memory.write(
+                    "intake", "slots", JSON_OBJECT.validate_python(dropped.model_dump(mode="json"))
+                )
+                return
         raise AgentGaveUp(f"Intake's report does not fit the catalog: {problems}")
 
     def intake(self) -> None:
@@ -293,6 +333,7 @@ class CaseRun:
             user=json.dumps(self.memory.view("clinical"), ensure_ascii=False),
             tools=("pathway_build",),
             report=("report_clinical", "Report the pathway you built.", ClinicalReport),
+            last_call=self.forgiving,
         )
         self._record_pathway(report.pathway_id)
 
@@ -356,6 +397,7 @@ class CaseRun:
             tools=tools,
             report=("report_plan", "Report the plan you propose.", PlanReport),
             refuse=self._refuse,
+            last_call=self.forgiving,
         )
         if report.plan_id is not None and report.plan_id not in self.session.toolbox.plans:
             report = report.model_copy(update={"plan_id": None})
@@ -540,6 +582,7 @@ class CaseRun:
             user=user,
             tools=("finance_apr",),
             report=("report_explanation", "Report the explanation for the patient.", ExplainReport),
+            last_call=self.forgiving,
         )
         sources = [json.dumps(e.result, ensure_ascii=False) for e in self.session.toolbox.events]
         sources.append(self.case.request)
@@ -554,6 +597,7 @@ class CaseRun:
                 ),
                 tools=("finance_apr",),
                 report=("report_explanation", "Report the corrected explanation.", ExplainReport),
+                last_call=self.forgiving,
             )
         self.memory.write("explainer", "explanation", report.explanation)
         arguments: dict[str, object] = {
@@ -577,8 +621,10 @@ class MultiAgent:
         feedback: bool = True,
         solver: bool = True,
         instructions: PInstructions = EVAL_V2_P,
+        forgiving: bool = False,
     ) -> None:
         self.row = row
+        self.forgiving = forgiving
         self.instructions = instructions
         self.graph = graph or (lambda run: FIXED)
         self.feedback = feedback
@@ -596,6 +642,7 @@ class MultiAgent:
             feedback=self.feedback,
             solver=self.solver,
             instructions=self.instructions,
+            forgiving=self.forgiving,
         )
         graph = self.graph(state)
         finished: set[str] = set()

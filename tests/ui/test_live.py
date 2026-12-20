@@ -12,7 +12,7 @@ from support.agents import DEV, WORLD, RoleScript, Turn, _clinical, _explain, _i
 
 from medivade.agents.graph import FIXED
 from medivade.agents.orchestrator import ORCHESTRATOR
-from medivade.agents.system import ASK, CLINICAL, EXPLAINER, INTAKE, PLANNER
+from medivade.agents.system import ASK, CLINICAL, EXPLAINER, INTAKE, PLANNER, MultiAgent
 from medivade.groundtruth import Task, load_tasks
 from medivade.human import HumanPatient
 from medivade.llm import BudgetGuard, load_engines
@@ -319,3 +319,16 @@ def test_two_live_runs_of_one_task_keep_two_traces(tmp_path: Path) -> None:
         f"{TASK.case.task_id}-r0.jsonl",
         f"{TASK.case.task_id}-r1.jsonl",
     ]
+
+
+def test_live_runs_are_forgiving_and_the_evaluations_rows_are_not() -> None:
+    from medivade.cli import make_arm
+
+    assert [(a.row, a.forgiving) for a in map(live.live_arm, live.ROWS)] == [
+        ("P", True),
+        ("P-plan", True),
+    ]
+    task = DEV[0]
+    for row in ("P", "P-plan", "P-feedback", "P-solver"):
+        arm = make_arm(row, task)
+        assert isinstance(arm, MultiAgent) and arm.forgiving is False

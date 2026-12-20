@@ -364,7 +364,10 @@ each needs its provider's key in `.env`, the local one Ollama), and the task gra
 planned per case by the Orchestrator, or the fixed pipeline of P-plan, which the local model
 gets through more often. For the local model the app also repairs two slips in its tool calls
 (`None` written as a word, a name in a second pair of quotes), its commonest invalid arguments
-in the model study; a local run takes several minutes.
+in the model study; a local run takes several minutes. Live runs are also forgiving, unlike the
+evaluation's: an agent that used its eight turns without a valid report gets one last call for
+it, and Intake's choices that the treatment does not have are dropped after its one correction
+(`ui/live.py::live_arm`).
 
 A live run costs about half a cent from `budget.live.toml`. The New case and Sample cases
 pages show how much of the budget is spent.

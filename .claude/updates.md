@@ -243,6 +243,11 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 
 ## Log
 
+### 2026-12-20 evening — Table I names its model and why
+**Did** (Kaan, option B plus the tuning fact) Table I's caption: every LLM row on Claude Haiku
+5.5, "chosen as a fast, low-cost model for the evaluation's many runs and the model the prompts
+were tuned on". The table's caption named no model before; only Setup and the introduction did.
+
 ### 2026-12-20 evening — Held-out: no model is trained, and the Improver never sees it
 **Did** (Kaan) Setup: "No model is trained here": train and held-out are the loop's two task
 sets, named by analogy with a training and a validation set; the loop changes only instruction

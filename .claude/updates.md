@@ -3,12 +3,12 @@ _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
 - **Where things stand (2026-12-20, read 20:10; the final submission is due tonight):**
-  - **Submitted state:** tag `submission` = `cac8293`, CI (`.github/workflows/gate.yml`) green on
-    Linux, Windows and macOS; `origin/main` = `ddd0f09` (log-only commits after the tag). Release
-    `submission`, not a draft: `Project_Paper_IEEE_Medivade.pdf` (18 pages, 154,425 B, sha256
-    `b579762e...`, built from a `git archive` of `cac8293`) and
+  - **Submitted state (read 20:42):** tag `submission` = `52881f4`, CI (`.github/workflows/gate.yml`)
+    green on Linux, Windows and macOS; commits after the tag are log-only. Release
+    `submission`, not a draft: `Project_Paper_IEEE_Medivade.pdf` (19 pages, 155,996 B, sha256
+    `4414b6a5...`, built from a `git archive` of `52881f4`) and
     `Project_Presentation_Demo_Video_Medivade.mp4` (43,084,028 B, unchanged since 2026-12-17; it
-    shows the app of that day, as the notes and the README say). The notes name `cac8293`; PDF,
+    shows the app of that day, as the notes and the README say). The notes name `52881f4`; PDF,
     page, video and README read back signed out. The repo is PUBLIC; its GitHub description reads
     "DSAI 582 Agentic AI final project: Medivade (public)".
   - **Done today after the feedback work** (the Log has each, newest first): the project guide's
@@ -82,7 +82,7 @@ _Where this project stands. CLAUDE.md holds how it works._
    four-command gate chained with `&&` (global CLAUDE.md). Commits carry no `Co-Authored-By:
    Claude` trailer (Kaan, 2026-12-17). Files on Kaan's Desktop stay there, off the record. Read
    clock times from `date`; never guess them.
-1. [ ] **If the code, the paper or the app changes after `cac8293`** (a log update alone does not
+1. [ ] **If the code, the paper or the app changes after `52881f4`** (a log update alone does not
    count): gate, push, wait for CI on `main`, then move the tag `submission` to the new commit
    and name it in the release notes; rebuild and replace the release PDF only if `paper/` changed
    (build from a `git archive` export, upload with `--clobber`, download back signed out, compare
@@ -101,11 +101,8 @@ _Where this project stands. CLAUDE.md holds how it works._
    call fired once in three reruns; its effect is not measured).
 7. [ ] **Kaan, on a Windows computer (optional):** follow the README's Quick start and look at the
    app; CI covers Windows Server only.
-8. [ ] **Approved by Kaan 2026-12-20, placement 1 (before the Conclusion), building:** `plan/limitations-section.md`, one
-   "Limitations and Further Improvements" section (Threats to validity, VII-B and the Future work
-   merged, each limit with its improvement), a short README section, then the release routine
-   (Next 1). Placement options 1–3 in the plan; Claude's pick is 1 (Section IX, before the
-   Conclusion).
+8. [x] **Done 2026-12-20 20:42:** the Limitations and Further Improvements section (Section IX), the
+   README section, the tag at `52881f4` and the release (Log, same day).
 
 ## Open questions
 - **Decided (Kaan, 2026-12-15), now done:** (a) and (3) are in the paper, (a) as a small
@@ -128,7 +125,7 @@ _Where this project stands. CLAUDE.md holds how it works._
   `prereg.md` and `prereg-models.md` among them.
 - **The author block:** "Institute of Data Science and Artificial Intelligence" (Kaan,
   2026-12-17), in the paper and the video's title card.
-- **The page limit** for the paper is unknown. It is 18 pages now (15 before the guide's content).
+- **The page limit** for the paper is unknown. It is 19 pages now (15 before the guide's content, 18 before Section IX).
 - **Decided (Kaan, 2026-12-20), done:** Discussion VII-A(a) now says the interval [-9.2, +3.1]
   "rules out only a lead for P beyond its upper end or for S beyond its lower end" (it said
   only the P half; found 2026-12-17).
@@ -232,6 +229,10 @@ IX appears elsewhere. The prose scan covers the new file (a typed "3.0 points" f
 fresh checker found nothing lost and every reference right; its slips are fixed: A1's implant
 prices, A2's fix covering both causes, A4 claiming no effect, D3's "or ... we did not run one",
 two inherited repeats inside IX, and "47 of 50" out of the README.
+**Released** The gate's first try failed on `tests/test_english_only.py` (Kaan's Turkish words
+quoted in the plan); they were paraphrased and the unpushed commit amended. CI green on `52881f4`
+(three platforms); the tag moved from `cac8293`; the release PDF (155,996 B, 19 pages, sha256
+`4414b6a5...`) and notes replaced; read back signed out, the hashes match; the video is unchanged.
 
 ### 2026-12-20 evening — Table I names its model and why
 **Did** (Kaan, option B plus the tuning fact) Table I's caption: every LLM row on Claude Haiku

@@ -13,10 +13,12 @@ _Where this project stands. CLAUDE.md holds how it works._
     queue logs), the ku.edu.tr address on every commit and the Claude co-author lines are now
     public.
   - **2026-12-20, after the instructor's feedback (Next 4):** the paper (15 pages) names the
-    harness, keys Table I and explains the solver; the app has Start here, a Results key and a
-    model choice. The release's `Project_Paper_IEEE_Medivade.pdf` is now built from `ddf16ba`
+    harness, keys Table I and explains the solver; the app has Start here, a Results key, a
+    model choice and a task-graph choice. The release's `Project_Paper_IEEE_Medivade.pdf` is now built from `ddf16ba`
     (134,228 B, 15 pages, sha256 `066985f2...`, downloaded back signed out, equal); the notes
-    say so. The tag `submission` still points at `b921f69` (Kaan to decide whether it moves).
+    say so. **Kaan, 13:50: the tag `submission` moves** from `b921f69` to the commit that
+    records this, so that the tag, the code and the PDF agree; the paper is unchanged since
+    `ddf16ba`.
     The interval sentence fix of the morning (`e074ebf`) is in it.
   - **Kaan, 2026-12-17:** the final video is `Project_Presentation_Demo_Video_Medivade.mp4`
     (4:59; "this video is good"). It and the paper's PDF go into a GitHub Release `submission`,
@@ -121,7 +123,7 @@ _Where this project stands. CLAUDE.md holds how it works._
 2. [ ] **Optional, Kaan's yes:** remove the merged worktree `.claude/worktrees/paper-models`.
 3. [ ] **Kaan:** `/security-review` on `8e827fc` and `fcd33f2` (optional). Instructor access is
    done: the repo is public (Now).
-4. [ ] **The instructor's feedback, before tonight's submission (2026-12-20):** Kaan reported a
+4. [x] **The instructor's feedback, before tonight's submission (2026-12-20):** Kaan reported a
    feedback session with the instructor: the harness, Table I and the solver, and the app's use
    (an onboarding page) must be clearer, with some additions. `plan/feedback-clarity.md`
    (approved by Kaan 2026-12-20 13:10, Start here as its own page with the freeze amendment): A1-A4 paper, B1-B2 app (Start here page,
@@ -156,7 +158,7 @@ _Where this project stands. CLAUDE.md holds how it works._
    `OLLAMA_CONTEXT_LENGTH=16384` and stopped after) gave up: the Orchestrator gave two invalid
    graphs, as the local model often did in the study; $0. Each trace records the picked engine.
    Live ledger now $0.0343 of $4.00. **C done:** README (seven pages, 15-page paper,
-   `ddf16ba`); the release PDF from `ddf16ba` (Now). Open: whether the tag `submission`
+   `ddf16ba`); the release PDF from `ddf16ba` (Now). The tag `submission`
    moves from `b921f69` to the final commit (Kaan); the video is unchanged (C3).
    Proposed 13:40, waiting for Kaan: live checks of DeepSeek, MiMo and Qwen3.8 (not run yet,
    about $0.006), and a fixed-pipeline choice in the app for the local model. Why: today's local
@@ -174,6 +176,9 @@ _Where this project stands. CLAUDE.md holds how it works._
    Planner tried five times to relax a preference it had never set instead of setting it.
    This is the model's state tracking, the study's commonest local failure; the fixed
    pipeline does not reach it. Not tried: a bigger local model (needs a download).
+   Screens looked at, 13:50 (scratch DevTools script, app started and stopped): Sample cases
+   and New case with the model and task-graph choices, Results with its key open; no
+   defect. Not checked in the app: DeepSeek, MiMo, Qwen3.8 (Kaan chose not to run them).
 5. [ ] **Optional, Kaan's yes:** the key scan also flags account ids (`user_` plus a long id);
    the queue runtime files go into `.gitignore`; one line in the global CLAUDE.md, under Git:
    "No `Co-Authored-By` or other AI attribution lines in commit messages or PR descriptions."

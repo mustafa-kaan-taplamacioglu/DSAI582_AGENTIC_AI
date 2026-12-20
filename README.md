@@ -98,15 +98,18 @@ under `runs/spend/`, and its guard refuses a call past the cap.
 Run `uv run --env-file .env medivade app` in the repo root: `uv` finds the project there, and
 `--env-file .env` is read from the current folder. The app itself then runs in the repo root, so
 it finds `data/` and `runs/`. It listens on localhost only and sends no usage statistics. It has
-six pages:
+seven pages:
 
 - **Overview:** what Medivade is, its architecture and the headline results.
+- **Start here:** a guide for a first visit: what each page does and needs, a first case in
+  five steps, what happens inside a case, and the words the other pages use.
 - **New case:** write a request and the applicant's form, then talk to P as the patient. P asks
   what it needs and offers plans; you accept, counter or reject. The run is not scored, since
   there is no hidden truth.
 - **Sample cases:** run P on a dev or pilot task, with the simulated patient (scored) or
   yourself.
-- **Results:** the evaluation, read from `runs/results/test-v2/report.json`.
+- **Results:** the evaluation, read from `runs/results/test-v2/report.json`, with a key of its
+  table's rows and columns.
 - **Replay:** any run, step by step: the task graph, every model reply and tool call, the
   feedback loop and the decision.
 - **Review queue:** approve or override each case a run escalated, with a note.

@@ -130,6 +130,12 @@ _Where this project stands. CLAUDE.md holds how it works._
    amendment in `prereg-models.md`. A done (paper, 15 pages): the harness table is an
    unnumbered in-text table, because as a float it became Table I and pushed the results
    table, which Kaan and the instructor call Table I, to Table II.
+   B1-B2 done (`9a14014`): `ui/screens/start.py` and the Results key; the freeze test was
+   seen failing on the new path (it reads `git diff eval-v2 HEAD`, so only once committed),
+   then passing after the note of 2026-12-20 in `prereg-models.md`. Screenshots taken with a
+   scratch DevTools script (the Chrome extension was not connected) caught three docstrings
+   Streamlit drew on the page; fixed. A read-only checker compares the new text with the
+   code. Left: the checker's findings, then C (release), and B3 only on Kaan's yes.
 5. [ ] **Optional, Kaan's yes:** the key scan also flags account ids (`user_` plus a long id);
    the queue runtime files go into `.gitignore`; one line in the global CLAUDE.md, under Git:
    "No `Co-Authored-By` or other AI attribution lines in commit messages or PR descriptions."

@@ -247,6 +247,19 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 
 ## Log
 
+### 2026-12-20 evening — Merged the post-hoc margin; the AI-use acknowledgment
+**Decided (Kaan)** Merge `posthoc-margin3` into `main` (fast-forward, `4a7aca8`) and add an
+Acknowledgment and a README note on how the project was built, then gate, push, CI, tag, PDF.
+**Verified** `main` had 508 commits; 449 carry a co-author line and all 449 name Claude Opus 5.5
+(246 "(1M context)", 203 without); no other model name. Of the 59 without one, 52 follow
+Kaan's rule of 2026-12-17; the other 7 (2026-10-19, 12-08, 12-12, 12-16) are not checked, likely
+the queue launcher's log commits. `data/` 15/15, `instructions/` 4/4, `groundtruth/` 16/16. IEEE's
+journal Author Center asks for AI-content disclosure in the acknowledgments, naming the system,
+the sections and the level of use; the conference page answered 404.
+**Not on record** The effort settings: the Acknowledgment states them as the author's own
+account, as it does the author's role. The model is named by its ID (`claude-opus-5-5`) because
+the prose scan reads "5.5" as a typed decimal.
+
 ### 2026-12-20 evening — Post-hoc: the keep margin at three (branch `posthoc-margin3`)
 **Did** At Kaan's request, kept short: `diverges` and `chance_keep` in `evaluation/latex.py`, the
 `posthoc.*` and `models.<e>.loop.<s>.margin3.*` keys, `Improvement.measured` (each measured

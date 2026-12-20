@@ -395,6 +395,20 @@ pages show how much of the budget is spent.
 captions. It records the app headlessly, with one live run of P (about half a cent), and renders
 the paper's figure and tables. `tools/video/README.md` gives the commands.
 
+## How this was built
+
+The author built Medivade with an AI coding assistant, Claude Code with Claude Opus (model ID
+`claude-opus-5-5`), at varying reasoning-effort settings, under the author's direction and review:
+the code, the agents' prompts, the task templates, the phrase lists, the rules and catalog files,
+and drafts of the paper. Every commit that names a co-author names this model (the commits after
+2026-12-17 carry no co-author line). The author set the research question and the design, approved
+each plan (`intent/`, `spec/`, `plan/`) and checked the results. No language model produced task
+data: a seeded generator (`src/medivade/groundtruth/`) builds every task from the templates and
+the phrase list (`data/tasks/phrases.toml`), and the simulated patient answers from templates;
+`gemma-4-31b` in `engines.toml` was never called. The instructions kept in the model study's on
+condition were edited by each model's own Improver. The paper says the same in its
+Acknowledgment.
+
 ## Layout
 
 | Folder | What it holds |

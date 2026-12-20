@@ -65,6 +65,18 @@ healthcare financing
 \input{sections/repro.tex}
 \input{sections/conclusion.tex}
 
+\section*{Acknowledgment}
+The author built this project with an AI coding assistant, Claude Code with Claude Opus (model ID
+\texttt{claude-opus-5-5}), used at varying reasoning-effort settings, under the author's direction
+and review. It wrote the code, the agents' prompts, the task templates, the phrase lists, the
+rules and catalog files, and drafts of every section of this paper; every commit of the repository
+that names a co-author names this model. The author set the research question and the design,
+approved each plan and checked the results. No language model produced task data: a seeded
+generator builds every task from the templates and the phrase list, and the simulated patient
+answers from templates; a paraphrase model configured early was never called. The instructions
+kept in the model study's on condition were edited by each model's own Improver
+(Section~\ref{sec:method-improve}).
+
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
 

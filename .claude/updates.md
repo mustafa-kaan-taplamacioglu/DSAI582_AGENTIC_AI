@@ -166,6 +166,14 @@ _Where this project stands. CLAUDE.md holds how it works._
    local model (download, an eighth model, no evidence) and constrained decoding (changes the
    study's transport).
    **Kaan, 13:45: A only** (the fixed-pipeline choice); the three model checks are not run.
+   **A done** (`b04ccce`): a Task graph choice (P or P-plan) on both live pages; test seen
+   failing when the run ignored it. Local check (free, Ollama started and stopped): dev-000
+   with P-plan passed the graph but gave up after 323 s, `report_plan: no valid report in 8
+   turns`. The trace shows why: Intake dropped the patient's answer (5,000 TL up front) to
+   null, the first plan asked the whole 61,905 TL up front, the patient countered, and the
+   Planner tried five times to relax a preference it had never set instead of setting it.
+   This is the model's state tracking, the study's commonest local failure; the fixed
+   pipeline does not reach it. Not tried: a bigger local model (needs a download).
 5. [ ] **Optional, Kaan's yes:** the key scan also flags account ids (`user_` plus a long id);
    the queue runtime files go into `.gitignore`; one line in the global CLAUDE.md, under Git:
    "No `Co-Authored-By` or other AI attribution lines in commit messages or PR descriptions."

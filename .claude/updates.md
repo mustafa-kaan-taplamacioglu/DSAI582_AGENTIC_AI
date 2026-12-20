@@ -6,14 +6,11 @@ _Where this project stands. CLAUDE.md holds how it works._
   `submission` moved `53574d4` -> `de79333` (CI green on all three OSes); release PDF from a
   `git archive` of `de79333`, 18 pages, 149,554 B, sha256 `c0eb04dd...`, read back signed out
   (200, same sha); notes name `de79333`.
-- **Done (2026-12-20, by 18:20):** tag `submission` = `e36b295` (CI green on all three OSes):
-  after `1842210` (OpenRouter's routing and the data rule), `e36b295` defines the oracle where the
-  paper first names it and in the evaluation harness, and says in Reproducibility and the README
-  that reproducing the results needs no key and no local model (live and new runs need the
-  reader's own key, kept out of git; the local model is a 4.0 GB download). Kaan was advised not
-  to share personal keys (a separate, limited key sent privately and revoked later, if at all).
-  Release PDF from a `git archive` of `e36b295`: 18 pages, 151,359 B, sha256 `5ab8d16e...`, read
-  back signed out (200, same sha); notes name `e36b295`. Nothing runs.
+- **Done (2026-12-20, by 18:39):** tag `submission` = `c8d11a3` (CI green on all three OSes):
+  after `e36b295`, the post-hoc margin analysis (`4a7aca8`, merged fast-forward from the local
+  branch `posthoc-margin3`, never pushed) and the Acknowledgment of the AI coding assistant
+  (`c8d11a3`). Release PDF from a `git archive` of `c8d11a3`: 18 pages, 152,900 B, sha256
+  `bd377c3a...`, read back signed out (200, same sha); notes name `c8d11a3`. Nothing runs.
 - **Decided (Kaan, 2026-12-20, about 17:35):** after the guide work is pushed and tagged,
   measure Qwen3.8 in the app's live path (P and P-plan on the dev cases, from
   `budget.live.toml`, under 0.10 USD), then fix its gave-ups in the app only (Intake's report
@@ -120,7 +117,7 @@ _Where this project stands. CLAUDE.md holds how it works._
    `&&` (global CLAUDE.md). The study gate refuses study commands on `main` by design. Commits
    carry no `Co-Authored-By: Claude` trailer (Kaan, 2026-12-17). Kaan's notes from the feedback
    session stay on the Desktop, off the record.
-1. [ ] **If the code, the paper or the app changes after `e36b295`** (a log update alone does not
+1. [ ] **If the code, the paper or the app changes after `c8d11a3`** (a log update alone does not
    count): gate, push, wait for CI on `main`, then move the tag `submission` to the new final
    commit (Kaan agreed it moves to the final state) and update the commit named in the release
    notes; rebuild and replace the release PDF only if `paper/` changed (build from a

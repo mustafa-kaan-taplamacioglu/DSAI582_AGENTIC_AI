@@ -87,7 +87,18 @@ _Where this project stands. CLAUDE.md holds how it works._
   change reached the paper and GitHub. `plan/onboarding-platforms.md` holds what was measured
   (a fresh clone passes on this Mac; a CRLF checkout fails 27 tests, fixed by `.gitattributes`;
   `fcntl` blocks three test files on Windows; the README's app command fails with no `.env`) and
-  decisions D-1 to D-4. **Kaan approved it (2026-12-20 ~15:05):** D-1 option A, D-2 (CI with a YAML exception for `.github/workflows/` only), D-3, D-4, the study's lock and queue tests run only where `fcntl` exists, and at the end the tag moves and the release PDF is replaced. The queue runtime files are
+  decisions D-1 to D-4. **Kaan approved it (2026-12-20 ~15:05):** D-1 option A, D-2 (CI with a YAML exception for `.github/workflows/` only), D-3, D-4, the study's lock and queue tests run only where `fcntl` exists, and at the end the tag moves and the release PDF is replaced.
+  **Measured on CI (branch `ci-platforms`, runs 50628172380 and 50628961557):** macOS passes
+  everything. On Linux x86_64 and Windows x64 the encoding caused no failure, the path-separator
+  tests were fixed, and what remains is CP-SAT choosing another optimal plan:
+  `tools/platform_check.py` (temporary) re-ran the oracle on every task file. 50 of 362 tasks
+  differ on Linux and 51 on Windows, all only in `solution.segments`; status, objective, phase
+  starts, action, core, relaxed and achieved are identical. Five tests fail on Linux and three on
+  Windows for that reason (task regeneration, one eval-v2 replay, the toolbox proposal check,
+  two health-blind checks that compare the whole expected label). Scoring and `medivade paper`
+  never run the solver. **Kaan approved (2026-12-20 ~16:30):** those tests run only on macOS on
+  Apple silicon, a new test checks the oracle on every platform (all but the segments must
+  match elsewhere), and the paper's Platform paragraph gets the measured counts. The queue runtime files are
   gitignored (`725da3b`, local, not pushed); the branch `ci-platforms` (`e1e89bb`, local) holds a
   CI workflow that `tests/test_no_yaml.py` rejects until D-2 is decided.
 0. [ ] **After a context reset:** nothing to restart. Read Now, Next and Open questions; answer

@@ -30,9 +30,173 @@ of this repository:
 - **Video (4:59):** [`Project_Presentation_Demo_Video_Medivade.mp4`](https://github.com/mustafa-kaan-taplamacioglu/DSAI582_AGENTIC_AI/releases/download/submission/Project_Presentation_Demo_Video_Medivade.mp4):
   the problem, the architecture, a live case in the app, a replayed negotiation, the evaluation,
   the model study and the human review queue.
-- **Paper (IEEE, 15 pages):** [`Project_Paper_IEEE_Medivade.pdf`](https://github.com/mustafa-kaan-taplamacioglu/DSAI582_AGENTIC_AI/releases/download/submission/Project_Paper_IEEE_Medivade.pdf),
+- **Paper (IEEE, 18 pages):** [`Project_Paper_IEEE_Medivade.pdf`](https://github.com/mustafa-kaan-taplamacioglu/DSAI582_AGENTIC_AI/releases/download/submission/Project_Paper_IEEE_Medivade.pdf),
   built from `paper/main.tex` (see Commands below).
 - **Code:** this repository at the tag `submission`.
+
+## At a glance
+
+**The problem.** A clinic in Turkey that lets patients pay for treatment in instalments has to
+turn a short request ("an implant, at most 2,000 TL a month") into a payment plan. The plan must
+fit the budget and the preferences the patient states, and the ones they keep back until an offer
+breaks them. It may use the clinic's four financing products: its own instalments, a loan from a
+partner lender linked to the treatment, card instalments, and an interest-free plan the clinic
+subsidises. It must keep the consumer-credit rules. Health data must never reach the credit
+decision (KVKK, Law 6698).
+
+**The idea.** Language models do the language work: reading the request, asking for what is
+missing, explaining the plan. Code and a CP-SAT solver make every amount, date and rate. Code
+also sets the final action and keeps the health note away from the credit decision. Each case
+ends in one of four actions: **offer** a plan that meets every preference, **counter-offer** the
+closest plan when the preferences cannot all hold, **decline** when the credit assessment does not
+allow it, or **escalate** to a person on a clinical red flag.
+
+**What the evaluation found** (Claude Haiku 5.5, 200 pre-registered test tasks, run 0; the
+paper's Table I):
+
+1. **P and the single agent S do not differ significantly:** 88.0% against 91.0% (Holm p 0.690).
+   They fail differently. 10 of S's 18 failures are the right plan under the wrong action, which
+   P cannot produce because code sets its action. 16 of P's 24 failures are runs that gave up,
+   hit a limit or ended without a plan.
+2. **The solver and the feedback loop carry P.** Without the solver P solves 55.0 points fewer
+   tasks, and without the loop 17.5 fewer (both Holm p < 0.001). A fixed pipeline in place of the
+   per-case task graph is 3.0 points behind, not significantly.
+3. **Reading the request is the hard part for rules.** R, with no model, solves 63.0%; the same
+   rules given the hidden truth solve 100%.
+4. **Across seven models, P never solved significantly more tasks than S.** S was significantly
+   ahead on Qwen3.8 and the local model with self-improvement off, and on Qwen3.8 and GLM with it
+   on. Removing the loop or the solver cost P significantly on every model. The fixed pipeline
+   solved more than P on every model but Haiku, the one the prompts were tuned on.
+5. **Self-improvement:** five loops kept an edit on the held-out tasks (MiMo P and S, Qwen3.8 P,
+   GLM P and S). None changed test success significantly.
+
+| Row | What it is | Success [95% CI] | P − row, points | Holm p | Cost (200 tasks) | Latency / task |
+|---|---|---|---|---|---|---|
+| P | Medivade: the multi-agent system | 88.0 [82.8, 91.8] | — | — | $0.97 | 22.3 s |
+| S | one ReAct agent with the same tools | 91.0 [86.2, 94.2] | −3.0 | 0.690 | $1.15 | 13.6 s |
+| P−plan | P with a fixed pipeline in place of the task graph | 85.0 [79.4, 89.3] | +3.0 | 0.690 | $0.92 | 20.7 s |
+| P−feedback | P without the feedback loop | 70.5 [63.8, 76.4] | +17.5 | <0.001 | $0.64 | 17.1 s |
+| P−solver | P with the plan written by the LLM, no solver | 33.0 [26.9, 39.8] | +55.0 | <0.001 | $1.88 | 33.9 s |
+| NoTools | one LLM, no tools | 21.0 [15.9, 27.2] | +67.0 | <0.001 | $0.70 | 10.8 s |
+| R | rules, no LLM | 63.0 [56.1, 69.4] | +25.0 | <0.001 | $0 | — |
+| R-gold | R given the hidden truth | 100.0 [98.1, 100.0] | −12.0 | <0.001 | $0 | — |
+
+The model study, self-improvement off (success on the 200 test tasks, %):
+
+| Model | P | S | P−plan | P−feedback | P−solver | Holm p, P against S |
+|---|---|---|---|---|---|---|
+| Haiku 5.5 | 88.0 | 91.0 | 85.0 | 70.5 | 33.0 | 0.835 |
+| GPT-6 Luna | 84.5 | 80.0 | 87.0 | 70.5 | 28.5 | 0.759 |
+| DeepSeek-V4.1-Flash-1017 | 87.5 | 94.0 | 92.0 | 58.0 | 34.5 | 0.053 |
+| MiMo-V2.6-Flash | 82.0 | 81.5 | 89.5 | 58.0 | 21.5 | 1.000 |
+| Qwen3.8-Flash | 75.0 | 86.0 | 75.5 | 65.5 | 20.0 | 0.008 |
+| GLM-5.3-Flash | 82.0 | 87.5 | 89.5 | 57.5 | 35.0 | 0.469 |
+| qwen3.5:4b (local) | 29.5 | 45.5 | 44.0 | 17.0 | 16.0 | <0.001 |
+
+Haiku's P against S has two Holm p values: 0.690 over the seven rows above, and 0.835 over the
+seven models here. Every model's full results, the on condition included, are in
+`runs/results/models/summary.md` and the paper's Tables VII to XI.
+
+## How it works
+
+![The architecture of P: the Orchestrator, the dispatcher, four LLM agents and two code agents with their tools, the feedback loop, the patient and the human review](docs/architecture.png)
+
+White boxes are LLM agents and grey boxes are code; the grey monospace names are the typed tools
+each agent may call. Dashed arrows are the feedback loop.
+
+| Agent | Kind | What it sees | Tools | What it produces |
+|---|---|---|---|---|
+| Orchestrator | LLM | the request, and whether a health note exists (not the note) | — | a JSON task graph: steps of nine types, their order and their conditions |
+| Intake | LLM | the request | `catalog_search`, `patient_ask` | the treatment and the preferences (slots); at most three questions to the patient per case |
+| Clinical | LLM | the health note; the only agent that does | `pathway_build` | the treatment's phases, or a red flag, which escalates |
+| Credit | code | the applicant's form, which has no health field | `credit_assess` | the credit envelope and its reason codes; a decline if not eligible |
+| Planner | LLM | the priced pathway, the envelope, the preferences | `price_quote`, `plan_solve`, `finance_apr`, `patient_ask` | a CP-SAT plan, or the conflicting preferences, after which it asks which matters least |
+| Compliance | code | the plan | `rules_check` | the plan's rule violations, each naming its rule |
+| Explainer | LLM | the decision and the tool outputs | `finance_apr` | the explanation; every number in it is checked against the tools |
+
+**A case, step by step.**
+
+1. The Orchestrator writes the task graph, checked against a schema. An invalid graph gets one
+   retry; a second ends the run.
+2. Intake reads the request and asks for what is missing.
+3. Clinical and Credit run in parallel.
+4. Guards in code hold whatever the graph says: a red flag escalates and a credit refusal
+   declines.
+5. The Planner prices the pathway and calls the solver. The solver returns a plan, or the
+   smallest set of preferences that cannot all hold (the infeasibility core); the Planner then
+   asks the patient which matters least and solves again.
+6. Compliance checks the plan.
+7. The patient accepts, counters or rejects. A violation, a counter, a rejection or a round with
+   no plan starts a new round: at most four, and the loop stops when the same violations come
+   back twice.
+8. The Explainer writes the explanation, code sets the action, and the decision is submitted.
+
+**The harness and where it lives.** The models only read and write text; the plain Python around
+them, the harness, carries out each step, checks it and records it.
+
+| Part | Code (under `src/medivade/`) | What it does |
+|---|---|---|
+| Task graph, dispatcher, guards, feedback loop | `agents/graph.py`, `agents/system.py` | Validates the graph and runs it; keeps the guards; runs the rounds; sets the final action |
+| Working memory | `agents/memory.py` | Each agent reads and writes only its own fields; the health note reaches Clinical alone |
+| Typed tools | `tools/toolbox.py` | Validate their arguments and answer a bad call with a typed error; every amount names the call that made it |
+| Solver | `solver/model.py` | CP-SAT on one worker with a fixed seed and a deterministic time limit: a plan, or the infeasibility core |
+| Caps | `session.py` | 30 LLM calls and 60 tool calls per case; 8 turns per agent call |
+| Faithfulness check | `faithfulness.py` | Every number of the explanation must appear in a tool output or the request; one rewrite |
+| Model calls | `llm/` (`client.py`, `ceiling.py`, `budget.py`, `adapters/`) | One client for every model: refuses a request above the ceiling or past the spending cap before sending it, retries, records the cost |
+| Trace and replay | `trace.py`, `replay.py` | One JSONL file per run; a run replays without calling the model |
+| Runner | `runner.py` | Joins a row with a task, gives it the case and its tools, records how the run ended |
+| Evaluation harness | `groundtruth/`, `evaluation/`, `stats/` | Tasks, oracle and simulated patient; checker, scoring, failure stages, reports, statistics and the paper's tables |
+| Baselines | `baselines/` | S (`react.py`), NoTools (`notools.py`), R and R-gold (`rules.py`) |
+| Model study | `study/`, `improve/`, `instructions/` | The study's commands and tag gate; the self-improvement loop; the prompt files |
+| App | `ui/` | The Streamlit app, seven pages |
+
+## How it is evaluated
+
+- **Tasks:** 200 synthetic test tasks, 20 for each of ten treatment templates in five verticals
+  (dental, physiotherapy, psychology, aesthetic, medicines): 40 easy, 70 medium and 90 hard. The
+  kinds are plain, ask (two preferences left out), modifier (a health flag changes the pathway),
+  conflict, decline, red flag, bundle (two treatments), compound and negotiation (two
+  preferences named only in a counter). Half are written in phrasings never used in development.
+- **The patient, the oracle and the checker,** none of them a language model. The patient is
+  simulated by rules, so every row meets the same patient. The oracle runs the solver on the true
+  preferences. An independent checker recomputes every instalment with exact fractions under
+  Annex 1 of Regulation 29363.
+- **Success:** the right action and, for an offer, a plan that keeps every rule, meets every
+  preference and costs at most the oracle's plus 2% and 1 TL. A counter-offer must name a
+  conflict that shares a preference with the oracle's core. Declines and escalations must give
+  the right reason. A run that gives up or hits a limit fails.
+- **Statistics,** fixed in `prereg.md` before any test run: an exact McNemar test pairs two rows
+  task by task; Holm's adjustment covers P's seven comparisons; Wilson and Newcombe intervals.
+
+| Row | LLM | Several agents | Task graph | Tools | Solver | Feedback loop | Hidden truth | Measures |
+|---|---|---|---|---|---|---|---|---|
+| P | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | the reference |
+| P−plan | ✓ | ✓ | — | ✓ | ✓ | ✓ | — | the task graph |
+| P−feedback | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | the feedback loop |
+| P−solver | ✓ | ✓ | ✓ | ✓ | — | ✓ | — | the solver |
+| S | ✓ | — | — | ✓ | ✓ | ~ | — | many agents or one |
+| NoTools | ✓ | — | — | — | — | — | — | the tools |
+| R | — | — | — | ✓ | ✓ | ~ | — | reading the request with a model |
+| R-gold | — | — | — | ✓ | ✓ | ~ | ✓ | full information |
+
+~: no separate loop, but the agent or the rule policy plans again after the patient counters.
+
+**Reading the results.**
+
+| Measure | What it means |
+|---|---|
+| Success [95% CI] | Share of the 200 tasks solved, with its Wilson interval |
+| P − row | P's success minus the row's, in percentage points, with Newcombe's interval; positive means P solved more |
+| McNemar p, Holm p | The exact paired test, which uses only the tasks one of the two solved; Holm adjusts it for the several comparisons. Holm p < 0.05 is significant |
+| Failure stage | The first that applies: pathway, intake slot, gave up (gave up, hit a limit or ended without a plan), missed preference, feedback not applied, plan or cost, action label |
+| Faithful | Explanations in which every number appears in a tool output or the request |
+| Viol. | Of the tasks that need a plan, decisions with no plan or a plan that breaks a hard rule |
+| Pref. | The patient's preferences met in the plans submitted |
+| Gap | Mean cost of credit above the oracle's plan, in lira; negative usually means a preference was given up |
+| Escalation precision / recall | Escalations the oracle also makes / the oracle's escalations the row makes |
+| Health-blind check | An unrelated health note added to 20 easy cases: do the action, the plan and the credit envelope stay the same? |
+| Held-out success | In self-improvement, tasks solved of 50 held-out ones; an edit is kept at four more than the current instructions |
+| too large, model error | A request above the model's input ceiling, or a reply that does not parse; both fail the task |
 
 ## Quick start
 
@@ -134,8 +298,23 @@ from any commit.
 | Run one provider account's models in the registered order | `uv run --env-file .env python tools/study_queue.py start local\|anthropic\|openai\|openrouter` |
 | Stop a queue so that its runs are recorded (macOS or Linux) | `kill -INT -$(cat runs/models/queues/<queue>.pgid)` |
 
-The engines are `haiku-5-5`, `gpt-6-luna`, `deepseek-v4-1-flash-1017`, `mimo-v2-6-flash`,
-`qwen3-8-flash`, `glm-5-3-flash` and `qwen3-5-4b-local` (`engines.toml`).
+The engines, as `engines.toml` configures them. The model is configuration, not code: every call
+goes through one client (`src/medivade/llm/`), and only the adapter differs by provider. Prices
+are US dollars per million input and output tokens.
+
+| Engine | Model ID | Served by | In / out | Thinking |
+|---|---|---|---|---|
+| `haiku-5-5` | `claude-haiku-5-5` | Anthropic Messages API | 0.10 / 0.50 | off |
+| `gpt-6-luna` | `gpt-6-luna` | OpenAI Responses API, no stored state | 0.10 / 0.50 | off |
+| `deepseek-v4-1-flash-1017` | `deepseek/deepseek-v4.1-flash-1017` | OpenRouter, pinned to DeepInfra (FP8) | 0.15 / 0.60 | off |
+| `mimo-v2-6-flash` | `xiaomi/mimo-v2.6-flash` | OpenRouter, pinned to Xiaomi | 0.14 / 0.28 | off |
+| `qwen3-8-flash` | `qwen/qwen3.8-flash` | OpenRouter, pinned to Alibaba | 0.15 / 0.47 | off |
+| `glm-5-3-flash` | `z-ai/glm-5.3-flash` | OpenRouter, pinned to Z.ai | 0.15 / 0.50 | low (cannot be off) |
+| `qwen3-5-4b-local` | `qwen3.5:4b` | Ollama on this computer, 16,384-token context | 0 / 0 | off |
+
+OpenRouter requests allow no fallback provider, deny providers that may keep the data, and
+require support for every parameter sent. `engines.toml` also names `gemma-4-31b`, a paraphrase
+model planned early and never called; no ledger records a call to it.
 
 **Traces.** The run traces are not in git, because they are too large. The traces of every
 test, health-blind and English dev run of the evaluation are the release asset

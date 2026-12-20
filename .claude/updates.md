@@ -12,11 +12,12 @@ _Where this project stands. CLAUDE.md holds how it works._
     told that the course outline (tag `submission`, 2 commits), the OpenRouter account id (3
     queue logs), the ku.edu.tr address on every commit and the Claude co-author lines are now
     public.
-  - **Kaan, 2026-12-20: the interval sentence is fixed** in Discussion VII-A(a) (`e074ebf`), and
-    the release's `Project_Paper_IEEE_Medivade.pdf` is replaced by one built from `e074ebf`
-    (130,436 B, 14 pages, sha256 `78dd8d63...`, downloaded back equal); the release notes say
-    so. The tag `submission` stays on `b921f69`, so the PDF and the tag's source differ by that
-    sentence.
+  - **2026-12-20, after the instructor's feedback (Next 4):** the paper (15 pages) names the
+    harness, keys Table I and explains the solver; the app has Start here, a Results key and a
+    model choice. The release's `Project_Paper_IEEE_Medivade.pdf` is now built from `ddf16ba`
+    (134,228 B, 15 pages, sha256 `066985f2...`, downloaded back signed out, equal); the notes
+    say so. The tag `submission` still points at `b921f69` (Kaan to decide whether it moves).
+    The interval sentence fix of the morning (`e074ebf`) is in it.
   - **Kaan, 2026-12-17:** the final video is `Project_Presentation_Demo_Video_Medivade.mp4`
     (4:59; "this video is good"). It and the paper's PDF go into a GitHub Release `submission`,
     linked from the README's Submission section, and are not committed (43 MB; Kaan chose the
@@ -154,8 +155,9 @@ _Where this project stands. CLAUDE.md holds how it works._
    (OpenRouter) offer, success, $0.0020, 22 s; qwen3.5:4b (Ollama, started for the check with
    `OLLAMA_CONTEXT_LENGTH=16384` and stopped after) gave up: the Orchestrator gave two invalid
    graphs, as the local model often did in the study; $0. Each trace records the picked engine.
-   Live ledger now $0.0343 of $4.00. Left: C2 (PDF into the release; the tag move needs Kaan's
-   yes).
+   Live ledger now $0.0343 of $4.00. **C done:** README (seven pages, 15-page paper,
+   `ddf16ba`); the release PDF from `ddf16ba` (Now). Open: whether the tag `submission`
+   moves from `b921f69` to the final commit (Kaan); the video is unchanged (C3).
 5. [ ] **Optional, Kaan's yes:** the key scan also flags account ids (`user_` plus a long id);
    the queue runtime files go into `.gitignore`; one line in the global CLAUDE.md, under Git:
    "No `Co-Authored-By` or other AI attribution lines in commit messages or PR descriptions."

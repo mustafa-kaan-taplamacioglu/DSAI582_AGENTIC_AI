@@ -316,8 +316,12 @@ are US dollars per million input and output tokens.
 | `glm-5-3-flash` | `z-ai/glm-5.3-flash` | OpenRouter, pinned to Z.ai | 0.15 / 0.50 | low (cannot be off) |
 | `qwen3-5-4b-local` | `qwen3.5:4b` | Ollama on this computer, 16,384-token context | 0 / 0 | off |
 
-OpenRouter requests allow no fallback provider, deny providers that may keep the data, and
-require support for every parameter sent. `engines.toml` also names `gemma-4-31b`, a paraphrase
+OpenRouter is a router: one API, key and bill in front of the hosts that serve each open-weight
+model. Every request pins one host with no fallback, requires support for every parameter sent,
+and sets `data_collection` to `deny`, so only hosts that do not collect user data may serve it.
+DeepSeek's own host fails that rule (OpenRouter's answer on 2026-12-08: "Filter by Data Policy
+removed deepseek"), so DeepSeek runs on DeepInfra in FP8, still through OpenRouter
+(`spec/model-study.md`, section 5). `engines.toml` also names `gemma-4-31b`, a paraphrase
 model planned early and never called; no ledger records a call to it.
 
 **Traces.** The run traces are not in git, because they are too large. The traces of every

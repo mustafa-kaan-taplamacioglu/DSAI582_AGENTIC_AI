@@ -163,8 +163,14 @@ error. An adapter for each
 interface, Anthropic's Messages API, OpenAI's Responses API, called without stored state, and the
 OpenAI-compatible chat interface of OpenRouter and Ollama, turns the reply into one common form of
 text and tool calls. Last, the call's cost goes to the budget's ledger, and the reply into the
-run's trace. A request through OpenRouter pins one provider with no fallback, excludes providers
-that may keep the data, and requires the provider to support every parameter sent. A reply that
+run's trace. OpenRouter~\cite{openrouter} is a router: one interface, key and bill in front of the
+several hosts that serve the same open-weight model, with routing controls on each request. Ours
+pin one host and allow no fallback, so every task of a model runs on one serving stack and each
+trace records the host; require the host to support every parameter sent; and set
+\texttt{data\_collection} to \texttt{deny}, which routes only to hosts that do not collect user
+data, by OpenRouter's account of their policies, where the default also admits hosts that store
+prompts and may train on them. This rule guards the whole context an agent sends with each call,
+the health note included, and it binds per host, not per model. A reply that
 does not parse ends the task as a model error, and a request above the ceiling ends it as too
 large; both count as failures. The repository also holds a local proxy that routes another agent
 harness's model calls through the same client, and a server that offers the annual-rate tool over

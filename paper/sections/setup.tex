@@ -118,9 +118,11 @@ on six further models and adds a self-improvement condition. The seven models ar
 Haiku~5.5, GPT-6 Luna, DeepSeek-V4.1-Flash-1017, MiMo-V2.6-Flash, Qwen3.8-Flash,
 GLM-5.3-Flash and \texttt{qwen3.5:4b}. Haiku is called through the Anthropic API and GPT-6
 Luna through OpenAI's. The next four are called through OpenRouter, each pinned to one
-provider (Section~\ref{sec:method-llm}): DeepSeek to DeepInfra, which serves it in FP8, since
-DeepSeek's own host does not deny data collection, and the other three to the labs that made
-them. \texttt{qwen3.5:4b}, a model of four and a half billion parameters as
+provider (Section~\ref{sec:method-llm}): DeepSeek to DeepInfra, and the other three to the labs that
+made them. When the check before DeepSeek-V4.1-Flash-1017's first run, on 8 December 2026, pinned
+DeepSeek's own host, OpenRouter refused the request, since the data-collection rule removed that
+host; the model therefore ran on DeepInfra, a third-party host that serves its weights quantized
+to eight-bit floating point (FP8), still through OpenRouter with the same key and bill. \texttt{qwen3.5:4b}, a model of four and a half billion parameters as
 Ollama reports it, quantized to four bits (NVFP4), runs on the authors' laptop through Ollama
 with a context of 16,384 tokens; a request that the harness estimates at more than 12,384 input
 tokens, which leaves room for the reply, fails its task as \emph{too large}. Thinking is off for every model but GLM-5.3-Flash, which cannot turn it off

@@ -132,10 +132,15 @@ made them. When the check before DeepSeek-V4.1-Flash-1017's first run, on 8 Dece
 DeepSeek's own host, OpenRouter refused the request, since the data-collection rule removed that
 host; the model therefore ran on DeepInfra, a third-party host that serves its weights quantized
 to eight-bit floating point (FP8), still through OpenRouter with the same key and bill. \texttt{qwen3.5:4b}, a model of four and a half billion parameters as
-Ollama reports it, quantized to four bits (NVFP4), runs on the author's laptop through Ollama
-with a context of 16,384 tokens; a request that the harness estimates at more than 12,384 input
-tokens, which leaves room for the reply, fails its task as \emph{too large}. Thinking is off for every model but GLM-5.3-Flash, which cannot turn it off
-and runs at its lowest level, and no sampling parameter is sent. The configuration file gives
+Ollama reports it, in the four-bit (NVFP4) build that \texttt{ollama pull} installs by default,
+runs on the author's laptop through Ollama's OpenAI-compatible interface, with a context of
+16,384 tokens set by \texttt{OLLAMA\_CONTEXT\_LENGTH} and a timeout of 600~s per request,
+against 120~s for the remote models; a request that the harness estimates at more than 12,384
+input tokens, which leaves room for the reply, fails its task as \emph{too large}. Thinking is
+off for every model but GLM-5.3-Flash, which cannot turn it off and runs at its lowest level. No
+sampling parameter, such as the temperature, is sent, so each model samples at its server's
+defaults and a run is not deterministic; the output caps and the caps per case are the same for
+every model. The configuration file gives
 each model's ID and its price in US dollars per million input and output tokens, which the
 ledgers use;
 DeepSeek's is its maker's list price, above its host's, so its recorded spend errs high:

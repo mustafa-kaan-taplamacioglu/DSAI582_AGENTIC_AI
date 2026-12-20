@@ -220,6 +220,22 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 
 ## Log
 
+### 2026-12-20 night — The rows defined first; the local model and the loop made explicit
+**Did** Kaan (22:33): the rows' explanations must come first and be clearer; the local model's
+settings and the self-improvement loop must be clear in the paper and the README, without
+repeating what is there. README: a table of the eight rows (what each is, what comparing it with
+P shows) before "What the evaluation found"; the results table lost its "What it is" column and
+the parts table its "Measures" column, which the new table now holds; a "Self-improvement" bullet
+in How it is evaluated (the Held-out success row points to it); a "The local model" paragraph
+after the engines (NVFP4 by `ollama pull`'s default, Ollama 0.40.21, `localhost:11434/v1`,
+`OLLAMA_CONTEXT_LENGTH`, `reasoning_effort: "none"`, no sampling parameter, the 12,384 ceiling,
+600 s against 120 s, the output caps, the Ollama-only fix). Paper: setup.tex's local-model
+sentence gains the default build, the interface, the context variable, the timeout and "not
+deterministic"; method.tex IV-J names P's six files and says each round first runs the champion
+on the 50 train tasks and shows the last three rounds. Each fact checked in `engines.toml`,
+`llm/adapters/chat.py`, `improve/agent.py` (`LOG_ROUNDS = 3`), `improve/loop.py` and
+`prereg-models.md`. The paper stays 19 pages.
+
 ### 2026-12-20 evening — The Pi proxy, the MCP server and S-Pi removed
 **Did** Kaan's option 1, no checker: removed `src/medivade/pi/` (the proxy), the `medivade proxy`
 command, `src/medivade/tools/mcp_server.py`, `tools/pi/` (Pi's npm pin), `spikes/pi_spike.py`,

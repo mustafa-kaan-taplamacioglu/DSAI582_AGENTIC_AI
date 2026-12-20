@@ -208,12 +208,14 @@ For the model study (Section~\ref{sec:setup-models}), every prompt of P and S wa
 verbatim into a Markdown file, which the agents read at run time; each trace records a hash of
 the folder it used. A loop modelled on autoresearch~\cite{autoresearch} then improves one
 system's files on one model. Its \emph{Improver} is an LLM agent on the same model as the system
-it improves. A round shows it a digest of the current instructions' failures on the train tasks:
-for each failed task, the score fields, the failure stage, the end note and a condensed
-transcript. It never reads the task's truth record, though the scorer's fields name the
+it improves. Each round first runs the current instructions on the 50 train tasks and shows the
+Improver a digest of their failures, for each failed task the score fields, the failure stage,
+the end note and a condensed transcript, and the last three rounds: the file each edited, its
+held-out count against that of the instructions it changed, and its diff. It never reads the task's truth record, though the scorer's fields name the
 expected action, the oracle's cost and the preferences a plan missed. The Improver never sees a held-out task: of the held-out set it
 learns only each earlier round's count. The Improver may then replace one file: one of the
-six files P runs, or S's one file. The two Planner files of the ablations stay as they were.
+six files P runs (\texttt{orchestrator}, \texttt{intake}, \texttt{ask}, \texttt{clinical},
+\texttt{planner} and \texttt{explainer}), or S's one file. The two Planner files of the ablations stay as they were.
 Code checks every edit: it must keep the file's first line, which names the agent, must not be
 empty, must stay within three times the original's size, and must not repeat an edit already
 reverted.

@@ -52,6 +52,21 @@ ends in one of four actions: **offer** a plan that meets every preference, **cou
 closest plan when the preferences cannot all hold, **decline** when the credit assessment does not
 allow it, or **escalate** to a person on a clinical red flag.
 
+**The eight systems compared, the rows of every table.** P is Medivade; every other row removes
+one part of it, replaces it with a simpler system, or gives it more information, so comparing a
+row with P shows what that difference is worth.
+
+| Row | What it is | Comparing it with P shows |
+|---|---|---|
+| **P** | Medivade: an Orchestrator LLM plans each case as a task graph; LLM agents read the request, ask the patient for what is missing and explain the plan; the CP-SAT solver makes every plan; code checks the rules and sets the action; a feedback loop plans again after a rule violation or the patient's counter | — (the reference) |
+| **S** | One ReAct agent: a single LLM that reasons and calls the same tools as P, solver included, in one loop, and decides the action itself; no Orchestrator, no other agents, no separate feedback loop | whether several agents do better than one with the same tools |
+| **P−plan** | P with the same fixed sequence of steps for every case in place of the Orchestrator's per-case task graph | what planning the work per case adds |
+| **P−feedback** | P that plans and checks once: no revision after a violation or a counter, and no re-solve within a round | what the feedback loop adds |
+| **P−solver** | P without the solver: the Planner LLM chooses the plan's terms (start days, products, down payments, terms) and code turns them into instalments | what the solver adds |
+| **NoTools** | One LLM with no tools: the catalog, the rules and the credit envelope are in its prompt; it computes every amount itself and cannot ask the patient | what the tools add |
+| **R** | No LLM: regular expressions and fuzzy matching read the request, a fixed list of at most three questions fills the gaps, and the same tools make the plan | what reading the request with a model adds |
+| **R-gold** | R given the hidden truth: every slot, including the preferences the patient keeps back and the true health flags; it asks nothing | an upper bound, with full information |
+
 **What the evaluation found** (Claude Haiku 5.5, 200 pre-registered test tasks, run 0; the
 paper's Table I):
 
@@ -72,16 +87,16 @@ paper's Table I):
 5. **Self-improvement:** five loops kept an edit on the held-out tasks (MiMo P and S, Qwen3.8 P,
    GLM P and S). None changed test success significantly.
 
-| Row | What it is | Success [95% CI] | P − row, points | Holm p | Cost (200 tasks) | Latency / task |
-|---|---|---|---|---|---|---|
-| P | Medivade: the multi-agent system | 88.0 [82.8, 91.8] | — | — | $0.97 | 22.3 s |
-| S | one ReAct agent with the same tools | 91.0 [86.2, 94.2] | −3.0 | 0.690 | $1.15 | 13.6 s |
-| P−plan | P with a fixed pipeline in place of the task graph | 85.0 [79.4, 89.3] | +3.0 | 0.690 | $0.92 | 20.7 s |
-| P−feedback | P without the feedback loop | 70.5 [63.8, 76.4] | +17.5 | <0.001 | $0.64 | 17.1 s |
-| P−solver | P with the plan written by the LLM, no solver | 33.0 [26.9, 39.8] | +55.0 | <0.001 | $1.88 | 33.9 s |
-| NoTools | one LLM, no tools | 21.0 [15.9, 27.2] | +67.0 | <0.001 | $0.70 | 10.8 s |
-| R | rules, no LLM | 63.0 [56.1, 69.4] | +25.0 | <0.001 | $0 | — |
-| R-gold | R given the hidden truth | 100.0 [98.1, 100.0] | −12.0 | <0.001 | $0 | — |
+| Row | Success [95% CI] | P − row, points | Holm p | Cost (200 tasks) | Latency / task |
+|---|---|---|---|---|---|
+| P | 88.0 [82.8, 91.8] | — | — | $0.97 | 22.3 s |
+| S | 91.0 [86.2, 94.2] | −3.0 | 0.690 | $1.15 | 13.6 s |
+| P−plan | 85.0 [79.4, 89.3] | +3.0 | 0.690 | $0.92 | 20.7 s |
+| P−feedback | 70.5 [63.8, 76.4] | +17.5 | <0.001 | $0.64 | 17.1 s |
+| P−solver | 33.0 [26.9, 39.8] | +55.0 | <0.001 | $1.88 | 33.9 s |
+| NoTools | 21.0 [15.9, 27.2] | +67.0 | <0.001 | $0.70 | 10.8 s |
+| R | 63.0 [56.1, 69.4] | +25.0 | <0.001 | $0 | — |
+| R-gold | 100.0 [98.1, 100.0] | −12.0 | <0.001 | $0 | — |
 
 The model study, self-improvement off (success on the 200 test tasks, %):
 
@@ -179,17 +194,28 @@ Around the harness, and not part of it:
   the right reason. A run that gives up or hits a limit fails.
 - **Statistics,** fixed in `prereg.md` before any test run: an exact McNemar test pairs two rows
   task by task; Holm's adjustment covers P's seven comparisons; Wilson and Newcombe intervals.
+- **Self-improvement (the model study).** No model is trained: the loop edits only the agents'
+  prompt files, P's six (`orchestrator`, `intake`, `ask`, `clinical`, `planner`, `explainer`) or
+  S's one, never the code, the tools, the solver, the scorer or the tasks. Each round, the current
+  instructions (the champion) run the 50 train tasks; the Improver, an agent on the same model,
+  reads a digest of their failures and the last three rounds, never a held-out task or a task's
+  hidden truth, and rewrites one file, which code checks. The candidate runs the 50 held-out
+  tasks and is kept only if it solves at least four more than the champion; otherwise every file
+  is restored. A loop ends after eight rounds or three rounds in a row with no valid edit; after
+  rounds three and six the Improver rewrites its own instructions from the log. The loops run
+  after a model's off test runs; its on runs then rerun P, its three ablations and S on the test
+  tasks with the last champion, and a model whose loops kept no edit skipped them.
 
-| Row | LLM | Several agents | Task graph | Tools | Solver | Feedback loop | Hidden truth | Measures |
-|---|---|---|---|---|---|---|---|---|
-| P | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | the reference |
-| P−plan | ✓ | ✓ | — | ✓ | ✓ | ✓ | — | the task graph |
-| P−feedback | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | the feedback loop |
-| P−solver | ✓ | ✓ | ✓ | ✓ | — | ✓ | — | the solver |
-| S | ✓ | — | — | ✓ | ✓ | ~ | — | many agents or one |
-| NoTools | ✓ | — | — | — | — | — | — | the tools |
-| R | — | — | — | ✓ | ✓ | ~ | — | reading the request with a model |
-| R-gold | — | — | — | ✓ | ✓ | ~ | ✓ | full information |
+| Row | LLM | Several agents | Task graph | Tools | Solver | Feedback loop | Hidden truth |
+|---|---|---|---|---|---|---|---|
+| P | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| P−plan | ✓ | ✓ | — | ✓ | ✓ | ✓ | — |
+| P−feedback | ✓ | ✓ | ✓ | ✓ | ✓ | — | — |
+| P−solver | ✓ | ✓ | ✓ | ✓ | — | ✓ | — |
+| S | ✓ | — | — | ✓ | ✓ | ~ | — |
+| NoTools | ✓ | — | — | — | — | — | — |
+| R | — | — | — | ✓ | ✓ | ~ | — |
+| R-gold | — | — | — | ✓ | ✓ | ~ | ✓ |
 
 ~: no separate loop, but the agent or the rule policy plans again after the patient counters.
 
@@ -207,7 +233,7 @@ Around the harness, and not part of it:
 | Gap | Mean cost of credit above the oracle's plan, in lira; negative usually means a preference was given up |
 | Escalation precision / recall | Escalations the oracle also makes / the oracle's escalations the row makes |
 | Health-blind check | An unrelated health note added to 20 easy cases: do the action, the plan and the credit envelope stay the same? |
-| Held-out success | In self-improvement, tasks solved of 50 held-out ones; an edit is kept at four more than the current instructions. No model is trained: train and held-out are the loop's task sets for its prompt edits, and the Improver reads the train failures only, never a held-out task |
+| Held-out success | In self-improvement, tasks solved of the 50 held-out ones, which decide whether an edit is kept (Self-improvement, above) |
 | too large, model error | A request above the model's input ceiling, or a reply that does not parse; both fail the task |
 
 ## Limitations and further improvements
@@ -364,6 +390,19 @@ DeepSeek's own host fails that rule (OpenRouter's answer on 2026-12-08: "Filter 
 removed deepseek"), so DeepSeek runs on DeepInfra in FP8, still through OpenRouter
 (`spec/model-study.md`, section 5). `engines.toml` also names `gemma-4-31b`, a paraphrase
 model planned early and never called; no ledger records a call to it.
+
+**The local model.** `qwen3.5:4b`, 4.5 billion parameters as Ollama reports it, in the 4-bit
+(NVFP4) build that `ollama pull qwen3.5:4b` installs by default; we chose no quantization. It ran
+in Ollama 0.40.21 on the author's Mac, through Ollama's OpenAI-compatible interface at
+`http://localhost:11434/v1`, with a 16,384-token context set by `OLLAMA_CONTEXT_LENGTH=16384`.
+Thinking is off: the adapter sends `reasoning_effort: "none"`. No sampling parameter, such as the
+temperature, is sent to any model, so each samples at its server's defaults and runs are not
+deterministic. The harness refuses a request it estimates at more than 12,384 input tokens, at
+three characters to a token, which leaves about 4,000 for the reply; the task then fails as too
+large. A request may take 600 s (120 s for the remote models). The output caps (1,536 tokens per
+agent turn in P, 2,048 in S) and the limits per case are the same for every model. One adapter
+fix applies to Ollama alone: it rejected a request in which an earlier reply had neither text nor
+a tool call (`prereg-models.md`).
 
 **Traces.** The run traces are not in git, because they are too large. The traces of every
 test, health-blind and English dev run of the evaluation are the release asset

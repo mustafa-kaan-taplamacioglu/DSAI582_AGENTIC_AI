@@ -285,7 +285,8 @@ later.
   hash checks hold under Git for Windows too.
 - **The solver's choice of plan:** the task files and the oracle's plans were made on macOS on
   Apple silicon. On CI on 2026-12-20, CP-SAT on Linux x86-64 and Windows x64 picked another plan
-  of the same cost for 50 and 51 of the 362 tasks. Every label, cost and phase start matched.
+  of the same cost for 50 and 51 of the 362 tasks in the six task files (200 test, 20
+  health-blind, 22 dev, 20 pilot, 50 train, 50 held-out). Every label, cost and phase start matched.
   - `tests/test_oracle_platform.py` checks this on every platform.
   - The five tests of the exact plan run on macOS on Apple silicon only
     (`tests/support/platform.py`).
@@ -407,7 +408,9 @@ added.
 ## How this was built
 
 The author built Medivade with an AI coding assistant, Claude Code with Claude Opus (model ID
-`claude-opus-5-5`), at varying reasoning-effort settings, under the author's direction and review:
+`claude-opus-5-5`), at varying reasoning-effort settings, under the author's direction and review.
+The assistant is not part of Medivade: at run time its agents call Claude Haiku 5.5 or one of the
+model study's other models, never Claude Opus. It wrote
 the code, the agents' prompts, the task templates, the phrase lists, the rules and catalog files,
 and drafts of the paper. Every commit that names a co-author names this model (the commits after
 2026-12-17 carry no co-author line). The author set the research question and the design, approved

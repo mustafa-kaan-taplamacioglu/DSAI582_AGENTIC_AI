@@ -54,12 +54,13 @@ request too large.
 
 Eight rows run on the same tasks with the same caps of 30 LLM calls and 60 tool calls per case:
 \begin{itemize}
-\item \textbf{P}, the system of Section~\ref{sec:method}, with at most 1,536 output tokens per call;
-\item \textbf{S}, one ReAct agent~\cite{react} with every tool, which reads the whole case, health note included (2,048 output tokens per call);
+\item \textbf{P}, the system of Section~\ref{sec:method}, with at most 1,536 output tokens per call, since a P agent's turn carries one step's report;
+\item \textbf{S}, one ReAct agent~\cite{react} with every tool, which reads the whole case, health note included (2,048 output tokens per call, since its turns carry its reasoning and calls for the whole case);
 \item three ablations of P: \textbf{P$-$plan} runs a fixed pipeline instead of the
 Orchestrator's graph; \textbf{P$-$feedback} plans and checks once, with no revision, and its Planner calls the solver once without asking which preference to soften, so it also loses the within-round re-solve after a core;
 \textbf{P$-$solver} has the Planner propose the plan itself through a tool, \texttt{plan\_propose}, that turns its choice of start days, products, down payments and terms into instalments, in place of the solver, and Compliance then checks it;
-\item \textbf{NoTools}, one LLM with no tools and 4,096 output tokens: the catalog, the financing rules and the credit envelope, which the harness computes, are in its prompt; it computes every amount itself and cannot ask the patient;
+\item \textbf{NoTools}, one LLM with no tools and 4,096 output tokens, since its one reply
+carries the whole plan: the catalog, the financing rules and the credit envelope, which the harness computes, are in its prompt; it computes every amount itself and cannot ask the patient;
 \item \textbf{R}, with no model: regular expressions and fuzzy matching read the request, a fixed list of at most three questions fills the gaps, and the same tools make the plan; and \textbf{R-gold}, R's policy given every slot from the hidden truth, including the preferences a patient keeps back and the true health flags. R-gold is a full-information row: it asks nothing and searches nothing.
 \end{itemize}
 Each row but P differs from P in the parts it has, and the table below sets them side by side.
@@ -121,7 +122,10 @@ pilot, neither of which shares a task or an unseen phrasing with the test set. T
 A second pre-registration, frozen with the code under its own git tag, repeats this evaluation
 on six further models and adds a self-improvement condition. The seven models are Claude
 Haiku~5.5, GPT-6 Luna, DeepSeek-V4.1-Flash-1017, MiMo-V2.6-Flash, Qwen3.8-Flash,
-GLM-5.3-Flash and \texttt{qwen3.5:4b}. Haiku is called through the Anthropic API and GPT-6
+GLM-5.3-Flash and \texttt{qwen3.5:4b}. They were chosen, when the project was planned, to ask
+whether the comparison of P and S holds across model families: two closed models behind their
+makers' interfaces, four open-weight models served by others, and a small model run locally.
+Haiku is called through the Anthropic API and GPT-6
 Luna through OpenAI's. The next four are called through OpenRouter, each pinned to one
 provider (Section~\ref{sec:method-llm}): DeepSeek to DeepInfra, and the other three to the labs that
 made them. When the check before DeepSeek-V4.1-Flash-1017's first run, on 8 December 2026, pinned

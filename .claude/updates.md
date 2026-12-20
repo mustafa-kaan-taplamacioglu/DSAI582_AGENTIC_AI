@@ -243,6 +243,19 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 
 ## Log
 
+### 2026-12-20 evening — The choices' reasons, the repo description, Haiku against Opus
+**Did** (Kaan) The GitHub description now reads "DSAI 582 Agentic AI final project: Medivade
+(public)" (read back signed out). Paper: the model families the seven models were chosen to
+compare (RQ2 of `intent/personalized-health-financing.md`, A1, 2026-10-17); NoTools' 4,096-token
+cap because its one reply carries the whole plan (commit `05eea7b`); P's 1,536 and S's 2,048
+because a P agent's turn carries one step's report and S's the whole case (Kaan approved the
+wording); Haiku 5.5 named in the introduction as the model every agent calls in the main
+evaluation; the Acknowledgment and the README say the coding assistant (Claude Opus) is not
+part of Medivade, whose agents call Haiku 5.5 or the study's other models. README: the 362 tasks
+broken down.
+**Open** Why Haiku 5.5 was the main evaluation's model: only a cost estimate is on record
+(about 1,400 runs, 25-45 USD); Kaan has not chosen a wording, so the paper gives no reason.
+
 ### 2026-12-20 evening — A fresh reader's open questions, the small fixes
 **Did** A read-only fresh reader went through the released paper, the README and the repo as the
 instructor, an IEEE reviewer and a classmate. Kaan chose the small fixes and to leave v1 alone.

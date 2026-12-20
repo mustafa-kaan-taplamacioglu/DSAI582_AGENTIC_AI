@@ -250,10 +250,49 @@ consumer-credit rules, taxes and limits</div>
 offer, take counters, revise</div>
 <div class="tile"><b>Health data walled off</b>A health note may shape the treatment, never the
 credit decision</div></div>""",
+    "engines": """<h2 style="margin-bottom:24px">The seven models: hosts and prices</h2>
+<style>.m td,.m th{padding:8px 18px}.m .r{text-align:right}</style>
+<table class="m" style="font-size:26px;border-collapse:collapse;text-align:left">
+<tr><th>Model</th><th>Served by</th><th class="r">US$ per M tokens, in / out</th></tr>
+<tr><td>Claude Haiku 5.5</td>
+<td>Anthropic Messages API</td>
+<td class="r">0.10 / 0.50</td></tr>
+<tr><td>GPT-6 Luna</td>
+<td>OpenAI Responses API</td>
+<td class="r">0.10 / 0.50</td></tr>
+<tr><td>DeepSeek-V4.1-Flash-1017</td>
+<td>OpenRouter, pinned to DeepInfra (FP8)</td>
+<td class="r">0.15 / 0.60</td></tr>
+<tr><td>MiMo-V2.6-Flash</td>
+<td>OpenRouter, pinned to Xiaomi</td>
+<td class="r">0.14 / 0.28</td></tr>
+<tr><td>Qwen3.8-Flash</td>
+<td>OpenRouter, pinned to Alibaba</td>
+<td class="r">0.15 / 0.47</td></tr>
+<tr><td>GLM-5.3-Flash</td>
+<td>OpenRouter, pinned to Z.ai</td>
+<td class="r">0.15 / 0.50</td></tr>
+<tr><td>qwen3.5:4b, local</td>
+<td>Ollama on the laptop: 4-bit, 16,384-token context</td>
+<td class="r">0 / 0</td></tr>
+</table>
+<p class="small" style="margin-top:28px">Thinking off for every model but GLM (its lowest level) ·
+OpenRouter: one pinned host, no fallback, data collection denied</p>""",
+    "limits": """<h2 style="margin-bottom:40px">Limitations and Further Improvements
+(paper, Section IX)</h2>
+<div class="grid">
+<div class="tile"><b>The tasks and the patient</b>Synthetic tasks, a rule-based patient · next: real
+requests, a person in the patient's place</div>
+<div class="tile"><b>The prompts and the models</b>Tuned on Haiku 5.5 alone; the local model's
+token estimate · next: per-model prompts, its own tokenizer</div>
+<div class="tile"><b>Measurement</b>Little power for P against S · next: harder tasks and an
+equivalence test</div>
+<div class="tile"><b>The design</b>A task graph written once; a keep rule measured once · next:
+re-planning, a re-measured champion, a paired test</div></div>""",
     "close": """<h1 style="font-size:72px">Reproducible by construction</h1>
 <p>Code frozen by git tags · two pre-registrations, every deviation listed</p>
-<p>Every result in the paper generated from the traces, checked by a test</p>
-<p>Limits stated: synthetic tasks, a rule-based patient, prompts tuned on one model</p>
+<p>Every number in the paper generated from the result files, checked by a test</p>
+<p>The results rebuild offline, with no API key and no local model</p>
 <p class="small" style="margin-top:50px">Code, results and the IEEE paper are in the repository ·
 Thank you</p>""",
 }
@@ -627,7 +666,18 @@ async def _review(cdp: Cdp, recorder: Recorder, folder: Path) -> None:
     await _stop(cdp, recorder)
 
 
+async def _start(cdp: Cdp, recorder: Recorder, folder: Path) -> None:
+    await cdp.goto("start", "Start here")
+    await _record(cdp, recorder, folder)
+    await asyncio.sleep(2.0)
+    for _ in range(4):
+        await cdp.scroll(500, steps=30, pause=0.1)
+        await asyncio.sleep(1.2)
+    await _stop(cdp, recorder)
+
+
 SCENES = {
+    "start": _start,
     "live": _live,
     "trace": _trace,
     "replay": _replay,
@@ -707,10 +757,17 @@ LAYOUT: dict[str, list[tuple[str, float]]] = {
     "title": [("still:title", 1.0)],
     "problem": [("still:problem", 1.0)],
     "architecture": [("still:architecture", 1.0)],
+    "start": [("footage:start", 1.0)],
     "live": [("footage:live", 0.7), ("footage:trace", 0.3)],
     "replay": [("footage:replay", 1.0)],
     "evaluation": [("footage:results", 0.45), ("still:main", 0.55)],
-    "models": [("still:models", 0.4), ("still:loops", 0.32), ("still:tests", 0.28)],
+    "models": [
+        ("still:engines", 0.2),
+        ("still:models", 0.3),
+        ("still:loops", 0.28),
+        ("still:tests", 0.22),
+    ],
+    "limits": [("still:limits", 1.0)],
     "review": [("footage:review", 1.0)],
     "close": [("still:close", 1.0)],
 }

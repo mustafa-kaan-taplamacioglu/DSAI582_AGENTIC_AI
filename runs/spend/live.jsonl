@@ -525,3 +525,17 @@
 {"at": "2026-12-20T14:44:59.856339Z", "budget": "live", "engine": "qwen3-8-flash", "provider": "openrouter", "cost_usd": "0.00024505"}
 {"at": "2026-12-20T14:45:01.720108Z", "budget": "live", "engine": "qwen3-8-flash", "provider": "openrouter", "cost_usd": "0.00022802"}
 {"at": "2026-12-20T14:45:05.915741Z", "budget": "live", "engine": "qwen3-8-flash", "provider": "openrouter", "cost_usd": "0.00035278"}
+{"at": "2026-12-20T19:48:31.038400Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.0004479"}
+{"at": "2026-12-20T19:48:31.961852Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.000216"}
+{"at": "2026-12-20T19:48:34.032264Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.0003803"}
+{"at": "2026-12-20T19:48:35.378741Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.0003724"}
+{"at": "2026-12-20T19:48:36.690803Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.0004351"}
+{"at": "2026-12-20T19:48:38.176157Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.0004649"}
+{"at": "2026-12-20T19:48:45.671129Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.0005124"}
+{"at": "2026-12-20T19:48:46.599939Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.0004814"}
+{"at": "2026-12-20T19:48:48.249541Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.000583"}
+{"at": "2026-12-20T19:48:49.525644Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.000565"}
+{"at": "2026-12-20T19:48:53.672168Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.0001844"}
+{"at": "2026-12-20T19:48:56.473442Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.0004262"}
+{"at": "2026-12-20T19:48:57.893885Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.000287"}
+{"at": "2026-12-20T19:49:00.020456Z", "budget": "live", "engine": "haiku-5-5", "provider": "anthropic", "cost_usd": "0.0004753"}

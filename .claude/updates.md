@@ -220,6 +220,19 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 
 ## Log
 
+### 2026-12-20 night — The video rebuilt from the current app and paper
+**Did** Kaan (22:44): re-shoot the 5-minute video from the latest app, paper and fixes, Haiku 5.5
+for the live run, the video and transcript made by Claude Opus in this terminal, as much shown as
+possible; Kaan records the narration himself (8-9 minutes of content read fast) and Claude
+matches it to the picture. `tools/video/script.md`: eleven scenes (299 s), adding Start here (14
+s) and the limits (14 s); `build.py`: a `start` footage scene, an `engines` card (each model's host
+and price; the paper's table has no host column, so the narration's "host" needed a card), a
+`limits` card (Section IX's four groups), an up-to-date close card. Built in the scratchpad, not
+over the Desktop's old video: the live run went the narrated way on its first attempt (core:
+monthly and down budgets, a question, the monthly limit softened, an offer accepted,
+`counter_offer`), $0.0058 from `budget.live.toml`. The tag was first moved to `00e33bb` with the
+paper (sha256 `086d9c0c...`, 157,084 B).
+
 ### 2026-12-20 night — The rows defined first; the local model and the loop made explicit
 **Did** Kaan (22:33): the rows' explanations must come first and be clearer; the local model's
 settings and the self-improvement loop must be clear in the paper and the README, without

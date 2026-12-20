@@ -458,12 +458,15 @@ pages show how much of the budget is spent.
 
 ## The video (4:59)
 
-`tools/video/script.md` holds the video's nine scenes, their seconds and the narration.
-`tools/video/build.py` renders them into `~/Desktop/Medivade-video-4m59s.mp4`, with burned-in
-captions. It records the app headlessly, with one live run of P (about half a cent), and renders
-the paper's figure and tables. `tools/video/README.md` gives the commands. The video shows the app
-as it was on 2026-12-17, before the Start here page and the choice of model and task graph were
-added.
+`tools/video/script.md` holds the video's eleven scenes, their seconds and the narration.
+`tools/video/build.py` renders them: it records the app headlessly, with one live run of P on
+Claude Haiku 5.5 (about half a cent; $0.0058 on 2026-12-20), renders the paper's figure, tables
+and cards, and writes the picture and a spoken draft with burned-in captions;
+`tools/video/README.md` gives the commands. The submitted video was rebuilt on 2026-12-20 from
+the app and the paper at the tag `submission`: the task, the architecture, the Start here page, a
+live case with its choice of model and task graph and its trace, a replayed negotiation, the
+results, the models with their hosts, the self-improvement loops, the limitations and the review
+queue. The author recorded its narration over that picture.
 
 ## How this was built
 

@@ -230,7 +230,11 @@ and price; the paper's table has no host column, so the narration's "host" neede
 `limits` card (Section IX's four groups), an up-to-date close card. Built in the scratchpad, not
 over the Desktop's old video: the live run went the narrated way on its first attempt (core:
 monthly and down budgets, a question, the monthly limit softened, an offer accepted,
-`counter_offer`), $0.0058 from `budget.live.toml`. The tag was first moved to `00e33bb` with the
+`counter_offer`), $0.0058 from `budget.live.toml`. At 23:06 the evaluation scene gained a
+plain account of each row (Kaan) and the scenes were re-timed by their words; at 23:15 Kaan asked
+for a 7:30 reading sped up to the 4:59 picture. His recording (an `.m4a` on the Desktop,
+23:35) is 542 s, so fitting it takes x1.81, not x1.5 (pauses over 0.6 s total a few seconds;
+nothing to trim); `merge.sh` in the scratchpad applies `atempo`, `loudnorm` and the 299 s cut. The tag was first moved to `00e33bb` with the
 paper (sha256 `086d9c0c...`, 157,084 B).
 
 ### 2026-12-20 night — The rows defined first; the local model and the loop made explicit

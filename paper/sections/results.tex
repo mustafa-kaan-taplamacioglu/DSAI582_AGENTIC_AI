@@ -312,8 +312,9 @@ than with the other models: P \res{models.qwen3-5-4b-local.off.P.success} and S
 \res{models.qwen3-5-4b-local.off.NoTools.success}. Most of its NoTools tasks and some of its S
 tasks ended as too large, their requests estimated above its input ceiling; none of P's did.
 Most of P's failures, \res{models.qwen3-5-4b-local.off.P.stage.gave_up} of
-\res{models.qwen3-5-4b-local.off.P.failures}, were runs that the harness ended because the model's
-output stayed invalid: no valid report within an agent's turns, or two invalid task graphs. Neither of its
+\res{models.qwen3-5-4b-local.off.P.failures}, gave up or hit a limit, and most of these were runs
+that the harness ended because the model's output stayed invalid: no valid report within an
+agent's turns, or two invalid task graphs. Neither of its
 loops kept an edit (Table~\ref{tab:loops}): from \res{models.qwen3-5-4b-local.loop.p.start} and
 \res{models.qwen3-5-4b-local.loop.s.start} held-out successes, each stopped for futility after
 \res{models.qwen3-5-4b-local.loop.p.rounds} and \res{models.qwen3-5-4b-local.loop.s.rounds}
@@ -336,7 +337,7 @@ model's own Holm family.}
 \end{table*}
 
 \paragraph{The other rows, and what each model cost} Table~\ref{tab:rows} gives the rest of each
-model's evaluation. On every model and in both conditions, P solved more test tasks than
+model's evaluation. On every model and in every condition that ran, P solved more test tasks than
 P$-$feedback and than P$-$solver, each significantly within the model's own family; the largest of
 these Holm $p$-values is Qwen3.8-Flash's against P$-$feedback, off
 (\res{models.qwen3-8-flash.off.P-feedback.holm}). P also solved significantly more than R on every

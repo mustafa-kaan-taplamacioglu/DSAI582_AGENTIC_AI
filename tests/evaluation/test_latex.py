@@ -725,8 +725,8 @@ def test_the_engine_table_names_each_study_model_and_not_the_unused_paraphrase_m
     engines = load_engines(REPO / "engines.toml")
     assert "gemma-4-31b" in engines
     lines = table_engines(engines, _committed()).splitlines()
-    assert "DeepSeek-V4.1-Flash-1017 & OpenRouter: deepinfra/fp8 & 0.15 / 0.60 & off \\\\" in lines
-    assert "GLM-5.3-Flash & OpenRouter: z-ai & 0.15 / 0.50 & low \\\\" in lines
+    assert "\\texttt{deepseek/deepseek-v4.1-flash-1017} & 0.15 / 0.60 \\\\" in lines
+    assert "\\texttt{qwen3.5:4b} & 0 / 0 \\\\" in lines
     assert not [line for line in lines if "gemma" in line.lower()]
     del engines["glm-5-3-flash"]
     with pytest.raises(ValueError, match="glm-5-3-flash"):

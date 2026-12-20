@@ -118,16 +118,16 @@ on six further models and adds a self-improvement condition. The seven models ar
 Haiku~5.5, GPT-6 Luna, DeepSeek-V4.1-Flash-1017, MiMo-V2.6-Flash, Qwen3.8-Flash,
 GLM-5.3-Flash and \texttt{qwen3.5:4b}. Haiku is called through the Anthropic API and GPT-6
 Luna through OpenAI's. The next four are called through OpenRouter, each pinned to one
-provider with no fallback and with data collection denied: DeepSeek to DeepInfra, which serves
-it in FP8, since DeepSeek's own host does not deny data collection, and the other three to the
-labs that made them. \texttt{qwen3.5:4b}, a model of four and a half billion parameters as
+provider (Section~\ref{sec:method-llm}): DeepSeek to DeepInfra, which serves it in FP8, since
+DeepSeek's own host does not deny data collection, and the other three to the labs that made
+them. \texttt{qwen3.5:4b}, a model of four and a half billion parameters as
 Ollama reports it, quantized to four bits (NVFP4), runs on the authors' laptop through Ollama
-with a context of 16,384 tokens; a request that the harness estimates, at three characters to
-a token, at more than 12,384 input tokens, which leaves room for the reply, fails its task as
-\emph{too large}. Thinking is off for every model but GLM-5.3-Flash, which cannot turn it off
+with a context of 16,384 tokens; a request that the harness estimates at more than 12,384 input
+tokens, which leaves room for the reply, fails its task as \emph{too large}. Thinking is off for every model but GLM-5.3-Flash, which cannot turn it off
 and runs at its lowest level, and no sampling parameter is sent. The configuration file gives
-each model's host and its price in US dollars per million input and output tokens, which the
-ledgers use:
+each model's ID and its price in US dollars per million input and output tokens, which the
+ledgers use;
+DeepSeek's is its maker's list price, above its host's, so its recorded spend errs high:
 
 \begin{center}\scriptsize\setlength{\tabcolsep}{3pt}
 \input{generated/table-engines.tex}

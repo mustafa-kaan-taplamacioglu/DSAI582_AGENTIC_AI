@@ -14,7 +14,7 @@ checkout on Linux, Windows and macOS. Only the model study's run commands need m
 whose file locks they use.
 
 \paragraph{The code} The system is one Python package of about 15,000 lines, with about 13,000
-lines of tests; types are checked strictly, and every data type is a validated pydantic model.
+lines of tests; types are checked strictly, and nearly every data type is a validated pydantic model.
 Its parts are the agents of P with the task graph, the dispatcher, the working memory and the
 loop; the baselines S, NoTools and R; the typed tools and the CP-SAT model; the domain code the
 code agents use (the credit scorecard, the rule checks, the treatment catalog and the interest and
@@ -23,7 +23,7 @@ the oracle and the simulated patient; the checker, the scoring, the failure stag
 the statistics and the generator of this paper's tables; the model study with its loop and the
 prompt files; and the app. The evaluation and the model study take more of the code than the
 agents do. It runs on Python with OR-Tools, Streamlit and statsmodels, and a lock file pins the
-Python version and every dependency. Three git tags mark the code: \texttt{eval-v2} and \texttt{eval-models}, the
+Python version and every dependency. Three of the repository's git tags mark the code: \texttt{eval-v2} and \texttt{eval-models}, the
 frozen code of the two evaluations, and \texttt{submission}, the code this paper describes.
 
 \paragraph{Frozen code} The code, prompts, tools, patient simulator, scoring rule and analysis are those of the git tag \texttt{eval-v2}; the pre-registration (\texttt{prereg.md}) lists the deviations: the provider stopped the runs twice, once when the account's credit ran out and once at its monthly usage limit, and each time the runs resumed on the tasks with no trace, with no change to the code. Its last section, written after the runs, corrects how it described the prompts and the catalog's search words (Section~\ref{sec:setup}). The prompts are in the source tree, beside the agents and baselines that use them.
@@ -33,7 +33,7 @@ through the Anthropic API, with thinking off and no sampling parameters. The tes
 through a budget approved in advance and into its ledger. Apart from the app's live runs, the
 ledgers record \res{spend.total} in all: \res{spend.test-v2} for the test runs of this
 evaluation, \res{spend.test-v1} for the withdrawn one, \res{spend.dev-w3-w5} for development, and
-the model study's \res{spend.models} (Section~\ref{sec:results-models}).
+the model study's, which Section~\ref{sec:results-models} gives.
 
 \paragraph{Rebuilding the results} Every trace keeps each LLM response as it came, and a run can be replayed from its trace without calling the model, exactly so on the reference platform named below. The traces are too large for the repository's history and are kept beside it; the result files built from them are committed. Three commands rebuild what this paper
 reports:

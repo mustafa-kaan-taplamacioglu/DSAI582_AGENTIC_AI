@@ -55,7 +55,8 @@ the credit envelope with its reason codes;
 \item the \emph{Planner} (LLM) prices the pathway and calls the solver with the preferences,
 choosing which preference to soften when they conflict;
 \item \emph{Compliance} (code) checks each plan against the financing rules and returns its
-violations, each naming the rule it rests on, a law's article or a design decision;
+violations, each naming the rule it rests on: a law's article, a design decision, the credit
+envelope or the pathway;
 \item the \emph{Explainer} (LLM) writes the patient an explanation.
 \end{itemize}
 The fields that hold a tool's result, the pathway, the credit envelope, the plan and its
@@ -68,7 +69,7 @@ slots and the explanation are the agents' reports.
 \centering
 \input{figures/graph.tex}
 \caption{The fixed task graph of the ablation P$-$plan, in the schema of the Orchestrator's
-graphs: each arrow joins a step to one it comes after; a step marked \emph{when} runs only if
+graphs: each arrow points from a step to one that comes after it; a step marked \emph{when} runs only if
 its condition holds, and one marked \emph{unless} is skipped if it holds. P's Orchestrator writes a graph of this kind for
 each case.}
 \label{fig:graph}
@@ -147,16 +148,18 @@ back in order, and the replay stops if a request differs from the recorded one.
 
 \subsection{Calling the models}\label{sec:method-llm}
 
-Every agent, every baseline and the Improver of Section~\ref{sec:method-improve} call their
-model through one client, and the model is configuration, an engine named in a file, not code.
-No model is trained or served by us: each runs behind its provider's interface, and the local
-model of the model study in Ollama (Section~\ref{sec:setup-models}). A call takes five steps.
+Every LLM agent, every LLM baseline and the Improver of Section~\ref{sec:method-improve} call
+their model through one client, and the model is configuration, an engine named in a file, not
+code. We train no model and write no inference server: each remote model runs behind its
+provider's interface, and the local model of the model study in Ollama on the authors' laptop
+(Section~\ref{sec:setup-models}). A call takes five steps.
 The client estimates the request's size at three characters to a token and refuses, rather than
 truncates, a request above its ceiling, the smaller of 60,000 tokens and the model's context less
 4,000. It prices the call at its worst case, the request's tokens and the most output tokens it
 allows, and refuses it if that would pass the approved cap of the call's provider or of the
 budget as a whole; a provider the budget gives no cap is refused. It sends the request and
-retries at most three times after a timeout, a rate limit or a server error. An adapter for each
+retries at most three times after a timeout, a lost connection, a rate limit or a server
+error. An adapter for each
 interface, Anthropic's Messages API, OpenAI's Responses API, called without stored state, and the
 OpenAI-compatible chat interface of OpenRouter and Ollama, turns the reply into one common form of
 text and tool calls. Last, the call's cost goes to the budget's ledger, and the reply into the
@@ -186,8 +189,8 @@ the agents read them; no run of the study went through that repair. The applicat
 the local machine only and sends no usage statistics; its live runs spend from a capped budget of
 their own, and test and health-blind tasks are closed to them. After the study, one live run of P
 per model on the same development case ended with a submitted decision for five of the seven
-models, while Qwen3.8-Flash's and the local model's gave up; with the fixed pipeline, the local
-model submitted a decision on three development cases. These runs are not scored, and whether
+models, while Qwen3.8-Flash's and the local model's gave up; with the fixed pipeline, after one run that
+gave up before the repair, the local model submitted a decision on three development cases. These runs are not scored, and whether
 the repair helped was not measured.
 
 \subsection{Limits}

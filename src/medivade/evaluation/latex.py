@@ -1064,31 +1064,19 @@ def table_study_rows(summary: Summary, reports: list[ModelReport], spend: Spend)
     return _tabular("llrrrrrrrr", head, body) + "\n"
 
 
-SERVED_BY = {
-    "anthropic": "Anthropic API",
-    "openai": "OpenAI Responses API",
-    "ollama": "Ollama, on the laptop",
-}
-
-
 def table_engines(engines: dict[str, EngineConfig], summary: Summary) -> str:
-    """Each model of the study as engines.toml configures it: how it is reached (an OpenRouter
-    model by its pinned provider), its price in US dollars per million input and output tokens,
-    and its thinking setting."""
-    head = [r"Model & Served by & In / out & Thinking \\"]
+    """Each model of the study as engines.toml configures it: its model ID, which names it, and
+    its price in US dollars per million input and output tokens."""
+    head = [r"Model ID & In / out \\"]
     body: list[str] = []
     for engine in _engines(summary):
         if engine not in engines:
             raise ValueError(f"{engine}, a model of the study, is not in engines.toml")
         config = engines[engine]
-        served = (
-            f"OpenRouter: {tex(config.openrouter_provider_order[0])}"
-            if config.provider == "openrouter"
-            else SERVED_BY[config.provider]
-        )
         price = f"{config.price_in_per_mtok} / {config.price_out_per_mtok}"
-        body.append(" & ".join([tex(_model(engine)), served, price, config.thinking]) + r" \\")
-    return _tabular("llrl", head, body) + "\n"
+        _model(engine)
+        body.append(f"\\texttt{{{tex(config.model_id)}}} & {price} \\\\")
+    return _tabular("lr", head, body) + "\n"
 
 
 def generate_models(

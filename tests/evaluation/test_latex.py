@@ -180,6 +180,7 @@ SECTIONS = (
     "results",
     "discussion",
     "repro",
+    "limitations",
     "conclusion",
 )
 """PA-1: the paper's sections, in order."""

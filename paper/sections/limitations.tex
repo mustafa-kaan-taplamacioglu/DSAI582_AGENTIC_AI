@@ -1,0 +1,139 @@
+% §IX: the limits of this study, each with the step that would address it. Every result number
+% is a \res key.
+\section{Limitations and Further Improvements}\label{sec:limits}
+
+Each item names a limit of this study and, where one follows, the step that would address it;
+Section~\ref{sec:discussion} gives our reading of the results.
+
+\subsection{The tasks and the patient}\label{sec:limits-tasks}
+
+\begin{itemize}
+\item \textbf{Synthetic tasks and a rule-based patient.} The tasks and the patient are ours, and
+so are the prices outside dentistry and those of three dental implant items; the other dental
+prices follow a published tariff. A real patient answers less predictably, and a real request may mention things no
+template covers. \emph{Further improvement.} The design should meet real requests, with a person
+in the patient's place, as the app's live mode already allows.
+\item \textbf{Unseen phrasings.} They appear in no development or pilot task, and the prompts
+were never tuned on them. The catalog's search words and R's patterns, however, were written
+together with the whole phrase list: some search words occur in unseen phrasings word for word,
+and catalog search was checked on the unseen test phrasings before the freeze. For catalog
+search and for R, the split between seen and unseen phrasings is therefore not a held-out test.
+\emph{Further improvement.} Search words and patterns written from the seen phrasings alone,
+and checked on them alone, would make the split a held-out test for them too.
+\item \textbf{Internal units reach the patient.} In a few per cent of the runs of P and its
+ablations, a question asked the patient for an amount in kurus, the lira's hundredth. Intake's
+prompt names the two budgets by their field names, which count in kurus; this is a likely cause
+but not a tested one, since S sees the same names in the patient tool and never asked so. Explanations
+named the unit too: often in NoTools, whose prompt gives prices in kurus, and rarely in P and
+P$-$solver; one of P's used the local term for a promissory note. The simulated patient answers in lira either way, and P's runs with
+such a question succeeded about as often as its others; a real patient could still be confused.
+The frozen system was left as it was. \emph{Further improvement.} Naming the two budgets in lira
+in Intake's prompt would test the likely cause.
+\item \textbf{One solver behind the yardstick.} The oracle's plan, the cost bar of the scoring rule and the simulated patient's view of a softened preference all come from the same CP-SAT model that P and S call, so a row that uses the solver meets the cost bar more easily than one that does not; this favours the solver's margin over P$-$solver and NoTools. \emph{Further improvement.} An oracle built on an independent solver would show how large this advantage is.
+\end{itemize}
+
+\subsection{The prompts and the models}\label{sec:limits-models}
+
+\begin{itemize}
+\item \textbf{One model for tuning.} The main evaluation uses Claude Haiku~5.5 alone, and the
+prompts were tuned on it. The model study repeats the evaluation on six more models without
+tuning for them, so it measures how the design transfers, not how well each model does with
+prompts made for it. \emph{Further improvement.} Prompts tuned for each model would measure the
+second, which this study does not.
+\item \textbf{Tuning.} Prompts were tuned on dev and on the pilot. The pilot's rule for keeping a
+task kind was amended after its results were seen, and negotiation, the kind on which P leads
+S most, was kept by that amendment. The withdrawn evaluation of the earlier language version ran
+on the same 200 tasks, and its results were read before this one was frozen; the design was
+kept.
+\item \textbf{Translation.} The prompts were tuned in an earlier language version and
+translated, with no tuning step in English; the translation added an amount example to P's
+Intake prompt and the currency's abbreviation to S's prompt. Intake's habit of reporting an
+answer as a treatment choice, the commonest cause of P's gave-up failures, may come from the
+translation. \emph{Further improvement.} A tuning step in English would test whether it does.
+\item \textbf{Providers.} DeepSeek-V4.1-Flash-1017 ran on a third-party host in FP8, and the
+local model quantized to four bits, so their results may differ from the same models served
+otherwise. A pinned provider may also change a model without notice; prices were checked
+before each model's first paid call.
+\item \textbf{The local model.} The harness enforces its input ceiling on an estimate of three
+characters to a token, which counts more tokens than Ollama reported for the same requests, so
+most of the NoTools and S requests refused as too large would have fit. The same estimate ended
+some of its Improver's rounds, and neither of its loops kept an edit. \emph{Further improvement.} A harness that counts tokens with the model's own tokenizer
+would not refuse requests that would have fit.
+\end{itemize}
+
+\subsection{Measurement and analysis}\label{sec:limits-measure}
+
+\begin{itemize}
+\item \textbf{Power.} The test of P against S has little power
+(Section~\ref{sec:discussion-results}). \emph{Further improvement.} Harder tasks and an
+equivalence test would tell a real absence of difference between P and S from too little power.
+\item \textbf{The feedback ablation.} P$-$feedback drops both the feedback loop and the
+Planner's re-solve within a round, so their shares of the gap are not separated
+(Section~\ref{sec:discussion-results}). \emph{Further improvement.} An ablation that removes only
+one of them would separate them.
+\item \textbf{Descriptive statistics.} The loop statistics and the graph counts were added
+after the pre-registration and carry no test.
+\item \textbf{Metric definitions.} The pre-registered violation rate counts a run that stopped
+without a decision as having no violation (Table~\ref{tab:errors}).
+\item \textbf{Costs.} Costs come from our ledgers. GPT-6 Luna's ledger prices the tokens OpenAI
+wrote to its prompt cache as input, below their list price, and records
+\res{models.gpt-6-luna.cost.ledger}; priced at the list price, the cache writes OpenAI reported
+in its responses bring it to \res{models.gpt-6-luna.cost.billed}, still a lower bound, since
+calls with no trace, the Improver's among them, are not counted. The registration named OpenAI's
+dashboard as the reference for this cost; it was not read, a deviation the pre-registration
+records. For the four models called through OpenRouter, the provider's own account reports less
+than our ledgers.
+\item \textbf{Deviations during the study's runs.} The study's pre-registration lists each one.
+Besides the skipped on conditions of Section~\ref{sec:limits-design}, one changed the system's
+code during the runs. Ollama rejected the
+local model's requests when an earlier reply had neither text nor a tool call, and the request
+adapter was fixed for Ollama alone. Every other model's requests stayed byte for byte the same,
+and the local model's complete traces were kept, since none holds such a reply. The launcher
+that ran the queues, outside the frozen code, was changed three times: to fix it, to skip those on conditions, and to remove an account identifier from its logs. The rest are stops of the
+runs, to move the machine, on a low battery, or after a provider's errors. Each stopped batch
+resumed on the tasks with no complete trace, and each interrupted loop redid its round with a new
+Improver call, so MiMo-V2.6-Flash's two loops each drew one candidate more than their logs
+record.
+\end{itemize}
+
+\subsection{The design}\label{sec:limits-design}
+
+\begin{itemize}
+\item \textbf{Where the action is decided.} That S alone mislabels the action because the model,
+not code, decides it is a reading we did not test (Section~\ref{sec:discussion-results}).
+\emph{Further improvement.} An S that sets the action in code would test it.
+\item \textbf{The task graph is written once.} The Orchestrator writes its task graph once, at
+the start of a case. When feedback comes back, a counter from the patient, a rule violation, or
+a plan the solver cannot make, the dispatcher's loop hands the case to the Planner for another
+round; the graph itself does not change, and the Orchestrator is not asked again. A design in
+which the Orchestrator reads the feedback and writes a new graph was planned but not built. Such
+a graph could add a question to the patient before the next plan, or send the case to a human,
+where the present loop can only plan again.
+
+We left it out for three reasons. The evaluation was frozen before it could be built and
+measured, and a feature added afterwards would carry no evidence. Part of what it would do is
+already done inside a round, where the Planner asks the patient which preference matters least
+before solving again. And on Haiku the graph's measured contribution is small: a fixed pipeline
+came within \res{P-plan.diffabs} points of per-case graphs, and on the other models it solved more
+(Section~\ref{sec:results-models}). It may still be needed. Cases in which
+feedback calls for a different kind of step, rather than another plan, are where a fixed loop
+is weakest, and our tasks may hold too few of them to show it. \emph{Further improvement.} A
+fixed pipeline as the default, with a task graph only for the cases that need one, and an
+Orchestrator that re-plans its graph after feedback, each evaluated against the present design.
+\item \textbf{Self-improvement.} Three things limit what the loops could show. First, the keep
+rule's margin ruled out a keep for any loop that started at 47 or more of the 50 held-out tasks;
+this came to light when Haiku's loops started there, and it held for Haiku's two loops, GPT-6
+Luna's P loop and DeepSeek-V4.1-Flash-1017's S loop before any edit was made
+(Section~\ref{sec:discussion-results} asks what a margin of three would have kept). Second, the
+champion's held-out count is measured once, and a candidate is kept on one run of 50 tasks, so a
+kept gain is the best of several noisy measurements and is likely to overstate the edit's
+effect; the smaller test gains fit this reading, which we did not test. Third, the Improver runs
+on the model it improves, so a weak model may also be a weak editor: the local model's Improver
+produced no candidate that either of its loops could measure. Rather than rerun the off prompts
+as an on condition whose two tests would be null by construction, the on condition of a model
+whose loops kept no edit was not run. This deviation was decided from the loops' held-out counts
+before any test run of the study was scored, though a few per-task outcomes of GPT-6 Luna's off
+run had appeared in a log. \emph{Further improvement.} A loop that measures the champion again in
+each round, decides on more held-out tasks with a paired test in place of a fixed margin, or
+edits with a stronger model would test these limits; we did not run one.
+\end{itemize}

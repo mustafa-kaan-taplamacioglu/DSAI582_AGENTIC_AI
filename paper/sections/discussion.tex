@@ -4,7 +4,7 @@
 
 This section gives our reading of the results. Where a claim was not tested, the text says so.
 
-\subsection{What the results say}
+\subsection{What the results say}\label{sec:discussion-results}
 
 In short, Table~\ref{tab:main} says that P's success rests on its solver and its feedback loop:
 removing either, the loop together with the Planner's re-solve, costs P a significant share of
@@ -50,15 +50,8 @@ neither.
 
 \paragraph{Self-improvement did not reach the test set} Edits kept on the held-out tasks did not
 raise test success significantly for any model, and MiMo-V2.6-Flash's P solved fewer test tasks
-with its kept edit than without it. Three things limit what the loops could show. First, the
-keep rule's margin ruled out a keep for any loop that started at 47 or more of the 50 held-out
-tasks; this held for Haiku's two loops, GPT-6 Luna's P loop and DeepSeek-V4.1-Flash-1017's S
-loop before any edit was made. Second, a candidate is kept on one run of 50 tasks, so a kept
-gain is the best of several noisy measurements and is likely to overstate the edit's effect;
-the smaller test gains fit this reading, which we did not test. Third, the Improver runs on the
-model it improves, so a weak model may also be a weak editor: the local model's Improver
-produced no candidate that either of its loops could measure. A loop that re-measures the champion, decides on more held-out tasks, or
-edits with a stronger model would test this further; we did not run one.
+with its kept edit than without it. Section~\ref{sec:limits-design} gives three things that limit
+what the loops could show.
 
 \paragraph{Post-hoc sensitivity (not pre-registered)} Decided after every result was seen, this
 asks what a margin of three instead of four would have kept, from the loop logs alone. Three loops
@@ -81,26 +74,6 @@ unknown. The looser margin also keeps more edits with no effect: if two runs of 
 instructions differ on \res{posthoc.discordant} of the tasks, as the pre-registration's estimate
 implies, a binomial approximation keeps such an edit in \res{posthoc.chance.3} of rounds at a
 margin of three, against \res{posthoc.chance.4} at four.
-
-\subsection{Re-planning the task graph}
-
-The Orchestrator writes its task graph once, at the start of a case. When feedback comes back,
-a counter from the patient, a rule violation, or a plan the solver cannot make, the
-dispatcher's loop hands the case to the Planner for another round; the graph itself does not
-change, and the Orchestrator is not asked again. A design in which the Orchestrator reads the
-feedback and writes a new graph was planned but not built. Such a graph could add a question
-to the patient before the next plan, or send the case to a human, where the present loop can
-only plan again.
-
-We left it out for three reasons. The evaluation was frozen before it could be built and
-measured, and a feature added afterwards would carry no evidence. Part of what it would do is
-already done inside a round, where the Planner asks the patient which preference matters least
-before solving again. And on Haiku the graph's measured contribution is small: a fixed pipeline
-came within \res{P-plan.diffabs} points of per-case graphs, and on the other models it solved more
-(Section~\ref{sec:results-models}). It may still be needed. Cases in which
-feedback calls for a different kind of step, rather than another plan, are where a fixed loop
-is weakest, and our tasks may hold too few of them to show it. Building it would need its own
-evaluation against the present design.
 
 \subsection{A case, step by step}
 
@@ -130,81 +103,7 @@ a preference that was not set, which the solver refused; and the explanation, wh
 match the tools, says that the annual cost rates were not available, though the Explainer may
 ask \texttt{finance\_apr} for them.
 
-\subsection{Threats to validity}
-
-\begin{itemize}
-\item \textbf{Synthetic tasks and a rule-based patient.} The tasks, the prices outside dentistry
-and of three dental implant items, and the patient are ours. A real patient answers less predictably, and a real request may
-mention things no template covers.
-\item \textbf{One model for tuning.} The main evaluation uses Claude Haiku~5.5 alone, and the
-prompts were tuned on it. The model study repeats the evaluation on six more models without
-tuning for them, so it measures how the design transfers, not how well each model does with
-prompts made for it.
-\item \textbf{Tuning.} Prompts were tuned on dev and on the pilot. The pilot's rule for keeping a
-task kind was amended after its results were seen, and negotiation, the kind on which P leads
-S most, was kept by that amendment. The withdrawn evaluation of the earlier language version ran
-on the same 200 tasks, and its results were read before this one was frozen; the design was
-kept, and no tuning step was taken in English.
-\item \textbf{Translation.} The prompts were tuned in an earlier language version and
-translated, with no tuning step in English; the translation added an amount example to P's
-Intake prompt and the currency's abbreviation to S's prompt. Intake's habit of reporting an
-answer as a treatment choice, the commonest cause of P's gave-up failures, may come from the
-translation.
-\item \textbf{Unseen phrasings.} They appear in no development or pilot task, and the prompts
-were never tuned on them. The catalog's search words and R's patterns, however, were written
-together with the whole phrase list: some search words occur in unseen phrasings word for word,
-and catalog search was checked on the unseen test phrasings before the freeze. For catalog
-search and for R, the split between seen and unseen phrasings is therefore not a held-out test.
-\item \textbf{Internal units reach the patient.} In a few per cent of the runs of P and its
-ablations, a question asked the patient for an amount in kurus, the lira's hundredth. Intake's
-prompt names the two budgets by their field names, which count in kurus; this is a likely cause
-but not a tested one, since S sees the same names in the patient tool and never asked so. Explanations
-named the unit too: often in NoTools, whose prompt gives prices in kurus, and rarely in P and
-P$-$solver; one of P's used the local term for a promissory note. The simulated patient answers in lira either way, and P's runs with
-such a question succeeded about as often as its others; a real patient could still be confused.
-The frozen system was left as it was.
-\item \textbf{Descriptive statistics.} The loop statistics and the graph counts were added
-after the pre-registration and carry no test.
-\item \textbf{One solver behind the yardstick.} The oracle's plan, the cost bar of the scoring rule and the simulated patient's view of a softened preference all come from the same CP-SAT model that P and S call, so a row that uses the solver meets the cost bar more easily than one that does not; this favours the solver's margin over P$-$solver and NoTools.
-\item \textbf{Metric definitions.} The pre-registered violation rate counts a run that stopped
-without a decision as having no violation (Table~\ref{tab:errors}).
-\item \textbf{The keep rule.} The champion's held-out count is measured once, and from 47 of 50
-upward no candidate can meet the margin. This came to light when Haiku's loops started there.
-Rather than rerun the off prompts as an on condition whose two tests would be null by
-construction, the on condition of a model whose loops kept no edit was not run. This deviation
-was decided from the loops' held-out counts before any test run of the study was scored, though
-a few per-task outcomes of GPT-6 Luna's off run had appeared in a log.
-\item \textbf{Deviations during the study's runs.} The study's pre-registration lists each one.
-Besides the deviation above, one changed the system's code during the runs. Ollama rejected the
-local model's requests when an earlier reply had neither text nor a tool call, and the request
-adapter was fixed for Ollama alone. Every other model's requests stayed byte for byte the same,
-and the local model's complete traces were kept, since none holds such a reply. The launcher
-that ran the queues, outside the frozen code, was changed three times: to fix it, to apply the
-deviation above, and to remove an account identifier from its logs. The rest are stops of the
-runs, to move the machine, on a low battery, or after a provider's errors. Each stopped batch
-resumed on the tasks with no complete trace, and each interrupted loop redid its round with a new
-Improver call, so MiMo-V2.6-Flash's two loops each drew one candidate more than their logs
-record.
-\item \textbf{Providers.} DeepSeek-V4.1-Flash-1017 ran on a third-party host in FP8, and the
-local model quantized to four bits, so their results may differ from the same models served
-otherwise. A pinned provider may also change a model without notice; prices were checked
-before each model's first paid call.
-\item \textbf{Costs.} Costs come from our ledgers. GPT-6 Luna's ledger prices the tokens OpenAI
-wrote to its prompt cache as input, below their list price, and records
-\res{models.gpt-6-luna.cost.ledger}; priced at the list price, the cache writes OpenAI reported
-in its responses bring it to \res{models.gpt-6-luna.cost.billed}, still a lower bound, since
-calls with no trace, the Improver's among them, are not counted. The registration named OpenAI's
-dashboard as the reference for this cost; it was not read, a deviation the pre-registration
-records. For the four models called through OpenRouter, the provider's own account reports less
-than our ledgers.
-\item \textbf{The local model.} The harness enforces its input ceiling on an estimate of three
-characters to a token, which counts more tokens than Ollama reported for the same requests, so
-most of the NoTools and S requests refused as too large would have fit. The same estimate ended
-some of its Improver's rounds, and neither of its loops kept an edit, so its on condition was
-skipped.
-\end{itemize}
-
 \subsection{Ethics}
 
 The system handles health data, which Turkish data protection law (KVKK, Law 6698) protects: in Medivade the health note reaches one agent, and the credit assessment
-cannot read it, by construction and as the health-blind check measures. A plan is not financial advice, and every red flag the system detects goes to a human. All cases in this study are synthetic; the dental prices follow a published tariff, apart from three implant items, and the other prices are ours.
+cannot read it, by construction and as the health-blind check measures. A plan is not financial advice, and every red flag the system detects goes to a human. All cases in this study are synthetic (Section~\ref{sec:limits-tasks}).

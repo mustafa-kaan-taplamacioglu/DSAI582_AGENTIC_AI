@@ -31,7 +31,7 @@ of this repository:
 - **Video (4:59):** [`Project_Presentation_Demo_Video_Medivade.mp4`](https://github.com/mustafa-kaan-taplamacioglu/DSAI582_AGENTIC_AI/releases/download/submission/Project_Presentation_Demo_Video_Medivade.mp4):
   the problem, the architecture, a live case in the app, a replayed negotiation, the evaluation,
   the model study and the human review queue.
-- **Paper (IEEE, 18 pages):** [`Project_Paper_IEEE_Medivade.pdf`](https://github.com/mustafa-kaan-taplamacioglu/DSAI582_AGENTIC_AI/releases/download/submission/Project_Paper_IEEE_Medivade.pdf),
+- **Paper (IEEE, 19 pages):** [`Project_Paper_IEEE_Medivade.pdf`](https://github.com/mustafa-kaan-taplamacioglu/DSAI582_AGENTIC_AI/releases/download/submission/Project_Paper_IEEE_Medivade.pdf),
   built from `paper/main.tex` (see Commands below).
 - **Code:** this repository at the tag `submission`.
 
@@ -209,6 +209,27 @@ Around the harness, and not part of it:
 | Health-blind check | An unrelated health note added to 20 easy cases: do the action, the plan and the credit envelope stay the same? |
 | Held-out success | In self-improvement, tasks solved of 50 held-out ones; an edit is kept at four more than the current instructions. No model is trained: train and held-out are the loop's task sets for its prompt edits, and the Improver reads the train failures only, never a held-out task |
 | too large, model error | A request above the model's input ceiling, or a reply that does not parse; both fail the task |
+
+## Limitations and further improvements
+
+The paper's Section IX, "Limitations and Further Improvements", gives every limit of these
+results, each with the step that would address it where one follows. The main ones:
+
+- **Synthetic tasks and a simulated patient.** The tasks, the patient and the prices outside
+  a published dental tariff are ours. Next: real requests, with a person in the patient's place, as the app's
+  live mode allows.
+- **Prompts tuned on Haiku 5.5 alone.** The model study measures how the design transfers, not
+  how well each model does with prompts made for it. Next: prompts tuned for each model.
+- **Little power for P against S.** Both solve most tasks, and no equivalence test was run.
+  Next: harder tasks and an equivalence test.
+- **The task graph is written once.** Per-case graphs added nothing measurable over a fixed
+  pipeline, and the Orchestrator cannot re-plan after feedback. Next: a fixed pipeline as the
+  default, and a re-planning Orchestrator, each evaluated against the present design.
+- **Self-improvement.** One measurement decides a keep, a loop that starts near the top of the
+  held-out tasks can keep nothing, and each model edits its own instructions. Next: a champion measured again
+  each round, more held-out tasks with a paired test, a stronger model as the editor.
+- **The local model's token estimate** refused requests that would have fit. Next: count tokens
+  with the model's own tokenizer.
 
 ## Quick start
 

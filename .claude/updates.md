@@ -101,6 +101,11 @@ _Where this project stands. CLAUDE.md holds how it works._
    call fired once in three reruns; its effect is not measured).
 7. [ ] **Kaan, on a Windows computer (optional):** follow the README's Quick start and look at the
    app; CI covers Windows Server only.
+8. [ ] **Approved by Kaan 2026-12-20, placement 1 (before the Conclusion), building:** `plan/limitations-section.md`, one
+   "Limitations and Further Improvements" section (Threats to validity, VII-B and the Future work
+   merged, each limit with its improvement), a short README section, then the release routine
+   (Next 1). Placement options 1–3 in the plan; Claude's pick is 1 (Section IX, before the
+   Conclusion).
 
 ## Open questions
 - **Decided (Kaan, 2026-12-15), now done:** (a) and (3) are in the paper, (a) as a small
@@ -210,6 +215,23 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 ---
 
 ## Log
+
+### 2026-12-20 evening — Limitations and Further Improvements, one section
+**Did** `paper/sections/limitations.tex`, Section IX before the Conclusion (now X): the 14 threats
+to validity, VII-B (re-planning) and the Conclusion's Future work merged into four groups (tasks
+and patient; prompts and models; measurement and analysis; design), each limit with a *Further
+improvement.* where one follows; VII-A's three self-improvement limits moved into IX-D. The
+Discussion is now A results, B the case, C ethics; Method's "Limits" is "Caps per case". README:
+"Limitations and further improvements" (six items, no numbers, a pointer to IX). `docs/rubric.md`
+and PA-1 (`spec/personalized-health-financing.md`) amended; `SECTIONS` in `test_latex.py` gained
+`limitations` (seen failing first). The paper is 19 pages. Plan: `plan/limitations-section.md`.
+**Why** Kaan: one place, no repetition. Placement 1: the fewest renumbers, and the release notes'
+"Section VIII" stays right.
+**Checked** A scratch script: every removed sentence is in IX or merged there, and no sentence of
+IX appears elsewhere. The prose scan covers the new file (a typed "3.0 points" failed it). A
+fresh checker found nothing lost and every reference right; its slips are fixed: A1's implant
+prices, A2's fix covering both causes, A4 claiming no effect, D3's "or ... we did not run one",
+two inherited repeats inside IX, and "47 of 50" out of the README.
 
 ### 2026-12-20 evening — Table I names its model and why
 **Did** (Kaan, option B plus the tuning fact) Table I's caption: every LLM row on Claude Haiku

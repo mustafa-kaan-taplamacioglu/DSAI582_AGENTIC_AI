@@ -43,7 +43,7 @@ Every requirement names the rubric line it serves and its proof. The rubric give
 
 | ID | Requirement | Proof |
 |---|---|---|
-| PA-1 | IEEE LaTeX with these sections: introduction; related work (re-open each citation in `paper/litsearch.md` first); formal problem (§2.1); methodology; experimental setup; results; discussion (error taxonomy, a translated case-study trace, threats to validity, ethics: KVKK, not financial advice); reproducibility (model ID, run dates, prompts, cost table, offline table rebuild); conclusion. | A checklist script over the source |
+| PA-1 | IEEE LaTeX with these sections: introduction; related work (re-open each citation in `paper/litsearch.md` first); formal problem (§2.1); methodology; experimental setup; results; discussion (error taxonomy, a translated case-study trace, threats to validity, ethics: KVKK, not financial advice); reproducibility (model ID, run dates, prompts, cost table, offline table rebuild); conclusion. Amended 2026-12-20 (Kaan): the threats to validity moved out of the discussion into their own section, Limitations and Further Improvements, before the conclusion, each with the step that would address it. | A checklist script over the source |
 | PA-2 | Every table and figure is generated from result files. | Regenerating gives identical output |
 | PA-3 | `docs/rubric.md` maps each rubric line and course topic to code, a test, a trace excerpt and a paper section. | Kaan reads it |
 

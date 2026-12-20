@@ -179,6 +179,19 @@ _Where this project stands. CLAUDE.md holds how it works._
    Screens looked at, 13:50 (scratch DevTools script, app started and stopped): Sample cases
    and New case with the model and task-graph choices, Results with its key open; no
    defect. Not checked in the app: DeepSeek, MiMo, Qwen3.8 (Kaan chose not to run them).
+   **Kaan, 13:55:** run the checks of DeepSeek, MiMo and Qwen3.8 too, and make the local model
+   work acceptably without spending much time (Claude's time box: about 1-1.5 hours).
+   Done, 14:20: DeepSeek offer, success, $0.0024, 16 s; MiMo offer, success, $0.0022, 43 s;
+   Qwen3.8 gave up on dev-000 (Intake reported a 'priority' choice the catalog lacks; $0.0012),
+   the path works. Local: the study's local P-plan failures were mostly plan_solve arguments
+   the word None for null (~165) and names in a second pair of quotes (~40), so `Lenient` in
+   `ui/live.py` repairs those two for the local model only (unit test seen failing without it).
+   Local with P-plan then solved dev-000 (offer, 531 s), dev-004 (ask, offer, 495 s) and
+   dev-002 (conflict, counter-offer, 449 s), all scored successes, $0; the repair fired on 0
+   of 36 calls, so these successes are P-plan and sampling, and the repair's effect is
+   unmeasured. Earlier the same day dev-000 with P-plan gave up (before the repair). Not
+   done: '_kurus' field names for '_tl' (needs a guess of the unit). Ollama started and
+   stopped for each check.
 5. [ ] **Optional, Kaan's yes:** the key scan also flags account ids (`user_` plus a long id);
    the queue runtime files go into `.gitignore`; one line in the global CLAUDE.md, under Git:
    "No `Co-Authored-By` or other AI attribution lines in commit messages or PR descriptions."

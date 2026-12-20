@@ -3,12 +3,12 @@ _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
 - **Where things stand (2026-12-20, read 20:10; the final submission is due tonight):**
-  - **Submitted state (read 20:42):** tag `submission` = `52881f4`, CI (`.github/workflows/gate.yml`)
+  - **Submitted state (read 21:02):** tag `submission` = `3c17a67`, CI (`.github/workflows/gate.yml`)
     green on Linux, Windows and macOS; commits after the tag are log-only. Release
-    `submission`, not a draft: `Project_Paper_IEEE_Medivade.pdf` (19 pages, 155,996 B, sha256
-    `4414b6a5...`, built from a `git archive` of `52881f4`) and
+    `submission`, not a draft: `Project_Paper_IEEE_Medivade.pdf` (19 pages, 155,781 B, sha256
+    `92a4b46f...`, built from a `git archive` of `3c17a67`) and
     `Project_Presentation_Demo_Video_Medivade.mp4` (43,084,028 B, unchanged since 2026-12-17; it
-    shows the app of that day, as the notes and the README say). The notes name `52881f4`; PDF,
+    shows the app of that day, as the notes and the README say). The notes name `3c17a67`; PDF,
     page, video and README read back signed out. The repo is PUBLIC; its GitHub description reads
     "DSAI 582 Agentic AI final project: Medivade (public)".
   - **Done today after the feedback work** (the Log has each, newest first): the project guide's
@@ -19,7 +19,7 @@ _Where this project stands. CLAUDE.md holds how it works._
     Acknowledgment of the coding assistant (Claude Opus wrote; the agents call Haiku 5.5, never
     Opus); a fresh reader's small fixes; the choices' reasons; no model is trained and the
     Improver never sees a held-out task; Table I's caption names Haiku 5.5 and why.
-  - **Checks:** 865 tests, mypy strict and ruff clean; the paper builds with no overfull box.
+  - **Checks:** 846 tests (19 left with the Pi proxy and the MCP server), mypy strict and ruff clean; the paper builds with no overfull box.
   - **App (seven pages):** a live run picks one of the study's seven models and P or P-plan
     (P-plan preselected for the local model); live runs are forgiving (`ui/live.py::live_arm`), the
     evaluation's rows never are. `budget.live.toml`: $4 total, $0.1401 spent.
@@ -82,7 +82,7 @@ _Where this project stands. CLAUDE.md holds how it works._
    four-command gate chained with `&&` (global CLAUDE.md). Commits carry no `Co-Authored-By:
    Claude` trailer (Kaan, 2026-12-17). Files on Kaan's Desktop stay there, off the record. Read
    clock times from `date`; never guess them.
-1. [ ] **If the code, the paper or the app changes after `52881f4`** (a log update alone does not
+1. [ ] **If the code, the paper or the app changes after `3c17a67`** (a log update alone does not
    count): gate, push, wait for CI on `main`, then move the tag `submission` to the new commit
    and name it in the release notes; rebuild and replace the release PDF only if `paper/` changed
    (build from a `git archive` export, upload with `--clobber`, download back signed out, compare
@@ -103,13 +103,8 @@ _Where this project stands. CLAUDE.md holds how it works._
    app; CI covers Windows Server only.
 8. [x] **Done 2026-12-20 20:42:** the Limitations and Further Improvements section (Section IX), the
    README section, the tag at `52881f4` and the release (Log, same day).
-9. [ ] **Kaan chose option 1, 2026-12-20, no checker; the freeze test's fix (a prereg note) approved too; building:** take the Pi proxy, the MCP server and
-   the dropped S-Pi row out of the paper (`method.tex:175-178`, its only mention) and the README
-   (two Layout rows). Option 1 (Claude's pick): the code too: `src/medivade/pi/`,
-   `src/medivade/tools/mcp_server.py`, the `proxy` command, `tools/pi/`, `spikes/pi_spike.py`, 13
-   tests, the `mcp` dependency (5 packages leave `uv.lock`). Nothing in the evaluation, the study,
-   the app or CI imports them; the tags `eval-v2` and `eval-models` keep them; S-Pi is not in
-   `prereg.md`. Option 2: the paper's sentence only, the README rows kept short.
+9. [x] **Done 2026-12-20 21:02:** the Pi proxy, the MCP server and S-Pi removed from the code, the
+   paper and the README; the tag at `3c17a67` and the release (Log, same day).
 
 ## Open questions
 - **Decided (Kaan, 2026-12-15), now done:** (a) and (3) are in the paper, (a) as a small
@@ -238,6 +233,11 @@ the three deleted `src/` paths were not allowed since `eval-v2`. Fixed as the fi
 post-study notes of the day were (Kaan's yes, option 1): a dated note in `prereg-models.md`, half
 a sentence in its "What is frozen", and the three paths in the test's allowed list. So
 `prereg-models.md` names Pi, MCP and S-Pi; the paper and the README do not.
+**Released** 846 tests pass; CI green on `3c17a67` on Linux, Windows and macOS (the lock change
+installs everywhere); the tag moved from `52881f4`; the release PDF (155,781 B, 19 pages, sha256
+`92a4b46f...`) and the notes (commit only; they name none of the removed parts) replaced; read
+back signed out: the hashes match, and at the tag the README and `pyproject.toml` name neither,
+and `src/medivade/pi/proxy.py` is a 404.
 
 ### 2026-12-20 evening — Limitations and Further Improvements, one section
 **Did** `paper/sections/limitations.tex`, Section IX before the Conclusion (now X): the 14 threats

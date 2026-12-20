@@ -30,7 +30,7 @@ of this repository:
 - **Video (4:59):** [`Project_Presentation_Demo_Video_Medivade.mp4`](https://github.com/mustafa-kaan-taplamacioglu/DSAI582_AGENTIC_AI/releases/download/submission/Project_Presentation_Demo_Video_Medivade.mp4):
   the problem, the architecture, a live case in the app, a replayed negotiation, the evaluation,
   the model study and the human review queue.
-- **Paper (IEEE, 14 pages):** [`Project_Paper_IEEE_Medivade.pdf`](https://github.com/mustafa-kaan-taplamacioglu/DSAI582_AGENTIC_AI/releases/download/submission/Project_Paper_IEEE_Medivade.pdf),
+- **Paper (IEEE, 15 pages):** [`Project_Paper_IEEE_Medivade.pdf`](https://github.com/mustafa-kaan-taplamacioglu/DSAI582_AGENTIC_AI/releases/download/submission/Project_Paper_IEEE_Medivade.pdf),
   built from `paper/main.tex` (see Commands below).
 - **Code:** this repository at the tag `submission`.
 

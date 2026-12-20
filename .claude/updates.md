@@ -103,6 +103,13 @@ _Where this project stands. CLAUDE.md holds how it works._
    app; CI covers Windows Server only.
 8. [x] **Done 2026-12-20 20:42:** the Limitations and Further Improvements section (Section IX), the
    README section, the tag at `52881f4` and the release (Log, same day).
+9. [ ] **Kaan chose option 1, 2026-12-20, no checker; the freeze test's fix (a prereg note) approved too; building:** take the Pi proxy, the MCP server and
+   the dropped S-Pi row out of the paper (`method.tex:175-178`, its only mention) and the README
+   (two Layout rows). Option 1 (Claude's pick): the code too: `src/medivade/pi/`,
+   `src/medivade/tools/mcp_server.py`, the `proxy` command, `tools/pi/`, `spikes/pi_spike.py`, 13
+   tests, the `mcp` dependency (5 packages leave `uv.lock`). Nothing in the evaluation, the study,
+   the app or CI imports them; the tags `eval-v2` and `eval-models` keep them; S-Pi is not in
+   `prereg.md`. Option 2: the paper's sentence only, the README rows kept short.
 
 ## Open questions
 - **Decided (Kaan, 2026-12-15), now done:** (a) and (3) are in the paper, (a) as a small
@@ -212,6 +219,25 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 ---
 
 ## Log
+
+### 2026-12-20 evening — The Pi proxy, the MCP server and S-Pi removed
+**Did** Kaan's option 1, no checker: removed `src/medivade/pi/` (the proxy), the `medivade proxy`
+command, `src/medivade/tools/mcp_server.py`, `tools/pi/` (Pi's npm pin), `spikes/pi_spike.py`,
+their 13 tests, and the `mcp` dependency (`uv remove mcp`: 8 packages left `uv.lock`, mcp,
+mcp-types, pyjwt, cryptography, cffi, pycparser, pywin32, sse-starlette; no version changed,
+none added). The paper's sentence in IV-I, the README's two Layout mentions and the
+`.gitignore` line went with them. `test_installed_command_lists_its_subcommands` now checks the
+eight real subcommands (it fails on the old CLI). The local `tools/pi/node_modules` (148 MB, npm
+output) went to the Trash as `medivade-tools-pi-node_modules-2026-12-20`.
+**Why** Kaan: out of the paper and the README if it breaks nothing. Nothing in the evaluation,
+the study, the app or CI imported them; S-Pi is not in `prereg.md`; the tags `eval-v2` and
+`eval-models` keep the code. History docs (`intent/`, `spec/`, `plan/`, this log) keep their
+mentions.
+**Didn't work at first** The gate failed on `tests/test_freeze.py::test_every_change_since_eval_v2_is_in_an_allowed_path`:
+the three deleted `src/` paths were not allowed since `eval-v2`. Fixed as the five other
+post-study notes of the day were (Kaan's yes, option 1): a dated note in `prereg-models.md`, half
+a sentence in its "What is frozen", and the three paths in the test's allowed list. So
+`prereg-models.md` names Pi, MCP and S-Pi; the paper and the README do not.
 
 ### 2026-12-20 evening — Limitations and Further Improvements, one section
 **Did** `paper/sections/limitations.tex`, Section IX before the Conclusion (now X): the 14 threats

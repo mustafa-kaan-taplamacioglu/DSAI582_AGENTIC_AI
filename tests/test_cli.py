@@ -1,4 +1,4 @@
-"""ENG-4: the `medivade` command. Grows to all 12 subcommands; W1 has `proxy`."""
+"""ENG-4: the `medivade` command."""
 
 import subprocess
 import tomllib
@@ -31,14 +31,8 @@ from medivade.trace import Event
 
 def test_installed_command_lists_its_subcommands() -> None:
     result = subprocess.run(["medivade", "--help"], capture_output=True, text=True, check=True)
-    assert "proxy" in result.stdout
-
-
-def test_proxy_requires_a_budget_and_a_trace_file() -> None:
-    with pytest.raises(SystemExit):
-        build_parser().parse_args(["proxy"])
-    args = build_parser().parse_args(["proxy", "--budget", "b.toml", "--trace", "t.jsonl"])
-    assert (args.port, args.engines) == (8787, "engines.toml")
+    commands = "{rules,study,tasks,run,app,report,paper,score}"
+    assert commands in result.stdout
 
 
 def test_a_test_run_needs_the_preregistration_and_the_tag(tmp_path: Path) -> None:

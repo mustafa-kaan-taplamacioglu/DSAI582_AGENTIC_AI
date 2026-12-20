@@ -19,42 +19,16 @@ from medivade.instructions import (
 from medivade.llm import (
     BudgetExceeded,
     BudgetGuard,
-    EngineConfig,
     InfraUnavailable,
     LLMClient,
     RequestRejected,
     load_engines,
     make_transport,
 )
-from medivade.llm.secrets import api_key
 
 if TYPE_CHECKING:
     from medivade.groundtruth import Task
     from medivade.runner import Arm
-
-PROXY_TOKEN_ENV = "MEDIVADE_PROXY_TOKEN"
-
-
-def _proxy(args: argparse.Namespace) -> int:
-    from medivade.pi.proxy import Proxy, make_server
-
-    engines = load_engines(Path(args.engines))
-    budget = BudgetGuard.from_file(Path(args.budget))
-
-    def make_client(engine: EngineConfig) -> LLMClient:
-        return LLMClient(engine, make_transport(engine, os.environ), budget)
-
-    token = api_key(PROXY_TOKEN_ENV)
-    server = make_server(Proxy(engines, make_client, Path(args.trace), token), args.port)
-    host, port = server.server_address[0], server.server_address[1]
-    print(f"medivade proxy on http://{host!s}:{port}/v1 (budget {budget.config.name})", flush=True)
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        return 0
-    finally:
-        server.server_close()
-    return 0
 
 
 def _rules_validate(args: argparse.Namespace) -> int:
@@ -701,20 +675,6 @@ def _study_improve(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="medivade", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    proxy = commands.add_parser(
-        "proxy",
-        help="local OpenAI-compatible endpoint for Pi (MOD-6)",
-        description=(
-            f"Requests must carry 'Authorization: Bearer ${PROXY_TOKEN_ENV}'. Set the variable "
-            "to a fresh random value of 32+ characters per run and give Pi the same value as its "
-            "API key."
-        ),
-    )
-    proxy.add_argument("--engines", default="engines.toml")
-    proxy.add_argument("--budget", required=True, help="budget TOML, e.g. budget.spike.toml")
-    proxy.add_argument("--trace", required=True, help="JSONL trace file to append to")
-    proxy.add_argument("--port", type=int, default=8787)
-    proxy.set_defaults(handler=_proxy)
     rules = commands.add_parser("rules", help="financing rules (DAT-3)")
     rules_commands = rules.add_subparsers(dest="rules_command", required=True)
     validate = rules_commands.add_parser("validate", help="check citations and caps")

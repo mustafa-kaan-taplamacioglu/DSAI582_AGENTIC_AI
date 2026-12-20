@@ -39,6 +39,9 @@ ALLOWED = {
     "src/medivade/ui/views.py",
     "src/medivade/ui/screens/start.py",  # the app's guide, after the study (note of 2026-12-20)
     "src/medivade/ui/live.py",  # the model choice, after the study (note of 2026-12-20)
+    "src/medivade/pi/__init__.py",  # removed after the study, used by no row (note of 2026-12-20)
+    "src/medivade/pi/proxy.py",  # removed with it
+    "src/medivade/tools/mcp_server.py",  # removed with it
     "src/medivade/ui/screens/new_case.py",
     "src/medivade/ui/screens/samples.py",
     "src/medivade/evaluation/latex.py",  # A15: written after the tag, it formats summary.json
@@ -48,7 +51,8 @@ ALLOWED = {
 }
 """The allowed paths of prereg-models.md ("What is frozen"); the four ui/ files and cli.py came
 with eval-v2's results commit `75df5ea`, after its tag (amendment A10), and the Start here page
-and the model choice after the study (the notes of 2026-12-20)."""
+and the model choice after the study, and the removal of the Pi proxy and the MCP server (the
+notes of 2026-12-20)."""
 
 
 def test_the_prereg_records_every_frozen_hash() -> None:

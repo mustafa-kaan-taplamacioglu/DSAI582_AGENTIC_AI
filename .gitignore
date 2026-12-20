@@ -10,7 +10,6 @@ __pycache__/
 .ruff_cache/
 data/raw/
 runs/**/traces/
-tools/pi/node_modules/
 
 # The paper is built from paper/main.tex with tectonic; the PDF is not kept until the final version.
 paper/*.pdf

@@ -24,7 +24,8 @@ Intent: `intent/model-study.md` · Spec: `spec/model-study.md` (both approved 20
     four `ui/` files and `cli.py` that eval-v2's results commit `75df5ea` changed after its tag
     are known exceptions (A10), and so are the app's Start here page, `ui/screens/start.py`,
     and its model choice in `ui/live.py`, `ui/screens/new_case.py` and
-    `ui/screens/samples.py`, added on 2026-12-20 after the study (notes of that date). The
+    `ui/screens/samples.py`, added on 2026-12-20 after the study (notes of that date), and the
+    removal on that date of `pi/` and `tools/mcp_server.py`, which no row used. The
     paper's formatting code (`evaluation/latex.py`) is written
     after this tag: it formats `summary.json` and computes nothing (A15).
   - `data/` may differ only by `train.jsonl` and `heldout.jsonl`; `engines.toml` only by
@@ -548,3 +549,11 @@ The sha256 of each frozen file, and the loader's hash of each eval-v2 prompt set
   GPT-6 Luna S, MiMo P); no round after them, and no on condition they would imply, was run. A
   binomial approximation of the no-effect keep rate is given beside it. `MARGIN` stays 4; no
   confirmatory test, table value or result changes. The paper's Discussion labels it as post hoc.
+- 2026-12-20 (Kaan): **the Pi proxy and the MCP server removed, after the study.**
+  `src/medivade/pi/` (a local proxy for Pi, another agent harness) and
+  `src/medivade/tools/mcp_server.py` (the annual-rate tool over the Model Context Protocol) were
+  written for the row S-Pi, dropped before `prereg.md`. No row of the evaluation or of this
+  study used them, and no other module imported them. They are removed with the `medivade proxy`
+  command, their tests, `tools/pi/`, `spikes/pi_spike.py` and the `mcp` dependency; the tags
+  `eval-v2` and `eval-models` keep them. Their three paths are added to the allowed list of
+  `tests/test_freeze.py`. Every result was final before this was written.

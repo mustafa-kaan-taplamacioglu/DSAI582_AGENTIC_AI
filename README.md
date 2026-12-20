@@ -453,8 +453,8 @@ Acknowledgment.
 | `intent/`, `spec/`, `plan/` | What was intended, specified and planned, with Kaan's approvals |
 | `prereg.md` | The pre-registration of the test evaluation |
 | `prereg-models.md` | The pre-registration of the model study, with every deviation |
-| `tools/` | The model study's queue launcher (`study_queue.py`) and its watcher; `gpt_cost.py` (GPT-6 Luna's cost with its cache writes); `video/` (the video's script and builder); `pi/` (the pinned Pi harness of the dropped S-Pi row) |
-| `spikes/` | The checks of 2026-10-18 of the engines and of Pi, before any evaluation run (`spikes/RESULTS.md`); no result depends on them |
+| `tools/` | The model study's queue launcher (`study_queue.py`) and its watcher; `gpt_cost.py` (GPT-6 Luna's cost with its cache writes); `video/` (the video's script and builder) |
+| `spikes/` | The checks of 2026-10-18 of the engines, before any evaluation run (`spikes/RESULTS.md`); no result depends on them |
 | `engines.toml` | The models: provider, model ID, prices, context, thinking |
 | `budget.*.toml` | One approved spending cap per run family (development, test runs, spike, the app, each study model), each with its ledger under `runs/spend/` |
 | `CLAUDE.md`, `.claude/` | Instructions and the work log of the AI coding assistant the project was built with (How this was built): `.claude/updates.md` records where the work stood and why each choice was made, and `.claude/launch.json` starts the app for it |

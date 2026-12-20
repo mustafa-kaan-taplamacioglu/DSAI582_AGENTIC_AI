@@ -1,8 +1,0 @@
-{
-  "name": "medivade-pi",
-  "private": true,
-  "description": "Pinned Pi harness for the S-Pi arm (spec MOD-4). Installed with npm ci --ignore-scripts.",
-  "dependencies": {
-    "@earendil-works/pi-coding-agent": "1.3.0"
-  }
-}

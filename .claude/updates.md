@@ -2,6 +2,11 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
+- **In progress (2026-12-20 17:10):** Kaan asked to bring the combined project guide
+  (`Medivade_Visual_Guide_Combined_EN.pdf`, 44 pages) into the paper and the README, without the
+  likely questions, the feedback session, the talk plan or Kaan's own tasks, and without
+  repetition. `plan/guide-into-paper.md` (the full plan, with the generated tables) approved by Kaan before
+  17:11; building.
 - **Where things stand (2026-12-20 16:40; the final submission is due tonight):**
   - **Submitted and revised.** Kaan emailed the instructor on 2026-12-17. After a feedback
     session on 2026-12-20 the paper and the app were revised (`plan/feedback-clarity.md`), then

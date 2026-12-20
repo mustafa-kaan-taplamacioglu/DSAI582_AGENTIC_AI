@@ -392,9 +392,12 @@ def _paper(args: argparse.Namespace) -> int:
         generate_models,
         read_costs,
         read_loops,
+        read_reports,
+        read_spend,
         read_transfer,
         write,
     )
+    from medivade.llm.engines import load_engines
     from medivade.study.compare import Summary
 
     source = Path(args.results) / "report.json"
@@ -410,7 +413,10 @@ def _paper(args: argparse.Namespace) -> int:
             loops = read_loops(Path(args.models), summary)
             costs = read_costs(Path(args.study), summary)
             transfer = read_transfer(Path(args.study), summary, results)
-            files = generate_models(summary, loops, costs, transfer)
+            reports = read_reports(Path(args.study), summary, results)
+            spend = read_spend(Path(args.spend), Path(args.budgets), summary)
+            engines = load_engines(Path(args.engines))
+            files = generate_models(summary, loops, costs, transfer, reports, spend, engines)
         except ValueError as error:
             print(f"refused: {error}", file=sys.stderr)
             return 2
@@ -820,6 +826,9 @@ def build_parser() -> argparse.ArgumentParser:
     paper.add_argument(
         "--models", default="runs/models", help="the study's run root, for its loop logs"
     )
+    paper.add_argument("--spend", default="runs/spend", help="the ledgers")
+    paper.add_argument("--budgets", default=".", help="the folder of budget.models-<engine>.toml")
+    paper.add_argument("--engines", default="engines.toml")
     paper.set_defaults(handler=_paper)
     scored = commands.add_parser("score", help="score a run directory's traces (EV-5)")
     scored.add_argument("run_dir")

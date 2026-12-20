@@ -22,16 +22,23 @@ from medivade.evaluation.latex import (
     numbers,
     read_costs,
     read_loops,
+    read_reports,
+    read_spend,
     read_transfer,
+    reports_numbers,
+    spend_numbers,
+    table_engines,
     table_loops,
     table_main,
     table_models,
+    table_study_rows,
     table_tests,
     table_transfer,
     table_verticals,
     tex,
     transfer_numbers,
 )
+from medivade.llm.engines import load_engines
 from medivade.stats.inference import Interval
 from medivade.study.compare import Cell, Summary
 from medivade.study.compare import Test as McNemar
@@ -67,7 +74,11 @@ def _study() -> dict[str, str]:
     summary = Summary.model_validate_json(SUMMARY.read_text())
     costs = read_costs(SUMMARY.parent, summary)
     transfer = read_transfer(SUMMARY.parent, summary, _results())
-    return generate_models(summary, read_loops(MODELS, summary), costs, transfer)
+    reports = read_reports(SUMMARY.parent, summary, _results())
+    spend = read_spend(REPO / "runs" / "spend", REPO, summary)
+    engines = load_engines(REPO / "engines.toml")
+    loops = read_loops(MODELS, summary)
+    return generate_models(summary, loops, costs, transfer, reports, spend, engines)
 
 
 def test_the_committed_files_are_what_report_json_gives() -> None:
@@ -569,9 +580,9 @@ def _luna() -> Results:
     return results.model_copy(update={"report": found})
 
 
-def _off_report(study: Path, engine: str, results: Results) -> Path:
+def _off_report(study: Path, engine: str, results: Results, condition: str = "off") -> Path:
     """The report and the coverage record `study report` writes beside it, with its sha256."""
-    path = study / engine / "off" / "report.json"
+    path = study / engine / condition / "report.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(results.model_dump_json())
     coverage = {"split": "test", "tasks": 200, "of": 200, "missing": {}, "blind_cases": 20}
@@ -624,3 +635,97 @@ def test_an_off_report_altered_after_study_report_is_refused(tmp_path: Path) -> 
     (path.parent / "coverage.json").unlink()
     with pytest.raises(ValueError, match=re.escape("coverage.json")):
         read_transfer(tmp_path, STUDY, _results())
+
+
+def _committed() -> Summary:
+    return Summary.model_validate_json(SUMMARY.read_text())
+
+
+def test_each_reported_condition_gives_its_failures_and_ps_test_against_every_row() -> None:
+    summary = _committed()
+    reports = read_reports(SUMMARY.parent, summary, _results())
+    reported = [(c.engine, c.condition) for c in summary.cells if c.status == "reported"]
+    assert [(r.engine, r.condition) for r in reports] == reported
+    found = reports_numbers(reports)
+    main = numbers(_results())
+    for key in ("P.stage.gave_up", "P.failures", "S.faithful", "P-feedback.holm", "P-solver.diff"):
+        assert found[f"models.haiku-5-5.off.{key}"] == main[key]
+    assert found["models.qwen3-8-flash.off.S.faithful"] == "68.2\\%"
+    assert found["models.qwen3-5-4b-local.off.P.stage.gave_up"] == "106"
+    assert found["models.qwen3-5-4b-local.off.R.diff"] == "$-$33.5"
+    assert transfer_numbers(read_transfer(SUMMARY.parent, summary, _results())).items() <= (
+        found.items()
+    )
+
+
+def test_an_on_report_altered_after_study_report_is_refused(tmp_path: Path) -> None:
+    _off_report(tmp_path, "gpt-6-luna", _luna())
+    path = _off_report(tmp_path, "gpt-6-luna", _luna(), "on")
+    assert [r.condition for r in read_reports(tmp_path, STUDY, _results())] == ["off", "off", "on"]
+    path.write_text(path.read_text() + " ")
+    with pytest.raises(ValueError, match=re.escape(str(Path("gpt-6-luna", "on", "report.json")))):
+        read_reports(tmp_path, STUDY, _results())
+
+
+def _ledger(path: Path, costs: list[str]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    line = '{{"at": "2026-12-08T20:54:48Z", "budget": "{b}", "engine": "e", "provider": "p",'
+    path.write_text("".join(line.format(b=path.stem) + f' "cost_usd": "{c}"}}\n' for c in costs))
+
+
+def _budget(folder: Path, engine: str, cap: str) -> None:
+    (folder / f"budget.models-{engine}.toml").write_text(
+        f'name = "models-{engine}"\napproved_by = "Kaan"\napproved_on = 2026-12-08\n'
+        f'total_usd = "{cap}"\nledger = "spend/models-{engine}.jsonl"\n'
+        f'[providers]\nanthropic = "{cap}"\n'
+    )
+
+
+def test_the_spend_keys_sum_each_ledger_but_the_apps_and_each_models_cap(tmp_path: Path) -> None:
+    _ledger(tmp_path / "spend" / "models-haiku-5-5.jsonl", ["0.50", "0.25"])
+    _ledger(tmp_path / "spend" / "models-gpt-6-luna.jsonl", ["1.00"])
+    _ledger(tmp_path / "spend" / "test-v2.jsonl", ["2.00"])
+    _ledger(tmp_path / "spend" / "live.jsonl", ["9.00"])
+    _budget(tmp_path, "haiku-5-5", "29")
+    with pytest.raises(ValueError, match=re.escape("budget.models-gpt-6-luna.toml")):
+        read_spend(tmp_path / "spend", tmp_path, STUDY)
+    _budget(tmp_path, "gpt-6-luna", "45")
+    found = spend_numbers(read_spend(tmp_path / "spend", tmp_path, STUDY))
+    assert found["spend.total"] == "\\$3.75"
+    assert found["spend.test-v2"] == "\\$2.00"
+    assert "spend.live" not in found
+    assert found["spend.models"] == "\\$1.75"
+    assert found["spend.models.cap"] == "\\$74.00"
+    assert found["models.haiku-5-5.spend"] == "\\$0.75"
+    assert found["models.gpt-6-luna.cap"] == "\\$45.00"
+    (tmp_path / "spend" / "models-gpt-6-luna.jsonl").unlink()
+    with pytest.raises(ValueError, match=re.escape("models-gpt-6-luna.jsonl")):
+        read_spend(tmp_path / "spend", tmp_path, STUDY)
+
+
+def test_the_other_rows_table_shows_each_condition_and_each_models_spend_once() -> None:
+    summary = _committed()
+    reports = read_reports(SUMMARY.parent, summary, _results())
+    spend = read_spend(REPO / "runs" / "spend", REPO, summary)
+    lines = table_study_rows(summary, reports, spend).splitlines()
+    haiku = (
+        "Haiku 5.5 & off & 70.5 & 33.0 & 21.0 & 24 (16) & 18 (10) & 98.9 / 85.0 & 22.3 / 13.6"
+        " & 2.47 \\\\"
+    )
+    assert haiku in lines
+    assert " & on & \\multicolumn{7}{l}{skipped} &  \\\\" in lines
+    assert sum(line.endswith("& 2.47 \\\\") for line in lines) == 1
+    with pytest.raises(ValueError, match="no report"):
+        table_study_rows(summary, reports[:-1], spend)
+
+
+def test_the_engine_table_names_each_study_model_and_not_the_unused_paraphrase_model() -> None:
+    engines = load_engines(REPO / "engines.toml")
+    assert "gemma-4-31b" in engines
+    lines = table_engines(engines, _committed()).splitlines()
+    assert "DeepSeek-V4.1-Flash-1017 & OpenRouter: deepinfra/fp8 & 0.15 / 0.60 & off \\\\" in lines
+    assert "GLM-5.3-Flash & OpenRouter: z-ai & 0.15 / 0.50 & low \\\\" in lines
+    assert not [line for line in lines if "gemma" in line.lower()]
+    del engines["glm-5-3-flash"]
+    with pytest.raises(ValueError, match="glm-5-3-flash"):
+        table_engines(engines, _committed())

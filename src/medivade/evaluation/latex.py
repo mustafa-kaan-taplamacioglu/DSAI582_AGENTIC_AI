@@ -28,6 +28,8 @@ from medivade.domain.base import Frozen
 from medivade.evaluation.loop import TRIGGERS, Loop
 from medivade.evaluation.report import Blindness, Comparison, Rate, Report, RowResult
 from medivade.evaluation.taxonomy import STAGES
+from medivade.llm.budget import SpendRecord, load_budget
+from medivade.llm.engines import EngineConfig
 from medivade.study.compare import HAIKU, Summary, Test
 from medivade.study.report import Coverage, sha256
 
@@ -834,31 +836,33 @@ class Transfer(Frozen):
     """P's paired test against P-plan, Holm-adjusted over the model's own comparisons of P."""
 
 
+def _study_report(study: Path, engine: str, condition: str, main: Results) -> Report:
+    """One reported condition's report: Haiku's off report is eval-v2's (`main`), as `study
+    compare` reads it, and the others are `<study>/<engine>/<condition>/report.json`, which must be
+    the report its `coverage.json` records, as `study compare` requires."""
+    if (engine, condition) == (HAIKU, "off"):
+        return main.report
+    path = study / engine / condition / "report.json"
+    if not path.is_file():
+        raise ValueError(f"{path} is missing, and {engine}'s {condition} condition is reported")
+    coverage = path.parent / "coverage.json"
+    recorded = (
+        Coverage.model_validate_json(coverage.read_text()).report_sha256
+        if coverage.is_file()
+        else ""
+    )
+    if recorded != sha256(path):
+        raise ValueError(f"{path} is not the report its coverage.json records")
+    return Results.model_validate_json(path.read_text()).report
+
+
 def read_transfer(study: Path, summary: Summary, main: Results) -> list[Transfer]:
-    """P and P-plan for each reported off condition: Haiku's from eval-v2's report (`main`), as
-    `study compare` reads it, and the others' from `<study>/<engine>/off/report.json`, which must
-    be the report its `coverage.json` records, as `study compare` requires."""
+    """P and P-plan for each reported off condition (`_study_report`)."""
     found: list[Transfer] = []
     for cell in summary.cells:
         if (cell.condition, cell.status) != ("off", "reported"):
             continue
-        if cell.engine == HAIKU:
-            report = main.report
-        else:
-            path = study / cell.engine / "off" / "report.json"
-            if not path.is_file():
-                raise ValueError(
-                    f"{path} is missing, and {cell.engine}'s off condition is reported"
-                )
-            coverage = path.parent / "coverage.json"
-            recorded = (
-                Coverage.model_validate_json(coverage.read_text()).report_sha256
-                if coverage.is_file()
-                else ""
-            )
-            if recorded != sha256(path):
-                raise ValueError(f"{path} is not the report its coverage.json records")
-            report = Results.model_validate_json(path.read_text()).report
+        report = _study_report(study, cell.engine, "off", main)
         rates = {row.row: row.success for row in report.rows}
         plan = [c for c in report.comparisons if c.other == "P-plan"]
         if len(plan) != 1 or not {"P", "P-plan"} <= set(rates):
@@ -903,19 +907,212 @@ def table_transfer(transfer: list[Transfer]) -> str:
     return _tabular("lrrrr", head, body) + "\n"
 
 
+class ModelReport(Frozen):
+    """One reported condition of one model, with its report (`_study_report`)."""
+
+    engine: str
+    condition: str
+    report: Report
+
+
+def read_reports(study: Path, summary: Summary, main: Results) -> list[ModelReport]:
+    """Every reported condition's report, in the summary's order."""
+    return [
+        ModelReport(
+            engine=cell.engine,
+            condition=cell.condition,
+            report=_study_report(study, cell.engine, cell.condition, main),
+        )
+        for cell in summary.cells
+        if cell.status == "reported"
+    ]
+
+
+def reports_numbers(reports: list[ModelReport]) -> dict[str, str]:
+    """For each row of each reported condition, `models.<engine>.<condition>.<row>.` + `failures`,
+    `stage.<stage>`, `faithful` and `latency`; and P's test against each row, `<row>.diff`,
+    `diffci`, `p` and `holm`, Holm-adjusted within the model's own family as its report records
+    it, not across models."""
+    found: dict[str, str] = {}
+    for entry in reports:
+        base = f"models.{entry.engine}.{entry.condition}"
+        for r in entry.report.rows:
+            key = f"{base}.{r.row}"
+            found[f"{key}.failures"] = str(r.success.n - r.success.successes)
+            found[f"{key}.latency"] = f"{r.means['latency_s']:.1f}"
+            if r.faithful_rate is not None:
+                found[f"{key}.faithful"] = f"{pct(r.faithful_rate)}\\%"
+            for stage in STAGES:
+                found[f"{key}.stage.{stage}"] = str(r.stages[stage])
+        for c in entry.report.comparisons:
+            key = f"{base}.{c.other}"
+            found |= {
+                f"{key}.diff": points(c.difference),
+                f"{key}.diffci": _ci(c.interval.low, c.interval.high, points),
+                f"{key}.p": pvalue(c.p),
+                f"{key}.holm": pvalue(c.p_holm),
+            }
+    return found
+
+
+LIVE = "live.jsonl"
+"""The app's ledger, left out: every live run after the study adds to it."""
+
+
+class Spend(Frozen):
+    """What the ledgers record, and what the study's budgets allowed."""
+
+    ledgers: dict[str, Decimal]
+    """Each ledger's sum by its name, every ledger under runs/spend/ but the app's."""
+    models: dict[str, Decimal]
+    """Each study model's ledger sum, by engine."""
+    caps: dict[str, Decimal]
+    """Each study model's approved cap, by engine."""
+
+
+def _ledger_sum(path: Path) -> Decimal:
+    lines = path.read_text().splitlines()
+    return sum((SpendRecord.model_validate_json(x).cost_usd for x in lines if x), Decimal(0))
+
+
+def read_spend(ledgers: Path, budgets: Path, summary: Summary) -> Spend:
+    """The sum of each ledger under `ledgers` but `LIVE`, and each study model's cap and ledger as
+    `<budgets>/budget.models-<engine>.toml` names them."""
+    found = {path.stem: _ledger_sum(path) for path in sorted(ledgers.glob("*.jsonl"))}
+    found.pop(Path(LIVE).stem, None)
+    models: dict[str, Decimal] = {}
+    caps: dict[str, Decimal] = {}
+    for engine in _engines(summary):
+        path = budgets / f"budget.models-{engine}.toml"
+        if not path.is_file():
+            raise ValueError(f"{path} is missing, and {engine} is a model of the study")
+        budget = load_budget(path)
+        ledger = Path(budget.ledger).stem
+        if ledger not in found:
+            raise ValueError(
+                f"{budget.ledger}, the ledger {path.name} names, is not under {ledgers}"
+            )
+        models[engine] = found[ledger]
+        caps[engine] = budget.total_usd
+    return Spend(ledgers=found, models=models, caps=caps)
+
+
+def _usd(amount: Decimal) -> str:
+    return f"\\${amount:.2f}"
+
+
+def spend_numbers(spend: Spend) -> dict[str, str]:
+    """`spend.<ledger>` for each ledger and `spend.total` over them; `spend.models` and
+    `spend.models.cap` over the study's models; and each model's `models.<engine>.spend` and
+    `models.<engine>.cap`, in US dollars."""
+    found = {f"spend.{name}": _usd(amount) for name, amount in spend.ledgers.items()}
+    found["spend.total"] = _usd(sum(spend.ledgers.values(), Decimal(0)))
+    found["spend.models"] = _usd(sum(spend.models.values(), Decimal(0)))
+    found["spend.models.cap"] = _usd(sum(spend.caps.values(), Decimal(0)))
+    for engine, amount in spend.models.items():
+        found[f"models.{engine}.spend"] = _usd(amount)
+        found[f"models.{engine}.cap"] = _usd(spend.caps[engine])
+    return found
+
+
+STUDY_ROWS = ("P-feedback", "P-solver", "NoTools")
+"""The other LLM rows that the study's tables of P, S and P-plan leave out."""
+
+
+def table_study_rows(summary: Summary, reports: list[ModelReport], spend: Spend) -> str:
+    """Each model and condition: the success of P-feedback, P-solver and NoTools; P's failures with
+    those that gave up, and S's with its action labels; the faithful explanations and the latency
+    of P and S; and, on the model's first line, its recorded spend."""
+    head = [
+        r"& & \multicolumn{3}{c}{Success (\%)} & \multicolumn{2}{c}{Failures} & Faithful (\%)"
+        r" & Latency (s) & \\",
+        r"\cmidrule(lr){3-5}\cmidrule(lr){6-7}",
+        r"Model & Cond. & P$-$feedback & P$-$solver & NoTools & P (gave up) & S (label)"
+        r" & P / S & P / S & Spend \\",
+    ]
+    by = {(entry.engine, entry.condition): entry.report for entry in reports}
+    body: list[str] = []
+    named: set[str] = set()
+    for cell in summary.cells:
+        name = "" if cell.engine in named else tex(_model(cell.engine))
+        if name and named:
+            body.append(r"\midrule")
+        named.add(cell.engine)
+        spent = f"{spend.models[cell.engine]:.2f}" if name else ""
+        if cell.status != "reported":
+            status = tex(cell.status.split(":")[0])
+            body.append(
+                f"{name} & {cell.condition} & \\multicolumn{{7}}{{l}}{{{status}}} & {spent} \\\\"
+            )
+            continue
+        if (cell.engine, cell.condition) not in by:
+            raise ValueError(f"no report for {cell.engine}'s {cell.condition} condition")
+        rows = {r.row: r for r in by[(cell.engine, cell.condition)].rows}
+        p, s = rows["P"], rows["S"]
+        faithful = [pct(r.faithful_rate) if r.faithful_rate is not None else "--" for r in (p, s)]
+        cells = [
+            name,
+            cell.condition,
+            *(_rate(cell.rows[row]).split(" ")[0] for row in STUDY_ROWS),
+            f"{p.success.n - p.success.successes} ({p.stages['gave_up']})",
+            f"{s.success.n - s.success.successes} ({s.stages['action_label']})",
+            " / ".join(faithful),
+            f"{p.means['latency_s']:.1f} / {s.means['latency_s']:.1f}",
+            spent,
+        ]
+        body.append(" & ".join(cells) + r" \\")
+    return _tabular("llrrrrrrrr", head, body) + "\n"
+
+
+SERVED_BY = {
+    "anthropic": "Anthropic API",
+    "openai": "OpenAI Responses API",
+    "ollama": "Ollama, on the laptop",
+}
+
+
+def table_engines(engines: dict[str, EngineConfig], summary: Summary) -> str:
+    """Each model of the study as engines.toml configures it: how it is reached (an OpenRouter
+    model by its pinned provider), its price in US dollars per million input and output tokens,
+    and its thinking setting."""
+    head = [r"Model & Served by & In / out & Thinking \\"]
+    body: list[str] = []
+    for engine in _engines(summary):
+        if engine not in engines:
+            raise ValueError(f"{engine}, a model of the study, is not in engines.toml")
+        config = engines[engine]
+        served = (
+            f"OpenRouter: {tex(config.openrouter_provider_order[0])}"
+            if config.provider == "openrouter"
+            else SERVED_BY[config.provider]
+        )
+        price = f"{config.price_in_per_mtok} / {config.price_out_per_mtok}"
+        body.append(" & ".join([tex(_model(engine)), served, price, config.thinking]) + r" \\")
+    return _tabular("llrl", head, body) + "\n"
+
+
 def generate_models(
-    summary: Summary, loops: list[Improvement], costs: list[Cost], transfer: list[Transfer]
+    summary: Summary,
+    loops: list[Improvement],
+    costs: list[Cost],
+    transfer: list[Transfer],
+    reports: list[ModelReport] | None = None,
+    spend: Spend | None = None,
+    engines: dict[str, EngineConfig] | None = None,
 ) -> dict[str, str]:
-    """The study's files of paper/generated/, by name."""
+    """The study's files of paper/generated/, by name. The table of the other rows needs `reports`
+    and `spend`, and the table of the models `engines`; each is written only when given."""
     header = (
-        "% Generated by `medivade paper` from summary.json, the loop logs and each model's off"
-        " report. Do not edit.\n"
+        "% Generated by `medivade paper` from summary.json, the loop logs, each model's reports,"
+        " the ledgers and engines.toml. Do not edit.\n"
     )
     numbers = (
         models_numbers(summary)
         | loops_numbers(loops)
         | costs_numbers(costs)
+        | reports_numbers(reports or [])
         | transfer_numbers(transfer)
+        | (spend_numbers(spend) if spend is not None else {})
     )
     files = {
         "numbers-models.tex": numbers_models_tex(numbers),
@@ -924,6 +1121,10 @@ def generate_models(
         "table-loops.tex": table_loops(summary, loops),
         "table-transfer.tex": table_transfer(transfer),
     }
+    if reports is not None and spend is not None:
+        files["table-study-rows.tex"] = table_study_rows(summary, reports, spend)
+    if engines is not None:
+        files["table-engines.tex"] = table_engines(engines, summary)
     return {name: header + text for name, text in files.items()}
 
 

@@ -219,6 +219,10 @@ four-command gate below on all three, from a fresh checkout with no key and no t
    uv sync --locked
    ```
 
+   Clone in full, as above. Some tests compare the code with the tag `eval-v2`, which a shallow
+   clone (`--depth 1`) lacks: there, 11 tests fail until the tags are fetched
+   (`git fetch --unshallow --tags`).
+
 3. **Open the app:** `uv run medivade app`, then http://localhost:8501. It needs no key. Its page
    **Start here** checks what this computer has (each provider's key, Ollama, traces), says how
    to add what is missing, and walks through a first case.

@@ -6,11 +6,10 @@ _Where this project stands. CLAUDE.md holds how it works._
   `submission` moved `53574d4` -> `de79333` (CI green on all three OSes); release PDF from a
   `git archive` of `de79333`, 18 pages, 149,554 B, sha256 `c0eb04dd...`, read back signed out
   (200, same sha); notes name `de79333`.
-- **Done (2026-12-20, by 19:29):** tag `submission` = `c86fe41` (CI green on all three OSes):
-  after `7cad916`, the choices' reasons on record and Haiku 5.5 set apart from the coding
-  assistant. Release PDF from a `git archive` of `c86fe41`: 18 pages, 153,853 B, sha256
-  `e9cea8a7...`, read back signed out (200, same sha); notes name `c86fe41`. GitHub description
-  "(public)". Nothing runs.
+- **Done (2026-12-20, by 19:50):** tag `submission` = `18ffd7b` (CI green on all three OSes):
+  after `c86fe41`, the held-out sentences (no model is trained; the Improver never sees a
+  held-out task). Release PDF from a `git archive` of `18ffd7b`: 18 pages, 153,981 B, sha256
+  `f5806814...`, read back signed out (200, same sha); notes name `18ffd7b`. Nothing runs.
 - **Decided (Kaan, 2026-12-20, about 17:35):** after the guide work is pushed and tagged,
   measure Qwen3.8 in the app's live path (P and P-plan on the dev cases, from
   `budget.live.toml`, under 0.10 USD), then fix its gave-ups in the app only (Intake's report
@@ -117,7 +116,7 @@ _Where this project stands. CLAUDE.md holds how it works._
    `&&` (global CLAUDE.md). The study gate refuses study commands on `main` by design. Commits
    carry no `Co-Authored-By: Claude` trailer (Kaan, 2026-12-17). Kaan's notes from the feedback
    session stay on the Desktop, off the record.
-1. [ ] **If the code, the paper or the app changes after `c86fe41`** (a log update alone does not
+1. [ ] **If the code, the paper or the app changes after `18ffd7b`** (a log update alone does not
    count): gate, push, wait for CI on `main`, then move the tag `submission` to the new final
    commit (Kaan agreed it moves to the final state) and update the commit named in the release
    notes; rebuild and replace the release PDF only if `paper/` changed (build from a

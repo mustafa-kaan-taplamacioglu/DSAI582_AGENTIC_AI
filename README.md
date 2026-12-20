@@ -158,8 +158,13 @@ them, the harness, carries out each step, checks it and records it.
   conflict, decline, red flag, bundle (two treatments), compound and negotiation (two
   preferences named only in a counter). Half are written in phrasings never used in development.
 - **The patient, the oracle and the checker,** none of them a language model. The patient is
-  simulated by rules, so every row meets the same patient. The oracle runs the solver on the true
-  preferences. An independent checker recomputes every instalment with exact fractions under
+  simulated by rules, so every row meets the same patient. The **oracle** is code that gives each
+  task its expected answer from the hidden truth, the one an agent that asked and understood
+  everything would reach: escalate on a red flag, decline on a credit refusal, otherwise the
+  cheapest plan the solver finds for the true preferences, softening the least important one
+  when they conflict (`src/medivade/groundtruth/oracle.py`). It is not a compared row: no agent
+  sees it, and scoring measures every row against it. R-gold, which also knows the truth, is a
+  row. An independent checker recomputes every instalment with exact fractions under
   Annex 1 of Regulation 29363.
 - **Success:** the right action and, for an offer, a plan that keeps every rule, meets every
   preference and costs at most the oracle's plus 2% and 1 TL. A counter-offer must name a
@@ -235,6 +240,13 @@ four-command gate below on all three, from a fresh checkout with no key and no t
    `uv run medivade paper`. Then build the PDF in `paper/` with `tectonic -X compile main.tex`.
    Tectonic: `brew install tectonic` on macOS; for Windows and Linux, see
    [its installation page](https://tectonic-typesetting.github.io/book/latest/installation/).
+
+**What needs a key.** Reproducing the paper's results needs no API key and no local model: the
+tests, Replay, the scoring (`medivade report`) and the paper's tables (`medivade paper`) run
+offline, and Replay needs only the traces (below). A key is needed only for live runs (New case,
+Sample cases) and new evaluation runs. Use your own key for the model's provider; keep it in
+`.env`, which git ignores, and never commit or share it. The local model needs Ollama and a
+download of about 4.0 GB (`ollama pull qwen3.5:4b`).
 
 **Live runs (optional).** Copy `.env.example` to `.env`, write your key after its `=`, then
 start the app with the key file. Git ignores `.env`; never commit it. A live run spends from

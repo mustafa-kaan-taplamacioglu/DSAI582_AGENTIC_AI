@@ -7,8 +7,12 @@ With the package manager uv installed, \texttt{uv sync -{}-locked} installs the 
 dependencies, and \texttt{uv run medivade app} opens the app on the local machine with no API
 key. Its page Start here checks what the computer has (each provider's key, set or not; Ollama
 for the local model; traces to replay), gives the commands to add what is missing, and walks
-through a first case. Overview, Start here and Results need nothing more, Replay and Review
-queue need traces, and New case and Sample cases need a model's key. On every push, a
+through a first case. Reproducing what this paper reports needs no API key and no local model: the
+tests, the replay of a run from its trace, the scoring and every table and figure run offline,
+and Replay and Review queue need only the traces, a download beside the repository. A key is
+needed only for a live run (New case, Sample cases) or a new evaluation run: the reader's own,
+for the model's provider (Anthropic, OpenAI or OpenRouter), kept in a local file that git
+ignores and never committed. The local model needs Ollama and its weights, about four gigabytes. On every push, a
 continuous-integration workflow runs the tests, the type check and the linter from a fresh
 checkout on Linux, Windows and macOS. Only the model study's run commands need macOS or Linux,
 whose file locks they use.

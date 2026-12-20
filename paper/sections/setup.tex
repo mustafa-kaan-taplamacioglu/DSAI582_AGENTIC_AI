@@ -26,7 +26,7 @@ patterns were written with them in view (Section~\ref{sec:discussion}).
 \subsection{The patient, the oracle and the checker}
 
 These three make up the evaluation harness, and none of them is a language model: the patient
-answers every row's questions and offers, the oracle gives the reference answer, and the
+answers every row's questions and offers, the oracle gives each task its reference answer, the one an agent that asked and understood everything would reach, and the
 checker scores each run.
 The patient is simulated by rules, so every row meets the same patient and the same input
 gets the same reply. A question names one preference and gets the true answer through a
@@ -37,7 +37,11 @@ answer a question about the preferences it keeps back and names each only in a c
 
 The oracle runs the code the tools wrap on the true slots: a red flag escalates, a credit
 decline declines, and otherwise the solver runs on all preferences; when they conflict, the
-least important preference in the core is softened until a plan exists. An independent checker
+least important preference in the core is softened until a plan exists. Its answer is the
+expected action and, where a plan is due, the cheapest plan the solver finds. The oracle is not a
+row of the comparison: no agent sees its answer, and the scoring measures every row against it,
+whereas R-gold, which also knows the truth, is a row that meets the same patient and the same
+scoring. An independent checker
 scores plans with its own arithmetic: it recomputes every instalment with exact fractions under
 Annex~1 of Regulation~29363~\cite{reg29363} and rebuilds the true pathway from the hidden
 truth. No agent's or baseline's code imports the hidden truth, which a test checks. A runner

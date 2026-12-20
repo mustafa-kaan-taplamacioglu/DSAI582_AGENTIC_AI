@@ -2,17 +2,22 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **Where things stand (2026-12-17 afternoon):**
+- **Where things stand (2026-12-20, the deadline):**
+  - **Kaan, 2026-12-17 evening: the submission email went to the instructor** (Kaan's report;
+    Claude did not see the email). Its links open only for a GitHub account with access to the
+    repo.
+  - **Read live 2026-12-20:** the repo is PRIVATE, Kaan is its only collaborator and no
+    invitation is pending, so **the instructor cannot open the repo or the video link yet**
+    (Next 3). `HEAD` = `origin/main` = `41b5433`; the release `submission` holds both assets;
+    nothing runs.
   - **Kaan, 2026-12-17:** the final video is `Project_Presentation_Demo_Video_Medivade.mp4`
     (4:59; "this video is good"). It and the paper's PDF go into a GitHub Release `submission`,
     linked from the README's Submission section, and are not committed (43 MB; Kaan chose the
-    release over a commit). Kaan emails the instructor last.
+    release over a commit).
   - **The release `submission` exists** (read back 2026-12-17 17:03): tag `submission` on
     `b921f69`, not a draft; assets `Project_Presentation_Demo_Video_Medivade.mp4` (43,084,028 B,
     sha256 `33f66f03...`) and `Project_Paper_IEEE_Medivade.pdf` (130,410 B, 14 pages, built
     from `b921f69`, sha256 `7cf07911...`); both downloaded back and equal to the uploaded files.
-  - **The repo is still private with Kaan as its only collaborator**, so the instructor cannot
-    open the links until given access (Next 3).
   - **Kaan, 2026-12-17 evening:** the repo stays private. `CourseOutline DSAI 582.pdf` (the
     instructor's document) is no longer tracked: it is ignored and stays on disk. Commits carry
     no `Co-Authored-By: Claude` trailer from now on: Kaan wants to be the only one in GitHub's
@@ -99,16 +104,23 @@ _Where this project stands. CLAUDE.md holds how it works._
 
 ## Next
 0. [ ] **After a context reset:** nothing to restart. Read Now, Next and Open questions; answer
-   Kaan in Turkish; wait for his items below. Before any push, the four-command gate chained
+   Kaan in Turkish; wait for Kaan's items below. Before any push, the four-command gate chained
    with `&&` (global CLAUDE.md). The study gate refuses study commands on `main` by design.
+   Commits carry no `Co-Authored-By: Claude` trailer (Kaan, 2026-12-17).
 1. [ ] **Optional:** a recorded Linux count for `repro.tex`'s platform paragraph (regenerate the
    tasks in a `linux/amd64` Docker container and diff them with the committed files).
 2. [ ] **Optional, Kaan's yes:** remove the merged worktree `.claude/worktrees/paper-models`.
 3. [ ] **Kaan:**
-   - give the instructor repository access (their GitHub username; Claude adds it on Kaan's yes);
+   - **first, today:** give the instructor read access to the repo (their GitHub username;
+     Claude invites it on Kaan's yes, or Kaan adds it in Settings, Collaborators). Without it the
+     email's links show GitHub's 404. If the instructor has no GitHub account: the video by
+     Google Drive link, and a zip of the tag `submission` if wanted;
    - decide the paper's interval sentence (Open questions);
-   - `/security-review` on `8e827fc` and `fcd33f2` (optional);
-   - email the instructor by 2026-12-20 (video and paper in the release `submission`).
+   - `/security-review` on `8e827fc` and `fcd33f2` (optional).
+4. [ ] **Kaan's new project tasks** (announced 2026-12-20, not given yet).
+5. [ ] **Optional, Kaan's yes:** the key scan also flags account ids (`user_` plus a long id);
+   the queue runtime files go into `.gitignore`; one line in the global CLAUDE.md, under Git:
+   "No `Co-Authored-By` or other AI attribution lines in commit messages or PR descriptions."
 
 ## Open questions
 - **Decided (Kaan, 2026-12-15), now done:** (a) and (3) are in the paper, (a) as a small
@@ -140,7 +152,7 @@ _Where this project stands. CLAUDE.md holds how it works._
     re-solve within a round;
   - "Everything is reproducible": the traces live outside the repo, and the task files
     regenerate byte for byte only on macOS on Apple silicon.
-- **This file is past the ~300-line compaction mark** (about 370 lines). Compaction waits for
+- **This file is past the ~300-line compaction mark** (about 430 lines). Compaction waits for
   Kaan's yes.
 - Traces as release assets, per model (Kaan's yes each time).
 - **FACTCHECK:** whether the TDB 2026 tariff is a binding minimum stays open. No rubric line
@@ -203,6 +215,25 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 ---
 
 ## Log
+
+### 2026-12-17 evening — Submission email sent; the repo stays private
+**Did**
+- Kaan emailed the instructor (Kaan's report).
+- `CourseOutline DSAI 582.pdf` untracked and ignored (`c626eaf`); it stays on disk.
+- Recorded Kaan's decisions: the repo stays private; history is not rewritten, neither for the
+  account id nor for the co-author trailer; new commits carry no trailer.
+
+**Why**
+- Private: a public repo cannot be limited to the instructor, and everything in history (the
+  account id, the outline, the email on every commit, the notes) would be open to anyone.
+- The account id grants nothing: the code authenticates with the API key alone.
+
+**Didn't work**
+- `git rm --cached <file>` then `git commit -- .gitignore <file>` kept the file tracked
+  (`c45b0b9`). A commit with a pathspec takes each path from the working tree, where the file
+  still was. Commit the index (no pathspec) after `git rm --cached`, and read the tree back.
+
+**Stopped at** the instructor has no access to the repo yet (Next 3); Kaan's new tasks to come.
 
 ### 2026-12-17 afternoon — The submission release
 **Did** README section "Submission" (`b921f69`); release `submission` on `b921f69` with the

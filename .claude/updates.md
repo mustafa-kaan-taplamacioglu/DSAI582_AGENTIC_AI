@@ -2,12 +2,13 @@
 _Where this project stands. CLAUDE.md holds how it works._
 
 ## Now
-- **Where things stand (2026-12-20 ~17:30; the final submission is due tonight):**
+- **Where things stand (2026-12-20 16:40; the final submission is due tonight):**
   - **Submitted and revised.** Kaan emailed the instructor on 2026-12-17. After a feedback
     session on 2026-12-20 the paper and the app were revised (`plan/feedback-clarity.md`), then
     onboarding and the code on other platforms (`plan/onboarding-platforms.md`), both done. The
     repo is PUBLIC (Kaan, 2026-12-20).
-  - **Live state, read ~17:25:** `HEAD` = `origin/main` = `53574d4`; local gate 852 passed. CI
+  - **Live state, read 16:39:** `HEAD` = `origin/main` = `1abe8db` (two log-only commits after
+    the tag, `0f8ee79` and `1abe8db`; CI passed on both); local gate 852 passed. CI
     (`.github/workflows/gate.yml`) on `53574d4`: all three jobs passed; macOS 852 passed, Linux
     845 passed and 7 skipped, Windows 803 passed and 12 skipped. The tag `submission` points at
     `53574d4` (moved today `b921f69` -> `3f8b405` -> `c563fea` -> `53574d4`, each with Kaan's
@@ -118,7 +119,7 @@ _Where this project stands. CLAUDE.md holds how it works._
    a repair of `_kurus` field names sent for `_tl` needs a guess of the unit.
 7. [ ] **Kaan's yes:** delete the merged branch `ci-platforms` on GitHub (`git push origin
    --delete ci-platforms`) and locally.
-8. [x] **Verified 2026-12-20 ~17:50 (Kaan's yes to the download):** the traces asset (21,983,769 B,
+8. [x] **Verified 2026-12-20 before 16:33 (`1abe8db`; Kaan's yes to the download):** the traces asset (21,983,769 B,
    2,681 entries, all under `runs/`, no absolute or `..` path) unpacked at the root of a fresh
    clone at `submission` gives 25 runs with traces and changes no tracked file; Start here
    counts 25, Review queue lists 21 escalations of `test-p-r0`, and Replay opens `test-000`
@@ -233,7 +234,7 @@ The `/init` review of the project CLAUDE.md (2026-12-08) is paused; these are it
 
 **Did** Kaan asked for onboarding in the app, the README and the paper, for the code to run on
 the instructor's Mac or Windows, and for a check that every change reached the paper and
-GitHub (`plan/onboarding-platforms.md`; D-1 A, D-2, D-3, D-4 approved ~15:05). Start here's
+GitHub (`plan/onboarding-platforms.md`; D-1 A, D-2, D-3, D-4 approved before the first fix, `b2b93fd` at 15:56). Start here's
 setup check; the README's Quick start with commands for each OS and the CI badge; the paper's
 footnote, Getting started and measured Platform text; `docs/rubric.md` (it said six pages);
 `.gitattributes`; a lazy `fcntl`; `-X utf8` for the app; the CI on three OSes. Tag and release
@@ -247,7 +248,7 @@ no-YAML rule (D1) got a `.github/workflows/` exception.
 tasks: 50 differ on Linux x86-64 and 51 on Windows x64, every one only in `solution.segments`.
 Status, objective, phase starts and every label field match, so these are ties between optimal
 plans. Scoring and `medivade paper` never run the solver.
-**Decided (Kaan ~16:30)** The five exact-plan tests run on macOS on Apple silicon only, and
+**Decided (Kaan, before `d0af3ec` at 16:14)** The five exact-plan tests run on macOS on Apple silicon only, and
 `tests/test_oracle_platform.py` checks the rest everywhere.
 **Didn't work**
 - The first push of `ci-platforms`, refused by `test_no_yaml` before the exception.

@@ -6,7 +6,7 @@ _Where this project stands. CLAUDE.md holds how it works._
   `submission` moved `53574d4` -> `de79333` (CI green on all three OSes); release PDF from a
   `git archive` of `de79333`, 18 pages, 149,554 B, sha256 `c0eb04dd...`, read back signed out
   (200, same sha); notes name `de79333`.
-- **Done (2026-12-20, by 17:52): forgiving live runs** (Kaan's decision below), `b0fecc5`; CI
+- **Done (2026-12-20, by 17:51): forgiving live runs** (Kaan's decision below), `b0fecc5`; CI
   green on all three OSes. Tag `submission` moved `de79333` -> `b0fecc5`; release PDF from a
   `git archive` of `b0fecc5`, 18 pages, 149,928 B, sha256 `6442f0bf...`, read back signed out
   (200, same sha); the notes name `b0fecc5`. Nothing runs.
